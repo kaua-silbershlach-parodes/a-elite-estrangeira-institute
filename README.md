@@ -4,7 +4,7 @@ A desktop application base from **A Elite Estrangeira**, combining a Rust/Tauri 
 
 ## Unified multi-company platform
 
-The Institute is the single installed shell for the whole company. Products such as **Illuminati Dark Web Monitoring**, **Illuminati Invicti Scanner**, and the language globe load inside the Institute as installable modules: open the Institute, click install on a module, and it loads internally. Module repositories hold each module's code and data; the Institute holds the one executable and the one update feed, so there are no duplicate standalone installers to maintain.
+The Institute is the single installed shell for the whole company. Modules such as **Illuminati Dark Web Monitoring**, the **Illuminati Invicti Scanner** module (our own interface supporting the official Acunetix Invicti API), and the language globe load inside the Institute: open the Institute, click install on a module, and it loads internally. Module repositories hold each module's code and data; the Institute holds the one executable and the one update feed, so there are no duplicate standalone installers to maintain.
 
 ## Architecture
 
