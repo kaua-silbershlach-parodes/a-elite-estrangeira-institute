@@ -1,0 +1,8 @@
+.eh-pill{transition:transform .28s ease}
+.elite-bigtext{position:absolute;inset:1px;border-radius:23px;display:flex;align-items:center;justify-content:center;background:var(--ds-background-200);opacity:0;visibility:hidden;transition:opacity .12s ease,visibility .12s;pointer-events:none;z-index:0}
+.elite-bigtext.is-on{opacity:1;visibility:visible}
+.elite-bigtext-txt{font-size:34px;font-weight:600;letter-spacing:-.02em;color:var(--ds-gray-1000);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 30px}
+.elite-arm-svg{position:absolute;top:0;width:700px;height:1200px;overflow:visible;pointer-events:none;z-index:0;opacity:0;transition:opacity .25s ease}
+.elite-arm-left{left:-16px}
+.elite-arm-right{right:-16px;transform:scaleX(-1)}
+.elite-arm-svg.is-live{opacity:1}

@@ -1,0 +1,231 @@
+/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+footer a { white-space: normal; }
+
+footer a[data-footer-hover-arrow-ready="true"] {
+  position: relative;
+  overflow: visible;
+  max-width: 100%;
+  white-space: normal;
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+
+footer a[data-footer-hover-arrow-ready="true"],
+footer a[data-footer-hover-arrow-ready="true"]:hover,
+footer a[data-footer-hover-arrow-ready="true"]:focus,
+footer a[data-footer-hover-arrow-ready="true"]:focus-visible,
+footer a[data-footer-hover-arrow-ready="true"]:active,
+footer a[data-footer-hover-arrow-ready="true"] * {
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+}
+
+footer .illuminati-footer-link-label {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  color: inherit;
+  text-decoration: none !important;
+  -webkit-text-decoration: none !important;
+  transition: color 100ms ease;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+footer a[data-footer-hover-arrow-ready="true"]::before,
+footer a[data-footer-hover-arrow-ready="true"]::after,
+footer .illuminati-footer-link-label::before {
+  content: none !important;
+  display: none !important;
+}
+
+footer .illuminati-footer-link-label::after {
+  content: "" !important;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  display: block !important;
+  height: 1px !important;
+  background: var(--ds-gray-500) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 160ms ease-out;
+  pointer-events: none;
+}
+
+footer a[data-footer-hover-arrow-ready="true"]:hover .illuminati-footer-link-label,
+footer a[data-footer-hover-arrow-ready="true"]:focus-visible .illuminati-footer-link-label {
+  color: var(--ds-gray-1000);
+}
+
+footer a[data-footer-hover-arrow-ready="true"]:hover .illuminati-footer-link-label::after,
+footer a[data-footer-hover-arrow-ready="true"]:focus-visible .illuminati-footer-link-label::after {
+  transform: scaleX(1);
+}
+
+footer .illuminati-footer-hover-arrow {
+  position: absolute;
+  left: calc(100% + 0.125em);
+  top: 50%;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--ds-gray-1000);
+  font-family: var(--font-sans, Arial, sans-serif);
+  font-size: 0;
+  font-weight: 400;
+  line-height: 14px;
+  text-decoration: none !important;
+  opacity: 0;
+  transform: translate3d(-2px, -50%, 0);
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.illuminati-arrow-switch {
+  position: relative;
+  display: inline-grid;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  place-items: center;
+  overflow: visible;
+  color: currentColor;
+}
+
+.illuminati-arrow-switch > * { grid-area: 1 / 1; }
+
+.illuminati-arrow-sans,
+.illuminati-arrow-legacy {
+  width: 12px;
+  height: 12px;
+  color: currentColor;
+}
+
+.illuminati-arrow-sans {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .2s ease-out;
+}
+
+.illuminati-arrow-sans svg,
+.illuminati-arrow-legacy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.illuminati-arrow-legacy {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+html[data-arrow-style="legacy"] .illuminati-arrow-sans { display: none; }
+html[data-arrow-style="legacy"] .illuminati-arrow-legacy { display: inline-flex; }
+html:not([data-arrow-style="legacy"]) .illuminati-arrow-sans { display: inline-flex; }
+html:not([data-arrow-style="legacy"]) .illuminati-arrow-legacy { display: none; }
+
+footer a[data-footer-hover-arrow-ready="true"]:hover .illuminati-footer-hover-arrow,
+footer a[data-footer-hover-arrow-ready="true"]:focus-visible .illuminati-footer-hover-arrow {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+}
+
+footer a[data-footer-hover-arrow-ready="true"]:is(:hover, :focus-visible)
+  .illuminati-footer-hover-arrow .illuminati-arrow-sans {
+  transform: translateX(4px);
+}
+
+footer a[data-footer-social-icon="true"] .illuminati-footer-base-icon,
+footer a[data-footer-social-link="true"] svg {
+  opacity: 1 !important;
+  transform: none !important;
+  text-decoration: none !important;
+  flex-shrink: 0;
+}
+
+footer a[data-footer-replace-icon="true"] .illuminati-footer-base-icon {
+  transition: opacity 160ms ease-out;
+  text-decoration: none !important;
+}
+
+footer a[data-footer-replace-icon="true"]:hover .illuminati-footer-base-icon,
+footer a[data-footer-replace-icon="true"]:focus-visible .illuminati-footer-base-icon {
+  opacity: 0;
+}
+
+footer a svg,
+footer a .illuminati-footer-base-icon,
+footer a .illuminati-footer-hover-arrow {
+  text-decoration: none !important;
+}
+
+footer a[data-footer-replace-icon="true"] .illuminati-footer-icon-slot {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  text-decoration: none !important;
+}
+
+footer a[data-footer-replace-icon="true"] .illuminati-footer-icon-slot .illuminati-footer-base-icon {
+  position: absolute;
+  inset: 0;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+}
+
+footer a[data-footer-replace-icon="true"] .illuminati-footer-icon-slot .illuminati-footer-hover-arrow {
+  position: absolute;
+  inset: 0;
+  left: 0;
+  right: auto;
+  top: 0;
+  width: 16px !important;
+  height: 16px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  line-height: 16px;
+  transform: translate3d(-2px, 0, 0);
+}
+
+footer a[data-footer-replace-icon="true"]:hover .illuminati-footer-icon-slot .illuminati-footer-hover-arrow,
+footer a[data-footer-replace-icon="true"]:focus-visible .illuminati-footer-icon-slot .illuminati-footer-hover-arrow {
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  footer .illuminati-footer-hover-arrow,
+  footer a[data-footer-replace-icon="true"] .illuminati-footer-base-icon,
+  footer .illuminati-footer-link-label::after,
+  .illuminati-arrow-sans {
+    transition: none !important;
+  }
+}
+
+/* A Elite Estrangeira: downward download arrow using the existing footer hover slot. */
+footer a[data-elite-download-link="true"] .illuminati-arrow-sans svg { transform: rotate(90deg); transform-origin: center; }

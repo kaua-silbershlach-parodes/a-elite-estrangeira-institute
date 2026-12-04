@@ -1,0 +1,2 @@
+System.put_env("A_ELITE_ESTRANGEIRA_INSTITUTE_BACKEND_PORT", "0")
+ExUnit.start()

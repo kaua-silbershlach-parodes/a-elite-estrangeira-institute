@@ -1,8 +1,12 @@
 [package]
 name = "a-elite-estrangeira-institute"
 version = "1.0.0"
-description = "A Elite Estrangeira Institute desktop base (Rust/Tauri + system WebView) with signed GitHub auto-updates and an Elixir sidecar slot, by A Elite Estrangeira."
+description = "A Elite Estrangeira Institute desktop base (Rust/Tauri + system WebView) with the A Elite Estrangeira theme, signed GitHub auto-updates and a separate Elixir backend slot, by A Elite Estrangeira."
 edition = "2021"
+# Distribution is through authorized signed GitHub releases, not a crate registry.
+publish = false
+repository = "https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute"
+license-file = "../LICENSE"
 
 [lib]
 name = "a_elite_estrangeira_institute_lib"
@@ -15,11 +19,25 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = "1" # required by tauri::generate_context!
 log = "0.4"
 tauri-plugin-log = "2"
+
+# Surface unsafe code for review and require explicit blocks for unsafe operations
+# inside unsafe functions. These lints apply to this package, not dependencies.
+[lints.rust]
+unsafe_code = "warn"
+unsafe_op_in_unsafe_fn = "deny"
 
 [profile.release]
 lto = true
 codegen-units = 1
+strip = true
+
+# Linux GTK3 compatibility: upstream PR gtk-rs/gtk-rs-core#1343,
+# backported to the registry-authenticated glib 0.18.5 source.
+[patch.crates-io]
+glib = { path = "vendor/glib-0.18.5" }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+glib = "=0.18.5"
