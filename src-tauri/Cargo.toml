@@ -1,6 +1,6 @@
 [package]
 name = "a-elite-estrangeira-institute"
-version = "1.0.0"
+version = "1.0.1"
 description = "A Elite Estrangeira Institute desktop base (Rust/Tauri + system WebView) with the A Elite Estrangeira theme, signed GitHub auto-updates and a separate Elixir backend slot, by A Elite Estrangeira."
 edition = "2021"
 # Distribution is through authorized signed GitHub releases, not a crate registry.

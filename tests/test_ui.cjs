@@ -16,10 +16,10 @@ test('company theme shell is installed',()=>{
   assert.equal(fs.existsSync(path.join(root,'ui/navigation/products-01.html')),true);
   assert.equal(fs.existsSync(path.join(root,'ui/app.js')),false);
 });
-test('release identity is reset to A Elite Estrangeira Institute 1.0.0',()=>{
+test('release identity is reset to A Elite Estrangeira Institute 1.0.1',()=>{
   const conf=JSON.parse(fs.readFileSync(path.join(root,'src-tauri/tauri.conf.json'),'utf8'));
   assert.equal(conf.productName,'A Elite Estrangeira Institute');
-  assert.equal(conf.version,'1.0.0');
+  assert.equal(conf.version,'1.0.1');
   assert.equal(conf.identifier,'com.aeliteestrangeira.aeliteestrangeirainstitute');
   assert.match(conf.plugins.updater.endpoints[0],/a-elite-estrangeira-institute\/releases\/latest\/download\/latest\.json/);
 });
