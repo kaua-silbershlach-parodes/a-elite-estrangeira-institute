@@ -22,9 +22,9 @@ The Institute is the single installed shell for the whole company. Modules such 
 
 ## Camouflage
 
-Camouflage is the company theme for the Institute interface. The image below shows the IDS interface as the UX target — an example of what will be built, not a screenshot of the shipped application.
+Camouflage is the company theme for the Institute interface. The image below is a generated example of this UX style — an inspiration, not what will be built.
 
-![A Elite Estrangeira — Camouflage theme target](docs/camouflage-theme-source.png)
+![A Elite Estrangeira — Camouflage theme, generated UX example](docs/camouflage-theme-source.png)
 
 ## License
 
