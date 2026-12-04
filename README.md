@@ -30,7 +30,7 @@ The image below is the original generated UX idea for the Illuminati Dark Web Mo
 
 ![Illuminati Dark Web Monitoring — early generated UX idea](docs/camouflage-dwb-monitoring-ux.png)
 
-The video below is the old site entry transition — to be redone with black curtain colors and without the angels.
+The video below is the old site entry transition — to be redone as just the curtain opening, like the Windows 10 opening transition, with black curtain colors, without the angels, and without the logo or any text.
 
 ![Site entry transition](docs/site-entry-transition.gif)
 
