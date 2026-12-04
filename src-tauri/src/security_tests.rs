@@ -90,7 +90,7 @@ fn validate_csp(csp: &str) -> Result<(), CspViolation<'_>> {
 }
 
 const UPDATE_ENDPOINT: &str = "https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/releases/latest/download/latest.json";
-const UPDATE_PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU3QzUzM0U0MzNGOTBGRUMKUldUc0Qva3o1RFBGVis3T09GT21wKzNGbFo3Nm9mMkZjWEJ3cldlWGpkU2F1dDFqdHZpL2Nad04K";
+const UPDATE_PUBLIC_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDdDRUM5Rjg3OTkwQjkwQTUKUldTbGtBdVpoNS9zZktsclJGcDdRNytZbUFWaEJ3NzNFS3g2YThwb1dxeVlORVExRmlqZzdhc2sK";
 
 #[derive(Debug, PartialEq, Eq)]
 enum UpdaterViolation {
@@ -211,10 +211,10 @@ fn csp_diagnostics_borrow_complete_utf8_directives() {
         panic!("expected borrowed unexpected directive");
     }
 
-    let duplicate = format!("{valid}; script-src 'self' ");
+    let duplicate = format!("{valid}; script-src 'self' 'unsafe-inline' ");
     match validate_csp(&duplicate) {
         Err(CspViolation::Duplicate(actual)) => {
-            assert_eq!(actual, "script-src 'self'");
+            assert_eq!(actual, "script-src 'self' 'unsafe-inline'");
             assert_eq!(actual.as_ptr(), duplicate[valid.len() + 2..].as_ptr());
         }
         other => panic!("expected borrowed duplicate directive, got {other:?}"),
