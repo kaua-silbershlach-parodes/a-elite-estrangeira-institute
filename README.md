@@ -26,6 +26,10 @@ Camouflage is the company theme for the Institute interface. The image below is 
 
 ![A Elite Estrangeira — Camouflage theme, generated UX example](docs/camouflage-theme-source.png)
 
+The image below is the original generated UX idea for the Illuminati Dark Web Monitoring module (Velociraptor — Leak Monitoring Platform), from before the Electron executable — an inspiration, not what will be built.
+
+![Illuminati Dark Web Monitoring — early generated UX idea](docs/camouflage-dwb-monitoring-ux.png)
+
 ## License
 
 All Rights Reserved — see `LICENSE`. © A Elite Estrangeira.
