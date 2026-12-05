@@ -1,5 +1,5 @@
 /* A Elite Estrangeira: isolated site interaction styles and scripts. */
-#header-wrapper [data-context-sliding-highlight] {
+:is(#header-wrapper, [data-sidebar-nav]) [data-context-sliding-highlight] {
   isolation: isolate;
   --context-highlight-x: 0px;
   --context-highlight-y: 0px;
@@ -11,7 +11,7 @@
   position: relative !important;
 }
 
-#header-wrapper [data-context-sliding-highlight]::before {
+:is(#header-wrapper, [data-sidebar-nav]) [data-context-sliding-highlight]::before {
   position: absolute;
   top: 0;
   left: 0;
@@ -36,7 +36,7 @@
   will-change: transform, width, height;
 }
 
-#header-wrapper [data-context-sliding-highlight][data-context-highlight-visible="true"]::before {
+:is(#header-wrapper, [data-sidebar-nav]) [data-context-sliding-highlight][data-context-highlight-visible="true"]::before {
   opacity: 1;
 }
 
@@ -63,6 +63,33 @@
 
 #header-wrapper [data-context-highlight-variant="header-nav"] > li > .navigation-menu_trigger__AmZ48[data-context-highlight-active="true"] .navigation-menu_chevron__qAE7w {
   rotate: 180deg;
+}
+
+:is(#header-wrapper, [data-sidebar-nav]) [data-context-highlight-variant="sidebar"] {
+  --context-highlight-background: var(--ds-gray-100);
+  --context-highlight-radius: 6px;
+  --context-highlight-duration: 210ms;
+}
+
+[data-sidebar-nav] [data-sliding-highlight-item="true"] {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+[data-sidebar-nav] [data-sliding-highlight-item="true"][aria-current="page"] {
+  background: var(--ds-gray-200) !important;
+  color: var(--ds-gray-1000) !important;
+}
+
+:is(#header-wrapper, [data-sidebar-nav]) [data-context-highlight-variant="sidebar"]:not(:has(
+  [data-context-highlight-active="true"]:hover:not([aria-current="page"])
+))::before {
+  opacity: 0;
+}
+
+[data-sidebar-nav] [data-context-highlight-active="true"] {
+  color: var(--ds-gray-1000) !important;
 }
 
 /* A Elite Estrangeira: isolated site interaction styles and scripts. */
@@ -98,7 +125,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #header-wrapper [data-context-sliding-highlight]::before {
+  :is(#header-wrapper, [data-sidebar-nav]) [data-context-sliding-highlight]::before {
     transition: opacity 120ms;
   }
 

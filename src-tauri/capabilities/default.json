@@ -7,7 +7,7 @@
     "updater:default",
     "process:allow-restart"
   ],
-  "windows": [
+  "webviews": [
     "main"
   ]
 }

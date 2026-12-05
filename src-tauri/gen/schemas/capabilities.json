@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Default capability for the main window: app version read, signed updates, and process restart after an update.","local":true,"windows":["main"],"permissions":["core:app:allow-version","updater:default","process:allow-restart"]}}
+{"default":{"identifier":"default","description":"Default capability for the main window: app version read, signed updates, and process restart after an update.","local":true,"webviews":["main"],"permissions":["core:app:allow-version","updater:default","process:allow-restart"]}}

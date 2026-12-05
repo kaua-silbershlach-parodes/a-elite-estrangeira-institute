@@ -11,13 +11,13 @@ class PreflightTests(unittest.TestCase):
         self.r = Path(self.temp.name)
         (self.r/'src-tauri').mkdir()
         (self.r/'backend').mkdir()
-        self.put('src-tauri/tauri.conf.json',json.dumps({'version':'1.0.1'}))
-        self.put('src-tauri/Cargo.toml','[package]\nversion = "1.0.1"\n')
-        self.put('backend/mix.exs','    version: "1.0.1",\n')
+        self.put('src-tauri/tauri.conf.json',json.dumps({'version':'1.0.2'}))
+        self.put('src-tauri/Cargo.toml','[package]\nversion = "1.0.2"\n')
+        self.put('backend/mix.exs','    version: "1.0.2",\n')
     def put(self,name,content):
         (self.r/name).write_text(content,encoding='utf-8')
     def test_valid(self):
-        self.assertEqual(validate(self.r,'v1.0.1'),'1.0.1')
+        self.assertEqual(validate(self.r,'v1.0.2'),'1.0.2')
     def test_mismatched_tag(self):
         with self.assertRaisesRegex(ValueError,'tag'):
             validate(self.r,'v1.0.0')

@@ -1,0 +1,1 @@
+(globalThis["TURBOPACK_remote_chunk_loading_global_vercel-remote-components"]||(globalThis["TURBOPACK_remote_chunk_loading_global_vercel-remote-components"]=[])).push(["object"==typeof document?document.currentScript:void 0,5671,a=>{a.v(b=>Promise.all(["static/immutable/chunks/3k58qak637mb1.js"].map(b=>a.l(b))).then(()=>b(44032)))}]);

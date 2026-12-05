@@ -1,0 +1,144 @@
+name: Release
+# Builds signed artifacts on version tags. Publishing the GitHub release
+# and latest.json is a separate, verified step.
+
+permissions:
+  contents: read
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  candidate:
+    uses: ./.github/workflows/candidate.yml
+  authorization:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Require recorded release authorization
+        run: |
+          python3 -m unittest discover -s tools -p test_release_preflight.py
+          python3 tools/release_preflight.py --tag "$GITHUB_REF_NAME"
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: "1.100.0"
+      - name: Validate current dependency scope
+        run: |
+          python3 -m unittest discover -s tools -p test_dependency_scope.py
+          python3 -m unittest discover -s tools -p test_dependency_policy.py
+          python3 tools/dependency_scope.py
+      - name: Require clean dependency audit
+        working-directory: src-tauri
+        run: |
+          cargo install cargo-audit --version 0.23.0 --locked
+          python3 ../tools/dependency_policy.py
+  windows:
+    needs: [authorization, candidate]
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Check versions and signing secret
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw 'TAURI_SIGNING_PRIVATE_KEY secret is empty' }
+          $tag = $env:GITHUB_REF_NAME -replace '^v',''
+          $conf = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($tag -ne $conf) { throw "tag $tag != tauri.conf $conf" }
+          $cargo = (Select-String -Path src-tauri/Cargo.toml -Pattern '^version = "([^"]+)"').Matches[0].Groups[1].Value
+          $mix = (Select-String -Path backend/mix.exs -Pattern 'version: "([^"]+)"').Matches[0].Groups[1].Value
+          if ($tag -ne $cargo -or $tag -ne $mix) { throw "version mismatch: tag $tag, cargo $cargo, mix $mix" }
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          elixir-version: '1.17'
+          otp-version: '27'
+      - name: Backend tests
+        working-directory: backend
+        env:
+          A_ELITE_ESTRANGEIRA_INSTITUTE_BACKEND_PORT: "0"
+        run: mix test
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: "1.100.0"
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version 2.12.6 --locked
+      - name: Build Windows bundle
+        working-directory: src-tauri
+        run: cargo tauri build --bundles nsis -- --locked
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Verify and test exact production Windows installer
+        shell: pwsh
+        run: ./tests/03-ci-signed-installer-smoke.ps1 -ProductionBundle
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          if-no-files-found: error
+          name: windows
+          path: src-tauri/target/release/bundle/nsis/*
+  linux:
+    needs: [authorization, candidate]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca
+        with:
+          toolchain: "1.100.0"
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev librsvg2-dev libayatana-appindicator3-dev patchelf file
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version 2.12.6 --locked
+      - name: Check versions and signing secret
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          test -n "$TAURI_SIGNING_PRIVATE_KEY"
+          tag="${GITHUB_REF_NAME#v}"
+          conf=$(python3 -c "import json;print(json.load(open('src-tauri/tauri.conf.json'))['version'])")
+          test "$tag" = "$conf"
+          cargo=$(grep -m1 '^version = ' src-tauri/Cargo.toml | cut -d'"' -f2)
+          mix=$(grep -m1 'version: "' backend/mix.exs | cut -d'"' -f2)
+          test "$tag" = "$cargo" && test "$tag" = "$mix"
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1
+        with:
+          elixir-version: '1.17'
+          otp-version: '27'
+      - name: Backend tests
+        working-directory: backend
+        env:
+          A_ELITE_ESTRANGEIRA_INSTITUTE_BACKEND_PORT: "0"
+        run: mix test
+      - name: Verify exact GLib backport
+        run: python3 tools/verify_glib_vendor.py
+      - name: Optimized GLib backport regression
+        working-directory: src-tauri
+        run: |
+          set -o pipefail
+          cargo test --release --locked glib_variant_string_iterator_backport_regression -- --exact | tee "$RUNNER_TEMP/glib-backport-test.log"
+          grep -Fx 'test glib_variant_string_iterator_backport_regression ... ok' "$RUNNER_TEMP/glib-backport-test.log"
+      - name: Build Linux bundles
+        working-directory: src-tauri
+        run: cargo tauri build --bundles deb,appimage -- --locked
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      - name: Verify and test exact production Linux bundles
+        run: |
+          sudo apt-get install -y python3-cryptography xvfb xauth
+          bash tests/04-ci-production-linux-smoke.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          if-no-files-found: error
+          name: linux
+          path: |
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/deb/*.deb.sig
+            src-tauri/target/release/bundle/appimage/*.AppImage
+            src-tauri/target/release/bundle/appimage/*.AppImage.sig

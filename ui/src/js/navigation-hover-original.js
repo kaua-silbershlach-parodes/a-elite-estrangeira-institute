@@ -62,7 +62,7 @@
   }
 
   function defaultSlidingHighlightTarget(group) {
-    if (!group) return null;
+    if (!group || group.variant === "sidebar") return null;
     var openHeader = openHeaderHighlightTarget(group);
     if (openHeader) return openHeader;
 
@@ -148,6 +148,14 @@
       }
       moveSlidingHighlight(group, item);
     });
+
+    if (variant === "sidebar") {
+      container.addEventListener("pointerout", function (event) {
+        var next = event.relatedTarget;
+        var item = next && next.closest && next.closest('[data-sliding-highlight-item="true"]');
+        if (!item || items.indexOf(item) === -1) restoreSlidingHighlight(group);
+      });
+    }
 
     container.addEventListener("pointerleave", function () {
       if (variant === "header-nav" && group.pinned && typeof group.scheduleHeaderRelease === "function") {
@@ -450,6 +458,8 @@
     if (headerGroup) bridgeHeaderDropdownHighlight(headerGroup);
     refreshSlidingHighlights();
   }
+
+  window.AEliteSlidingHighlight = Object.freeze({ register: registerSlidingHighlight });
 
   function init() {
     setupSlidingHighlights();

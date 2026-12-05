@@ -4,6 +4,8 @@
 //! restart support. The separate Elixir/OTP service is not started or managed
 //! by this crate. The internal regression helpers are not a public API.
 
+mod commander;
+
 /// Starts the native application and enters the Tauri event loop.
 ///
 /// A startup or application-run error is logged and terminates the process
@@ -26,18 +28,35 @@ pub fn run() {
         log::LevelFilter::Warn
     };
 
+    let mut context = tauri::generate_context!();
+    let logger = tauri_plugin_log::Builder::default().level(log_level);
+    #[cfg(debug_assertions)]
+    let logger = {
+        use tauri_plugin_log::{Target, TargetKind};
+
+        for window in &mut context.config_mut().app.windows {
+            if window.label == "main" {
+                window.data_directory = Some(preview_data_dir().join("main"));
+                if std::env::args().any(|arg| arg == "--commander-ai") {
+                    window.url = tauri::WebviewUrl::App(
+                        "index.html#docs/fundamentals/chatgpt".into(),
+                    );
+                }
+            }
+        }
+        logger.clear_targets().target(Target::new(TargetKind::Stdout))
+    };
     let result = tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![commander::commander_provider])
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
-        .plugin(
-            tauri_plugin_log::Builder::default()
-                .level(log_level)
-                .build(),
-        )
-        .setup(|app| {
+        .plugin(logger.build())
+        .setup(|_app| {
             // Backend-only auto-update: check on startup, install and restart
             // without any UI button, matching the company theme template.
-            let handle = app.handle().clone();
+            #[cfg(not(debug_assertions))]
+            let handle = _app.handle().clone();
+            #[cfg(not(debug_assertions))]
             tauri::async_runtime::spawn(async move {
                 use tauri_plugin_updater::UpdaterExt;
                 if let Ok(updater) = handle.updater() {
@@ -50,12 +69,19 @@ pub fn run() {
             });
             Ok(())
         })
-        .run(tauri::generate_context!());
+        .run(context);
 
     if let Err(err) = result {
+        #[cfg(debug_assertions)]
+        eprintln!("error while running the application: {err:?}");
         log::error!("error while running the application: {err}");
         std::process::exit(1);
     }
+}
+
+#[cfg(debug_assertions)]
+fn preview_data_dir() -> std::path::PathBuf {
+    std::env::temp_dir().join("elite-institute-dev-webview")
 }
 
 #[cfg(test)]

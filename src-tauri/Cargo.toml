@@ -1,6 +1,6 @@
 [package]
 name = "a-elite-estrangeira-institute"
-version = "1.0.1"
+version = "1.0.2"
 description = "A Elite Estrangeira Institute desktop base (Rust/Tauri + system WebView) with the A Elite Estrangeira theme, signed GitHub auto-updates and a separate Elixir backend slot, by A Elite Estrangeira."
 edition = "2021"
 # Distribution is through authorized signed GitHub releases, not a crate registry.
@@ -16,7 +16,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["unstable"] }
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 serde_json = "1" # required by tauri::generate_context!
@@ -41,3 +41,7 @@ glib = { path = "vendor/glib-0.18.5" }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 glib = "=0.18.5"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+webview2-com = "0.39.1"
+windows-core = "0.62.2"

@@ -10,7 +10,7 @@ class ScopeTests(unittest.TestCase):
                            'macro_parents': {'glib-macros': ['proc-macro', 'test'], 'gtk3-macros': ['proc-macro']}},
         }
     def test_parser(self):
-        t = 'app v1.0.1\nchrono v0.4.45\nchrono v0.4.45 (*)\nproc-macro-error v1.0.4\nproc-macro-error-attr v1.0.4\n'
+        t = 'app v1.0.2\nchrono v0.4.45\nchrono v0.4.45 (*)\nproc-macro-error v1.0.4\nproc-macro-error-attr v1.0.4\n'
         self.assertEqual(s.active_packages(t), {'chrono': ['0.4.45'], 'proc-macro-error': ['1.0.4'], 'glib': []})
     def test_current_scope(self):
         s.check_scope(self.report)

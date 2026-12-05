@@ -434,7 +434,8 @@
   }
   window.AEliteSound = Object.freeze({
     enabled: function () { return soundAllowed(); },
-    setEnabled: setSoundEnabled
+    setEnabled: setSoundEnabled,
+    playHover: function () { return playNavigationCue("headerHover"); }
   });
 
   setupAmbientAudioStart();

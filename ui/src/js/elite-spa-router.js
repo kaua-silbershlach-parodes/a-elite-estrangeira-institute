@@ -599,7 +599,7 @@
     delete bootState.eliteSignupTipo;
   }
   bootState.eliteRoute = "home";
-  history.replaceState(bootState, "", "/");
+  history.replaceState(bootState, "", location.hash.startsWith("#docs/") ? "/" + location.hash : "/");
   var handoffTipo = null;
   try {
     handoffTipo = sessionStorage.getItem("eliteSignupTipo");

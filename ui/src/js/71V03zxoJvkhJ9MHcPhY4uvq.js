@@ -3271,10 +3271,7 @@
   }
 
   function getChatPanel() {
-    return Array.from(document.querySelectorAll("aside")).find(function (aside) {
-      var title = aside.querySelector("h2");
-      return title && title.textContent.trim() === "Pergunte à IA";
-    });
+    return document.querySelector('aside[data-ask-ai-panel]');
   }
 
   function getAskButtons() {
@@ -4261,6 +4258,7 @@
     applyPanelLayout(panel);
     panel.classList.remove(closedWidthClass, "overflow-hidden");
     panel.classList.add(openWidthClass);
+    panel.removeAttribute("inert");
     panel.setAttribute("aria-hidden", "false");
     document.documentElement.setAttribute("data-ask-ai-open", "");
     setButtonsExpanded(true);
@@ -4282,6 +4280,7 @@
 
     panel.classList.remove(openWidthClass);
     panel.classList.add(closedWidthClass, "overflow-hidden");
+    panel.setAttribute("inert", "");
     panel.setAttribute("aria-hidden", "true");
     document.documentElement.removeAttribute("data-ask-ai-open");
     setButtonsExpanded(false);
@@ -4322,6 +4321,7 @@
      */
     panel.classList.remove(openWidthClass);
     panel.classList.add(closedWidthClass, "overflow-hidden");
+    panel.setAttribute("inert", "");
     panel.setAttribute("aria-hidden", "true");
     document.documentElement.removeAttribute("data-ask-ai-open");
     setButtonsExpanded(false);
@@ -4403,7 +4403,7 @@
       if (askButton) {
         event.preventDefault();
 
-        togglePanel(askButton.hasAttribute("data-academy-ask-ai") ? "academy" : "launcher");
+        overlayManager.toggle("ask-ai", { source: askButton.hasAttribute("data-academy-ask-ai") ? "academy" : "launcher", opener: askButton });
         return;
       }
 

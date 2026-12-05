@@ -135,7 +135,7 @@ function boot(){
  if(initial==="login"||initial==="signup")transition(initial,false);
  else{
   var previous=history.state&&typeof history.state==="object"?history.state:{};
-  history.replaceState(Object.assign({},previous,{[STATE_KEY]:"home"}),"",location.origin+"/");
+  history.replaceState(Object.assign({},previous,{[STATE_KEY]:"home"}),"",location.origin+"/"+(location.hash.startsWith("#docs/")?location.hash:""));
  }
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
@@ -176,7 +176,7 @@ window.EliteAccountSPA={getView:function(){return current},openLogin:function(){
     var c = null;
     try { c = localStorage.getItem(KEY); } catch (e) {}
     for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return LANGS[i];
-    return ["pt-BR", "Português (Brasil)"];
+    return ["en", "English (United States)"];
   }
 
   var wrap = null, listEl = null, labelEl = null, chevEl = null, toggleEl = null;

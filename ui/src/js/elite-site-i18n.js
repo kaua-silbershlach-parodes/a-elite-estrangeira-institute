@@ -17,6 +17,7 @@
 
   var KEY = "elite-account-language";
   var SRC = "pt-BR";
+  var DEFAULT = "en";
   /* aria-label NAO entra: o pacote localiza botoes pelo aria-label
    * exato ("Opções da conta", "Pergunte à IA") — traduzir o rotulo
    * faz a busca falhar e o menu do avatar morre quando ja existe um
@@ -29,7 +30,7 @@
   var scheduled = false;
 
   function savedCode() {
-    try { return localStorage.getItem(KEY) || SRC; } catch (e) { return SRC; }
+    try { return localStorage.getItem(KEY) || DEFAULT; } catch (e) { return DEFAULT; }
   }
 
   function excluded(node) {
