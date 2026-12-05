@@ -267,7 +267,7 @@ enum CapabilityViolation {
 
 // Source-level regression guard, not an evaluation of effective Tauri permissions.
 fn validate_main_capability(config: &Value, cap: &Value) -> Result<(), CapabilityViolation> {
-    if cap.get("windows") != Some(&json!(["main"])) {
+    if cap.get("webviews") != Some(&json!(["main"])) {
         return Err(CapabilityViolation::WindowScope);
     }
     if cap.get("permissions") != Some(&json!(["core:app:allow-version", "updater:default", "process:allow-restart"])) {
@@ -303,10 +303,10 @@ fn capability_guard_rejects_missing_malformed_and_expanded_scope() {
     let c = config();
     let cap = default_capability();
     for (field, value, expected) in [
-        ("windows", Value::Null, WindowScope),
-        ("windows", json!("main"), WindowScope),
-        ("windows", json!(["main", "other"]), WindowScope),
-        ("windows", json!(["*"]), WindowScope),
+        ("webviews", Value::Null, WindowScope),
+        ("webviews", json!("main"), WindowScope),
+        ("webviews", json!(["main", "other"]), WindowScope),
+        ("webviews", json!(["*"]), WindowScope),
         ("permissions", Value::Null, PermissionSet),
         ("permissions", json!([]), PermissionSet),
         ("permissions", json!(["core:app:allow-version", "updater:default", "process:allow-restart", "shell:default"]), PermissionSet),
@@ -318,7 +318,7 @@ fn capability_guard_rejects_missing_malformed_and_expanded_scope() {
             validate_main_capability(&c, candidate)
         });
     }
-    for (field, expected) in [("windows", WindowScope), ("permissions", PermissionSet)] {
+    for (field, expected) in [("webviews", WindowScope), ("permissions", PermissionSet)] {
         assert_rejected_field(&cap, field, None, expected, |candidate| {
             validate_main_capability(&c, candidate)
         });
