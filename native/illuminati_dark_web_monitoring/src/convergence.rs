@@ -257,7 +257,7 @@ pub fn classify_matrix_family(subfolders: &[String]) -> MatrixFamily {
     if has("autofill") && has("cookies") {
         return MatrixFamily::CookiesAutofill;
     }
-    if has("browser") || has("fbfastcheck") {
+    if has("browser") {
         return MatrixFamily::BrowserMixed;
     }
     if set.is_empty() {
