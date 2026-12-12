@@ -79,6 +79,15 @@ pub fn classify_file_type(path: &str) -> FileType {
     if name.contains("attention") {
         return FileType::Notice;
     }
+    if name.contains("[@") {
+        return FileType::SourceMarker;
+    }
+    if name.contains(" - @") && !name.contains('.') {
+        return FileType::ChannelImage;
+    }
+    if lower.contains("/logins/") || name.starts_with("logins_") {
+        return FileType::Credentials;
+    }
     if name.starts_with("screenshot") || lower.contains("screenshots/") {
         return FileType::Screenshot;
     }
