@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize, rustler::NifMap)]
 pub struct DomainDetectSummary {
+    pub empty_category_headers: usize,
     pub is_crypto_target: bool,
     pub is_banking_target: bool,
     pub detected_domains: Vec<String>,
@@ -21,6 +22,10 @@ pub fn parse_domain_detect(content: &str) -> DomainDetectSummary {
         }
 
         let lower = trimmed.to_lowercase();
+        if trimmed.ends_with(':') && !trimmed.contains(' ') {
+            summary.empty_category_headers += 1;
+            continue;
+        }
         if lower.contains("[crypt_label]") {
             summary.is_crypto_target = true;
         }
