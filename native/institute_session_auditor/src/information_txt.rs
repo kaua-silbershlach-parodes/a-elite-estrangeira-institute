@@ -1,138 +1,103 @@
-//! Redacted information-file parsing.
-//!
-//! These files can contain credentials and session material. This parser
-//! therefore records only section names, key names, sensitivity, entropy
-//! category, and an optional salted fingerprint. Raw values are inspected
-//! in memory and dropped; they are never stored in returned records.
+// ----------------------------------------------------------------------------
+// FILE 3: src/information_txt.rs
+// ----------------------------------------------------------------------------
+pub mod information_txt {
+    use serde::{Deserialize, Serialize};
 
-use crate::netscape::salted_fingerprint;
-use crate::shannon::{entropy_category, EntropyCategory};
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum InformationSensitivity {
-    Sensitive,
-    Generic,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RedactedInformationRecord {
-    pub section: Option<String>,
-    pub key: String,
-    pub sensitivity: InformationSensitivity,
-    pub entropy_category: EntropyCategory,
-    /// Hex-encoded salted SHA-256 fingerprint, present only when the
-    /// caller supplied a non-empty salt. This is not the raw value.
-    pub value_fingerprint: Option<String>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ParserState {
-    OutsideSection,
-    InsideSection,
-}
-
-/// Parse information-file content into redacted records.
-///
-/// Recognized structure is deliberately small: section headers in square
-/// brackets and `key: value` or `key = value` lines. Anything else is
-/// ignored rather than retained, so free-form secret material cannot leak
-/// into the output through an unrecognized line.
-pub fn parse_information_txt(
-    content: &str,
-    salt: &[u8],
-) -> Vec<RedactedInformationRecord> {
-    let mut records = Vec::new();
-    let mut section: Option<String> = None;
-    let mut state = ParserState::OutsideSection;
-
-    for raw_line in content.lines() {
-        let line = raw_line.trim();
-        if line.is_empty() {
-            continue;
-        }
-
-        if let Some(header) = line
-            .strip_prefix('[')
-            .and_then(|rest| rest.strip_suffix(']'))
-        {
-            let header = header.trim();
-            if !header.is_empty() {
-                section = Some(header.to_string());
-                state = ParserState::InsideSection;
-            }
-            continue;
-        }
-
-        let Some((key, value)) = split_key_value(line) else {
-            continue;
-        };
-
-        let key = key.trim();
-        if key.is_empty() || key.len() > 128 {
-            continue;
-        }
-
-        // Values live only in this scope: sensitivity, entropy category,
-        // and the optional fingerprint are derived here, then dropped.
-        let value = value.trim();
-        let sensitivity = sensitivity_for_key(key);
-        let entropy = entropy_category(value);
-        let value_fingerprint = if salt.is_empty() || value.is_empty() {
-            None
-        } else {
-            Some(salted_fingerprint(salt, value.as_bytes()))
-        };
-
-        records.push(RedactedInformationRecord {
-            section: match state {
-                ParserState::InsideSection => section.clone(),
-                ParserState::OutsideSection => None,
-            },
-            key: key.to_string(),
-            sensitivity,
-            entropy_category: entropy,
-            value_fingerprint,
-        });
+    #[derive(Debug, Default, Clone, Serialize, Deserialize, rustler::NifMap)]
+    pub struct HostTelemetry {
+        pub country: String,
+        pub malware_version: String,
+        pub machine_id: String,
+        pub guid: String,
+        pub hwid: String,
+        pub temp_path: String,
+        pub os_edition: String,
+        pub computer_name: String,
+        pub user_name: String,
+        pub antivirus: String,
+        pub is_enterprise_os: bool,
+        pub is_high_risk_malware_in_temp: bool,
+        pub running_processes: Vec<String>,
+        pub installed_software: Vec<String>,
     }
 
-    records
-}
+    pub fn parse_information_txt(content: &str) -> HostTelemetry {
+        let mut telemetry = HostTelemetry::default();
+        let mut current_section = "METADATA";
 
-fn split_key_value(line: &str) -> Option<(&str, &str)> {
-    let colon = line.find(':');
-    let equals = line.find('=');
+        for raw_line in content.lines() {
+            let line = raw_line.trim_matches('\r').trim();
+            if line.is_empty() {
+                continue;
+            }
 
-    let index = match (colon, equals) {
-        (Some(c), Some(e)) => c.min(e),
-        (Some(c), None) => c,
-        (None, Some(e)) => e,
-        (None, None) => return None,
-    };
+            match line {
+                "[Hardware]" => {
+                    current_section = "HARDWARE";
+                    continue;
+                }
+                "[Processes]" => {
+                    current_section = "PROCESSES";
+                    continue;
+                }
+                "[Software]" => {
+                    current_section = "SOFTWARE";
+                    continue;
+                }
+                _ => {}
+            }
 
-    Some((&line[..index], &line[index + 1..]))
-}
+            match current_section {
+                "METADATA" | "HARDWARE" => {
+                    if let Some((key, val)) = line.split_once(':') {
+                        let k = key.trim();
+                        let v = val.trim();
+                        match k {
+                            "Country" => telemetry.country = v.to_string(),
+                            "Version" => telemetry.malware_version = v.to_string(),
+                            "MachineID" => {
+                                telemetry.machine_id =
+                                    "[REDACTED_PRIVACY_BY_DESIGN]".to_string()
+                            }
+                            "GUID" => {
+                                telemetry.guid = "[REDACTED_PRIVACY_BY_DESIGN]".to_string()
+                            }
+                            "HWID" => {
+                                telemetry.hwid = "[REDACTED_PRIVACY_BY_DESIGN]".to_string()
+                            }
+                            "Path" => {
+                                telemetry.temp_path =
+                                    "[REDACTED_PRIVACY_BY_DESIGN]".to_string();
+                                if v.contains("Temp") && v.ends_with(".exe") {
+                                    telemetry.is_high_risk_malware_in_temp = true;
+                                }
+                            }
+                            "Windows" => {
+                                telemetry.os_edition = v.to_string();
+                                if v.contains("Enterprise") || v.contains("Server") {
+                                    telemetry.is_enterprise_os = true;
+                                }
+                            }
+                            "AV" => telemetry.antivirus = v.to_string(),
+                            "Computer Name" => {
+                                telemetry.computer_name =
+                                    "[REDACTED_PRIVACY_BY_DESIGN]".to_string()
+                            }
+                            "User Name" => {
+                                telemetry.user_name =
+                                    "[REDACTED_PRIVACY_BY_DESIGN]".to_string()
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                "PROCESSES" => telemetry.running_processes.push(line.to_string()),
+                "SOFTWARE" => telemetry.installed_software.push(line.to_string()),
+                _ => {}
+            }
+        }
 
-fn sensitivity_for_key(key: &str) -> InformationSensitivity {
-    let lower_key = key.to_ascii_lowercase();
-    const SENSITIVE_MARKERS: [&str; 10] = [
-        "password",
-        "passwd",
-        "cookie",
-        "session",
-        "token",
-        "secret",
-        "auth",
-        "credential",
-        "private",
-        "api_key",
-    ];
-
-    if SENSITIVE_MARKERS
-        .iter()
-        .any(|marker| lower_key.contains(marker))
-    {
-        InformationSensitivity::Sensitive
-    } else {
-        InformationSensitivity::Generic
+        telemetry
     }
 }
