@@ -46,6 +46,12 @@ pub fn hash_with_salt(value: &str, salt: &str) -> String {
 
 /// Classifies tokens into 5 categories based on names, signatures, and Shannon entropy.
 pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
+    if let Some(category) = crate::taxonomy::classify_exact(name) {
+        return category;
+    }
+    if let Some(category) = crate::taxonomy::classify_pattern(name) {
+        return category;
+    }
     let lower_name = name.to_lowercase();
 
     // 1. Device Context & Telemetry
