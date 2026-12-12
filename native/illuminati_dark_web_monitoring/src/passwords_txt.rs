@@ -103,3 +103,79 @@ pub fn parse_unique_passwords_txt(content: &str, salt: &str) -> Vec<UniquePasswo
 
     records
 }
+
+// ----------------------------------------------------------------------------
+// CREDENTIAL BLOCK VARIANTS (validated format census)
+// Browser logins and all-passwords files use URL/Username/Password blocks
+// with an optional Application line. Tabular variant lines start with a URL
+// scheme. Values are redacted or hashed only, as in the classic parser.
+// ----------------------------------------------------------------------------
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, rustler::NifMap)]
+pub struct CredentialVariantSummary {
+    pub blocks: usize,
+    pub complete_blocks: usize,
+    pub application_lines: usize,
+    pub tabular_lines: usize,
+    pub host_hashes: Vec<String>,
+}
+
+pub fn parse_credential_variant(
+    content: &str,
+    salt: &str,
+    corporate_domain: &str,
+) -> CredentialVariantSummary {
+    let mut summary = CredentialVariantSummary::default();
+    let mut has_url = false;
+    let mut has_login = false;
+    let mut has_password = false;
+
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("https://") || trimmed.starts_with("http://") || trimmed.starts_with("android://") {
+            summary.tabular_lines += 1;
+            continue;
+        }
+        if let Some((key, value)) = trimmed.split_once(':') {
+            match key.trim().to_lowercase().as_str() {
+                "url" => {
+                    if has_url {
+                        summary.blocks += 1;
+                        if has_login && has_password {
+                            summary.complete_blocks += 1;
+                        }
+                    }
+                    has_url = true;
+                    has_login = false;
+                    has_password = false;
+                    let host = value
+                        .trim()
+                        .split("://")
+                        .nth(1)
+                        .unwrap_or(value.trim())
+                        .split('/')
+                        .next()
+                        .unwrap_or("");
+                    if host.contains('.') {
+                        summary.host_hashes.push(crate::shannon::hash_with_salt(
+                            &host.to_lowercase(),
+                            salt,
+                        ));
+                    }
+                    let _ = corporate_domain;
+                }
+                "username" | "login" => has_login = !value.trim().is_empty(),
+                "password" => has_password = !value.trim().is_empty(),
+                "application" => summary.application_lines += 1,
+                _ => {}
+            }
+        }
+    }
+    if has_url {
+        summary.blocks += 1;
+        if has_login && has_password {
+            summary.complete_blocks += 1;
+        }
+    }
+    summary
+}
