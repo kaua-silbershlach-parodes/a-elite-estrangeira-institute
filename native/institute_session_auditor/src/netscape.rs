@@ -1,9 +1,9 @@
 // =====================================================================
-// MODULE 2: netscape.rs (Cookie Logs Parser)
+// 2. NETSCAPE COOKIES PARSER
 // =====================================================================
 
 use crate::shannon::{
-    calculate_shannon_entropy, classify_token, hash_token_with_salt, TokenCategory,
+    calculate_shannon_entropy, classify_token, hash_with_salt, TokenCategory,
 };
 use serde::{Deserialize, Serialize};
 
@@ -42,7 +42,7 @@ pub fn parse_netscape_cookies(content: &str, salt: &str) -> Vec<CookieRecord> {
 
             let entropy = calculate_shannon_entropy(&raw_val);
             let category = classify_token(&name, &raw_val, entropy);
-            let token_hash = hash_token_with_salt(&raw_val, salt);
+            let token_hash = hash_with_salt(&raw_val, salt);
 
             let stored_val = "[REDACTED_PRIVACY_BY_DESIGN]".to_string();
 
