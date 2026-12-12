@@ -228,6 +228,9 @@ pub fn classify_file_type(path: &str) -> FileType {
     if name.ends_with(".pdf") || name.ends_with(".docx") || name.ends_with(".xlsx") {
         return FileType::UserDocument;
     }
+    if name.ends_with("_data.db") {
+        return FileType::BrowserDatabase;
+    }
     if name.ends_with(".ldb")
         || name.ends_with(".log")
         || name.ends_with(".old")
@@ -275,7 +278,7 @@ pub fn classify_file_type(path: &str) -> FileType {
 }
 
 /// Complete catalog census: (type, distinct path patterns, files).
-/// 30,784 files, 3,511 patterns, 44 extensions, zero unrecognized.
+/// 30,784 files, 3,511 patterns, 43 extensions, zero unrecognized.
 pub const CATALOG_CENSUS: &[(FileType, usize, usize)] = &[
     (FileType::BrowserProfile, 971, 11346),
     (FileType::Cookies, 623, 5435),
