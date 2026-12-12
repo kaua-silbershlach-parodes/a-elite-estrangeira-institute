@@ -2,11 +2,11 @@
 # 4. MIGRATION: Domain Detect Summaries (domain detect.txt)
 # File: priv/repo/migrations/20261212000004_create_domain_detect_summaries.exs
 # ------------------------------------------------------------------------------
-defmodule AEliteEstrangeira.Repo.Migrations.CreateDomainDetectSummaries do
+defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateDomainDetectSummaries do
   use Ecto.Migration
 
   def change do
-    create table(:domain_detect_summaries) do
+    create table(:source_1_domain_detect_summaries) do
       add :host_hwid_hash, :string, null: false
       add :is_crypto_target, :boolean, default: false
       add :is_banking_target, :boolean, default: false
@@ -15,8 +15,8 @@ defmodule AEliteEstrangeira.Repo.Migrations.CreateDomainDetectSummaries do
       timestamps()
     end
 
-    create index(:domain_detect_summaries, [:host_hwid_hash])
-    create index(:domain_detect_summaries, [:is_crypto_target])
-    create index(:domain_detect_summaries, [:is_banking_target])
+    create index(:source_1_domain_detect_summaries, [:host_hwid_hash])
+    create index(:source_1_domain_detect_summaries, [:is_crypto_target])
+    create index(:source_1_domain_detect_summaries, [:is_banking_target])
   end
 end
