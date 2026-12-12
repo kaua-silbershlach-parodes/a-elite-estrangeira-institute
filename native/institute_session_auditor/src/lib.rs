@@ -4,14 +4,18 @@
 
 pub mod autofill;
 pub mod domain_detect;
+pub mod google_accounts;
 pub mod information_txt;
 pub mod netscape;
+pub mod notice;
 pub mod passwords_txt;
 pub mod shannon;
 pub mod taxonomy;
 
 use autofill::{parse_autofill, AutofillSummary};
 use domain_detect::{parse_domain_detect, DomainDetectSummary};
+use google_accounts::{parse_google_accounts, GoogleAccountsSummary};
+use notice::{parse_notice, NoticeSummary};
 use information_txt::{parse_information_txt, HostTelemetry};
 use netscape::{parse_netscape_cookies, CookieRecord};
 use passwords_txt::{
@@ -56,6 +60,16 @@ fn parse_domain_detect_nif(content: String) -> DomainDetectSummary {
 #[rustler::nif]
 fn parse_autofill_nif(content: String, salt: String, corporate_domain: String) -> AutofillSummary {
     parse_autofill(&content, &salt, &corporate_domain)
+}
+
+#[rustler::nif]
+fn parse_google_accounts_nif(content: String, salt: String) -> GoogleAccountsSummary {
+    parse_google_accounts(&content, &salt)
+}
+
+#[rustler::nif]
+fn parse_notice_nif(content: String) -> NoticeSummary {
+    parse_notice(&content)
 }
 
 rustler::init!("Elixir.AEliteEstrangeira.Institute.NativeEngine");

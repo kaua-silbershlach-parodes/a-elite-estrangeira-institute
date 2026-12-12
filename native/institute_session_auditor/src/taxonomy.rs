@@ -26,6 +26,8 @@ pub const USER_IDENTITY: &[&str] = &[
     "ACCOUNT_CHOOSER",
     "APISID",
     "HSID",
+    "JSESSIONID",
+    "LOGIN_INFO",
     "LSID",
     "MSPAuth",
     "OSID",
@@ -66,6 +68,7 @@ pub const USER_IDENTITY: &[&str] = &[
     "sp_key",
     "ssid_ucp_v1",
     "sudo",
+    "svSession",
     "tt_chain_token",
     "tt_session_tlb_tag",
     "twilight-user",
@@ -83,6 +86,8 @@ pub const DEVICE_TELEMETRY: &[&str] = &[
     "NID",
     "OTZ",
     "SNID",
+    "VISITOR_INFO1_LIVE",
+    "__stripe_mid",
     "datr",
     "ig_did",
     "mid",
@@ -95,12 +100,16 @@ pub const DEVICE_TELEMETRY: &[&str] = &[
 pub const INTEGRITY_NONCE: &[&str] = &[
     "AEC",
     "JSHP",
+    "MSPTC",
     "SEARCH_SAMESITE",
     "SIDCC",
     "__Secure-1PSIDCC",
     "__Secure-1PSIDTS",
     "__Secure-3PSIDCC",
     "__Secure-3PSIDTS",
+    "__cf_bm",
+    "_abck",
+    "cf_clearance",
     "csrftoken",
     "passport_csrf_token",
     "passport_csrf_token_default",
@@ -110,38 +119,59 @@ pub const INTEGRITY_NONCE: &[&str] = &[
 ];
 
 pub const PREFERENCES_LOCALE: &[&str] = &[
+    "CookieConsent",
     "LSOLH",
     "OptanonAlertBoxClosed",
     "OptanonConsent",
+    "PREF",
+    "VISITOR_PRIVACY_METADATA",
     "__Secure-ENID",
+    "currency",
     "dpr",
+    "euconsent-v2",
     "ig_direct_region_hint",
     "ig_nrcb",
+    "lang",
+    "locale",
     "mkt",
     "ps_l",
     "ps_n",
+    "receive-cookie-deprecation",
     "rur",
     "sp_m",
     "store-country-code",
     "store-country-code-src",
+    "timezone",
     "twitch.lohp.countryCode",
+    "usprivacy",
     "wd",
 ];
 
 pub const ANALYTICS_TRACKING: &[&str] = &[
+    "APC",
+    "FCNEC",
     "GCL_AW_P",
     "MSCC",
     "MSPPre",
     "MSPProf",
     "MSPSoftVis",
+    "OAID",
     "PPLState",
+    "XANDR_PANID",
+    "XID",
+    "__eoi",
+    "__gads",
+    "__gpi",
+    "_clck",
     "_cs_c",
     "_cs_id",
+    "_fbp",
     "_ga",
     "_ga_BMC5VGR8YS",
     "_ga_S35RN5WNT2",
     "_ga_ZWG1NSHWD8",
     "_gcl_au",
+    "_gid",
     "_hp5_event_props.4043975597",
     "_hp5_let.4043975597",
     "_hp5_meta.4043975597",
@@ -149,11 +179,16 @@ pub const ANALYTICS_TRACKING: &[&str] = &[
     "_scid_r",
     "_sctr",
     "_ttp",
+    "_uetvid",
     "_yjsu_yjad",
+    "audit_p",
+    "cto_bundle",
     "experiment_overrides",
+    "khaos_p",
     "referrer_url",
     "sp_adid",
     "sp_t",
+    "tluidp",
     "unique_id",
     "unique_id_durable",
 ];
@@ -177,6 +212,10 @@ pub fn subcategory_flags(name: &str) -> u16 {
         "OptanonConsent" | "OptanonAlertBoxClosed" | "ig_nrcb" => CONSENT_STATE,
         "experiment_overrides" | "PPLState" => EXPERIMENTATION,
         "referrer_url" => SEARCH_INTENT,
+        "receive-cookie-deprecation" | "CookieConsent" | "euconsent-v2" | "usprivacy" => {
+            CONSENT_STATE
+        }
+        "cf_clearance" | "__cf_bm" | "_abck" | "MSPTC" => BOT_DEFENSE,
         _ => 0,
     }
 }
@@ -215,8 +254,25 @@ pub fn classify_pattern(name: &str) -> Option<TokenCategory> {
         || lower.starts_with("_scid")
         || lower.starts_with("gcl_")
         || lower.starts_with("unique_id")
+        || lower.starts_with("_hj")
+        || lower.starts_with("amcv_")
+        || lower.starts_with("ttcsid_")
+        || lower.starts_with("cmplz_")
+        || lower.starts_with("cookielawinfo-")
+        || lower.starts_with("kndctr_")
+        || lower.starts_with("_gat_")
+        || lower.starts_with("ajs_")
     {
         return Some(TokenCategory::AnalyticsTracking);
+    }
+    if lower.starts_with("visid_incap_") {
+        return Some(TokenCategory::IntegrityNonce);
+    }
+    if lower.starts_with("intercom-device-id-") {
+        return Some(TokenCategory::DeviceTelemetry);
+    }
+    if lower.starts_with("remember_web_") {
+        return Some(TokenCategory::UserIdentity);
     }
     if lower.starts_with("__secure-") || lower.starts_with("__host-") {
         return Some(TokenCategory::UserIdentity);
