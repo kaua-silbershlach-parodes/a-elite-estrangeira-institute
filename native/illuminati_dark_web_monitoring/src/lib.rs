@@ -3,9 +3,11 @@
 // ----------------------------------------------------------------------------
 
 pub mod autofill;
+pub mod convergence;
 pub mod domain_detect;
 pub mod google_accounts;
 pub mod information_txt;
+pub mod logins_json;
 pub mod netscape;
 pub mod notice;
 pub mod passwords_txt;
@@ -13,6 +15,8 @@ pub mod shannon;
 pub mod taxonomy;
 
 use autofill::{parse_autofill, AutofillSummary};
+use convergence::{detect_convergence, MatrixConvergence};
+use logins_json::{parse_logins_json, LoginsJsonSummary};
 use domain_detect::{parse_domain_detect, DomainDetectSummary};
 use google_accounts::{parse_google_accounts, GoogleAccountsSummary};
 use notice::{parse_notice, NoticeSummary};
@@ -70,6 +74,16 @@ fn parse_google_accounts_nif(content: String, salt: String) -> GoogleAccountsSum
 #[rustler::nif]
 fn parse_notice_nif(content: String) -> NoticeSummary {
     parse_notice(&content)
+}
+
+#[rustler::nif]
+fn detect_convergence_nif(paths: Vec<String>, salt: String) -> MatrixConvergence {
+    detect_convergence(&paths, &salt)
+}
+
+#[rustler::nif]
+fn parse_logins_json_nif(content: String, salt: String) -> LoginsJsonSummary {
+    parse_logins_json(&content, &salt)
 }
 
 rustler::init!("Elixir.AEliteEstrangeira.Institute.NativeEngine");

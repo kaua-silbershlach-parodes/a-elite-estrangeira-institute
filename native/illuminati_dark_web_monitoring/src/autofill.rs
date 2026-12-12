@@ -55,6 +55,30 @@ pub struct AutofillSummary {
 
 fn field_type_from_label(label: &str) -> Option<AutofillFieldType> {
     let l = label.to_lowercase();
+    if l.contains("name_on_card") || l.contains("cardholdername") || l.contains("billingname") {
+        return Some(AutofillFieldType::PaymentName);
+    }
+    if l.contains("cardexpiry") {
+        return Some(AutofillFieldType::DateExpiry);
+    }
+    if l.contains("billingaddress") || l.contains("billinglocality") {
+        return Some(AutofillFieldType::BillingAddress);
+    }
+    if l.contains("billingpostalcode") || l == "zip" {
+        return Some(AutofillFieldType::PostalCode);
+    }
+    if l.contains("userloginid") || l.contains("identifier") {
+        return Some(AutofillFieldType::Username);
+    }
+    if l.contains("txtmail") {
+        return Some(AutofillFieldType::Email);
+    }
+    if l.contains("searchinput") || l.contains("urlsearchinput") || l.contains("keyword") {
+        return Some(AutofillFieldType::SearchTerm);
+    }
+    if l == "street" || l == "streetline2" {
+        return Some(AutofillFieldType::StreetAddress);
+    }
     if l.contains("name_on_card") {
         return Some(AutofillFieldType::PaymentName);
     }
@@ -122,7 +146,7 @@ pub fn parse_autofill(content: &str, salt: &str, corporate_domain: &str) -> Auto
         summary.total_entries += 1;
 
         let (label, value) = match trimmed.split_once(char::is_whitespace) {
-            Some((first, rest)) if first.contains('$') || first.contains('[') || first.contains('_') => {
+            Some((first, rest)) if first.contains('$') || first.contains('[') || first.contains('_') || first.chars().any(|c| c.is_ascii_alphabetic()) => {
                 (first, rest.trim())
             }
             _ => ("", trimmed),
