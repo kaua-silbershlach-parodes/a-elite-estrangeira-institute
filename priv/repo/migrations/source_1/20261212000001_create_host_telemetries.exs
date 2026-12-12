@@ -2,11 +2,11 @@
 # 1. MIGRATION: Host Telemetries (information.txt / System.txt)
 # File: priv/repo/migrations/20261212000001_create_host_telemetries.exs
 # ------------------------------------------------------------------------------
-defmodule AEliteEstrangeira.Repo.Migrations.CreateHostTelemetries do
+defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateHostTelemetries do
   use Ecto.Migration
 
   def change do
-    create table(:host_telemetries) do
+    create table(:source_1_host_telemetries) do
       add :hwid_hash, :string, null: false
       add :machine_id_hash, :string
       add :guid_hash, :string
@@ -22,8 +22,8 @@ defmodule AEliteEstrangeira.Repo.Migrations.CreateHostTelemetries do
       timestamps()
     end
 
-    create unique_index(:host_telemetries, [:hwid_hash])
-    create index(:host_telemetries, [:is_enterprise_os])
-    create index(:host_telemetries, [:is_high_risk_malware_in_temp])
+    create unique_index(:source_1_host_telemetries, [:hwid_hash])
+    create index(:source_1_host_telemetries, [:is_enterprise_os])
+    create index(:source_1_host_telemetries, [:is_high_risk_malware_in_temp])
   end
 end

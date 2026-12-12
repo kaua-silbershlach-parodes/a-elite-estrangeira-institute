@@ -2,11 +2,11 @@
 # 2. MIGRATION: Session Tokens (Cookies / Netscape Log)
 # File: priv/repo/migrations/20261212000002_create_session_tokens.exs
 # ------------------------------------------------------------------------------
-defmodule AEliteEstrangeira.Repo.Migrations.CreateSessionTokens do
+defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateSessionTokens do
   use Ecto.Migration
 
   def change do
-    create table(:session_tokens) do
+    create table(:source_1_session_tokens) do
       add :host_hwid_hash, :string, null: false
       add :domain, :string, null: false
       add :include_subdomains, :boolean, default: false
@@ -23,10 +23,10 @@ defmodule AEliteEstrangeira.Repo.Migrations.CreateSessionTokens do
       timestamps()
     end
 
-    create index(:session_tokens, [:host_hwid_hash])
-    create index(:session_tokens, [:domain])
-    create index(:session_tokens, [:token_hash])
-    create index(:session_tokens, [:category])
-    create index(:session_tokens, [:status])
+    create index(:source_1_session_tokens, [:host_hwid_hash])
+    create index(:source_1_session_tokens, [:domain])
+    create index(:source_1_session_tokens, [:token_hash])
+    create index(:source_1_session_tokens, [:category])
+    create index(:source_1_session_tokens, [:status])
   end
 end
