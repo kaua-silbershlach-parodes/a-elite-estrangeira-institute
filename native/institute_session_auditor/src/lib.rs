@@ -1,17 +1,25 @@
-//! Redacted session auditor.
-//!
-//! This crate classifies session-related artifacts for defensive incident
-//! response without retaining raw secret values. Callers receive metadata,
-//! categories, entropy categories, and optional salted fingerprints only.
-//!
-//! The BEAM NIF surface will be added on top of these modules. Keeping the
-//! core logic dependency-free lets it be reviewed and tested on its own
-//! before any NIF binding is introduced.
+// ----------------------------------------------------------------------------
+// FILE 4: src/lib.rs
+// ----------------------------------------------------------------------------
+pub mod lib {
+    use super::information_txt::{parse_information_txt, HostTelemetry};
+    use super::netscape::{parse_netscape_cookies, CookieRecord};
+    use super::shannon::{calculate_shannon_entropy, TokenCategory};
 
-pub mod information_txt;
-pub mod netscape;
-pub mod shannon;
+    #[rustler::nif]
+    fn calculate_entropy(input: String) -> f64 {
+        calculate_shannon_entropy(&input)
+    }
 
-pub use information_txt::{parse_information_txt, RedactedInformationRecord};
-pub use netscape::{parse_netscape_cookies, RedactedCookieRecord};
-pub use shannon::{classify_token, classify_token_name, entropy_category, EntropyCategory, TokenCategory};
+    #[rustler::nif]
+    fn parse_telemetry_file(content: String) -> HostTelemetry {
+        parse_information_txt(&content)
+    }
+
+    #[rustler::nif]
+    fn parse_netscape_log(content: String, salt: String) -> Vec<CookieRecord> {
+        parse_netscape_cookies(&content, &salt)
+    }
+
+    rustler::init!("Elixir.AEliteEstrangeira.Institute.NativeEngine");
+}
