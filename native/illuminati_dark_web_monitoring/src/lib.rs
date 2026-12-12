@@ -7,6 +7,7 @@ pub mod autofill;
 pub mod browser_profile;
 pub mod convergence;
 pub mod domain_detect;
+pub mod file_types;
 pub mod google_accounts;
 pub mod history;
 pub mod information_txt;
@@ -23,6 +24,7 @@ use browser_profile::{summarize_browser_artifact, BrowserProfileSummary};
 use history::{parse_history, HistorySummary};
 use convergence::{classify_matrix_family, detect_convergence, MatrixConvergence, MatrixFamily};
 use logins_json::{parse_logins_json, LoginsJsonSummary};
+use file_types::{classify_file_type, FileType};
 use domain_detect::{parse_domain_detect, DomainDetectSummary};
 use google_accounts::{parse_google_accounts, GoogleAccountsSummary};
 use notice::{parse_notice, NoticeSummary};
@@ -128,6 +130,11 @@ fn inventory_app_artifacts_nif(
 #[rustler::nif]
 fn summarize_host_variant_nif(file_name: String, content: String) -> HostVariantSummary {
     summarize_host_variant(&file_name, &content)
+}
+
+#[rustler::nif]
+fn classify_file_type_nif(path: String) -> FileType {
+    classify_file_type(&path)
 }
 
 rustler::init!("Elixir.AEliteEstrangeira.Institute.NativeEngine");
