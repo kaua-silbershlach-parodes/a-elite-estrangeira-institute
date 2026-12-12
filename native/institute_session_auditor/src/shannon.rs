@@ -1,9 +1,7 @@
-//! Token classification by name and entropy category.
-//!
-//! Raw token values are only inspected in memory to derive an entropy
-//! category. They are never stored, logged, or returned by this module.
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, rustler::NifUnitEnum)]
 pub enum TokenCategory {
     UserIdentity,
     DeviceTelemetry,
@@ -13,57 +11,39 @@ pub enum TokenCategory {
     Generic,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EntropyCategory {
-    Empty,
-    Low,
-    Medium,
-    High,
-}
-
-pub(crate) fn calculate_shannon_entropy(input: &str) -> f64 {
+/// Calculate the Shannon entropy (in bits per character) of a string.
+pub fn calculate_shannon_entropy(input: &str) -> f64 {
     if input.is_empty() {
         return 0.0;
     }
 
-    let mut frequencies = [0usize; 256];
-    for byte in input.bytes() {
-        frequencies[byte as usize] += 1;
+    let mut frequencies = HashMap::new();
+    for ch in input.chars() {
+        *frequencies.entry(ch).or_insert(0) += 1;
     }
 
-    let len = input.len() as f64;
-    frequencies
-        .iter()
-        .filter(|&&count| count > 0)
-        .fold(0.0, |acc, &count| {
-            let p = count as f64 / len;
-            acc - p * p.log2()
-        })
+    let len = input.chars().count() as f64;
+    frequencies.values().fold(0.0, |acc, &count| {
+        let p = (count as f64) / len;
+        acc - p * p.log2()
+    })
 }
 
-pub fn entropy_category(value: &str) -> EntropyCategory {
-    if value.is_empty() {
-        return EntropyCategory::Empty;
-    }
+/// Classify a token into the five Institute categories based on key
+/// patterns, service signatures, and Shannon entropy.
+pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
+    let lower_name = name.to_lowercase();
 
-    let entropy = calculate_shannon_entropy(value);
-    if entropy < 2.5 {
-        EntropyCategory::Low
-    } else if entropy < 3.8 {
-        EntropyCategory::Medium
-    } else {
-        EntropyCategory::High
-    }
-}
-
-pub fn classify_token_name(name: &str) -> TokenCategory {
-    let lower_name = name.to_ascii_lowercase();
-
+    // 1. Device context and telemetry
     if lower_name.contains("device")
         || lower_name.contains("muid")
         || lower_name.contains("guid")
         || lower_name.contains("visitor")
+        || lower_name.contains("x-melli")
         || lower_name.contains("telemetry")
+        || lower_name.contains("mc1")
+        || lower_name.contains("msfpc")
+        || lower_name.contains("_edge_v")
         || lower_name == "datr"
         || lower_name == "sb"
         || lower_name == "fr"
@@ -71,10 +51,12 @@ pub fn classify_token_name(name: &str) -> TokenCategory {
         return TokenCategory::DeviceTelemetry;
     }
 
+    // 2. Identity and account authorization keys
     if lower_name.contains("sid")
         || lower_name.contains("session")
         || lower_name.contains("auth")
         || lower_name.contains("token")
+        || lower_name.contains("ghy")
         || lower_name.contains("user")
         || lower_name.starts_with("__secure-")
         || lower_name.starts_with("__host-")
@@ -88,7 +70,10 @@ pub fn classify_token_name(name: &str) -> TokenCategory {
         return TokenCategory::UserIdentity;
     }
 
-    if lower_name.contains("csrf")
+    // 3. Integrity, timestamps, and anti-replay (nonce)
+    if lower_name.contains("ts")
+        || lower_name.contains("time")
+        || lower_name.contains("csrf")
         || lower_name.contains("nonce")
         || lower_name.contains("sidts")
         || lower_name.contains("sidcc")
@@ -97,43 +82,33 @@ pub fn classify_token_name(name: &str) -> TokenCategory {
         return TokenCategory::IntegrityNonce;
     }
 
-    if lower_name.contains("lang")
+    // 4. Preferences, locale, and region
+    if lower_name.contains("sptmarket")
+        || lower_name.contains("srchusr")
+        || lower_name.contains("srchd")
+        || lower_name.contains("srchuid")
+        || lower_name.contains("lang")
         || lower_name.contains("locale")
         || lower_name == "wd"
     {
         return TokenCategory::PreferencesLocale;
     }
 
+    // 5. Analytics and tracking
     if lower_name.starts_with("_ga")
         || lower_name.starts_with("_gid")
         || lower_name.starts_with("_fbp")
+        || lower_name.contains("clsk")
         || lower_name.contains("analytics")
         || lower_name.contains("clid")
-        || lower_name.contains("clsk")
     {
         return TokenCategory::AnalyticsTracking;
     }
 
+    // Fallback heuristic: high entropy (> 3.8 bits) in long strings
+    if entropy > 3.8 && value.len() > 16 {
+        return TokenCategory::UserIdentity;
+    }
+
     TokenCategory::Generic
-}
-
-/// Classify a token without retaining its value.
-///
-/// A high-entropy value only upgrades an otherwise generic name. Named
-/// categories always win, so telemetry and preference cookies are not
-/// misreported as identity material.
-pub fn classify_token(name: &str, value: &str) -> (TokenCategory, EntropyCategory) {
-    let category = classify_token_name(name);
-    let entropy = entropy_category(value);
-
-    let category = if category == TokenCategory::Generic
-        && entropy == EntropyCategory::High
-        && value.len() > 16
-    {
-        TokenCategory::UserIdentity
-    } else {
-        category
-    };
-
-    (category, entropy)
 }
