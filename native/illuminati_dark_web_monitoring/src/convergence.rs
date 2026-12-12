@@ -198,3 +198,70 @@ pub fn detect_convergence(paths: &[String], salt: &str) -> MatrixConvergence {
     summary.structural_fingerprint = hash_with_salt(&canonical.join("\n"), "structural");
     summary
 }
+
+// ----------------------------------------------------------------------------
+// MATRIX STYLE FAMILIES (validated by sampling, 890 matrices, 7 families)
+// Source signature (notice + marker file + channel image) is shared across
+// families; the tree shape is what distinguishes them.
+// ----------------------------------------------------------------------------
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, rustler::NifUnitEnum)]
+pub enum MatrixFamily {
+    /// A: All_Cookies quartet, shallow, complete core.
+    AllCookiesMatrix,
+    /// B: single Browser/ parent with internal categories, deep.
+    BrowserOnly,
+    /// C: Autofill + Cookies + GoogleAccounts trio and variants.
+    CoreTrioPlus,
+    /// D: Cookies + Autofill, no GoogleAccounts, History-heavy.
+    CookiesAutofill,
+    /// E: per-browser/per-profile folders, structural duplication.
+    BrowserMixed,
+    /// F: root only, telemetry and source markers.
+    RootOnly,
+    /// G: other variants, e.g. mirrored Cookies + History, minimal core.
+    OtherVariant,
+}
+
+fn normalize_subfolder(name: &str) -> String {
+    match name.to_lowercase().as_str() {
+        "autofills" => "autofill".to_string(),
+        "cookie" | "cookies browser" => "cookies".to_string(),
+        "browserhistory" => "history".to_string(),
+        "browsers" | "browserdata" | "chrome" | "edge" | "opera" | "brave" | "yandex"
+        | "coccoc" => "browser".to_string(),
+        "credit cards" | "bankcards" => "creditcards".to_string(),
+        "wallet" => "wallets".to_string(),
+        "mail" => "mails".to_string(),
+        "systems" => "system".to_string(),
+        other => other.to_string(),
+    }
+}
+
+/// Classify a matrix into its style family from top-level subfolder names.
+/// Names are inspected in RAM only; the family is the only output.
+pub fn classify_matrix_family(subfolders: &[String]) -> MatrixFamily {
+    let set: std::collections::HashSet<String> =
+        subfolders.iter().map(|s| normalize_subfolder(s)).collect();
+    let has = |name: &str| set.contains(name);
+
+    if has("all_cookies") {
+        return MatrixFamily::AllCookiesMatrix;
+    }
+    if set.len() == 1 && has("browser") {
+        return MatrixFamily::BrowserOnly;
+    }
+    if has("autofill") && has("cookies") && has("googleaccounts") {
+        return MatrixFamily::CoreTrioPlus;
+    }
+    if has("autofill") && has("cookies") {
+        return MatrixFamily::CookiesAutofill;
+    }
+    if has("browser") || has("fbfastcheck") {
+        return MatrixFamily::BrowserMixed;
+    }
+    if set.is_empty() {
+        return MatrixFamily::RootOnly;
+    }
+    MatrixFamily::OtherVariant
+}

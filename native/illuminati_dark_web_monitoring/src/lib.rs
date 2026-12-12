@@ -15,7 +15,7 @@ pub mod shannon;
 pub mod taxonomy;
 
 use autofill::{parse_autofill, AutofillSummary};
-use convergence::{detect_convergence, MatrixConvergence};
+use convergence::{classify_matrix_family, detect_convergence, MatrixConvergence, MatrixFamily};
 use logins_json::{parse_logins_json, LoginsJsonSummary};
 use domain_detect::{parse_domain_detect, DomainDetectSummary};
 use google_accounts::{parse_google_accounts, GoogleAccountsSummary};
@@ -84,6 +84,11 @@ fn detect_convergence_nif(paths: Vec<String>, salt: String) -> MatrixConvergence
 #[rustler::nif]
 fn parse_logins_json_nif(content: String, salt: String) -> LoginsJsonSummary {
     parse_logins_json(&content, &salt)
+}
+
+#[rustler::nif]
+fn classify_matrix_family_nif(subfolders: Vec<String>) -> MatrixFamily {
+    classify_matrix_family(&subfolders)
 }
 
 rustler::init!("Elixir.AEliteEstrangeira.Institute.NativeEngine");
