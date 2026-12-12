@@ -1,42 +1,60 @@
-// =====================================================================
-// MODULE 5: lib.rs (Rustler NIF Bindings for Elixir/BEAM VM)
-// =====================================================================
+// ----------------------------------------------------------------------------
+// 7. RUSTLER NIF BINDINGS (Elixir Integration)
+// ----------------------------------------------------------------------------
 
+pub mod autofill;
+pub mod domain_detect;
 pub mod information_txt;
 pub mod netscape;
 pub mod passwords_txt;
 pub mod shannon;
 
+use autofill::{parse_autofill, AutofillSummary};
+use domain_detect::{parse_domain_detect, DomainDetectSummary};
 use information_txt::{parse_information_txt, HostTelemetry};
 use netscape::{parse_netscape_cookies, CookieRecord};
 use passwords_txt::{
-    parse_passwords_log, parse_unique_passwords_log, CredentialRecord, UniquePasswordRecord,
+    parse_passwords_txt, parse_unique_passwords_txt, CredentialRecord, UniquePasswordRecord,
 };
 use shannon::calculate_shannon_entropy;
 
 #[rustler::nif]
-fn calculate_entropy(input: String) -> f64 {
+fn calculate_entropy_nif(input: String) -> f64 {
     calculate_shannon_entropy(&input)
 }
 
 #[rustler::nif]
-fn parse_telemetry_file(content: String) -> HostTelemetry {
+fn parse_telemetry_file_nif(content: String) -> HostTelemetry {
     parse_information_txt(&content)
 }
 
 #[rustler::nif]
-fn parse_netscape_log(content: String, salt: String) -> Vec<CookieRecord> {
+fn parse_netscape_log_nif(content: String, salt: String) -> Vec<CookieRecord> {
     parse_netscape_cookies(&content, &salt)
 }
 
 #[rustler::nif]
-fn parse_passwords_log_nif(content: String, salt: String) -> Vec<CredentialRecord> {
-    parse_passwords_log(&content, &salt)
+fn parse_passwords_log_nif(
+    content: String,
+    salt: String,
+    corporate_domain: String,
+) -> Vec<CredentialRecord> {
+    parse_passwords_txt(&content, &salt, &corporate_domain)
 }
 
 #[rustler::nif]
 fn parse_unique_passwords_log_nif(content: String, salt: String) -> Vec<UniquePasswordRecord> {
-    parse_unique_passwords_log(&content, &salt)
+    parse_unique_passwords_txt(&content, &salt)
+}
+
+#[rustler::nif]
+fn parse_domain_detect_nif(content: String) -> DomainDetectSummary {
+    parse_domain_detect(&content)
+}
+
+#[rustler::nif]
+fn parse_autofill_nif(content: String, corporate_domain: String) -> AutofillSummary {
+    parse_autofill(&content, &corporate_domain)
 }
 
 rustler::init!("Elixir.AEliteEstrangeira.Institute.NativeEngine");

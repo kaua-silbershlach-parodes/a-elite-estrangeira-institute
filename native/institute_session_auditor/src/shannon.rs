@@ -1,5 +1,5 @@
 // =====================================================================
-// MODULE 1: shannon.rs (Entropy & Token Categorization)
+// 1. SHANNON ENTROPY & TOKEN CLASSIFICATION
 // =====================================================================
 
 use serde::{Deserialize, Serialize};
@@ -33,8 +33,8 @@ pub fn calculate_shannon_entropy(input: &str) -> f64 {
     })
 }
 
-/// Generates a deterministic salted hash for tokens and passwords to comply with LGPD/GDPR.
-pub fn hash_token_with_salt(value: &str, salt: &str) -> String {
+// Helper for Privacy-by-Design Salted Hash
+pub fn hash_with_salt(value: &str, salt: &str) -> String {
     use std::collections::hash_map::DefaultHasher;
     use std::hash::{Hash, Hasher};
 
