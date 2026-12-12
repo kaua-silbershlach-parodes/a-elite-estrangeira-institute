@@ -28,10 +28,16 @@ pub fn parse_domain_detect(content: &str) -> DomainDetectSummary {
             summary.is_banking_target = true;
         }
 
-        if let Some(pos) = trimmed.find("] ") {
-            summary.detected_domains.push(trimmed[pos + 2..].to_string());
-        } else {
-            summary.detected_domains.push(trimmed.to_string());
+        let candidate = match trimmed.find("] ") {
+            Some(pos) => &trimmed[pos + 2..],
+            None => trimmed,
+        };
+        if let Some(domain) = candidate
+            .split_whitespace()
+            .map(|token| token.trim_matches(|c: char| !c.is_alphanumeric() && c != '.' && c != '-'))
+            .find(|token| token.contains('.') && !token.contains(':'))
+        {
+            summary.detected_domains.push(domain.to_string());
         }
     }
 

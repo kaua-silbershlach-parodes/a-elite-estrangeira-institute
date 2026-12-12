@@ -14,6 +14,7 @@ pub struct CredentialRecord {
     pub password_hash: String,
     pub password_entropy: f64,
     pub is_corporate_domain: bool,
+    pub is_complete: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, rustler::NifMap)]
@@ -70,6 +71,7 @@ pub fn parse_passwords_txt(
                         password_hash: pass_hash,
                         password_entropy: entropy,
                         is_corporate_domain: is_corp,
+                        is_complete: !current_login.is_empty() && !raw_pass.is_empty(),
                     });
                 }
                 _ => {}
