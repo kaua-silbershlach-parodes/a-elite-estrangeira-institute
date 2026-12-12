@@ -1,7 +1,11 @@
 // ----------------------------------------------------------------------------
-// FILE TYPE REGISTRY (validated full collection census, 30,784 files)
+// FILE TYPE REGISTRY (source 1 recognition)
 // Every recognized file type in the matrix, mapped to its parser module.
 // Classification is by structural path shape only; content is never read here.
+// Totals in this file are the running census of this source, end to end:
+// every batch catalogued for source 1 is added here until the source total
+// is complete. Current catalogued total: 30,784 files, 3,511 patterns,
+// 43 extensions. This is not a fixed ceiling; it grows with the source.
 // ----------------------------------------------------------------------------
 
 use serde::{Deserialize, Serialize};
