@@ -6,6 +6,6 @@ edition = "2021"
 [lib]
 name = "a_elite_estrangeira"
 crate-type = ["cdylib", "rlib"]
-path = "matrices/lib.rs"
+path = "lib.rs"
 
 [dependencies]

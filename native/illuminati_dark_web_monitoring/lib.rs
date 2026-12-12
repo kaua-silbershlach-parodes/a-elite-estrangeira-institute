@@ -7,6 +7,7 @@ pub mod autofill;
 pub mod browser_profile;
 pub mod convergence;
 pub mod domain_detect;
+#[path = "matrices/source_1/mod.rs"]
 pub mod source_1;
 pub mod google_accounts;
 pub mod history;
