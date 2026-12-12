@@ -1,0 +1,10 @@
+[package]
+name = "institute_session_auditor"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "institute_session_auditor"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]

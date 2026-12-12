@@ -83,7 +83,7 @@ fn parse_line(line: &str, salt: &[u8]) -> Option<RedactedCookieRecord> {
     })
 }
 
-fn salted_fingerprint(salt: &[u8], value: &[u8]) -> String {
+pub(crate) fn salted_fingerprint(salt: &[u8], value: &[u8]) -> String {
     let mut input = Vec::with_capacity(salt.len() + 1 + value.len());
     input.extend_from_slice(salt);
     input.push(0);
