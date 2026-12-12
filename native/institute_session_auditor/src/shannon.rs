@@ -1,3 +1,7 @@
+// =====================================================================
+// MODULE 1: shannon.rs (Entropy & Token Categorization)
+// =====================================================================
+
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -11,7 +15,7 @@ pub enum TokenCategory {
     Generic,
 }
 
-/// Calculate the Shannon entropy (in bits per character) of a string.
+/// Calculates Shannon Entropy in bits per character.
 pub fn calculate_shannon_entropy(input: &str) -> f64 {
     if input.is_empty() {
         return 0.0;
@@ -29,12 +33,22 @@ pub fn calculate_shannon_entropy(input: &str) -> f64 {
     })
 }
 
-/// Classify a token into the five Institute categories based on key
-/// patterns, service signatures, and Shannon entropy.
+/// Generates a deterministic salted hash for tokens and passwords to comply with LGPD/GDPR.
+pub fn hash_token_with_salt(value: &str, salt: &str) -> String {
+    use std::collections::hash_map::DefaultHasher;
+    use std::hash::{Hash, Hasher};
+
+    let mut hasher = DefaultHasher::new();
+    value.hash(&mut hasher);
+    salt.hash(&mut hasher);
+    format!("{:x}", hasher.finish())
+}
+
+/// Classifies tokens into 5 categories based on names, signatures, and Shannon entropy.
 pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
     let lower_name = name.to_lowercase();
 
-    // 1. Device context and telemetry
+    // 1. Device Context & Telemetry
     if lower_name.contains("device")
         || lower_name.contains("muid")
         || lower_name.contains("guid")
@@ -51,7 +65,7 @@ pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
         return TokenCategory::DeviceTelemetry;
     }
 
-    // 2. Identity and account authorization keys
+    // 2. Account Identity & Access Keys
     if lower_name.contains("sid")
         || lower_name.contains("session")
         || lower_name.contains("auth")
@@ -70,7 +84,7 @@ pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
         return TokenCategory::UserIdentity;
     }
 
-    // 3. Integrity, timestamps, and anti-replay (nonce)
+    // 3. Integrity, Timestamps & Nonce (Anti-Replay)
     if lower_name.contains("ts")
         || lower_name.contains("time")
         || lower_name.contains("csrf")
@@ -82,7 +96,7 @@ pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
         return TokenCategory::IntegrityNonce;
     }
 
-    // 4. Preferences, locale, and region
+    // 4. Preferences, Locale & Region
     if lower_name.contains("sptmarket")
         || lower_name.contains("srchusr")
         || lower_name.contains("srchd")
@@ -94,7 +108,7 @@ pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
         return TokenCategory::PreferencesLocale;
     }
 
-    // 5. Analytics and tracking
+    // 5. Analytics & Tracking
     if lower_name.starts_with("_ga")
         || lower_name.starts_with("_gid")
         || lower_name.starts_with("_fbp")
@@ -105,7 +119,7 @@ pub fn classify_token(name: &str, value: &str, entropy: f64) -> TokenCategory {
         return TokenCategory::AnalyticsTracking;
     }
 
-    // Fallback heuristic: high entropy (> 3.8 bits) in long strings
+    // Fallback: High Entropy (> 3.8 bits) on long strings -> User Identity
     if entropy > 3.8 && value.len() > 16 {
         return TokenCategory::UserIdentity;
     }
