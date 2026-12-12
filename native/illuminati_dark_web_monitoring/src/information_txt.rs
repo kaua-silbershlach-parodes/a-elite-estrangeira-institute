@@ -173,3 +173,40 @@ pub fn is_volatile_executable_path(path: &str) -> bool {
             .iter()
             .any(|marker| path.contains(marker))
 }
+
+// ----------------------------------------------------------------------------
+// HOST TELEMETRY VARIANT FILES (validated coverage map, family B)
+// Separate PascalCase files instead of sections: ProcessList,
+// InstalledSoftware, Environment, Brute, plus pc_info/log_info JSON.
+// Counts and presence only; process and software names are not persisted.
+// ----------------------------------------------------------------------------
+
+#[derive(Debug, Default, Clone, Serialize, Deserialize, rustler::NifMap)]
+pub struct HostVariantSummary {
+    pub process_lines: usize,
+    pub executable_process_lines: usize,
+    pub software_lines: usize,
+    pub environment_keys: usize,
+    pub brute_lines: usize,
+    pub host_json_present: bool,
+}
+
+pub fn summarize_host_variant(file_name: &str, content: &str) -> HostVariantSummary {
+    let mut summary = HostVariantSummary::default();
+    let lines: Vec<&str> = content.lines().filter(|l| !l.trim().is_empty()).collect();
+    match file_name.to_lowercase().as_str() {
+        "processlist.txt" | "processes.txt" => {
+            summary.process_lines = lines.len();
+            summary.executable_process_lines = lines
+                .iter()
+                .filter(|l| l.trim().to_lowercase().ends_with(".exe"))
+                .count();
+        }
+        "installedsoftware.txt" | "software.txt" => summary.software_lines = lines.len(),
+        "environment.txt" => summary.environment_keys = lines.len(),
+        "brute.txt" => summary.brute_lines = lines.len(),
+        "pc_info.json" | "log_info.json" | "log.json" => summary.host_json_present = true,
+        _ => {}
+    }
+    summary
+}
