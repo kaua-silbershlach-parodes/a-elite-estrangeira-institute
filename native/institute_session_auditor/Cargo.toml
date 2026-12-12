@@ -1,10 +1,10 @@
 [package]
-name = "institute_session_auditor"
-version = "0.1.0"
+name = "a_elite_estrangeira"
+version = "6.6.6"
 edition = "2021"
 
 [lib]
-name = "institute_session_auditor"
+name = "a_elite_estrangeira"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
