@@ -114,6 +114,6 @@ Criteria may exist to protect people, data, trust, resources, and projects. Sele
 
 Violations of this Code of Conduct may be reported to the direction of A Elite Estrangeira through the project's contact channels. Participation is voluntary. Any participant may leave at any time. The direction may remove whoever violates these rules. Grounds for removal: not practicing the principles and/or engaging in illegal activity; false statements about affiliation or identity; criminal conviction; child abuse, which is a crime and grounds for automatic removal without reinstatement; public attacks on other participants.
 
-## Origin
+## Attribution
 
 This Code of Conduct originates from the doctrine of the Igreja de Satã do Brasil (https://igrejadesata.com/) and the Church of Satan (https://churchofsatan.com/), as in the Origin section of the README. The source texts are protected by copyright; excerpts are cited with attribution to the source and without altering the original meaning.
