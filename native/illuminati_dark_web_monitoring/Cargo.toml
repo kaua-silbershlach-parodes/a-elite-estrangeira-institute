@@ -9,3 +9,6 @@ crate-type = ["cdylib", "rlib"]
 path = "lib.rs"
 
 [dependencies]
+# Build-phase dependency notes (fill phase, nothing declared yet):
+# - rustler: NIF bridge to the BEAM VM
+# - serde: serialization for parser records
