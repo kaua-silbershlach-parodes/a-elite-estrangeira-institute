@@ -1,6 +1,6 @@
 # Philosophy of the Institute
 
-A Elite Estrangeira originates from the Igreja de Satã do Brasil and the Church of Satan.
+A Elite Estrangeira originates from the Church of Satan.
 
 Sovereignty is the capacity to sustain one's own existence. Freedom is the greatest good. Self-mastery is its condition. Fulfillment is its concrete expression. Community is the voluntary multiplication of individual capacity.
 
