@@ -5,7 +5,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiInvictiScanner.CreateScans
     create table(:illuminati_invicti_scanner_scans) do
       add :target_ref, :string
       add :scan_ref, :string
-      add :status, :string, null: false
+      add :status, :string, null: false, default: "observed"
       add :findings_count, :integer, default: 0
 
       timestamps()

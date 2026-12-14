@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// GOOGLE ACCOUNTS PARSER (validated batch 006)
+// GOOGLE ACCOUNTS PARSER
 // One record per line: <opaque account token>:<numeric account id>.
 // Both segments are credential-equivalent: only redacted placeholders,
 // salted hashes, lengths and entropy are exposed. Never raw values.

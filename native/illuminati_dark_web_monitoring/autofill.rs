@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 // 6. AUTOFILL & PII SCANNER (Autofill logs)
-// Validated batch 003: autofill is a full identity profile, not only emails.
+// Autofill is a full identity profile, not only emails.
 // Values are never stored: only field type, counts, flags and salted hashes.
 // ----------------------------------------------------------------------------
 

@@ -6,7 +6,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.CreateIm
       add :matrix_hash, :string, null: false
       add :findings_count, :integer, default: 0
       add :revoked_count, :integer, default: 0
-      add :status, :string, null: false
+      add :status, :string, null: false, default: "observed"
 
       timestamps()
     end

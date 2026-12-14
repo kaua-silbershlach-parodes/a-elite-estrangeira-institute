@@ -5,7 +5,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiInvictiBrowser.CreateBrows
     create table(:illuminati_invicti_browser_browser_sessions) do
       add :url_hash, :string, null: false
       add :target_ref, :string
-      add :status, :string, null: false
+      add :status, :string, null: false, default: "observed"
 
       timestamps()
     end

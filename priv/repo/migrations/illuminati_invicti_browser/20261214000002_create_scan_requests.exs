@@ -5,7 +5,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiInvictiBrowser.CreateScanR
     create table(:illuminati_invicti_browser_scan_requests) do
       add :target_ref, :string
       add :scan_ref, :string
-      add :status, :string, null: false
+      add :status, :string, null: false, default: "observed"
 
       timestamps()
     end

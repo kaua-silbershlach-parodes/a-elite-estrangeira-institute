@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// SOURCE CONVERGENCE DETECTOR (validated batches 007-008)
+// SOURCE CONVERGENCE DETECTOR
 // Each source has its own matrix style, still being discovered source by
 // source. Convergence is detected by the shape of the tree, never by the
 // source name or handle: those stay outside the repository. Three levels:
