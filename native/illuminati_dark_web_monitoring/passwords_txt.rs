@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// 4. CREDENTIAL PARSER (passwords.txt & unique_passwords.txt)
+// CREDENTIAL PARSER
 // ----------------------------------------------------------------------------
 
 use crate::shannon::{calculate_shannon_entropy, hash_with_salt};

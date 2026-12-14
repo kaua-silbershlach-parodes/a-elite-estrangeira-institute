@@ -2,6 +2,7 @@
 name = "illuminati_invicti_scanner"
 version = "6.6.6"
 edition = "2024"
+license = "LicenseRef-IDS"
 
 [lib]
 name = "illuminati_invicti_scanner"

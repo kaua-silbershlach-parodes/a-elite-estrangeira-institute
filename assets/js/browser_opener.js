@@ -10,10 +10,10 @@ const BrowserOpener = {
         window.ipc.postMessage("monitor_send\n" + text)
       }
     })
-    window.__museMonitorHook = this
-    window.__museMonitorResponse = (text) => {
-      if (window.__museMonitorHook) {
-        window.__museMonitorHook.pushEvent("monitor_response", {text: text})
+    window.__instituteMonitorHook = this
+    window.__instituteMonitorResponse = (text) => {
+      if (window.__instituteMonitorHook) {
+        window.__instituteMonitorHook.pushEvent("monitor_response", {text: text})
       }
     }
   }

@@ -1,5 +1,5 @@
 // =====================================================================
-// MODULE 3: information_txt.rs (Host Telemetry State Machine Parser)
+// information_txt.rs (Host Telemetry State Machine Parser)
 // =====================================================================
 
 use serde::{Deserialize, Serialize};

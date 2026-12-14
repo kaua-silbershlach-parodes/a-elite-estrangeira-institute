@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "a_elite_estrangeira"
+name = "illuminati_dark_web_monitoring"
 version = "6.6.6"
 dependencies = [
  "rustler",

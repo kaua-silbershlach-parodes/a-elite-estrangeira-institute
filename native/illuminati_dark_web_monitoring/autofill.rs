@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// 6. AUTOFILL & PII SCANNER (Autofill logs)
+// AUTOFILL & PII SCANNER (Autofill logs)
 // Autofill is a full identity profile, not only emails.
 // Values are never stored: only field type, counts, flags and salted hashes.
 // ----------------------------------------------------------------------------
