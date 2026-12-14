@@ -1,0 +1,34 @@
+<main class="module">
+  <h1>Illuminati Invicti Scanner</h1>
+  <%= if @status == :connected do %>
+    <div class="panel">
+      <p class="strong">Connected — {@targets |> length()} targets</p>
+      <ul class="files">
+        <%= for target <- @targets do %>
+          <li>
+            <span class="path">{target["address"]}</span>
+            <span class="muted">{target["description"]}</span>
+          </li>
+        <% end %>
+      </ul>
+      <button type="button" phx-click="disconnect" class="export">
+        Disconnect
+      </button>
+    </div>
+  <% else %>
+    <form phx-submit="connect" class="panel">
+      <div>
+        <label for="api-url" class="strong">API URL</label>
+        <input type="text" id="api-url" name="api_url" value={@api_url} />
+      </div>
+      <div>
+        <label for="api-key" class="strong">API Key</label>
+        <input type="password" id="api-key" name="api_key" />
+      </div>
+      <button type="submit" class="export">Connect</button>
+    </form>
+    <%= if @status == :error do %>
+      <p class="error panel">Error: {@error}</p>
+    <% end %>
+  <% end %>
+</main>
