@@ -1,7 +1,7 @@
 [package]
 name = "a_elite_estrangeira"
 version = "6.6.6"
-edition = "2026"
+edition = "2024"
 
 [lib]
 name = "a_elite_estrangeira"
@@ -9,6 +9,12 @@ crate-type = ["cdylib", "rlib"]
 path = "lib.rs"
 
 [dependencies]
-# Build-phase dependency notes (fill phase, nothing declared yet):
-# - rustler: NIF bridge to the BEAM VM
-# - serde: serialization for parser records
+rustler = "0.38"
+serde = { version = "1.0", features = ["derive"] }
+
+[profile.release]
+strip = true
+debug = false
+lto = true
+codegen-units = 1
+panic = "abort"
