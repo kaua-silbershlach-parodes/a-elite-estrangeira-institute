@@ -1,0 +1,39 @@
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #101014;
+  color: #f2f2f5;
+}
+
+.home {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+.home h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 2.5rem;
+}
+
+.home ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.home a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home a:hover {
+  text-decoration: underline;
+}

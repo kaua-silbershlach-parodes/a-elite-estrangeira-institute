@@ -1,0 +1,1 @@
+{"compilerOptions":{"allowJs":true,"baseUrl":".","noEmit":true,"paths":{"*":["../deps/*"]}},"include":["js/**/*"]}

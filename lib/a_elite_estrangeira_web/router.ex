@@ -5,6 +5,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     plug :accepts, ["html"]
     plug :fetch_session
     plug :fetch_live_flash
+    plug :put_root_layout, html: {AEliteEstrangeiraWeb.Layouts, :root}
     plug :protect_from_forgery
   end
 
@@ -14,6 +15,8 @@ defmodule AEliteEstrangeiraWeb.Router do
 
   scope "/", AEliteEstrangeiraWeb do
     pipe_through :browser
+
+    live "/", PageController
   end
 
   scope "/api", AEliteEstrangeiraWeb do
