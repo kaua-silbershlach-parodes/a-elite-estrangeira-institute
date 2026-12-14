@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// Ordo Elitis Extranae O E E crate root.
+// Biblos Tenebraes Treasure crate root.
 // Essential modules live beside this file; matrix sources, when the product
 // has them, live under matrices/. Fill phase: no build yet.
 // ----------------------------------------------------------------------------

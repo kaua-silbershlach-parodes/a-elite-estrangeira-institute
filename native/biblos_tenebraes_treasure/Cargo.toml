@@ -1,10 +1,10 @@
 [package]
-name = "ordo_elitis_extranae_o_e_e"
+name = "biblos_tenebraes_treasure"
 version = "6.6.6"
 edition = "2024"
 
 [lib]
-name = "ordo_elitis_extranae_o_e_e"
+name = "biblos_tenebraes_treasure"
 crate-type = ["cdylib", "rlib"]
 path = "lib.rs"
 
