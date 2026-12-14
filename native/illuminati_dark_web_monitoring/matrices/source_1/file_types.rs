@@ -260,9 +260,6 @@ pub fn classify_file_type(path: &str) -> FileType {
     if name.contains("key_data") || name.ends_with(".pem") {
         return FileType::KeyData;
     }
-    if name.ends_with("_data.db") || name.ends_with(".db") {
-        return FileType::BrowserDatabase;
-    }
     if name.ends_with(".dll") || name.ends_with(".bat") || name.ends_with(".py") {
         return FileType::ExecutableArtifact;
     }
