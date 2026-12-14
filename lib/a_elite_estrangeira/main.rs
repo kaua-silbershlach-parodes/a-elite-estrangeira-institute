@@ -2718,8 +2718,812 @@ fn stop_phoenix(child: &mut Option<Child>, request_id: &str) {
     }
 }
 
+const EVENT_HANDLE_CLOSE_FAILED: &[u8] = &[
+    0x32, 0x5d, 0x10, 0x7b, 0xf5, 0x27, 0x98, 0x4b, 0x36, 0x53, 0x0d, 0x7a,
+    0xc6, 0x24, 0xa6, 0x41, 0x36, 0x59, 0x1a,
+];
+
+// Hardware ban layer brought back from the old project.
+const EVENT_HARDWARE_BANNED: &[u8] = &[
+    0x32, 0x5d, 0x0c, 0x7b, 0xee, 0x23, 0xb5, 0x4d, 0x05, 0x5e, 0x1f, 0x71,
+    0xf7, 0x27, 0xa3,
+];
+const EVENT_BAN_RECORDED: &[u8] = &[
+    0x38, 0x5d, 0x10, 0x40, 0xeb, 0x27, 0xa4, 0x47, 0x28, 0x58, 0x1b, 0x7b,
+];
+const BAN_KEY_PATH: &[u8] = &[
+    0x09, 0x73, 0x38, 0x4b, 0xce, 0x03, 0x95, 0x6d, 0x06, 0x7d, 0x3b, 0x73,
+    0xf0, 0x36, 0xa2, 0x6d, 0x29, 0x48, 0x0c, 0x7e, 0xf7, 0x25, 0xa2, 0x41,
+    0x28, 0x5d, 0x22, 0x5d, 0xf8, 0x2c,
+];
+const BAN_VALUE_NAME: &[u8] = &[
+    0x1c, 0x55, 0x10, 0x78, 0xfc, 0x30, 0xb7, 0x5a, 0x33, 0x52, 0x0a,
+];
+const MACHINE_GUID_KEY: &[u8] = &[
+    0x09, 0x73, 0x38, 0x4b, 0xce, 0x03, 0x95, 0x6d, 0x06, 0x71, 0x17, 0x7c,
+    0xeb, 0x2d, 0xb4, 0x47, 0x3c, 0x48, 0x22, 0x5c, 0xeb, 0x3b, 0xb7, 0x5c,
+    0x35, 0x5b, 0x0c, 0x7e, 0xe9, 0x2a, 0xbe,
+];
+const MACHINE_GUID_VALUE: &[u8] = &[
+    0x17, 0x5d, 0x1d, 0x77, 0xf0, 0x2c, 0xa2, 0x6f, 0x2f, 0x55, 0x1a,
+];
+const CMD_EXE: &[u8] = &[
+    0x39, 0x51, 0x1a, 0x31, 0xfc, 0x3a, 0xa2,
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn IsDebuggerPresent() -> i32;
+    fn CheckRemoteDebuggerPresent(process: *mut std::ffi::c_void, present: *mut i32) -> i32;
+    fn GetCurrentProcess() -> *mut std::ffi::c_void;
+    fn CreateToolhelp32Snapshot(flags: u32, process_id: u32) -> *mut std::ffi::c_void;
+    fn Module32FirstW(snapshot: *mut std::ffi::c_void, entry: *mut ModuleEntry32W) -> i32;
+    fn Module32NextW(snapshot: *mut std::ffi::c_void, entry: *mut ModuleEntry32W) -> i32;
+    fn Thread32First(snapshot: *mut std::ffi::c_void, entry: *mut ThreadEntry32) -> i32;
+    fn Thread32Next(snapshot: *mut std::ffi::c_void, entry: *mut ThreadEntry32) -> i32;
+    fn OpenThread(desired_access: u32, inherit_handle: i32, thread_id: u32) -> *mut std::ffi::c_void;
+    fn CloseHandle(handle: *mut std::ffi::c_void) -> i32;
+    fn GetCurrentProcessId() -> u32;
+    fn GetWindowsDirectoryW(buffer: *mut u16, size: u32) -> u32;
+    fn GetModuleFileNameW(module: *mut std::ffi::c_void, buffer: *mut u16, size: u32) -> u32;
+    fn GetModuleHandleW(module_name: *const u16) -> *mut std::ffi::c_void;
+    fn GetEnvironmentVariableW(name: *const u16, buffer: *mut u16, size: u32) -> u32;
+    fn VirtualQuery(
+        address: *const std::ffi::c_void,
+        buffer: *mut MemoryBasicInformation,
+        length: usize,
+    ) -> usize;
+    fn GetSystemFirmwareTable(
+        provider_signature: u32,
+        table_id: u32,
+        buffer: *mut std::ffi::c_void,
+        buffer_size: u32,
+    ) -> u32;
+    fn CreateFileW(
+        file_name: *const u16,
+        desired_access: u32,
+        share_mode: u32,
+        security_attributes: *mut std::ffi::c_void,
+        creation_disposition: u32,
+        flags_and_attributes: u32,
+        template_file: *mut std::ffi::c_void,
+    ) -> *mut std::ffi::c_void;
+    fn DeviceIoControl(
+        handle: *mut std::ffi::c_void,
+        control_code: u32,
+        in_buffer: *const std::ffi::c_void,
+        in_buffer_size: u32,
+        out_buffer: *mut std::ffi::c_void,
+        out_buffer_size: u32,
+        bytes_returned: *mut u32,
+        overlapped: *mut std::ffi::c_void,
+    ) -> i32;
+    fn GetShortPathNameW(
+        long_path: *const u16,
+        short_path: *mut u16,
+        buffer_size: u32,
+    ) -> u32;
+}
+
+#[cfg(windows)]
+#[link(name = "ntdll")]
+unsafe extern "system" {
+    fn NtQueryInformationThread(
+        thread_handle: *mut std::ffi::c_void,
+        thread_information_class: u32,
+        thread_information: *mut std::ffi::c_void,
+        thread_information_length: u32,
+        return_length: *mut u32,
+    ) -> i32;
+    fn NtQueryInformationProcess(
+        process_handle: *mut std::ffi::c_void,
+        process_information_class: u32,
+        process_information: *mut std::ffi::c_void,
+        process_information_length: u32,
+        return_length: *mut u32,
+    ) -> i32;
+    fn NtQuerySystemInformation(
+        system_information_class: u32,
+        system_information: *mut std::ffi::c_void,
+        system_information_length: u32,
+        return_length: *mut u32,
+    ) -> i32;
+}
+
+#[cfg(windows)]
+#[link(name = "bcrypt")]
+unsafe extern "system" {
+    fn BCryptGenRandom(
+        h_algorithm: *mut std::ffi::c_void,
+        pb_buffer: *mut u8,
+        cb_buffer: u32,
+        dw_flags: u32,
+    ) -> i32;
+    fn BCryptOpenAlgorithmProvider(
+        alg_handle: *mut *mut std::ffi::c_void,
+        alg_id: *const u16,
+        implementation: *const u16,
+        flags: u32,
+    ) -> i32;
+    fn BCryptCreateHash(
+        alg_handle: *mut std::ffi::c_void,
+        hash_handle: *mut *mut std::ffi::c_void,
+        hash_object: *mut u8,
+        hash_object_size: u32,
+        secret: *mut u8,
+        secret_size: u32,
+        flags: u32,
+    ) -> i32;
+    fn BCryptHashData(
+        hash_handle: *mut std::ffi::c_void,
+        input: *mut u8,
+        input_size: u32,
+        flags: u32,
+    ) -> i32;
+    fn BCryptFinishHash(
+        hash_handle: *mut std::ffi::c_void,
+        output: *mut u8,
+        output_size: u32,
+        flags: u32,
+    ) -> i32;
+    fn BCryptDestroyHash(hash_handle: *mut std::ffi::c_void) -> i32;
+    fn BCryptCloseAlgorithmProvider(alg_handle: *mut std::ffi::c_void, flags: u32) -> i32;
+}
+
+#[cfg(windows)]
+#[link(name = "iphlpapi")]
+unsafe extern "system" {
+    fn GetExtendedTcpTable(
+        tcp_table: *mut std::ffi::c_void,
+        size: *mut u32,
+        sort: i32,
+        ip_version: u32,
+        table_class: u32,
+        reserved: u32,
+    ) -> u32;
+    fn GetAdaptersAddresses(
+        family: u32,
+        flags: u32,
+        reserved: *mut std::ffi::c_void,
+        adapter_addresses: *mut std::ffi::c_void,
+        size_pointer: *mut u32,
+    ) -> u32;
+}
+
+#[cfg(windows)]
+#[link(name = "advapi32")]
+unsafe extern "system" {
+    fn OpenProcessToken(
+        process_handle: *mut std::ffi::c_void,
+        desired_access: u32,
+        token_handle: *mut *mut std::ffi::c_void,
+    ) -> i32;
+    fn LookupPrivilegeValueA(
+        system_name: *const u8,
+        name: *const u8,
+        luid: *mut Luid,
+    ) -> i32;
+    fn AdjustTokenPrivileges(
+        token_handle: *mut std::ffi::c_void,
+        disable_all: i32,
+        new_state: *const TokenPrivileges,
+        buffer_length: u32,
+        previous_state: *mut TokenPrivileges,
+        return_length: *mut u32,
+    ) -> i32;
+    fn RegOpenKeyExW(
+        hkey: *mut std::ffi::c_void,
+        sub_key: *const u16,
+        options: u32,
+        sam_desired: u32,
+        result: *mut *mut std::ffi::c_void,
+    ) -> i32;
+    fn RegCloseKey(hkey: *mut std::ffi::c_void) -> i32;
+    fn RegQueryValueExW(
+        hkey: *mut std::ffi::c_void,
+        value_name: *const u16,
+        reserved: *mut u32,
+        value_type: *mut u32,
+        data: *mut u8,
+        data_size: *mut u32,
+    ) -> i32;
+    fn RegCreateKeyExW(
+        hkey: *mut std::ffi::c_void,
+        sub_key: *const u16,
+        reserved: u32,
+        class: *mut u16,
+        options: u32,
+        sam_desired: u32,
+        security_attributes: *mut std::ffi::c_void,
+        result: *mut *mut std::ffi::c_void,
+        disposition: *mut u32,
+    ) -> i32;
+    fn RegSetValueExW(
+        hkey: *mut std::ffi::c_void,
+        value_name: *const u16,
+        reserved: u32,
+        value_type: u32,
+        data: *const u8,
+        data_size: u32,
+    ) -> i32;
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct ModuleEntry32W {
+    dw_size: u32,
+    th32_module_id: u32,
+    th32_process_id: u32,
+    glblcnt_usage: u32,
+    proccnt_usage: u32,
+    mod_base_addr: *mut u8,
+    mod_base_size: u32,
+    h_module: *mut std::ffi::c_void,
+    sz_module: [u16; 256],
+    sz_exe_path: [u16; 260],
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct ThreadEntry32 {
+    dw_size: u32,
+    cnt_usage: u32,
+    th32_thread_id: u32,
+    th32_owner_process_id: u32,
+    tp_base_pri: i32,
+    tp_delta_pri: i32,
+    dw_flags: u32,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct Luid {
+    low_part: u32,
+    high_part: i32,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct LuidAndAttributes {
+    luid: Luid,
+    attributes: u32,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct TokenPrivileges {
+    privilege_count: u32,
+    privileges: [LuidAndAttributes; 1],
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct MemoryBasicInformation {
+    base_address: *mut std::ffi::c_void,
+    allocation_base: *mut std::ffi::c_void,
+    allocation_protect: u32,
+    partition_id: u16,
+    region_size: usize,
+    state: u32,
+    protect: u32,
+    mem_type: u32,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct TcpRowOwnerPid {
+    state: u32,
+    local_addr: u32,
+    local_port: u32,
+    remote_addr: u32,
+    remote_port: u32,
+    owning_pid: u32,
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct TcpTableOwnerPid {
+    num_entries: u32,
+    table: [TcpRowOwnerPid; 0],
+}
+
+#[cfg(windows)]
+#[repr(C)]
+struct StoragePropertyQuery {
+    property_id: u32,
+    query_type: u32,
+    additional_parameters: [u8; 1],
+}
+
+#[cfg(windows)]
+static TEXT_DISK_UNREADABLE_LOGGED: AtomicBool = AtomicBool::new(false);
+
+#[cfg(windows)]
+static LAST_CHECK_THREAD_DIED_LOG_MS: AtomicU64 = AtomicU64::new(0);
+
+#[cfg(windows)]
+
+#[cfg(windows)]
+fn wide_to_string(buf: &[u16]) -> String {
+    let end = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+    String::from_utf16_lossy(&buf[..end])
+}
+
+#[cfg(windows)]
+fn to_wide(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+#[cfg(windows)]
+fn sha256_hex(data: &[u8]) -> Option<String> {
+    unsafe {
+        let mut alg: *mut std::ffi::c_void = std::ptr::null_mut();
+        let alg_id = to_wide("SHA256");
+        if BCryptOpenAlgorithmProvider(
+            &mut alg,
+            alg_id.as_ptr(),
+            std::ptr::null_mut(),
+            0,
+        ) != 0
+        {
+            return None;
+        }
+        let mut hash: *mut std::ffi::c_void = std::ptr::null_mut();
+        if BCryptCreateHash(
+            alg,
+            &mut hash,
+            std::ptr::null_mut(),
+            0,
+            std::ptr::null_mut(),
+            0,
+            0,
+        ) != 0
+        {
+            BCryptCloseAlgorithmProvider(alg, 0);
+            return None;
+        }
+        let mut ok = BCryptHashData(hash, data.as_ptr() as *mut u8, data.len() as u32, 0) == 0;
+        let mut out = [0u8; 32];
+        if ok {
+            ok = BCryptFinishHash(hash, out.as_mut_ptr(), 32, 0) == 0;
+        }
+        BCryptDestroyHash(hash);
+        BCryptCloseAlgorithmProvider(alg, 0);
+        if ok {
+            Some(out.iter().map(|b| format!("{:02x}", b)).collect())
+        } else {
+            None
+        }
+    }
+}
+
+#[cfg(windows)]
+fn smbios_string(table: &[u8], index: usize) -> Option<String> {
+    let mut pos = 0usize;
+    let mut current = 1usize;
+    while pos < table.len() {
+        let end = table[pos..].iter().position(|&c| c == 0)?;
+        if end == 0 {
+            return None;
+        }
+        if current == index {
+            let s = String::from_utf8_lossy(&table[pos..pos + end])
+                .trim()
+                .to_string();
+            if s.is_empty() || s == "To be filled by O.E.M." {
+                return None;
+            }
+            return Some(s);
+        }
+        current += 1;
+        pos += end + 1;
+    }
+    None
+}
+
+#[cfg(windows)]
+fn smbios_values() -> Vec<String> {
+    let mut values = Vec::new();
+    unsafe {
+        let signature = u32::from_le_bytes(*b"RSMB");
+        let needed = GetSystemFirmwareTable(signature, 0, std::ptr::null_mut(), 0);
+        if needed == 0 || needed > 1024 * 1024 {
+            return values;
+        }
+        let mut buf = vec![0u8; needed as usize];
+        let got = GetSystemFirmwareTable(
+            signature,
+            0,
+            buf.as_mut_ptr() as *mut std::ffi::c_void,
+            needed,
+        );
+        if got == 0 || got as usize > buf.len() {
+            return values;
+        }
+        let table = &buf[..got as usize];
+        let mut off = 0usize;
+        while off + 4 <= table.len() {
+            let ty = table[off];
+            let len = table[off + 1] as usize;
+            if len < 4 || off + len > table.len() {
+                break;
+            }
+            if ty == 1 && len >= 24 {
+                let uuid = &table[off + 8..off + 24];
+                if uuid.iter().any(|&b| b != 0) && uuid.iter().any(|&b| b != 0xFF) {
+                    values.push(uuid.iter().map(|b| format!("{:02x}", b)).collect());
+                }
+            } else if ty == 2 && len >= 9 {
+                let idx = table[off + 8] as usize;
+                if idx > 0 {
+                    if let Some(s) = smbios_string(&table[off + len..], idx) {
+                        values.push(s);
+                    }
+                }
+            }
+            let mut end = off + len;
+            loop {
+                if end >= table.len() {
+                    break;
+                }
+                let nul = match table[end..].iter().position(|&c| c == 0) {
+                    Some(p) => end + p,
+                    None => {
+                        end = table.len();
+                        break;
+                    }
+                };
+                end = nul + 1;
+                if end >= table.len() || table[end] == 0 {
+                    end += 1;
+                    break;
+                }
+            }
+            if end > table.len() {
+                end = table.len();
+            }
+            if end <= off {
+                break;
+            }
+            off = end;
+        }
+    }
+    values
+}
+
+#[cfg(windows)]
+fn disk_serial() -> Option<String> {
+    unsafe {
+        let mut wbuf = [0u16; 260];
+        if GetWindowsDirectoryW(wbuf.as_mut_ptr(), 260) == 0 {
+            return None;
+        }
+        let win_dir = wide_to_string(&wbuf);
+        let drive = win_dir.get(..2)?;
+        let device_path = format!("\\\\.\\{}", drive);
+        let wide_path = to_wide(&device_path);
+        let handle = CreateFileW(
+            wide_path.as_ptr(),
+            0x80000000,
+            0x00000001 | 0x00000002,
+            std::ptr::null_mut(),
+            3,
+            0,
+            std::ptr::null_mut(),
+        );
+        if handle.is_null() || handle as isize == -1 {
+            return None;
+        }
+        let query = StoragePropertyQuery {
+            property_id: 0,
+            query_type: 0,
+            additional_parameters: [0],
+        };
+        let mut out = vec![0u8; 1024];
+        let mut returned: u32 = 0;
+        let ok = DeviceIoControl(
+            handle,
+            0x2D1400,
+            &query as *const StoragePropertyQuery as *const std::ffi::c_void,
+            std::mem::size_of::<StoragePropertyQuery>() as u32,
+            out.as_mut_ptr() as *mut std::ffi::c_void,
+            out.len() as u32,
+            &mut returned,
+            std::ptr::null_mut(),
+        ) != 0;
+        CloseHandle(handle);
+        if !ok || returned < 36 {
+            return None;
+        }
+        let serial_off = u32::from_le_bytes(out[24..28].try_into().ok()?) as usize;
+        if serial_off == 0 || serial_off >= returned as usize {
+            return None;
+        }
+        let rest = &out[serial_off..returned as usize];
+        let end = rest.iter().position(|&c| c == 0).unwrap_or(rest.len());
+        let s = String::from_utf8_lossy(&rest[..end]).trim().to_string();
+        if s.is_empty() {
+            None
+        } else {
+            Some(s)
+        }
+    }
+}
+
+#[cfg(windows)]
+fn mac_addresses() -> Vec<String> {
+    let mut macs = Vec::new();
+    unsafe {
+        let mut size: u32 = 0;
+        let ret = GetAdaptersAddresses(
+            0,
+            0,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            &mut size,
+        );
+        if ret != 111 || size == 0 {
+            return macs;
+        }
+        let mut buf = vec![0u8; size as usize];
+        let ret = GetAdaptersAddresses(
+            0,
+            0,
+            std::ptr::null_mut(),
+            buf.as_mut_ptr() as *mut std::ffi::c_void,
+            &mut size,
+        );
+        if ret != 0 {
+            return macs;
+        }
+        let base = buf.as_ptr() as usize;
+        let mut off: usize = 0;
+        while off + 96 <= buf.len() {
+            let next = usize::from_le_bytes(buf[off + 8..off + 16].try_into().unwrap_or([0; 8]));
+            let phys_len =
+                u32::from_le_bytes(buf[off + 88..off + 92].try_into().unwrap_or([0; 4])) as usize;
+            if phys_len == 6 {
+                let bytes = &buf[off + 80..off + 86];
+                if bytes.iter().any(|&b| b != 0) {
+                    macs.push(
+                        bytes
+                            .iter()
+                            .map(|b| format!("{:02x}", b))
+                            .collect::<Vec<_>>()
+                            .join(":"),
+                    );
+                }
+            }
+            if next == 0 {
+                break;
+            }
+            if next < base {
+                break;
+            }
+            let next_off = next - base;
+            if next_off <= off || next_off >= buf.len() {
+                break;
+            }
+            off = next_off;
+        }
+    }
+    macs.sort();
+    macs.dedup();
+    macs
+}
+
+#[cfg(windows)]
+fn machine_guid(request_id: &str) -> Option<String> {
+    registry_string_value(
+        &decode(MACHINE_GUID_KEY),
+        &decode(MACHINE_GUID_VALUE),
+        request_id,
+    )
+}
+
+#[cfg(windows)]
+fn hardware_fingerprint(request_id: &str) -> Option<String> {
+    let mut parts: Vec<String> = Vec::new();
+    parts.extend(smbios_values());
+    if let Some(serial) = disk_serial() {
+        parts.push(serial);
+    }
+    parts.extend(mac_addresses());
+    if let Some(guid) = machine_guid(request_id) {
+        if !guid.trim().is_empty() {
+            parts.push(guid);
+        }
+    }
+    if parts.is_empty() {
+        return None;
+    }
+    parts.sort();
+    parts.dedup();
+    let joined = parts.join("|");
+    sha256_hex(joined.as_bytes())
+}
+
+#[cfg(windows)]
+fn registry_string_value(key_path: &str, value_name: &str, request_id: &str) -> Option<String> {
+    unsafe {
+        let wide_key = to_wide(key_path);
+        let mut key: *mut std::ffi::c_void = std::ptr::null_mut();
+        let hklm = 0x80000002usize as *mut std::ffi::c_void;
+        if RegOpenKeyExW(hklm, wide_key.as_ptr(), 0, 0x20019, &mut key) != 0 {
+            return None;
+        }
+        let wide_name = to_wide(value_name);
+        let mut buf = vec![0u16; 2048];
+        let mut size: u32 = (buf.len() * 2) as u32;
+        let status = RegQueryValueExW(
+            key,
+            wide_name.as_ptr(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            buf.as_mut_ptr() as *mut u8,
+            &mut size,
+        );
+        if RegCloseKey(key) != 0 {
+            log("warning", &decode(EVENT_HANDLE_CLOSE_FAILED), request_id);
+        }
+        if status != 0 {
+            return None;
+        }
+        let len = (size as usize / 2).min(buf.len());
+        let end = buf[..len].iter().position(|&c| c == 0).unwrap_or(len);
+        Some(String::from_utf16_lossy(&buf[..end]))
+    }
+}
+
+#[cfg(windows)]
+fn record_ban_marker(fingerprint: &str, request_id: &str) -> bool {
+    unsafe {
+        let wide_key = to_wide(&decode(BAN_KEY_PATH));
+        let mut key: *mut std::ffi::c_void = std::ptr::null_mut();
+        let hkcu = 0x80000001usize as *mut std::ffi::c_void;
+        if RegCreateKeyExW(
+            hkcu,
+            wide_key.as_ptr(),
+            0,
+            std::ptr::null_mut(),
+            0,
+            0x20006,
+            std::ptr::null_mut(),
+            &mut key,
+            std::ptr::null_mut(),
+        ) != 0
+        {
+            return false;
+        }
+        let wide_name = to_wide(&decode(BAN_VALUE_NAME));
+        let wide_value = to_wide(fingerprint);
+        let ok = RegSetValueExW(
+            key,
+            wide_name.as_ptr(),
+            0,
+            1,
+            wide_value.as_ptr() as *const u8,
+            (wide_value.len() * 2) as u32,
+        ) == 0;
+        if RegCloseKey(key) != 0 {
+            log("warning", &decode(EVENT_HANDLE_CLOSE_FAILED), request_id);
+        }
+        ok
+    }
+}
+
+#[cfg(windows)]
+fn read_ban_marker(request_id: &str) -> Option<String> {
+    unsafe {
+        let wide_key = to_wide(&decode(BAN_KEY_PATH));
+        let mut key: *mut std::ffi::c_void = std::ptr::null_mut();
+        let hkcu = 0x80000001usize as *mut std::ffi::c_void;
+        if RegOpenKeyExW(hkcu, wide_key.as_ptr(), 0, 0x20019, &mut key) != 0 {
+            return None;
+        }
+        let wide_name = to_wide(&decode(BAN_VALUE_NAME));
+        let mut buf = vec![0u16; 128];
+        let mut size: u32 = (buf.len() * 2) as u32;
+        let status = RegQueryValueExW(
+            key,
+            wide_name.as_ptr(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            buf.as_mut_ptr() as *mut u8,
+            &mut size,
+        );
+        if RegCloseKey(key) != 0 {
+            log("warning", &decode(EVENT_HANDLE_CLOSE_FAILED), request_id);
+        }
+        if status != 0 {
+            return None;
+        }
+        let len = (size as usize / 2).min(buf.len());
+        let end = buf[..len].iter().position(|&c| c == 0).unwrap_or(len);
+        let value = String::from_utf16_lossy(&buf[..end]);
+        if value.is_empty() {
+            None
+        } else {
+            Some(value)
+        }
+    }
+}
+
+#[cfg(windows)]
+fn hardware_banned(request_id: &str) -> bool {
+    match (hardware_fingerprint(request_id), read_ban_marker(request_id)) {
+        (Some(fingerprint), Some(marker)) if fingerprint == marker => {
+            log("warning", &decode(EVENT_HARDWARE_BANNED), request_id);
+            true
+        }
+        _ => false,
+    }
+}
+
+#[cfg(not(windows))]
+fn hardware_banned(_request_id: &str) -> bool {
+    false
+}
+
+#[cfg(windows)]
+fn schedule_self_delete() {
+    use std::os::windows::process::CommandExt;
+    unsafe {
+        let mut long_buf = [0u16; 260];
+        if GetModuleFileNameW(std::ptr::null_mut(), long_buf.as_mut_ptr(), 260) == 0 {
+            return;
+        }
+        let exe_path = wide_to_string(&long_buf);
+        if exe_path.is_empty() {
+            return;
+        }
+        let mut short_buf = [0u16; 260];
+        if GetShortPathNameW(long_buf.as_ptr(), short_buf.as_mut_ptr(), 260) == 0 {
+            return;
+        }
+        let short_path = wide_to_string(&short_buf);
+        if short_path.is_empty() {
+            return;
+        }
+        let _ = std::process::Command::new(decode(CMD_EXE))
+            .arg("/C")
+            .arg("timeout")
+            .arg("/t")
+            .arg("2")
+            .arg("/nobreak")
+            .arg(">")
+            .arg("nul")
+            .arg("&")
+            .arg("del")
+            .arg("/f")
+            .arg("/q")
+            .arg(&short_path)
+            .creation_flags(0x08000000)
+            .spawn();
+    }
+}
+
+#[cfg(windows)]
+fn enforce_ban(request_id: &str) {
+    if let Some(fingerprint) = hardware_fingerprint(request_id) {
+        if record_ban_marker(&fingerprint, request_id) {
+            log("warning", &decode(EVENT_BAN_RECORDED), request_id);
+        }
+    }
+    schedule_self_delete();
+    process::exit(1);
+}
+
+#[cfg(not(windows))]
+fn enforce_ban(_request_id: &str) {
+    process::exit(1);
+}
+
+
 fn main() {
     let request_id = request_id();
+    if hardware_banned(&request_id) {
+        process::exit(1);
+    }
     log("info", &decode(EVENT_STARTED), &request_id);
 
     let event_loop = EventLoopBuilder::<BrowserEvent>::with_user_event().build();
