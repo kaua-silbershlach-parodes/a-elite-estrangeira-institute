@@ -12,6 +12,30 @@ updates:
     directory: "/native/illuminati_dark_web_monitoring"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "cargo"
+    directory: "/native/biblos_tenebraes_treasure"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "cargo"
+    directory: "/native/illuminati_invicti_browser"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "cargo"
+    directory: "/native/illuminati_invicti_scanner"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "cargo"
+    directory: "/native/illuminati_whatsapp_leads"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "cargo"
+    directory: "/native/intelligence_writing_engine"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "cargo"
+    directory: "/native/special_ai_collaboration_solutions"
+    schedule:
+      interval: "weekly"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
