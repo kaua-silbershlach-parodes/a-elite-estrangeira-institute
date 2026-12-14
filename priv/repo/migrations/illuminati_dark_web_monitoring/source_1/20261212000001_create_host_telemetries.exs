@@ -10,14 +10,14 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.
       add :hwid_hash, :string, null: false
       add :machine_id_hash, :string
       add :guid_hash, :string
-      add :country, :string
-      add :malware_version, :string
-      add :os_edition, :string
-      add :antivirus, :string
+      add :country_hash, :string
+      add :malware_version_hash, :string
+      add :os_edition_hash, :string
+      add :antivirus_hash, :string
       add :is_enterprise_os, :boolean, default: false
       add :is_high_risk_malware_in_temp, :boolean, default: false
-      add :running_processes, {:array, :string}, default: []
-      add :installed_software, {:array, :string}, default: []
+      add :running_processes_count, :integer, default: 0
+      add :installed_software_count, :integer, default: 0
 
       timestamps()
     end

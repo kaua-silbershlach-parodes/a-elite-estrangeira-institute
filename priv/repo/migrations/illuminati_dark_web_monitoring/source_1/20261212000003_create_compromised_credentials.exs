@@ -8,7 +8,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.
   def change do
     create table(:illuminati_dark_web_monitoring_source_1_compromised_credentials) do
       add :host_hwid_hash, :string, null: false
-      add :target_url, :string
+      add :target_url_hash, :string
       add :username_hash, :string
       add :password_hash, :string, null: false
       add :password_entropy, :float
