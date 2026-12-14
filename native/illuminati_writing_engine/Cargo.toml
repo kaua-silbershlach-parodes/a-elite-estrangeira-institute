@@ -1,11 +1,11 @@
 [package]
-name = "intelligence_writing_engine"
+name = "illuminati_writing_engine"
 version = "6.6.6"
 edition = "2024"
 license = "LicenseRef-IDS"
 
 [lib]
-name = "intelligence_writing_engine"
+name = "illuminati_writing_engine"
 crate-type = ["cdylib", "rlib"]
 path = "lib.rs"
 

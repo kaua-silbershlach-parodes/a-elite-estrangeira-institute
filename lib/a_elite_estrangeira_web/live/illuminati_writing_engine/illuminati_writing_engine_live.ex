@@ -1,4 +1,4 @@
-defmodule AEliteEstrangeiraWeb.IntelligenceWritingEngineLive do
+defmodule AEliteEstrangeiraWeb.IlluminatiWritingEngineLive do
   @moduledoc false
 
   use AEliteEstrangeiraWeb, :live_view

@@ -20,7 +20,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-dark-web-monitoring", IlluminatiDarkWebMonitoringLive
     live "/illuminati-invicti-scanner", IlluminatiInvictiScannerLive
     live "/illuminati-invicti-browser", IlluminatiInvictiBrowserLive
-    live "/intelligence-writing-engine", IntelligenceWritingEngineLive
+    live "/illuminati-writing-engine", IlluminatiWritingEngineLive
     live "/illuminati-whatsapp-leads", IlluminatiWhatsAppLeadsLive
     live "/special-ai-collaboration-solutions", SpecialAICollaborationSolutionsLive
   end

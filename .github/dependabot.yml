@@ -25,7 +25,7 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
-    directory: "/native/intelligence_writing_engine"
+    directory: "/native/illuminati_writing_engine"
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"

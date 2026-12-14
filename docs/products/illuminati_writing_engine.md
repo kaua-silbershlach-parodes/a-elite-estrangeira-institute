@@ -1,4 +1,4 @@
-# Intelligence Writing Engine
+# Illuminati Writing Engine
 
 Purpose: Documents with title hash, status and word count.
 
