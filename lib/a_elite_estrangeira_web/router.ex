@@ -20,6 +20,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-dark-web-monitoring", IlluminatiDarkWebMonitoringLive
     live "/illuminati-invicti-scanner", IlluminatiInvictiScannerLive
     live "/illuminati-invicti-browser", IlluminatiInvictiBrowserLive
+    live "/intelligence-writing-engine", IntelligenceWritingEngineLive
   end
 
   scope "/api", AEliteEstrangeiraWeb do
