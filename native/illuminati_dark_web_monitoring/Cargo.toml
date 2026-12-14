@@ -12,6 +12,8 @@ path = "lib.rs"
 [dependencies]
 rustler = "0.38"
 serde = { version = "1.0", features = ["derive"] }
+hmac = "0.12"
+sha2 = "0.10"
 
 [profile.release]
 strip = true
