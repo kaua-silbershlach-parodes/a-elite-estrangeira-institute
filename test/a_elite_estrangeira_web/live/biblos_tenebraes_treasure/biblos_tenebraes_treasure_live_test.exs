@@ -3,8 +3,8 @@ defmodule AEliteEstrangeiraWeb.BiblosTenebraesTreasureLiveTest do
 
   import Phoenix.LiveViewTest
 
-  test "GET /biblos_tenebraes_treasure renders the page", %{conn: conn} do
-    {:ok, _view, html} = live(conn, ~p"/biblos_tenebraes_treasure")
+  test "GET /biblos-tenebraes-treasure renders the page", %{conn: conn} do
+    {:ok, _view, html} = live(conn, ~p"/biblos-tenebraes-treasure")
     assert html =~ "Biblos Tenebraes Treasure"
   end
 end

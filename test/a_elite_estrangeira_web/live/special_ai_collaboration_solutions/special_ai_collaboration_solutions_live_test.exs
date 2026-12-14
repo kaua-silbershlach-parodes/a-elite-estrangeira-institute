@@ -4,7 +4,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   import Phoenix.LiveViewTest
 
   test "load_url rejects a URL with embedded credentials", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     html = render_submit(view, "load_url", %{"url" => "https://operator:s3cret-pw@muse.ai/"})
@@ -13,13 +13,13 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "load_url opens a plain Muse URL", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     render_submit(view, "load_url", %{"url" => "https://www.muse.ai"})
     assert_push_event(view, "open_browser", %{url: "https://www.muse.ai"})
   end
 
   test "monitor_response stops on a lowercase block marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -34,7 +34,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops on an uppercase block marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -49,7 +49,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops on the approval marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -64,7 +64,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response advances on the marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -77,7 +77,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response completes on the complete marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -90,7 +90,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response retries the same step on the retry marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -107,7 +107,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response checkpoints and advances on the checkpoint marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -120,7 +120,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops on the failed marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -133,7 +133,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops on the verify marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -146,7 +146,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops on the switch agent marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -159,7 +159,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops on the switch class marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -172,7 +172,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops on the exhausted marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -185,7 +185,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets verify outrank complete", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -198,7 +198,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets retry outrank continue", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -210,7 +210,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
     assert_push_event(view, "monitor_send", %{text: "Step 1 [Mission Mode]: do the thing"})
   end
   test "monitor sends the selected mode in the step text", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{
@@ -223,7 +223,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_update ignores an unknown mode", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{
@@ -236,7 +236,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_update clamps max cycles to the cap", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     html = render_change(view, "monitor_update", %{"monitor_max_cycles" => "100"})
@@ -244,7 +244,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response ignores a duplicate response", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -261,7 +261,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response rejects a marker glued to another word", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -274,7 +274,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_cancel stops the run", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -287,7 +287,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_timeout stops the run", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -301,7 +301,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stops exhausted after three consecutive retries", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -322,7 +322,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response records a checkpoint and shows the mission id", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -339,7 +339,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets Muse set the next draft", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -356,7 +356,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets Muse switch the mode", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -373,7 +373,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response ignores an unknown mode from Muse", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -390,7 +390,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response does not let draft content trigger a stop marker", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -408,7 +408,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets Muse change the marker for the next response", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -437,7 +437,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets Muse lower the max cycles", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -461,7 +461,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response clamps the max cycles Muse sets to 50", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -479,7 +479,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets Muse set the end message", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -496,7 +496,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets Muse set every field at once", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -521,7 +521,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response lets Muse switch to every mode", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{
@@ -559,7 +559,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stores the browser action result and strips it from the flow", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -577,7 +577,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stores a failed browser action result", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -595,7 +595,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response stores the UI snapshot and sends it with the next Step", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -616,7 +616,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response with [ARM] arms the run when not armed", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})
@@ -628,7 +628,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLiveTest do
   end
 
   test "monitor_response with [CANCEL] stops the run when armed", %{conn: conn} do
-    {:ok, view, _html} = live(conn, ~p"/specialai-collaboration-solutions")
+    {:ok, view, _html} = live(conn, ~p"/special-ai-collaboration-solutions")
     assert_push_event(view, "open_browser", %{url: "https://muse.ai"})
 
     render_change(view, "monitor_update", %{"monitor_next_draft" => "do the thing"})

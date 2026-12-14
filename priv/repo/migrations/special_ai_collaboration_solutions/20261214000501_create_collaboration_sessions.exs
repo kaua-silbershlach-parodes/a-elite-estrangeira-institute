@@ -1,4 +1,4 @@
-defmodule AEliteEstrangeira.Repo.Migrations.SpecialAiCollaborationSolutions.CreateCollaborationSessions do
+defmodule AEliteEstrangeira.Repo.Migrations.SpecialAICollaborationSolutions.CreateCollaborationSessions do
   use Ecto.Migration
 
   def change do
