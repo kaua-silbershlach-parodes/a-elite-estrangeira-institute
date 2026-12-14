@@ -2,11 +2,6 @@
 
 The Foreign Elite. We know what we are, where we can go, and what we can achieve.
 
-## Origin
-
-- [Church of Satan](https://churchofsatan.com/)
-- [Igreja de Satã do Brasil](https://igrejadesata.com/)
-
 ## Institute
 
 - [Philosophy](CODE_OF_CONDUCT.md)
