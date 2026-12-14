@@ -15,6 +15,7 @@ config :a_elite_estrangeira, AEliteEstrangeiraWeb.Endpoint,
   ]
 
 config :a_elite_estrangeira,
+  ecto_repos: [AEliteEstrangeira.Repo],
   island_mode: true
 
 config :phoenix_live_view,

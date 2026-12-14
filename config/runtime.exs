@@ -43,3 +43,7 @@ if config_env() == :prod do
       ]
     ]
 end
+
+if database_url = System.get_env("DATABASE_URL") do
+  config :a_elite_estrangeira, AEliteEstrangeira.Repo, url: database_url
+end
