@@ -1,4 +1,4 @@
-defmodule AEliteEstrangeira.Repo.Migrations.SpecialAiCollaborationSolutions.CreateMonitorCheckpoints do
+defmodule AEliteEstrangeira.Repo.Migrations.SpecialAICollaborationSolutions.CreateMonitorCheckpoints do
   use Ecto.Migration
 
   def change do

@@ -11,4 +11,4 @@ The Foreign Elite. We know what we are, where we can go, and what we can achieve
 
 Copyright (c) 2026, A Elite Estrangeira.
 
-A Elite Estrangeira source code is licensed under the [LICENSE](LICENSE).
+A Elite Estrangeira source code is governed by the [LICENSE](LICENSE).

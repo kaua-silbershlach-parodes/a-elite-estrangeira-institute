@@ -1,4 +1,4 @@
-defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiWhatsappLeads.CreateLeads do
+defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiWhatsAppLeads.CreateLeads do
   use Ecto.Migration
 
   def change do
