@@ -1,4 +1,4 @@
-defmodule AEliteEstrangeiraWeb.BiblosTenebraesTreasureLive do
+defmodule AEliteEstrangeiraWeb.OrdoElitisExtranaeOEELive do
   @moduledoc false
 
   use AEliteEstrangeiraWeb, :live_view
