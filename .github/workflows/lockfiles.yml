@@ -20,3 +20,4 @@ jobs:
       - run: mix deps.get --check-locked
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo metadata --locked --format-version 1 --manifest-path native/illuminati_dark_web_monitoring/Cargo.toml > /dev/null
+      - run: cargo metadata --locked --format-version 1 --manifest-path Cargo.toml > /dev/null

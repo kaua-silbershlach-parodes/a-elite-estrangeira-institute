@@ -1,0 +1,23 @@
+[package]
+name = "a_elite_estrangeira"
+version = "6.6.6"
+edition = "2024"
+
+[dependencies]
+tao = "0.38.0"
+wry = "0.58.2"
+
+[build-dependencies]
+winres = "=0.1.12"
+sha2 = "=0.11.3"
+
+[[bin]]
+name = "a_elite_estrangeira"
+path = "lib/a_elite_estrangeira/main.rs"
+
+[profile.release]
+strip = true
+debug = false
+lto = true
+codegen-units = 1
+panic = "abort"
