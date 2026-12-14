@@ -1,4 +1,4 @@
-defmodule AEliteEstrangeiraWeb.IlluminatiWhatsAppFoundationLive do
+defmodule AEliteEstrangeiraWeb.IlluminatiWhatsAppLeadsLive do
   @moduledoc false
 
   use AEliteEstrangeiraWeb, :live_view
