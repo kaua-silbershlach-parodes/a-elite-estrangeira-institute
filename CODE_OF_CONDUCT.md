@@ -1,10 +1,8 @@
 # Philosophy of the Institute
 
-A Elite Estrangeira originates from the Church of Satan.
-
 Sovereignty is the capacity to sustain one's own existence. Freedom is the greatest good. Self-mastery is its condition. Fulfillment is its concrete expression. Community is the voluntary multiplication of individual capacity.
 
-Satan is not our lord. He is the symbol of the consciousness that refused to kneel, of knowledge sought despite prohibition, of the body freed from shame and of identity deliberately constructed.
+No lord stands above us. Ours is the symbol of the consciousness that refused to kneel, of knowledge sought despite prohibition, of the body freed from shame and of identity deliberately constructed.
 
 We do not expect salvation. We do not surrender our conscience to scriptures, leaders, families, parties, majorities, or entities that demand obedience without demonstrating legitimacy. Power is not legitimacy. The capacity to punish is not sovereignty.
 
@@ -18,7 +16,7 @@ The individual's life belongs to them. No deity, family, tradition, institution,
 
 Truth must not be subordinated to comfort, faith, convenience, or pride. Freedom is the power to choose which impulses will be satisfied, postponed, transformed, or refused. The individual does not control everything that happens to them, but they answer for what they choose to do about it.
 
-Pleasure, sexuality, ambition, and prosperity are legitimate while they remain under choice. The Satanist seeks their own flourishing and considers long-term effects.
+Pleasure, sexuality, ambition, and prosperity are legitimate while they remain under choice. The sovereign individual seeks their own flourishing and considers long-term effects.
 
 Claiming sovereignty for oneself does not turn other people into property or objects. Power is the real capacity to act, create, protect, influence, and sustain consequences. Identity is not a sentence. The past does not have the right to determine the future alone.
 
@@ -112,8 +110,7 @@ Criteria may exist to protect people, data, trust, resources, and projects. Sele
 
 ## Enforcement
 
-Violations of this Code of Conduct may be reported to the direction of A Elite Estrangeira through the project's contact channels. Participation is voluntary. Any participant may leave at any time. The direction may remove whoever violates these rules. Grounds for removal: not practicing the principles and/or engaging in illegal activity; false statements about affiliation or identity; criminal conviction; child abuse, which is a crime and grounds for automatic removal without reinstatement; public attacks on other participants.
+Violations of this Code of Conduct may be reported to the direction of A Elite Estrangeira through the project's contact channels. Participation is voluntary. Any participant may leave at any time. The direction may remove whoever violates these rules.
 
-## Attribution
+Grounds for removal: not practicing the principles and/or engaging in illegal activity; false statements about affiliation or identity; criminal conviction; child abuse, which is a crime and grounds for automatic removal without reinstatement; public attacks on other participants.
 
-This Code of Conduct originates from the doctrine of the Igreja de Satã do Brasil (https://igrejadesata.com/) and the Church of Satan (https://churchofsatan.com/), as in the Origin section of the README. The source texts are protected by copyright; excerpts are cited with attribution to the source and without altering the original meaning.
