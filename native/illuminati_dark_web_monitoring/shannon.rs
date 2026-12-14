@@ -33,15 +33,21 @@ pub fn calculate_shannon_entropy(input: &str) -> f64 {
     })
 }
 
-// Helper for Privacy-by-Design Salted Hash
+// Helper for Privacy-by-Design Salted Hash.
+// HMAC-SHA-256 keyed by the external salt: deterministic across executions
+// and versions, unlike the standard library default hasher.
 pub fn hash_with_salt(value: &str, salt: &str) -> String {
-    use std::collections::hash_map::DefaultHasher;
-    use std::hash::{Hash, Hasher};
+    use hmac::{Hmac, Mac};
+    use sha2::Sha256;
 
-    let mut hasher = DefaultHasher::new();
-    value.hash(&mut hasher);
-    salt.hash(&mut hasher);
-    format!("{:x}", hasher.finish())
+    let mut mac = Hmac::<Sha256>::new_from_slice(salt.as_bytes())
+        .expect("HMAC accepts keys of any length");
+    mac.update(value.as_bytes());
+    mac.finalize()
+        .into_bytes()
+        .iter()
+        .map(|byte| format!("{:02x}", byte))
+        .collect()
 }
 
 /// Classifies tokens into 5 categories based on names, signatures, and Shannon entropy.
