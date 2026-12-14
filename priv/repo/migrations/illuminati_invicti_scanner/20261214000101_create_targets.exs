@@ -5,7 +5,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiInvictiScanner.CreateTarge
     create table(:illuminati_invicti_scanner_targets) do
       add :address_hash, :string, null: false
       add :target_ref, :string
-      add :status, :string, null: false
+      add :status, :string, null: false, default: "observed"
 
       timestamps()
     end

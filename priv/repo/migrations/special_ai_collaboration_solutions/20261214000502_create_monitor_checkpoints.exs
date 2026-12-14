@@ -5,7 +5,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.SpecialAICollaborationSolutions.Crea
     create table(:special_ai_collaboration_solutions_monitor_checkpoints) do
       add :session_ref, :string
       add :step, :string
-      add :status, :string, null: false
+      add :status, :string, null: false, default: "observed"
 
       timestamps()
     end

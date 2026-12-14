@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// NOTICE / CHANNEL REDIRECT PARSER (validated batch 005, ATTENTION.txt)
+// NOTICE / CHANNEL REDIRECT PARSER
 // Commercial notice files redirecting to external channels. Only presence
 // and marker counts are recorded: URLs and handles are never persisted.
 // ----------------------------------------------------------------------------

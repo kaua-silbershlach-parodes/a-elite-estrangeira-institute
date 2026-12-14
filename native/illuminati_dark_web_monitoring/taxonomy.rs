@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// TAXONOMY: static cookie classification tables (validated batches and scale census)
+// TAXONOMY: static cookie classification tables
 // Catalogued names from 2,318,048 records across the full collection, 5 categories, 12 subcategory bitflags.
 // Exact match first, then suffix/prefix patterns, then Shannon heuristics.
 // No dynamic allocation during lookup: sorted const arrays + binary search.
@@ -289,15 +289,9 @@ pub const ANALYTICS_TRACKING: &[&str] = &[
     "_dd_s",
     "_fbp",
     "_ga",
-    "_ga_BMC5VGR8YS",
-    "_ga_S35RN5WNT2",
-    "_ga_ZWG1NSHWD8",
     "_gat",
     "_gcl_au",
     "_gid",
-    "_hp5_event_props.4043975597",
-    "_hp5_let.4043975597",
-    "_hp5_meta.4043975597",
     "_lc2_fpi",
     "_lc2_fpi_meta",
     "_lr_env_src_ats",

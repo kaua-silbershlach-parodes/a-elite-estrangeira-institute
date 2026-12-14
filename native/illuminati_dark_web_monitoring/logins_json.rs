@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// BROWSER LOGINS JSON PARSER (validated batch 008)
+// BROWSER LOGINS JSON PARSER
 // Structured login vault export. Metadata only: counts, key presence and
 // salted hashes. Encrypted fields are never decrypted or persisted raw.
 // ----------------------------------------------------------------------------
