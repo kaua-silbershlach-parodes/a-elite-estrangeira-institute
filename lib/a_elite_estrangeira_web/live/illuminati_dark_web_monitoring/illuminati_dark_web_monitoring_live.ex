@@ -43,15 +43,15 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
     if allowed_path?(path) do
       case list_subdirs(path) do
         {:ok, entries} ->
-          Logger.info("dark_web_monitoring navigate path=#{Alerts.sanitize(path)} ok")
+          Logger.info("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(path)} ok")
           {:noreply, assign(socket, current_path: path, entries: entries, error: nil)}
 
         {:error, reason} ->
-          Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(path)} error=#{inspect(reason)}")
+          Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(path)} error=#{inspect(reason)}")
           {:noreply, assign(socket, error: "Cannot open the selected folder")}
       end
     else
-      Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(path)} rejected")
+      Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(path)} rejected")
       Alerts.record("path", "rejected", path, "denied")
       {:noreply, assign(socket, error: "Cannot open the selected folder")}
     end
@@ -73,16 +73,16 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
           allowed_path?(parent) ->
             case list_subdirs(parent) do
               {:ok, entries} ->
-                Logger.info("dark_web_monitoring navigate path=#{Alerts.sanitize(parent)} ok")
+                Logger.info("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(parent)} ok")
                 {:noreply, assign(socket, current_path: parent, entries: entries, error: nil)}
 
               {:error, reason} ->
-                Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(parent)} error=#{inspect(reason)}")
+                Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(parent)} error=#{inspect(reason)}")
                 {:noreply, assign(socket, error: "Cannot open the selected folder")}
             end
 
           true ->
-            Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(parent)} rejected")
+            Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(parent)} rejected")
             Alerts.record("path", "rejected", parent, "denied")
 
             {:noreply,
@@ -98,7 +98,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
 
     cond do
       last_scan_at && now - last_scan_at < @scan_cooldown_ms ->
-        Logger.warning("dark_web_monitoring scan path=#{Alerts.sanitize(path)} cooldown")
+        Logger.warning("dark_web_monitoring scan path_hash=#{Alerts.path_hash(path)} cooldown")
 
         {:noreply,
          assign(socket,
@@ -114,7 +114,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
         total_lines = Enum.reduce(files, 0, fn file, acc -> acc + file.lines end)
 
         Logger.info(
-          "dark_web_monitoring scan path=#{Alerts.sanitize(path)} files=#{length(files)} lines=#{total_lines} skipped_large=#{skipped_large} skipped_deadline=#{skipped_deadline}"
+          "dark_web_monitoring scan path_hash=#{Alerts.path_hash(path)} files=#{length(files)} lines=#{total_lines} skipped_large=#{skipped_large} skipped_deadline=#{skipped_deadline}"
         )
 
         Alerts.record("scan", "completed", path, "ok")
@@ -129,7 +129,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
          )}
 
       true ->
-        Logger.warning("dark_web_monitoring scan path=#{Alerts.sanitize(path)} rejected")
+        Logger.warning("dark_web_monitoring scan path_hash=#{Alerts.path_hash(path)} rejected")
         Alerts.record("path", "rejected", path, "denied")
 
         {:noreply,

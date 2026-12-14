@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------
 # 2. MIGRATION: Session Tokens (Cookies / Netscape Log)
-# File: priv/repo/migrations/20261212000002_create_session_tokens.exs
+# File: priv/repo/migrations/illuminati_dark_web_monitoring/source_1/20261212000002_create_session_tokens.exs
 # ------------------------------------------------------------------------------
 defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateSessionTokens do
   use Ecto.Migration

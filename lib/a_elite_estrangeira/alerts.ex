@@ -40,6 +40,12 @@ defmodule AEliteEstrangeira.Alerts do
 
   def sanitize(_), do: "unknown"
 
+  def path_hash(value) when is_binary(value) do
+    :crypto.hash(:sha256, value) |> Base.encode16(case: :lower) |> binary_part(0, 16)
+  end
+
+  def path_hash(_), do: "unknown"
+
   def status do
     GenServer.call(__MODULE__, :status)
   end
