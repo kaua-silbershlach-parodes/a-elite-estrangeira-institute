@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// 5. FAST-PATH DOMAIN DETECT PARSER (domain detect.txt)
+// FAST-PATH DOMAIN DETECT PARSER
 // ----------------------------------------------------------------------------
 
 use serde::{Deserialize, Serialize};

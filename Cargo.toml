@@ -2,6 +2,7 @@
 name = "a_elite_estrangeira"
 version = "6.6.6"
 edition = "2024"
+license = "LicenseRef-IDS"
 
 [dependencies]
 tao = "0.38.0"

@@ -1,5 +1,5 @@
 // =====================================================================
-// 1. SHANNON ENTROPY & TOKEN CLASSIFICATION
+// SHANNON ENTROPY & TOKEN CLASSIFICATION
 // =====================================================================
 
 use serde::{Deserialize, Serialize};

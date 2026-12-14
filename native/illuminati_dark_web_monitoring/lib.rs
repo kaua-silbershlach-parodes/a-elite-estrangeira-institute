@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// 7. RUSTLER NIF BINDINGS (Elixir Integration)
+// RUSTLER NIF BINDINGS (Elixir Integration)
 // ----------------------------------------------------------------------------
 
 pub mod app_artifacts;

@@ -1,10 +1,11 @@
 [package]
-name = "a_elite_estrangeira"
+name = "illuminati_dark_web_monitoring"
 version = "6.6.6"
 edition = "2024"
+license = "LicenseRef-IDS"
 
 [lib]
-name = "a_elite_estrangeira"
+name = "illuminati_dark_web_monitoring"
 crate-type = ["cdylib", "rlib"]
 path = "lib.rs"
 
