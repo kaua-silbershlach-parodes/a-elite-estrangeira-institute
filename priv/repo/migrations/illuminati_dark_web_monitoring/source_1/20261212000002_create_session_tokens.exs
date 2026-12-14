@@ -8,13 +8,12 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.
   def change do
     create table(:illuminati_dark_web_monitoring_source_1_session_tokens) do
       add :host_hwid_hash, :string, null: false
-      add :domain, :string, null: false
+      add :domain_hash, :string, null: false
       add :include_subdomains, :boolean, default: false
-      add :path, :string, default: "/"
+      add :path_hash, :string
       add :secure, :boolean, default: true
       add :expiration, :bigint
-      add :name, :string, null: false
-      add :value, :text, default: "[REDACTED_PRIVACY_BY_DESIGN]"
+      add :name_hash, :string, null: false
       add :token_hash, :string, null: false
       add :entropy, :float
       add :category, :string
@@ -24,7 +23,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.
     end
 
     create index(:illuminati_dark_web_monitoring_source_1_session_tokens, [:host_hwid_hash])
-    create index(:illuminati_dark_web_monitoring_source_1_session_tokens, [:domain])
+    create index(:illuminati_dark_web_monitoring_source_1_session_tokens, [:domain_hash])
     create index(:illuminati_dark_web_monitoring_source_1_session_tokens, [:token_hash])
     create index(:illuminati_dark_web_monitoring_source_1_session_tokens, [:category])
     create index(:illuminati_dark_web_monitoring_source_1_session_tokens, [:status])

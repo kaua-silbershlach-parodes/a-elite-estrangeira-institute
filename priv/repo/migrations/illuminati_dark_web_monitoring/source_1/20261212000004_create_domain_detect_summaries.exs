@@ -10,7 +10,7 @@ defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.
       add :host_hwid_hash, :string, null: false
       add :is_crypto_target, :boolean, default: false
       add :is_banking_target, :boolean, default: false
-      add :detected_domains, {:array, :string}, default: []
+      add :detected_domain_hashes, {:array, :string}, default: []
 
       timestamps()
     end
