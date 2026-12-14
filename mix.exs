@@ -56,6 +56,8 @@ defmodule AEliteEstrangeira.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
+      {:ecto_sql, "~> 3.12"},
+      {:postgrex, ">= 0.0.0"},
       {:rustler, "~> 0.36"},
       {:x509, "~> 0.9"},
       {:req, "~> 0.5"}
