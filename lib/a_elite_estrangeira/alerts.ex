@@ -1,0 +1,272 @@
+defmodule AEliteEstrangeira.Alerts do
+  @moduledoc false
+
+  use GenServer
+
+  require Logger
+
+  @flatline_window_ms 60_000
+  @spike_window_ms 60_000
+  @spike_threshold 10
+  @type_threshold 5
+  @slow_window_ms 3_600_000
+  @slow_threshold 20
+  @check_interval_ms 10_000
+  @log_check_interval_ms 60_000
+  @log_volume_warn_bytes 10_485_760
+  @log_max_age_days 30
+  @log_files ["phx-start.log", "phx-err.log", "exe-out.log", "exe-err.log", "cargo-build.log"]
+  @max_field_length 200
+  @invisible_chars ["\u{00AD}", "\u{200B}", "\u{200C}", "\u{200D}", "\u{2060}", "\u{FEFF}"]
+
+  def start_link(opts \\ []) do
+    GenServer.start_link(__MODULE__, %{}, Keyword.put_new(opts, :name, __MODULE__))
+  end
+
+  def record(category, type, event_id, result) do
+    GenServer.cast(
+      __MODULE__,
+      {:record, sanitize(category), sanitize(type), sanitize(event_id), sanitize(result),
+       System.monotonic_time(:millisecond)}
+    )
+  end
+
+  def sanitize(value) when is_binary(value) do
+    value
+    |> String.slice(0, @max_field_length)
+    |> String.replace(~r/[\x00-\x1F\x7F]/, " ")
+    |> String.replace(@invisible_chars, "")
+  end
+
+  def sanitize(_), do: "unknown"
+
+  def status do
+    GenServer.call(__MODULE__, :status)
+  end
+
+  def reset do
+    GenServer.call(__MODULE__, :reset)
+  end
+
+  @impl true
+  def init(_) do
+    :timer.send_interval(@check_interval_ms, :check)
+    :timer.send_interval(@log_check_interval_ms, :check_log_volume)
+    {:ok, fresh_state()}
+  end
+
+  @impl true
+  def handle_cast({:record, category, type, event_id, result, now}, state) do
+    Logger.info("audit category=#{category} type=#{type} event=#{event_id} result=#{result}")
+
+    state = %{state | last_event_at: now, flatline_alerted: false}
+    state = maybe_roll_error_window(state, now)
+    state = maybe_roll_type_window(state, now)
+    state = check_first_sighting(state, category, type, event_id)
+    state = check_change(state, category, type)
+    state = check_type_threshold(state, category, type, now)
+    state = check_spike(state, result, now)
+    state = check_slow_denied(state, result, now)
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_info(:check, state) do
+    now = now_ms()
+    state = check_flatline(state, now)
+    state = check_supervisor_restarts(state)
+    {:noreply, state}
+  end
+
+  def handle_info(:check_log_volume, state) do
+    check_log_volume()
+    {:noreply, state}
+  end
+
+  @impl true
+  def handle_call(:status, _from, state) do
+    {:reply, state, state}
+  end
+
+  def handle_call(:reset, _from, _state) do
+    {:reply, :ok, fresh_state()}
+  end
+
+  defp fresh_state do
+    %{
+      last_event_at: now_ms(),
+      error_count: 0,
+      error_window_start: now_ms(),
+      seen_keys: MapSet.new(),
+      seen_types: MapSet.new(),
+      type_counts: %{},
+      type_window_start: now_ms(),
+      denied_count: 0,
+      denied_window_start: now_ms(),
+      flatline_alerted: false,
+      supervisor_pids: %{}
+    }
+  end
+
+  defp check_flatline(state, now) do
+    if not state.flatline_alerted and now - state.last_event_at > @flatline_window_ms do
+      Logger.warning("alert flatline no events for #{@flatline_window_ms} ms")
+      %{state | flatline_alerted: true}
+    else
+      state
+    end
+  end
+
+  defp check_spike(state, result, now) do
+    if result in ["error", "denied"] do
+      count = state.error_count + 1
+
+      if count >= @spike_threshold do
+        Logger.warning("alert spike #{count} errors in #{@spike_window_ms} ms")
+        %{state | error_count: 0, error_window_start: now}
+      else
+        %{state | error_count: count}
+      end
+    else
+      state
+    end
+  end
+
+  defp check_slow_denied(state, result, now) do
+    state = maybe_roll_slow_window(state, now)
+
+    if result in ["error", "denied"] do
+      count = state.denied_count + 1
+
+      if count >= @slow_threshold do
+        Logger.warning("alert slow_enumeration #{count} denied in #{@slow_window_ms} ms")
+        %{state | denied_count: 0, denied_window_start: now}
+      else
+        %{state | denied_count: count}
+      end
+    else
+      state
+    end
+  end
+
+  defp check_first_sighting(state, category, type, event_id)
+       when category in ["route", "host"] do
+    key = {category, type, event_id}
+
+    if MapSet.member?(state.seen_keys, key) do
+      state
+    else
+      Logger.warning("alert first_sighting category=#{category} type=#{type} event=#{event_id}")
+      %{state | seen_keys: MapSet.put(state.seen_keys, key)}
+    end
+  end
+
+  defp check_first_sighting(state, _category, _type, _event_id), do: state
+
+  defp check_change(state, category, type) do
+    type_key = {category, type}
+
+    if MapSet.member?(state.seen_types, type_key) do
+      state
+    else
+      Logger.warning("alert change category=#{category} type=#{type}")
+      %{state | seen_types: MapSet.put(state.seen_types, type_key)}
+    end
+  end
+
+  defp check_type_threshold(state, category, type, now) do
+    type_key = {category, type}
+    count = Map.get(state.type_counts, type_key, 0) + 1
+
+    if count >= @type_threshold do
+      Logger.warning(
+        "alert threshold category=#{category} type=#{type} count=#{count} in #{@spike_window_ms} ms"
+      )
+
+      %{state | type_counts: Map.put(state.type_counts, type_key, 0), type_window_start: now}
+    else
+      %{state | type_counts: Map.put(state.type_counts, type_key, count)}
+    end
+  end
+
+  defp check_supervisor_restarts(state) do
+    current = supervisor_pids()
+
+    if map_size(state.supervisor_pids) == 0 do
+      %{state | supervisor_pids: current}
+    else
+      restarted =
+        Enum.filter(current, fn {id, pid} ->
+          case Map.fetch(state.supervisor_pids, id) do
+            {:ok, ^pid} -> false
+            {:ok, _old} -> true
+            :error -> true
+          end
+        end)
+
+      for {id, _pid} <- restarted do
+        Logger.warning("alert supervisor_restart child=#{id}")
+      end
+
+      %{state | supervisor_pids: current}
+    end
+  end
+
+  defp check_log_volume do
+    for file <- @log_files do
+      case File.stat(file, time: :posix) do
+        {:ok, %{size: size, mtime: mtime}} ->
+          if size > @log_volume_warn_bytes do
+            Logger.warning("alert log_volume file=#{file} size=#{size}")
+          end
+
+          age_days = (System.system_time(:second) - mtime) / 86_400
+
+          if age_days > @log_max_age_days do
+            Logger.warning("alert log_rotation file=#{file} age_days=#{trunc(age_days)}")
+          end
+
+        {:error, _} ->
+          :ok
+      end
+    end
+  end
+
+  defp supervisor_pids do
+    case Process.whereis(AEliteEstrangeira.Supervisor) do
+      nil ->
+        %{}
+
+      sup ->
+        sup
+        |> Supervisor.which_children()
+        |> Map.new(fn {id, pid, _type, _mods} -> {id, pid} end)
+    end
+  end
+
+  defp maybe_roll_error_window(%{error_window_start: start} = state, now) do
+    if now - start >= @spike_window_ms do
+      %{state | error_window_start: now, error_count: 0}
+    else
+      state
+    end
+  end
+
+  defp maybe_roll_type_window(%{type_window_start: start} = state, now) do
+    if now - start >= @spike_window_ms do
+      %{state | type_window_start: now, type_counts: %{}}
+    else
+      state
+    end
+  end
+
+  defp maybe_roll_slow_window(%{denied_window_start: start} = state, now) do
+    if now - start >= @slow_window_ms do
+      %{state | denied_window_start: now, denied_count: 0}
+    else
+      state
+    end
+  end
+
+  defp now_ms, do: System.monotonic_time(:millisecond)
+end

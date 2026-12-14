@@ -17,6 +17,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     pipe_through :browser
 
     live "/", PageController
+    live "/illuminati-dark-web-monitoring", IlluminatiDarkWebMonitoringLive
   end
 
   scope "/api", AEliteEstrangeiraWeb do

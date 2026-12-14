@@ -9,6 +9,8 @@ defmodule AEliteEstrangeira.Application do
 
     children = [
       {Phoenix.PubSub, name: AEliteEstrangeira.PubSub},
+      AEliteEstrangeira.Backpressure,
+      AEliteEstrangeira.Alerts,
       AEliteEstrangeiraWeb.Endpoint
     ]
 
