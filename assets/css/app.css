@@ -179,7 +179,7 @@ body {
   max-width: 64rem;
 }
 
-.specialai {
+.special-ai {
   display: grid;
   grid-template-columns: 1fr 320px;
   gap: 1.5rem;
@@ -187,7 +187,7 @@ body {
 }
 
 @media (max-width: 800px) {
-  .specialai {
+  .special-ai {
     grid-template-columns: 1fr;
   }
 }

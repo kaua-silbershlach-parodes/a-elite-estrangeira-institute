@@ -4,8 +4,12 @@ defmodule AEliteEstrangeiraWeb.Endpoint do
   @session_options [
     store: :cookie,
     key: "_a_elite_estrangeira_key",
-    signing_salt: "yCFHxwJo",
-    encryption_salt: "aTfHumW34jdEqO",
+    signing_salt:
+      System.get_env("SESSION_SIGNING_SALT") ||
+        Base.encode64(:crypto.strong_rand_bytes(8)),
+    encryption_salt:
+      System.get_env("SESSION_ENCRYPTION_SALT") ||
+        Base.encode64(:crypto.strong_rand_bytes(16)),
     same_site: "Lax",
     secure: true,
     max_age: 30 * 60

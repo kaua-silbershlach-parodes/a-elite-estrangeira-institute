@@ -22,3 +22,7 @@ a_elite_estrangeira-*.tar
 
 *.log
 /logs/
+.env
+*.pem
+*.key
+.elixir_ls/

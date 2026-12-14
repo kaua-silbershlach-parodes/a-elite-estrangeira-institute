@@ -1,7 +1,7 @@
 # Playbooks
 
 ## Single session
-Observed, validated, notified, revocation requested, revoked, swept, eradicated, monitored for recurrence. Owner and SLA from severity.
+Observed, validated, correlated, notified, revocation requested, revoked, swept, eradicated, monitored for recurrence. Owner and SLA from severity.
 
 ## Mass campaign
 Group by fingerprint and domain, one concerted revocation batch, sibling sweep, recurrence window.
