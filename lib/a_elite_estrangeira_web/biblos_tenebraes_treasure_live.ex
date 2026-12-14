@@ -4,7 +4,7 @@ defmodule AEliteEstrangeiraWeb.BiblosTenebraesTreasureLive do
   use AEliteEstrangeiraWeb, :live_view
 
   @sectors_path Path.expand(
-                  "../../native/biblos_tenebraes_treasure/sectors.json",
+                  "../../native/ordo-elitis-extranae-o-e-e/sectors.json",
                   __DIR__
                 )
   @external_resource @sectors_path
