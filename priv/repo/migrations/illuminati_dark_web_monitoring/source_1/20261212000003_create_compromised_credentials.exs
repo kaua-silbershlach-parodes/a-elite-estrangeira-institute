@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------------------
-# 3. MIGRATION: Compromised Credentials (passwords.txt & unique_passwords.txt)
+# 3. MIGRATION: Compromised Credentials
 # File: priv/repo/migrations/illuminati_dark_web_monitoring/source_1/20261212000003_create_compromised_credentials.exs
 # ------------------------------------------------------------------------------
 defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateCompromisedCredentials do

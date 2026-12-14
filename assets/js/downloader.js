@@ -8,7 +8,7 @@ export default {
       a.href = url
       a.download = filename
       a.click()
-      URL.revokeObjectURL(url)
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     })
   }
 }

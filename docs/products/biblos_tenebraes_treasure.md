@@ -1,4 +1,4 @@
-# biblos_tenebraes_treasure
+# Biblos Tenebraes Treasure
 
 Purpose: Reserved. No table, no page content until named by the owner.
 

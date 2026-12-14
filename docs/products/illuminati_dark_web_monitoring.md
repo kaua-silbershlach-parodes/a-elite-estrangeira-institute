@@ -1,4 +1,4 @@
-# illuminati_dark_web_monitoring
+# Illuminati Dark Web Monitoring
 
 Purpose: Dark web monitoring: matrix catalog, detection, alert lifecycle, redacted by design.
 

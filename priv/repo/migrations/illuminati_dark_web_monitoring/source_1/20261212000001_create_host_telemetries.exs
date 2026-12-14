@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------------------
-# 1. MIGRATION: Host Telemetries (information.txt / System.txt)
+# 1. MIGRATION: Host Telemetries
 # File: priv/repo/migrations/illuminati_dark_web_monitoring/source_1/20261212000001_create_host_telemetries.exs
 # ------------------------------------------------------------------------------
 defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateHostTelemetries do
