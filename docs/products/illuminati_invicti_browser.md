@@ -1,4 +1,4 @@
-# illuminati_invicti_browser
+# Illuminati Invicti Browser
 
 Purpose: Browser surface for scan requests and sessions.
 

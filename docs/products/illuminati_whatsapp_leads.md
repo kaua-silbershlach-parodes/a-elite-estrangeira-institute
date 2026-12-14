@@ -1,4 +1,4 @@
-# illuminati_whatsapp_leads
+# Illuminati WhatsApp Leads
 
 Purpose: Leads with contact hash, status and message count.
 

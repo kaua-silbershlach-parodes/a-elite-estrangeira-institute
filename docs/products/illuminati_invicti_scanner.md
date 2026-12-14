@@ -1,4 +1,4 @@
-# illuminati_invicti_scanner
+# Illuminati Invicti Scanner
 
 Purpose: Scanner targets and scans with findings count.
 

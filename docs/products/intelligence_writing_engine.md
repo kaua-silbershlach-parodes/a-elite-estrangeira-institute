@@ -1,4 +1,4 @@
-# intelligence_writing_engine
+# Intelligence Writing Engine
 
 Purpose: Documents with title hash, status and word count.
 

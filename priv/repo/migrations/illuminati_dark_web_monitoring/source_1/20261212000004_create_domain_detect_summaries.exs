@@ -1,5 +1,5 @@
 # ------------------------------------------------------------------------------
-# 4. MIGRATION: Domain Detect Summaries (domain detect.txt)
+# 4. MIGRATION: Domain Detect Summaries
 # File: priv/repo/migrations/illuminati_dark_web_monitoring/source_1/20261212000004_create_domain_detect_summaries.exs
 # ------------------------------------------------------------------------------
 defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateDomainDetectSummaries do
