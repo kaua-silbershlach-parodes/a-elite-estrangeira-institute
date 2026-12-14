@@ -12,6 +12,13 @@ defmodule AEliteEstrangeira.MixProject do
       start_permanent: env == :prod,
       aliases: aliases(),
       deps: deps(),
+      releases: [
+        a_elite_estrangeira: [
+          include_erts: true,
+          include_executables_for: [:windows],
+          strip_beams: true
+        ]
+      ],
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
       listeners: [Phoenix.CodeReloader]
     ]
