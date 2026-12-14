@@ -1,10 +1,10 @@
 # Source 1 migration: account tokens.
 # Placeholder, salted hash, length and entropy only.
-defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateAccountTokens do
+defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.CreateAccountTokens do
   use Ecto.Migration
 
   def change do
-    create table(:source_1_account_tokens) do
+    create table(:illuminati_dark_web_monitoring_source_1_account_tokens) do
       add :host_hwid_hash, :string, null: false
       add :token_hash, :string, null: false
       add :token_length, :integer, default: 0
@@ -16,8 +16,8 @@ defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateAccountTokens do
       timestamps()
     end
 
-    create index(:source_1_account_tokens, [:host_hwid_hash])
-    create index(:source_1_account_tokens, [:token_hash])
-    create index(:source_1_account_tokens, [:status])
+    create index(:illuminati_dark_web_monitoring_source_1_account_tokens, [:host_hwid_hash])
+    create index(:illuminati_dark_web_monitoring_source_1_account_tokens, [:token_hash])
+    create index(:illuminati_dark_web_monitoring_source_1_account_tokens, [:status])
   end
 end

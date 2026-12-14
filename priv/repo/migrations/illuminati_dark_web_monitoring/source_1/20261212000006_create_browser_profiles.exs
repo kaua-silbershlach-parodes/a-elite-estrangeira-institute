@@ -1,10 +1,10 @@
 # Source 1 migration: browser profile companion artifacts.
 # Metadata and salted hashes only; key material and URLs never stored raw.
-defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateBrowserProfiles do
+defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.CreateBrowserProfiles do
   use Ecto.Migration
 
   def change do
-    create table(:source_1_browser_profiles) do
+    create table(:illuminati_dark_web_monitoring_source_1_browser_profiles) do
       add :host_hwid_hash, :string, null: false
       add :master_key_files, :integer, default: 0
       add :master_key_hashes, {:array, :string}, default: []
@@ -21,6 +21,6 @@ defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateBrowserProfiles do
       timestamps()
     end
 
-    create index(:source_1_browser_profiles, [:host_hwid_hash])
+    create index(:illuminati_dark_web_monitoring_source_1_browser_profiles, [:host_hwid_hash])
   end
 end

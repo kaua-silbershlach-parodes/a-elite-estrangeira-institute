@@ -1,10 +1,10 @@
 # Source 1 migration: application artifact inventories.
 # Structural presence only; artifact content is never opened or stored.
-defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateAppArtifactInventories do
+defmodule AEliteEstrangeira.Repo.Migrations.IlluminatiDarkWebMonitoring.Source1.CreateAppArtifactInventories do
   use Ecto.Migration
 
   def change do
-    create table(:source_1_app_artifact_inventories) do
+    create table(:illuminati_dark_web_monitoring_source_1_app_artifact_inventories) do
       add :host_hwid_hash, :string, null: false
       add :messenger_files, :integer, default: 0
       add :wallet_files, :integer, default: 0
@@ -24,6 +24,6 @@ defmodule AEliteEstrangeira.Repo.Migrations.Source1.CreateAppArtifactInventories
       timestamps()
     end
 
-    create index(:source_1_app_artifact_inventories, [:host_hwid_hash])
+    create index(:illuminati_dark_web_monitoring_source_1_app_artifact_inventories, [:host_hwid_hash])
   end
 end
