@@ -38,8 +38,6 @@ if config_env() == :prod do
     https: [
       ip: {127, 0, 0, 1},
       port: 666,
-      certfile: "priv/cert/selfsigned.pem",
-      keyfile: "priv/cert/selfsigned_key.pem",
       thousand_island_options: [
         transport_options: [versions: [:"tlsv1.2", :"tlsv1.3"]]
       ]

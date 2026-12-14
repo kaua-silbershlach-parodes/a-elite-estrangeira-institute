@@ -50,7 +50,8 @@ defmodule AEliteEstrangeira.MixProject do
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:gen_stage, "~> 1.2"},
-      {:rustler, "~> 0.36"}
+      {:rustler, "~> 0.36"},
+      {:x509, "~> 0.9"}
     ]
   end
 
