@@ -2,7 +2,7 @@
 
 Mission: detect exposed sessions and credentials, revoke before use, and minimize damage, protecting confidentiality, integrity and availability.
 
-Drivers: prevention of loss, centralization across the six products, control of the detection standard, and coverage defined by severity.
+Drivers: prevention of loss, centralization across the seven products, control of the detection standard, and coverage defined by severity.
 
 Authority: the owner approves maps before application; critical revocation is pre-authorized; incident declaration, external notification and legal hold require the owner.
 
