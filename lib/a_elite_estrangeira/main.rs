@@ -1,7 +1,7 @@
 use std::io::Write;
 use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
-use std::process;
+use std::process::{self, Child, Command, Stdio};
 use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -182,6 +182,44 @@ const CANVAS_STEP_PLACEHOLDER: &[u8] = &[
     0x05, 0x63, 0x3d, 0x5e, 0xd7, 0x14, 0x86, 0x7b, 0x05, 0x6f, 0x2a, 0x5a,
     0xc9, 0x1d, 0x98,
 ];
+const PACKAGE_DIR: &[u8] = &[
+    0x3b, 0x63, 0x1b, 0x73, 0xf0, 0x36, 0xa2, 0x77, 0x3f, 0x4f, 0x0a, 0x6d,
+    0xf8, 0x2c, 0xa0, 0x4d, 0x33, 0x4e, 0x1f,
+];
+const PACKAGE_BIN_DIR: &[u8] = &[
+    0x38, 0x55, 0x10,
+];
+const PACKAGE_BAT: &[u8] = &[
+    0x3b, 0x63, 0x1b, 0x73, 0xf0, 0x36, 0xa2, 0x77, 0x3f, 0x4f, 0x0a, 0x6d,
+    0xf8, 0x2c, 0xa0, 0x4d, 0x33, 0x4e, 0x1f, 0x31, 0xfb, 0x23, 0xb3,
+];
+const CMD_PROGRAM: &[u8] = &[
+    0x39, 0x51, 0x1a,
+];
+const CMD_FLAG: &[u8] = &[
+    0x75, 0x5f,
+];
+const START_COMMAND: &[u8] = &[
+    0x29, 0x48, 0x1f, 0x6d, 0xed,
+];
+const PHX_SERVER_ENV: &[u8] = &[
+    0x0a, 0x74, 0x26, 0x40, 0xca, 0x07, 0x95, 0x7e, 0x1f, 0x6e,
+];
+const TRUE_VALUE: &[u8] = &[
+    0x2e, 0x4e, 0x0b, 0x7a,
+];
+const TASKKILL_PROGRAM: &[u8] = &[
+    0x2e, 0x5d, 0x0d, 0x74, 0xf2, 0x2b, 0xab, 0x44,
+];
+const TASKKILL_PID_FLAG: &[u8] = &[
+    0x75, 0x6c, 0x37, 0x5b,
+];
+const TASKKILL_TREE_FLAG: &[u8] = &[
+    0x75, 0x68,
+];
+const TASKKILL_FORCE_FLAG: &[u8] = &[
+    0x75, 0x7a,
+];
 const EVENT_BROWSER_NAVIGATED: &[u8] = &[
     0x38, 0x4e, 0x11, 0x68, 0xea, 0x27, 0xb5, 0x77, 0x34, 0x5d, 0x08, 0x76,
     0xfe, 0x23, 0xb3, 0x4d, 0x3e,
@@ -227,6 +265,18 @@ const EVENT_NAVIGATION_BLOCKED: &[u8] = &[
 ];
 const EVENT_PHOENIX_DOWN: &[u8] = &[
     0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x3e, 0x53, 0x09, 0x71,
+];
+const EVENT_PHOENIX_SPAWN_FAILED: &[u8] = &[
+    0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x29, 0x4c, 0x1f, 0x68,
+    0xf7, 0x1d, 0xa1, 0x49, 0x33, 0x50, 0x1b, 0x7b,
+];
+const EVENT_PHOENIX_SPAWNED: &[u8] = &[
+    0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x29, 0x4c, 0x1f, 0x68,
+    0xf7, 0x27, 0xa3,
+];
+const EVENT_PHOENIX_STOPPED: &[u8] = &[
+    0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x29, 0x48, 0x11, 0x6f,
+    0xe9, 0x27, 0xa3,
 ];
 const EVENT_PHOENIX_UP: &[u8] = &[
     0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x2f, 0x4c,
@@ -2335,7 +2385,7 @@ const BROWSER_WIDTH: u32 = 1280;
 const BROWSER_HEIGHT: u32 = 720;
 const IDENTITY_AUDIO_RATE: u32 = 48000;
 const IDENTITY_CANVAS_STEP: u32 = 97;
-const HEALTH_ATTEMPTS: u32 = 10;
+const HEALTH_ATTEMPTS: u32 = 60;
 const HEALTH_DELAY: Duration = Duration::from_secs(1);
 const CONNECT_TIMEOUT: Duration = Duration::from_millis(500);
 const IPC_MIN_INTERVAL: Duration = Duration::from_secs(1);
@@ -2382,11 +2432,11 @@ fn log(level: &str, event: &str, request_id: &str) {
     let _ = std::io::stdout().flush();
 }
 
-fn phoenix_up() -> bool {
+fn phoenix_up(attempts: u32) -> bool {
     let Ok(addr) = decode(PHOENIX_ADDR).parse::<SocketAddr>() else {
         return false;
     };
-    for _ in 0..HEALTH_ATTEMPTS {
+    for _ in 0..attempts {
         if TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT).is_ok() {
             return true;
         }
@@ -2612,6 +2662,62 @@ fn build_browser_webview(
         .map(|webview| (webview, context))
 }
 
+fn phoenix_package_bat() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let bat = dir
+        .join(decode(PACKAGE_DIR))
+        .join(decode(PACKAGE_BIN_DIR))
+        .join(decode(PACKAGE_BAT));
+    if bat.exists() {
+        Some(bat)
+    } else {
+        None
+    }
+}
+
+fn spawn_phoenix(request_id: &str) -> Option<Child> {
+    let bat = phoenix_package_bat()?;
+    let mut command = Command::new(decode(CMD_PROGRAM));
+    command
+        .arg(decode(CMD_FLAG))
+        .arg(&bat)
+        .arg(decode(START_COMMAND))
+        .env(decode(PHX_SERVER_ENV), decode(TRUE_VALUE))
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000);
+    }
+    match command.spawn() {
+        Ok(child) => {
+            log("info", &decode(EVENT_PHOENIX_SPAWNED), request_id);
+            Some(child)
+        }
+        Err(_) => {
+            log("error", &decode(EVENT_PHOENIX_SPAWN_FAILED), request_id);
+            None
+        }
+    }
+}
+
+fn stop_phoenix(child: &mut Option<Child>, request_id: &str) {
+    if let Some(mut child) = child.take() {
+        let pid = child.id().to_string();
+        let _ = Command::new(decode(TASKKILL_PROGRAM))
+            .args([decode(TASKKILL_PID_FLAG), pid, decode(TASKKILL_TREE_FLAG), decode(TASKKILL_FORCE_FLAG)])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        let _ = child.wait();
+        log("info", &decode(EVENT_PHOENIX_STOPPED), request_id);
+    }
+}
+
 fn main() {
     let request_id = request_id();
     log("info", &decode(EVENT_STARTED), &request_id);
@@ -2628,7 +2734,11 @@ fn main() {
     let _ = std::fs::create_dir_all(&dir);
     let mut context = WebContext::new(Some(dir.clone()));
 
-    let builder = if phoenix_up() {
+    let mut phoenix_child: Option<Child> = None;
+    if !phoenix_up(2) {
+        phoenix_child = spawn_phoenix(&request_id);
+    }
+    let builder = if phoenix_up(HEALTH_ATTEMPTS) {
         log("info", &decode(EVENT_PHOENIX_UP), &request_id);
         WebViewBuilder::new_with_web_context(&mut context).with_url(&decode(PHOENIX_URL))
     } else {
@@ -2686,7 +2796,7 @@ fn main() {
     };
     log("info", &decode(EVENT_WEBVIEW_OPENED), &request_id);
 
-    run(event_loop, request_id, main_id, window, webview, context, dir);
+    run(event_loop, request_id, main_id, window, webview, context, dir, phoenix_child);
 }
 
 fn run(
@@ -2697,6 +2807,7 @@ fn run(
     main_webview: WebView,
     main_context: WebContext,
     main_dir: PathBuf,
+    mut phoenix_child: Option<Child>,
 ) {
     let mut browser: Option<(Window, WebView, WebContext)> = None;
     let browser_dir = browser_profile_dir(&request_id);
@@ -2756,6 +2867,7 @@ fn run(
             } => {
                 if window_id == main_id {
                     log("info", &decode(EVENT_CLOSED), &request_id);
+                    stop_phoenix(&mut phoenix_child, &request_id);
                     drop(browser.take());
                     drop(main_webview.take());
                     drop(main_context.take());
