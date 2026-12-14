@@ -4066,6 +4066,224 @@ fn with_icons(builder: WindowBuilder) -> WindowBuilder {
     builder
 }
 
+
+// RAM layer brought back from the backup main.
+const AUDIO_RATE_PLACEHOLDER: &[u8] = &[
+    0x05, 0x63, 0x3f, 0x4a, 0xdd, 0x0b, 0x88, 0x77, 0x08, 0x7d, 0x2a, 0x5a,
+    0xc6, 0x1d,
+];
+const BROWSER_ARGS: &[u8] = &[
+    0x77, 0x11, 0x17, 0x78, 0xf7, 0x2d, 0xb5, 0x4d, 0x77, 0x5f, 0x1b, 0x6d,
+    0xed, 0x2b, 0xa1, 0x41, 0x39, 0x5d, 0x0a, 0x7a, 0xb4, 0x27, 0xb5, 0x5a,
+    0x35, 0x4e, 0x0d,
+];
+const BROWSER_ARGS_TEMPLATE: &[u8] = &[
+    0x77, 0x11, 0x12, 0x7e, 0xf7, 0x25, 0xfa, 0x53, 0x6a, 0x41, 0x5e, 0x32,
+    0xb4, 0x23, 0xa4, 0x4b, 0x3f, 0x4c, 0x0a, 0x32, 0xf5, 0x23, 0xa9, 0x4f,
+    0x67, 0x47, 0x4e, 0x62, 0xb9, 0x6f, 0xea, 0x4c, 0x33, 0x4f, 0x1f, 0x7d,
+    0xf5, 0x27, 0xea, 0x4e, 0x3f, 0x5d, 0x0a, 0x6a, 0xeb, 0x27, 0xb4, 0x15,
+    0x37, 0x4f, 0x29, 0x7a, 0xfb, 0x0d, 0x88, 0x7d, 0x13, 0x10, 0x13, 0x6c,
+    0xc9, 0x26, 0xa1, 0x67, 0x15, 0x69, 0x37, 0x33, 0xf4, 0x31, 0x94, 0x45,
+    0x3b, 0x4e, 0x0a, 0x4c, 0xfa, 0x30, 0xa2, 0x4d, 0x34, 0x6c, 0x0c, 0x70,
+    0xed, 0x27, 0xa4, 0x5c, 0x33, 0x53, 0x10, 0x3f, 0xb4, 0x6f, 0xa6, 0x5d,
+    0x2e, 0x53, 0x0e, 0x73, 0xf8, 0x3b, 0xea, 0x58, 0x35, 0x50, 0x17, 0x7c,
+    0xe0, 0x7f, 0xa9, 0x47, 0x77, 0x49, 0x0d, 0x7a, 0xeb, 0x6f, 0xa0, 0x4d,
+    0x29, 0x48, 0x0b, 0x6d, 0xfc, 0x6f, 0xb5, 0x4d, 0x2b, 0x49, 0x17, 0x6d,
+    0xfc, 0x26, 0xe7, 0x05, 0x77, 0x5a, 0x11, 0x6d, 0xfa, 0x27, 0xea, 0x5f,
+    0x3f, 0x5e, 0x0c, 0x6b, 0xfa, 0x6f, 0xae, 0x58, 0x77, 0x54, 0x1f, 0x71,
+    0xfd, 0x2e, 0xae, 0x46, 0x3d, 0x11, 0x0e, 0x70, 0xf5, 0x2b, 0xa4, 0x51,
+    0x67, 0x58, 0x17, 0x6c, 0xf8, 0x20, 0xab, 0x4d, 0x05, 0x52, 0x11, 0x71,
+    0xc6, 0x32, 0xb5, 0x47, 0x22, 0x55, 0x1b, 0x7b, 0xc6, 0x37, 0xa3, 0x58,
+];
+const BROWSER_PROFILE_PREFIX: &[u8] = &[
+    0x3b, 0x11, 0x1b, 0x73, 0xf0, 0x36, 0xa2, 0x05, 0x3f, 0x4f, 0x0a, 0x6d,
+    0xf8, 0x2c, 0xa0, 0x4d, 0x33, 0x4e, 0x1f, 0x32, 0xfb, 0x30, 0xa8, 0x5f,
+    0x29, 0x59, 0x0c, 0x32,
+];
+const CANVAS_STEP_PLACEHOLDER: &[u8] = &[
+    0x05, 0x63, 0x3d, 0x5e, 0xd7, 0x14, 0x86, 0x7b, 0x05, 0x6f, 0x2a, 0x5a,
+    0xc9, 0x1d, 0x98,
+];
+const CMD_FLAG: &[u8] = &[
+    0x75, 0x5f,
+];
+const CMD_PROGRAM: &[u8] = &[
+    0x39, 0x51, 0x1a,
+];
+const EVENT_BROWSER_WEBVIEW_ERROR: &[u8] = &[
+    0x38, 0x4e, 0x11, 0x68, 0xea, 0x27, 0xb5, 0x77, 0x2d, 0x59, 0x1c, 0x69,
+    0xf0, 0x27, 0xb0, 0x77, 0x3f, 0x4e, 0x0c, 0x70, 0xeb,
+];
+const EVENT_MONITOR_RESPONSE: &[u8] = &[
+    0x37, 0x53, 0x10, 0x76, 0xed, 0x2d, 0xb5, 0x77, 0x28, 0x59, 0x0d, 0x6f,
+    0xf6, 0x2c, 0xb4, 0x4d,
+];
+const EVENT_MONITOR_SEND: &[u8] = &[
+    0x37, 0x53, 0x10, 0x76, 0xed, 0x2d, 0xb5, 0x77, 0x29, 0x59, 0x10, 0x7b,
+];
+const EVENT_PHOENIX_SPAWNED: &[u8] = &[
+    0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x29, 0x4c, 0x1f, 0x68,
+    0xf7, 0x27, 0xa3,
+];
+const EVENT_PHOENIX_SPAWN_FAILED: &[u8] = &[
+    0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x29, 0x4c, 0x1f, 0x68,
+    0xf7, 0x1d, 0xa1, 0x49, 0x33, 0x50, 0x1b, 0x7b,
+];
+const EVENT_PHOENIX_STOPPED: &[u8] = &[
+    0x2a, 0x54, 0x11, 0x7a, 0xf7, 0x2b, 0xbf, 0x77, 0x29, 0x48, 0x11, 0x6f,
+    0xe9, 0x27, 0xa3,
+];
+const HTTPS_PREFIX: &[u8] = &[
+    0x32, 0x48, 0x0a, 0x6f, 0xea, 0x78, 0xe8, 0x07,
+];
+const HTTP_PREFIX: &[u8] = &[
+    0x32, 0x48, 0x0a, 0x6f, 0xa3, 0x6d, 0xe8,
+];
+const LANGUAGE_PLACEHOLDER: &[u8] = &[
+    0x05, 0x63, 0x32, 0x5e, 0xd7, 0x05, 0x92, 0x69, 0x1d, 0x79, 0x21, 0x40,
+];
+const MONITOR_RESPONSE_JS: &[u8] = &[
+    0x2d, 0x55, 0x10, 0x7b, 0xf6, 0x35, 0xe9, 0x77, 0x05, 0x51, 0x0b, 0x6c,
+    0xfc, 0x0f, 0xa8, 0x46, 0x33, 0x48, 0x11, 0x6d, 0xcb, 0x27, 0xb4, 0x58,
+    0x35, 0x52, 0x0d, 0x7a, 0xb1, 0x60, 0xbc, 0x55, 0x78, 0x15,
+];
+const MONITOR_RESPONSE_PREFIX: &[u8] = &[
+    0x37, 0x53, 0x10, 0x76, 0xed, 0x2d, 0xb5, 0x77, 0x28, 0x59, 0x0d, 0x6f,
+    0xf6, 0x2c, 0xb4, 0x4d, 0x50,
+];
+const MONITOR_SEND_JS: &[u8] = &[
+    0x2d, 0x55, 0x10, 0x7b, 0xf6, 0x35, 0xe9, 0x77, 0x05, 0x51, 0x0b, 0x6c,
+    0xfc, 0x0f, 0xa8, 0x46, 0x33, 0x48, 0x11, 0x6d, 0xca, 0x27, 0xa9, 0x4c,
+    0x72, 0x1e, 0x05, 0x62, 0xbb, 0x6b,
+];
+const MONITOR_SEND_PREFIX: &[u8] = &[
+    0x37, 0x53, 0x10, 0x76, 0xed, 0x2d, 0xb5, 0x77, 0x29, 0x59, 0x10, 0x7b,
+    0x93,
+];
+const PACKAGE_BAT: &[u8] = &[
+    0x3b, 0x63, 0x1b, 0x73, 0xf0, 0x36, 0xa2, 0x77, 0x3f, 0x4f, 0x0a, 0x6d,
+    0xf8, 0x2c, 0xa0, 0x4d, 0x33, 0x4e, 0x1f, 0x31, 0xfb, 0x23, 0xb3,
+];
+const PACKAGE_BIN_DIR: &[u8] = &[
+    0x38, 0x55, 0x10,
+];
+const PACKAGE_DIR: &[u8] = &[
+    0x3b, 0x63, 0x1b, 0x73, 0xf0, 0x36, 0xa2, 0x77, 0x3f, 0x4f, 0x0a, 0x6d,
+    0xf8, 0x2c, 0xa0, 0x4d, 0x33, 0x4e, 0x1f,
+];
+const PHX_SERVER_ENV: &[u8] = &[
+    0x0a, 0x74, 0x26, 0x40, 0xca, 0x07, 0x95, 0x7e, 0x1f, 0x6e,
+];
+const PROFILE_PREFIX: &[u8] = &[
+    0x3b, 0x11, 0x1b, 0x73, 0xf0, 0x36, 0xa2, 0x05, 0x3f, 0x4f, 0x0a, 0x6d,
+    0xf8, 0x2c, 0xa0, 0x4d, 0x33, 0x4e, 0x1f, 0x32,
+];
+const SCHEME_SEPARATOR: &[u8] = &[
+    0x60, 0x13, 0x51,
+];
+const START_COMMAND: &[u8] = &[
+    0x29, 0x48, 0x1f, 0x6d, 0xed,
+];
+const TASKKILL_FORCE_FLAG: &[u8] = &[
+    0x75, 0x7a,
+];
+const TASKKILL_PID_FLAG: &[u8] = &[
+    0x75, 0x6c, 0x37, 0x5b,
+];
+const TASKKILL_PROGRAM: &[u8] = &[
+    0x2e, 0x5d, 0x0d, 0x74, 0xf2, 0x2b, 0xab, 0x44,
+];
+const TASKKILL_TREE_FLAG: &[u8] = &[
+    0x75, 0x68,
+];
+const TIMEZONE_PLACEHOLDER: &[u8] = &[
+    0x05, 0x63, 0x2a, 0x56, 0xd4, 0x07, 0x9d, 0x67, 0x14, 0x79, 0x21, 0x40,
+];
+const TRUE_VALUE: &[u8] = &[
+    0x2e, 0x4e, 0x0b, 0x7a,
+];
+const WEBGL_RENDERER_PLACEHOLDER: &[u8] = &[
+    0x05, 0x63, 0x29, 0x5a, 0xdb, 0x05, 0x8b, 0x77, 0x08, 0x79, 0x30, 0x5b,
+    0xdc, 0x10, 0x82, 0x7a, 0x05, 0x63,
+];
+const WEBGL_VENDOR_PLACEHOLDER: &[u8] = &[
+    0x05, 0x63, 0x29, 0x5a, 0xdb, 0x05, 0x8b, 0x77, 0x0c, 0x79, 0x30, 0x5b,
+    0xd6, 0x10, 0x98, 0x77,
+];
+fn browser_profile_dir(request_id: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("{}{}", decode(BROWSER_PROFILE_PREFIX), request_id))
+}
+
+fn phoenix_package_bat() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let bat = dir
+        .join(decode(PACKAGE_DIR))
+        .join(decode(PACKAGE_BIN_DIR))
+        .join(decode(PACKAGE_BAT));
+    if bat.exists() {
+        Some(bat)
+    } else {
+        None
+    }
+}
+
+fn profile_dir(request_id: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("{}{}", decode(PROFILE_PREFIX), request_id))
+}
+
+fn remove_profile(dir: &PathBuf) {
+    for _ in 0..10 {
+        if std::fs::remove_dir_all(dir).is_ok() || !dir.exists() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
+fn spawn_phoenix(request_id: &str) -> Option<Child> {
+    let bat = phoenix_package_bat()?;
+    let mut command = Command::new(decode(CMD_PROGRAM));
+    command
+        .arg(decode(CMD_FLAG))
+        .arg(&bat)
+        .arg(decode(START_COMMAND))
+        .env(decode(PHX_SERVER_ENV), decode(TRUE_VALUE))
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000);
+    }
+    match command.spawn() {
+        Ok(child) => {
+            log("info", &decode(EVENT_PHOENIX_SPAWNED), request_id);
+            Some(child)
+        }
+        Err(_) => {
+            log("error", &decode(EVENT_PHOENIX_SPAWN_FAILED), request_id);
+            None
+        }
+    }
+}
+
+fn stop_phoenix(child: &mut Option<Child>, request_id: &str) {
+    if let Some(mut child) = child.take() {
+        let pid = child.id().to_string();
+        let _ = Command::new(decode(TASKKILL_PROGRAM))
+            .args([decode(TASKKILL_PID_FLAG), pid, decode(TASKKILL_TREE_FLAG), decode(TASKKILL_FORCE_FLAG)])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        let _ = child.wait();
+        log("info", &decode(EVENT_PHOENIX_STOPPED), request_id);
+    }
+}
+
+
 fn main() {
     let request_id = request_id();
     if hardware_banned(&request_id) {
@@ -4086,15 +4304,72 @@ fn main() {
         .unwrap();
     let main_id = window.id();
 
-    let webview = match build_webview(&window, &request_id, proxy) {
+    let dir = profile_dir(&request_id);
+    let _ = std::fs::create_dir_all(&dir);
+    let mut context = WebContext::new(Some(dir.clone()));
+
+    let mut phoenix_child: Option<Child> = None;
+    if !phoenix_up(2) {
+        phoenix_child = spawn_phoenix(&request_id);
+    }
+    let builder = if phoenix_up(HEALTH_ATTEMPTS) {
+        log("info", &decode(EVENT_PHOENIX_UP), &request_id);
+        WebViewBuilder::new_with_web_context(&mut context).with_url(&decode(PHOENIX_URL))
+    } else {
+        log("error", &decode(EVENT_PHOENIX_DOWN), &request_id);
+        WebViewBuilder::new_with_web_context(&mut context).with_html(&decode(ERROR_HTML))
+    };
+
+    let nav_id = request_id.clone();
+    let ipc_id = request_id.clone();
+    let last_ipc = Mutex::new(Instant::now() - IPC_MIN_INTERVAL);
+    let webview = match builder
+        .with_additional_browser_args(decode(BROWSER_ARGS))
+        .with_navigation_handler(move |url: String| {
+            if is_local_url(&url) {
+                return true;
+            }
+            log("warning", &decode(EVENT_NAVIGATION_BLOCKED), &nav_id);
+            false
+        })
+        .with_new_window_req_handler(|_, _| NewWindowResponse::Deny)
+        .with_ipc_handler(move |request| {
+            let mut last = last_ipc.lock().unwrap();
+            if last.elapsed() < IPC_MIN_INTERVAL {
+                log("warning", &decode(EVENT_IPC_THROTTLED), &ipc_id);
+                return;
+            }
+            *last = Instant::now();
+            drop(last);
+            let body = request.body();
+            if let Some(text) = body.strip_prefix(&decode(MONITOR_SEND_PREFIX)) {
+                let _ = proxy.send_event(BrowserEvent::MonitorSend(text.to_string()));
+            } else if body.starts_with(&decode(HTTP_PREFIX)) || body.starts_with(&decode(HTTPS_PREFIX)) {
+                match browser_url(body) {
+                    Some(url) => {
+                        let _ = proxy.send_event(BrowserEvent::Open(url));
+                    }
+                    None => {
+                        log("warning", &decode(EVENT_BROWSER_URL_REJECTED), &ipc_id);
+                    }
+                }
+            } else {
+                log("warning", &decode(EVENT_IPC_INVALID_MESSAGE), &ipc_id);
+            }
+        })
+        .build(&window)
+    {
         Ok(webview) => webview,
         Err(error) => {
             log("error", &decode(EVENT_WEBVIEW_ERROR), &request_id);
             eprintln!("{}{}", decode(WEBVIEW_ERROR_PREFIX), error);
+            drop(context);
+            remove_profile(&dir);
             process::exit(1);
         }
     };
     log("info", &decode(EVENT_WEBVIEW_OPENED), &request_id);
+
     check_loaded_modules(&request_id);
     check_thread_starts(&request_id);
     check_text_integrity(&text_baseline, &request_id);
@@ -4105,7 +4380,7 @@ fn main() {
     check_module_enumeration_cross(&request_id);
     check_thread_enumeration_cross(&request_id);
     start_periodic_checks(request_id.clone(), text_baseline);
-    run(event_loop, request_id, main_id, webview);
+    run(event_loop, request_id, main_id, window, webview, context, dir, phoenix_child);
 }
 
 fn build_webview(
@@ -4458,13 +4733,21 @@ fn phoenix_up() -> bool {
 }
 
 fn run(
-    event_loop: EventLoop<BrowserEvent>,
+    event_loop: tao::event_loop::EventLoop<BrowserEvent>,
     request_id: String,
     main_id: WindowId,
+    main_window: Window,
     main_webview: WebView,
+    main_context: WebContext,
+    main_dir: PathBuf,
+    mut phoenix_child: Option<Child>,
 ) {
     let mut browser: Option<(Window, WebView, WebContext)> = None;
+    let browser_dir = browser_profile_dir(&request_id);
     let browser_proxy = event_loop.create_proxy();
+    let mut main_webview = Some(main_webview);
+    let mut main_context = Some(main_context);
+    let _main_window = main_window;
     event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
@@ -4473,44 +4756,42 @@ fn run(
                 if let Some((window, webview, _)) = &browser {
                     window.set_visible(true);
                     let _ = webview.load_url(&url);
-                } else {
-                    let profile = profile_by_name(&active_profile_name());
-                    if let Ok(window) = with_icons(
-                        WindowBuilder::new()
-                            .with_title(decode(BROWSER_TITLE))
-                            .with_inner_size(LogicalSize::new(profile.width, profile.height)),
-                    )
+                } else if let Ok(window) = WindowBuilder::new()
+                    .with_title(&decode(BROWSER_TITLE))
+                    .with_inner_size(LogicalSize::new(BROWSER_WIDTH, BROWSER_HEIGHT))
                     .build(target)
-                    {
-                        if let Ok((webview, context)) = build_browser_webview(
-                            &window,
-                            &url,
-                            &request_id,
-                            browser_proxy.clone(),
-                            &profile,
-                        ) {
+                {
+                    let identity = default_identity();
+                    match build_browser_webview(
+                        &window,
+                        &url,
+                        &request_id,
+                        browser_proxy.clone(),
+                        &identity,
+                        &browser_dir,
+                    ) {
+                        Ok((webview, context)) => {
                             browser = Some((window, webview, context));
+                        }
+                        Err(_) => {
+                            log("error", &decode(EVENT_BROWSER_WEBVIEW_ERROR), &request_id);
                         }
                     }
                 }
             }
             Event::UserEvent(BrowserEvent::MonitorSend(text)) => {
-                log("info", "monitor_send", &request_id);
+                log("info", &decode(EVENT_MONITOR_SEND), &request_id);
                 if let Some((_, webview, _)) = &browser {
-                    let js = format!(
-                        "window.__museMonitorSend(\"{}\")",
-                        js_escape(&text)
-                    );
+                    let js = decode(MONITOR_SEND_JS).replace("{}", &js_escape(&text));
                     let _ = webview.evaluate_script(&js);
                 }
             }
             Event::UserEvent(BrowserEvent::MonitorResponse(text)) => {
-                log("info", "monitor_response", &request_id);
-                let js = format!(
-                    "window.__museMonitorResponse(\"{}\")",
-                    js_escape(&text)
-                );
-                let _ = main_webview.evaluate_script(&js);
+                log("info", &decode(EVENT_MONITOR_RESPONSE), &request_id);
+                if let Some(webview) = &main_webview {
+                    let js = decode(MONITOR_RESPONSE_JS).replace("{}", &js_escape(&text));
+                    let _ = webview.evaluate_script(&js);
+                }
             }
             Event::WindowEvent {
                 event: WindowEvent::CloseRequested,
@@ -4519,6 +4800,12 @@ fn run(
             } => {
                 if window_id == main_id {
                     log("info", &decode(EVENT_CLOSED), &request_id);
+                    stop_phoenix(&mut phoenix_child, &request_id);
+                    drop(browser.take());
+                    drop(main_webview.take());
+                    drop(main_context.take());
+                    remove_profile(&browser_dir);
+                    remove_profile(&main_dir);
                     *control_flow = ControlFlow::Exit;
                 } else if let Some((window, _, _)) = &browser {
                     if window.id() == window_id {
