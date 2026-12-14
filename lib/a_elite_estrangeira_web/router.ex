@@ -22,7 +22,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-invicti-browser", IlluminatiInvictiBrowserLive
     live "/intelligence-writing-engine", IntelligenceWritingEngineLive
     live "/ordo_elitis_extranae_o_e_e", OrdoElitisExtranaeOEELive
-    live "/illuminati-whatsapp-foundation", IlluminatiWhatsAppFoundationLive
+    live "/illuminati-whatsapp-leads", IlluminatiWhatsAppLeadsLive
     live "/specialai-collaboration-solutions", SpecialAICollaborationSolutionsLive
   end
 
