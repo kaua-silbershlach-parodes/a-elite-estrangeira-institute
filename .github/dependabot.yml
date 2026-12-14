@@ -13,10 +13,6 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
-    directory: "/native/biblos_tenebraes_treasure"
-    schedule:
-      interval: "weekly"
-  - package-ecosystem: "cargo"
     directory: "/native/illuminati_invicti_browser"
     schedule:
       interval: "weekly"
