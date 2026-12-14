@@ -126,7 +126,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "special_ai_collaboration_solutions"
+name = "illuminati_ai_mission_control"
 version = "6.6.6"
 dependencies = [
  "rustler",

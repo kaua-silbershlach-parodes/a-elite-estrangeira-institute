@@ -1,4 +1,4 @@
-defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLive do
+defmodule AEliteEstrangeiraWeb.IlluminatiAIMissionControlLive do
   @moduledoc false
 
   use AEliteEstrangeiraWeb, :live_view
@@ -60,7 +60,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLive do
 
     if valid_url?(url) do
       Logger.info(
-        "special_ai_collaboration_solutions load_url host=#{URI.parse(url).host}"
+        "illuminati_ai_mission_control load_url host=#{URI.parse(url).host}"
       )
 
       socket =
@@ -71,7 +71,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLive do
       {:noreply, socket}
     else
       Logger.warning(
-        "special_ai_collaboration_solutions load_url host=#{inspect(URI.parse(url).host)} rejected"
+        "illuminati_ai_mission_control load_url host=#{inspect(URI.parse(url).host)} rejected"
       )
 
       {:noreply, assign(socket, error: "Invalid URL")}
@@ -181,7 +181,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLive do
           |> maybe_set_ui_snapshot(cmd.ui_snapshot)
 
         Logger.info(
-          "special_ai monitor response mission=#{socket.assigns.monitor_mission_id} response=#{socket.assigns.monitor_response_id}"
+          "illuminati_ai_mission_control monitor response mission=#{socket.assigns.monitor_mission_id} response=#{socket.assigns.monitor_response_id}"
         )
 
         if cmd.cancel do
@@ -283,7 +283,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLive do
       |> push_event("monitor_send", %{text: step_text(1, mode, draft, nil)})
 
     Logger.info(
-      "special_ai monitor armed mission=#{socket.assigns.monitor_mission_id} session=#{socket.assigns.monitor_session_id} mode=#{mode}"
+      "illuminati_ai_mission_control monitor armed mission=#{socket.assigns.monitor_mission_id} session=#{socket.assigns.monitor_session_id} mode=#{mode}"
     )
 
     {:noreply, socket}
@@ -497,7 +497,7 @@ defmodule AEliteEstrangeiraWeb.SpecialAICollaborationSolutionsLive do
 
   defp record_checkpoint(socket) do
     Logger.info(
-      "special_ai monitor checkpoint step=#{socket.assigns.monitor_step} mission=#{socket.assigns.monitor_mission_id}"
+      "illuminati_ai_mission_control monitor checkpoint step=#{socket.assigns.monitor_step} mission=#{socket.assigns.monitor_mission_id}"
     )
 
     assign(socket, monitor_checkpoints: socket.assigns.monitor_checkpoints + 1)

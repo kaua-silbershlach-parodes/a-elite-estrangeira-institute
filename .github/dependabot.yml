@@ -29,7 +29,7 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
-    directory: "/native/special_ai_collaboration_solutions"
+    directory: "/native/illuminati_ai_mission_control"
     schedule:
       interval: "weekly"
   - package-ecosystem: "github-actions"
