@@ -1,0 +1,20 @@
+[package]
+name = "illuminati_invicti_scanner"
+version = "6.6.6"
+edition = "2024"
+
+[lib]
+name = "illuminati_invicti_scanner"
+crate-type = ["cdylib", "rlib"]
+path = "lib.rs"
+
+[dependencies]
+rustler = "0.38"
+serde = { version = "1.0", features = ["derive"] }
+
+[profile.release]
+strip = true
+debug = false
+lto = true
+codegen-units = 1
+panic = "abort"
