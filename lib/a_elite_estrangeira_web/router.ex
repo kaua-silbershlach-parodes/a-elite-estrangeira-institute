@@ -21,7 +21,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-invicti-scanner", IlluminatiInvictiScannerLive
     live "/illuminati-invicti-browser", IlluminatiInvictiBrowserLive
     live "/intelligence-writing-engine", IntelligenceWritingEngineLive
-    live "/ordo-elitis-extranae-o-e-e", OrdoElitisExtranaeOEELive
+    live "/ordo_elitis_extranae_o_e_e", OrdoElitisExtranaeOEELive
     live "/illuminati-whatsapp-foundation", IlluminatiWhatsAppFoundationLive
     live "/specialai-collaboration-solutions", SpecialAICollaborationSolutionsLive
   end
