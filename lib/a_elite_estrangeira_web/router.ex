@@ -21,9 +21,9 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-invicti-scanner", IlluminatiInvictiScannerLive
     live "/illuminati-invicti-browser", IlluminatiInvictiBrowserLive
     live "/intelligence-writing-engine", IntelligenceWritingEngineLive
-    live "/biblos_tenebraes_treasure", BiblosTenebraesTreasureLive
+    live "/biblos-tenebraes-treasure", BiblosTenebraesTreasureLive
     live "/illuminati-whatsapp-leads", IlluminatiWhatsAppLeadsLive
-    live "/specialai-collaboration-solutions", SpecialAICollaborationSolutionsLive
+    live "/special-ai-collaboration-solutions", SpecialAICollaborationSolutionsLive
   end
 
   scope "/api", AEliteEstrangeiraWeb do

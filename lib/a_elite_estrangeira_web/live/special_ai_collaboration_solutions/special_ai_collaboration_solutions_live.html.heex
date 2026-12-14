@@ -1,0 +1,78 @@
+<main class="module wide">
+  <h1>SpecialAI Collaboration Solutions</h1>
+  <div class="specialai">
+    <div>
+      <form id="muse-opener" phx-submit="load_url" phx-hook="BrowserOpener" class="address">
+        <input type="text" name="url" value={@url} placeholder="https://muse.ai" />
+        <button type="submit" class="export">Open</button>
+      </form>
+      <p class="panel">The Muse tab opens in the browser window.</p>
+      <%= if @error do %>
+        <p class="error panel">Error: {@error}</p>
+      <% end %>
+    </div>
+    <div class="monitor">
+      <p class="strong">Muse tab</p>
+      <p class="break">{@url}</p>
+      <button type="button" phx-click="reopen_tab" class="export">Reopen tab</button>
+      <p class="muted small">
+        The Muse tab stays open in the background, keeping your login. Reopen tab brings it back.
+      </p>
+      <form id="muse-monitor" phx-change="monitor_update">
+        <label class="strong" for="monitor_next_draft">Next draft</label>
+        <textarea id="monitor_next_draft" name="monitor_next_draft" rows="4">{@monitor_next_draft}</textarea>
+        <label class="strong" for="monitor_mode">Mode</label>
+        <select id="monitor_mode" name="monitor_mode">
+          <%= for mode <- @monitor_modes do %>
+            <option value={mode} selected={mode == @monitor_mode}>{mode}</option>
+          <% end %>
+        </select>
+        <button type="button" phx-click="auto_arm_and_send" class="export full">
+          Auto Arm and Send
+        </button>
+        <%= if @monitor_armed do %>
+          <button type="button" phx-click="monitor_cancel" class="export full">Cancel</button>
+        <% end %>
+        <label class="strong" for="monitor_marker">Marker</label>
+        <input id="monitor_marker" type="text" name="monitor_marker" value={@monitor_marker} />
+        <p class="muted small">
+          The response must include this marker. It is already filled in here, no need to type it in Next draft.
+        </p>
+        <label class="strong" for="monitor_end_message">End message</label>
+        <input
+          id="monitor_end_message"
+          type="text"
+          name="monitor_end_message"
+          value={@monitor_end_message}
+        />
+        <label class="strong" for="monitor_max_cycles">Max cycles</label>
+        <input
+          id="monitor_max_cycles"
+          type="number"
+          name="monitor_max_cycles"
+          min="1"
+          value={@monitor_max_cycles}
+        />
+        <p>
+          {@monitor_status} · cycles {@monitor_cycles}/{@monitor_max_cycles}{if @monitor_armed,
+            do: " · armed",
+            else: ""} · responses {@monitor_response_id} · checkpoints {@monitor_checkpoints}
+        </p>
+        <%= if @monitor_mission_id do %>
+          <p class="muted small break">
+            Mission {@monitor_mission_id} · Session {@monitor_session_id}
+          </p>
+        <% end %>
+        <%= if @monitor_last_browser_action do %>
+          <p class="muted small break">Browser: {@monitor_last_browser_action}</p>
+        <% end %>
+        <%= if @monitor_ui_snapshot do %>
+          <details class="muted small">
+            <summary>UI snapshot</summary>
+            <pre class="snapshot">{@monitor_ui_snapshot}</pre>
+          </details>
+        <% end %>
+      </form>
+    </div>
+  </div>
+</main>
