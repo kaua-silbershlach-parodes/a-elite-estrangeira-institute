@@ -23,6 +23,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/intelligence-writing-engine", IntelligenceWritingEngineLive
     live "/biblos-tenebraes-treasure", BiblosTenebraesTreasureLive
     live "/illuminati-whatsapp-foundation", IlluminatiWhatsAppFoundationLive
+    live "/specialai-collaboration-solutions", SpecialAICollaborationSolutionsLive
   end
 
   scope "/api", AEliteEstrangeiraWeb do
