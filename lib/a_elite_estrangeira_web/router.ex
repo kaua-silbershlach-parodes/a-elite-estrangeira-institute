@@ -21,6 +21,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-invicti-scanner", IlluminatiInvictiScannerLive
     live "/illuminati-invicti-browser", IlluminatiInvictiBrowserLive
     live "/intelligence-writing-engine", IntelligenceWritingEngineLive
+    live "/biblos-tenebraes-treasure", BiblosTenebraesTreasureLive
   end
 
   scope "/api", AEliteEstrangeiraWeb do
