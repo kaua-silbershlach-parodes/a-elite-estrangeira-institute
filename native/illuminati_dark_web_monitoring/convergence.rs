@@ -123,7 +123,9 @@ pub fn detect_convergence(paths: &[String], salt: &str) -> MatrixConvergence {
             }
         }
         let lower = file.to_lowercase();
-        if lower.ends_with(".jpg") || lower.ends_with(".jpeg") || lower.ends_with(".png") {
+        if parts.len() == 1
+            && (lower.ends_with(".jpg") || lower.ends_with(".jpeg") || lower.ends_with(".png"))
+        {
             summary.has_root_image = true;
             summary.channel_image.present = true;
             summary.channel_image.format = if lower.ends_with(".png") {
@@ -133,7 +135,7 @@ pub fn detect_convergence(paths: &[String], salt: &str) -> MatrixConvergence {
             };
             summary.channel_image.filename_has_at_handle = file.contains('@');
         }
-        if lower.ends_with(".json") {
+        if parts.len() == 1 && lower.ends_with(".json") {
             summary.has_root_json = true;
         }
     }

@@ -44,6 +44,8 @@ pub struct AutofillSummary {
     pub government_id_count: usize,
     pub payment_identity_count: usize,
     pub search_term_count: usize,
+    pub company_count: usize,
+    pub date_expiry_count: usize,
     pub unknown_count: usize,
     pub has_phone: bool,
     pub has_address: bool,
@@ -78,9 +80,6 @@ fn field_type_from_label(label: &str) -> Option<AutofillFieldType> {
     }
     if l == "street" || l == "streetline2" {
         return Some(AutofillFieldType::StreetAddress);
-    }
-    if l.contains("name_on_card") {
-        return Some(AutofillFieldType::PaymentName);
     }
     if l.contains("billing_address") {
         return Some(AutofillFieldType::BillingAddress);
@@ -180,6 +179,8 @@ pub fn parse_autofill(content: &str, salt: &str, corporate_domain: &str) -> Auto
                 summary.has_payment_identity = true;
             }
             AutofillFieldType::SearchTerm => summary.search_term_count += 1,
+            AutofillFieldType::Company => summary.company_count += 1,
+            AutofillFieldType::DateExpiry => summary.date_expiry_count += 1,
             AutofillFieldType::Unknown => summary.unknown_count += 1,
             _ => {}
         }

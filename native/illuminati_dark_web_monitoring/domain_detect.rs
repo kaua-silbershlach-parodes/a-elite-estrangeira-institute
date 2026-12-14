@@ -9,10 +9,10 @@ pub struct DomainDetectSummary {
     pub empty_category_headers: usize,
     pub is_crypto_target: bool,
     pub is_banking_target: bool,
-    pub detected_domains: Vec<String>,
+    pub detected_domain_hashes: Vec<String>,
 }
 
-pub fn parse_domain_detect(content: &str) -> DomainDetectSummary {
+pub fn parse_domain_detect(content: &str, salt: &str) -> DomainDetectSummary {
     let mut summary = DomainDetectSummary::default();
 
     for line in content.lines() {
@@ -42,7 +42,9 @@ pub fn parse_domain_detect(content: &str) -> DomainDetectSummary {
             .map(|token| token.trim_matches(|c: char| !c.is_alphanumeric() && c != '.' && c != '-'))
             .find(|token| token.contains('.') && !token.contains(':'))
         {
-            summary.detected_domains.push(domain.to_string());
+            summary
+                .detected_domain_hashes
+                .push(crate::shannon::hash_with_salt(&domain.to_lowercase(), salt));
         }
     }
 

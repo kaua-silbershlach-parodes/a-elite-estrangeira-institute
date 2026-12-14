@@ -116,8 +116,8 @@ fn parse_unique_passwords_log_nif(content: String, salt: String) -> Vec<UniquePa
 }
 
 #[rustler::nif]
-fn parse_domain_detect_nif(content: String) -> DomainDetectSummary {
-    parse_domain_detect(&content)
+fn parse_domain_detect_nif(content: String, salt: String) -> DomainDetectSummary {
+    parse_domain_detect(&content, &salt)
 }
 
 #[rustler::nif]
