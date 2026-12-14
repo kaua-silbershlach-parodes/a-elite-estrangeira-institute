@@ -1,0 +1,47 @@
+<main class="module">
+  <h1>Illuminati Invicti Browser</h1>
+  <%= if @api_key == "" do %>
+    <p class="panel">
+      Connect first on the <.link navigate="/illuminati-invicti-scanner" class="strong">Illuminati Invicti Scanner</.link> page.
+    </p>
+  <% else %>
+    <form id="browser-opener" phx-submit="load_url" phx-hook="BrowserOpener" class="panel address">
+      <input type="text" name="url" value={@url} placeholder="https://www.google.com" />
+      <button type="submit" class="export">Open in browser</button>
+    </form>
+    <%= if @target do %>
+      <div class="panel">
+        <p>{@target["address"]}</p>
+        <p class="muted">{@target["description"]}</p>
+        <div class="actions">
+          <button type="button" phx-click="start_scan">Scan</button>
+          <%= if @running_scan do %>
+            <button type="button" phx-click="stop_scan">Stop</button>
+          <% end %>
+          <button type="button" phx-click="refresh_scans">Refresh</button>
+        </div>
+        <%= if @running_scan do %>
+          <p class="panel">
+            Scan running: {@running_scan["scan_id"]} — {get_in(
+              @running_scan,
+              ["current_session", "status"]
+            )}
+          </p>
+        <% end %>
+        <ul class="files">
+          <%= for scan <- @scans, scan["target_id"] == @target["target_id"] do %>
+            <li>
+              <span class="path">{scan["scan_id"]}</span>
+              <span class="muted">
+                {get_in(scan, ["current_session", "status"])}
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <%= if @error do %>
+      <p class="error panel">Error: {@error}</p>
+    <% end %>
+  <% end %>
+</main>
