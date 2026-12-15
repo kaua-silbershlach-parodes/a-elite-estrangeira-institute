@@ -1,7 +1,6 @@
 import "phoenix_html"
 import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
-import Downloader from "./downloader"
 import BrowserOpener from "./browser_opener"
 
 const csrfMeta = document.querySelector("meta[name='csrf-token']")
@@ -10,7 +9,7 @@ const csrfToken = csrfMeta.getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {Downloader, BrowserOpener},
+  hooks: {BrowserOpener},
 })
 
 liveSocket.connect()

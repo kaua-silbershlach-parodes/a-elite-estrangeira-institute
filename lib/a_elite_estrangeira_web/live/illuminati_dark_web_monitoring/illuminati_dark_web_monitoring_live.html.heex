@@ -31,7 +31,7 @@
     </ul>
   </div>
   <%= if @folder do %>
-    <div id="scan-results" phx-hook="Downloader" class="panel">
+    <div id="scan-results" class="panel">
       <p class="strong">Folder: {@folder}</p>
       <p class="muted">
         {@files |> length()} log files — {@total_lines} lines
@@ -65,6 +65,11 @@
       <button type="button" phx-click="export" class="export">
         Export results
       </button>
+      <%= if @download_href do %>
+        <a href={@download_href} download={@download_filename} class="export">
+          Save {@download_filename}
+        </a>
+      <% end %>
     </div>
   <% end %>
 </main>
