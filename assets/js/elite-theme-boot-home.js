@@ -26,6 +26,7 @@
     radios.forEach(function (radio) { radio.checked = radio.value === preference; });
   }
   applyTheme();
+  try { document.cookie = storageKey + "=" + preference + "; path=/; max-age=31536000; samesite=lax"; } catch (_) {}
   // Paginas importadas (precos/vendas): o conteudo nasce num escopo que so
   // aparece depois, no corpo. Vigiar o nascimento dele e aplicar o tema na
   // hora, antes da primeira pintura — sem isto o meio da pagina pinta no
@@ -86,7 +87,7 @@
         if (!(target instanceof HTMLInputElement) || !target.checked) return;
         if (!["system", "light", "dark"].includes(target.value)) return;
         preference = target.value;
-        try { window.localStorage.setItem(storageKey, preference); } catch (_) {}
+        try { window.localStorage.setItem(storageKey, preference); document.cookie = storageKey + "=" + preference + "; path=/; max-age=31536000; samesite=lax"; } catch (_) {}
         applyTheme();
       });
     }
