@@ -1,5 +1,5 @@
 
-/* Use the original header and transitions, but do not make it transparent on load. */
+
 #header-wrapper,
 #header-wrapper.header_transparentUntilScroll__z99Pm:not(.hasScrolled) {
  opacity:1!important;
@@ -13,14 +13,14 @@
 #header-wrapper>.header_header__z_e5g {opacity:1!important;visibility:visible!important;}
 
 
-/* The animated triangle is decorative; keep its animation without capturing mouse events. */
+
 .hero-brand-mark,.hero-brand-mark * {pointer-events:visiblePainted!important;}
-/* The header logo remains a working link; its SVG paths are decoration. */
+
 #header-wrapper a[data-testid="header/navbar/logo"] svg {pointer-events:none;}
-/* Ask IA uses the original flex sibling panel layout, without a fixed overlay. */
 
 
-/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+
+
 [data-profile-banner="true"] {
   isolation: isolate;
 }
@@ -63,7 +63,7 @@
 }
 
 
-/* Independent institutional subfooter. Inherits the site's active light/dark theme. */
+
 .aelite-legal-strip {
   border-top: 1px solid var(--ds-gray-400, #363636);
   margin-top: 44px;
@@ -110,7 +110,7 @@
 @media(prefers-reduced-motion:reduce) {.aelite-legal-social a,.aelite-legal-links a::after {transition:none}}
 
 
-/* Apenas o novo slogan e refinamentos de texto legal. */
+
 .elite-footer-statement {
   margin: 0 0 clamp(38px, 5.1vw, 68px);
   padding: 0;
@@ -140,7 +140,7 @@
   .aelite-legal-links a {white-space:normal;overflow-wrap:anywhere}
   .aelite-legal-copyright,.aelite-legal-disclaimer {font-size:11px}
 }
-/* Barra jurídica reproduz proporções compactas do footer institucional desktop. */
+
 @media (min-width: 1151px) {
   .aelite-legal-layout {
     grid-template-columns: max-content max-content minmax(0, 1fr);
