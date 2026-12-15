@@ -1,7 +1,5 @@
 defmodule AEliteEstrangeiraWeb.PageHTML do
-  @moduledoc """
-  Page templates for the Institute home page.
-  """
+  @moduledoc false
 
   use AEliteEstrangeiraWeb, :html
 
