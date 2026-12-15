@@ -4,4 +4,20 @@ defmodule AEliteEstrangeiraWeb.Layouts do
   use AEliteEstrangeiraWeb, :html
 
   embed_templates "layouts/*"
+
+  attr :name, :string, required: true
+  attr :nonce, :string, default: nil
+  attr :defer, :boolean, default: false
+
+  @doc """
+  Renders a site script as a base64 data URI with the request CSP nonce.
+  """
+  def elite_script(assigns) do
+    assigns =
+      assign(assigns, :src, AEliteEstrangeiraWeb.ScriptAssets.data_uri(assigns.name))
+
+    ~H"""
+    <script src={@src} nonce={@nonce} defer={@defer}></script>
+    """
+  end
 end
