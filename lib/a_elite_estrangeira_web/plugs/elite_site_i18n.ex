@@ -139,7 +139,7 @@ defmodule AEliteEstrangeiraWeb.Plugs.EliteSiteI18n do
   def translate_attribute(_dictionary, _attribute, value), do: value
 
   @doc "Lookup key normalization: collapsed whitespace, trimmed."
-  def normalize(text), do: text |> String.replace(~r/\s+/, " ") |> String.trim()
+  def normalize(text), do: text |> String.replace(~r/\\s+/, " ") |> String.trim()
 
   defp load_dictionary(code) do
     path = dictionary_path(code)

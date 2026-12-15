@@ -157,7 +157,7 @@ defmodule AEliteEstrangeiraWeb.EliteDocNav do
   unknown targets and the current page; `{:frame, target}` inside
   the shell; `{:document, destination}` opened directly.
   """
-  def click_decision(target, current_path, framed, modifiers \ []) do
+  def click_decision(target, current_path, framed, modifiers \\ []) do
     destination = destination(target)
 
     cond do
