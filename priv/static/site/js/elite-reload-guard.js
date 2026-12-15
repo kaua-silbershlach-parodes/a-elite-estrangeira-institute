@@ -1,1 +1,0 @@
-(function(){try{var n=performance.getEntriesByType("navigation")[0];var reload=n?n.type==="reload":(performance.navigation&&performance.navigation.type===1);if(reload)location.replace("/");}catch(e){}})();
