@@ -39,8 +39,6 @@ config :tailwind,
   version: "4.3.3",
   a_elite_estrangeira: [
     args: ~w(
-      --input=assets/css/app.css
-      --output=priv/static/assets/css/app.css
     ),
     cd: Path.expand("..", __DIR__),
     env: %{"NODE_PATH" => node_path}
