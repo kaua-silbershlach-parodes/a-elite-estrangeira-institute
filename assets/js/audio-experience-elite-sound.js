@@ -12,7 +12,7 @@
   };
 
   var audioRuntime = null;
-  var SOUND_STORAGE_KEY = "aelite-sound-enabled";
+  var SOUND_STORAGE_KEY = "asound-enabled";
   var audioEnabled = false;
   try { audioEnabled = localStorage.getItem(SOUND_STORAGE_KEY) === "on"; } catch (_) {}
   function soundAllowed() { return audioEnabled; }

@@ -1,9 +1,9 @@
 (function () {
 "use strict";
-var button=document.querySelector("[data-elite-sound-toggle]");
+var button=document.querySelector("[data-sound-toggle]");
 if(!button)return;
-var hoverVideo=button.querySelector(".elite-sound-hover");
-var activeVideo=button.querySelector(".elite-sound-active");
+var hoverVideo=button.querySelector(".sound-hover");
+var activeVideo=button.querySelector(".sound-active");
 var reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 function enabled(){return window.AEliteSound?window.AEliteSound.enabled():false;}
 function startVideo(video){
