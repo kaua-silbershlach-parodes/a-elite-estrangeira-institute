@@ -44,6 +44,24 @@
           </li>
         <% end %>
       </ul>
+      <h2>Source 1 detection</h2>
+      <div class="chart">
+        <%= for row <- @detection do %>
+          <div class="bar-row">
+            <span class="bar-label">{row.type}</span>
+            <span class="bar" style={"width: #{min(row.files * 10, 100)}%"}></span>
+            <span class="muted">{row.files} files · {row.lines} lines</span>
+          </div>
+        <% end %>
+      </div>
+      <table class="results">
+        <thead><tr><th>Type</th><th>Files</th><th>Lines</th><th>Severity</th><th>SLA</th><th>Action</th><th>State</th><th>Detected at</th><th>Value</th></tr></thead>
+        <tbody>
+          <%= for row <- @detection do %>
+            <tr><td>{row.type}</td><td>{row.files}</td><td>{row.lines}</td><td>{row.severity}</td><td>{row.sla}</td><td>{row.action}</td><td>{row.state} <button type="button" phx-click="advance" phx-value-type={row.type}>Advance</button></td><td>{row.detected_at}</td><td>{row.value}</td></tr>
+          <% end %>
+        </tbody>
+      </table>
       <button type="button" phx-click="export" class="export">
         Export results
       </button>

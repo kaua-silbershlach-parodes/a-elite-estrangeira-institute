@@ -1,0 +1,21 @@
+defmodule AEliteEstrangeiraWeb.SiteController do
+  use AEliteEstrangeiraWeb, :controller
+
+  def page(conn, %{"page" => page}) do
+    file = Path.join([:code.priv_dir(:a_elite_estrangeira), "static", page <> ".html"])
+
+    if File.exists?(file) do
+      conn |> put_resp_content_type("text/html") |> send_resp(200, File.read!(file))
+    else
+      send_resp(conn, 404, "Not Found")
+    end
+  end
+
+  def blank(conn, _params) do
+    html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><link rel=\"stylesheet\" href=\"/src/css/elite-home.css\"><link rel=\"stylesheet\" href=\"/src/css/drag-notice-original.css\"></head><body><div data-elite-original-drag-notice></div><script src=\"/src/js/drag-notice-original.js\"></script></body></html>"
+    conn |> put_resp_content_type("text/html") |> send_resp(200, html)
+  end
+
+  def navigation(conn, _params), do: json(conn, %{})
+  def session(conn, _params), do: json(conn, %{})
+end

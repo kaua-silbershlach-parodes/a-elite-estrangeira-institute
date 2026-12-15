@@ -4,7 +4,7 @@ config :a_elite_estrangeira, AEliteEstrangeiraWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}],
   https: [
     ip: {127, 0, 0, 1},
-    port: 666,
+    port: 666, certfile: "priv/cert/localhost.pem", keyfile: "priv/cert/localhost-key.pem",
     thousand_island_options: [
       transport_options: [versions: [:"tlsv1.2", :"tlsv1.3"]]
     ]

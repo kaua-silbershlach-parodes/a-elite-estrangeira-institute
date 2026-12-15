@@ -22,6 +22,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
        folder: nil,
        files: [],
        total_lines: 0,
+       detection: [],
        error: nil,
        last_scan_at: nil
      )}
@@ -43,15 +44,15 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
     if allowed_path?(path) do
       case list_subdirs(path) do
         {:ok, entries} ->
-          Logger.info("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(path)} ok")
+          Logger.info("dark_web_monitoring navigate path=#{Alerts.sanitize(path)} ok")
           {:noreply, assign(socket, current_path: path, entries: entries, error: nil)}
 
         {:error, reason} ->
-          Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(path)} error=#{inspect(reason)}")
+          Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(path)} error=#{inspect(reason)}")
           {:noreply, assign(socket, error: "Cannot open the selected folder")}
       end
     else
-      Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(path)} rejected")
+      Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(path)} rejected")
       Alerts.record("path", "rejected", path, "denied")
       {:noreply, assign(socket, error: "Cannot open the selected folder")}
     end
@@ -73,16 +74,16 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
           allowed_path?(parent) ->
             case list_subdirs(parent) do
               {:ok, entries} ->
-                Logger.info("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(parent)} ok")
+                Logger.info("dark_web_monitoring navigate path=#{Alerts.sanitize(parent)} ok")
                 {:noreply, assign(socket, current_path: parent, entries: entries, error: nil)}
 
               {:error, reason} ->
-                Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(parent)} error=#{inspect(reason)}")
+                Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(parent)} error=#{inspect(reason)}")
                 {:noreply, assign(socket, error: "Cannot open the selected folder")}
             end
 
           true ->
-            Logger.warning("dark_web_monitoring navigate path_hash=#{Alerts.path_hash(parent)} rejected")
+            Logger.warning("dark_web_monitoring navigate path=#{Alerts.sanitize(parent)} rejected")
             Alerts.record("path", "rejected", parent, "denied")
 
             {:noreply,
@@ -98,7 +99,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
 
     cond do
       last_scan_at && now - last_scan_at < @scan_cooldown_ms ->
-        Logger.warning("dark_web_monitoring scan path_hash=#{Alerts.path_hash(path)} cooldown")
+        Logger.warning("dark_web_monitoring scan path=#{Alerts.sanitize(path)} cooldown")
 
         {:noreply,
          assign(socket,
@@ -114,7 +115,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
         total_lines = Enum.reduce(files, 0, fn file, acc -> acc + file.lines end)
 
         Logger.info(
-          "dark_web_monitoring scan path_hash=#{Alerts.path_hash(path)} files=#{length(files)} lines=#{total_lines} skipped_large=#{skipped_large} skipped_deadline=#{skipped_deadline}"
+          "dark_web_monitoring scan path=#{Alerts.sanitize(path)} files=#{length(files)} lines=#{total_lines} skipped_large=#{skipped_large} skipped_deadline=#{skipped_deadline}"
         )
 
         Alerts.record("scan", "completed", path, "ok")
@@ -123,13 +124,14 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
          assign(socket,
            folder: path,
            files: files,
+           detection: detection_summary(files),
            total_lines: total_lines,
            error: nil,
            last_scan_at: now
          )}
 
       true ->
-        Logger.warning("dark_web_monitoring scan path_hash=#{Alerts.path_hash(path)} rejected")
+        Logger.warning("dark_web_monitoring scan path=#{Alerts.sanitize(path)} rejected")
         Alerts.record("path", "rejected", path, "denied")
 
         {:noreply,
@@ -150,7 +152,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
       folder ->
         data = %{
           folder: folder,
-          files: socket.assigns.files,
+          files: socket.assigns.files, detection: socket.assigns.detection,
           total_lines: socket.assigns.total_lines
         }
 
@@ -166,6 +168,32 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
            json: Jason.encode!(data, pretty: true)
          })}
     end
+  end
+
+    def handle_event("advance", %{"type" => type}, socket) do
+    detection =
+      Enum.map(socket.assigns.detection, fn row ->
+        if row.type == type, do: %{row | state: next_state(row.state)}, else: row
+      end)
+
+    save_detection(socket.assigns.folder, detection); {:noreply, assign(socket, detection: detection)}
+  end
+
+  defp next_state("observed"), do: "validated"
+  defp next_state("validated"), do: "correlated"
+  defp next_state("correlated"), do: "notified"
+  defp next_state("notified"), do: "revocation_requested"
+  defp next_state("revocation_requested"), do: "revoked"
+  defp next_state("revoked"), do: "swept"
+  defp next_state("swept"), do: "eradicated"
+  defp next_state("eradicated"), do: "monitored_for_recurrence"
+  defp next_state(state), do: state
+
+    defp save_detection(nil, _detection), do: :ok
+
+  defp save_detection(folder, detection) do
+    path = Path.join([System.user_home!(), "Downloads", "institute-detection-#{folder_name(folder)}.json"])
+    File.write(path, Jason.encode!(%{detection: detection}, pretty: true))
   end
 
   defp normalize_path(path) do
@@ -409,6 +437,57 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
     {:ok, lines}
   rescue
     _ -> {:error, :unreadable}
+  end
+
+  # Source 1 detection summary: file type counts only, redacted by design.
+  defp detection_summary(files) do
+    files
+    |> Enum.group_by(&detect_type(&1.path))
+    |> Enum.map(fn {type, group} ->
+      %{
+        type: type,
+        files: length(group),
+        lines: Enum.reduce(group, 0, fn file, acc -> acc + file.lines end),
+        severity: severity(type), sla: sla(severity(type)), action: action(type), state: "observed", detected_at: DateTime.utc_now() |> DateTime.to_iso8601(), value: "[REDACTED_PRIVACY_BY_DESIGN]"
+      }
+    end)
+    |> Enum.sort_by(& &1.files, :desc)
+  end
+
+    defp severity("Cookies"), do: "critical"
+  defp severity("Passwords"), do: "critical"
+  defp severity("Autofill"), do: "high"
+  defp severity("Google accounts"), do: "high"
+  defp severity("Information"), do: "medium"
+  defp severity("Domain detect"), do: "medium"
+  defp severity(_), do: "low"
+
+    defp sla("critical"), do: "15 min"
+  defp sla("high"), do: "1 h"
+  defp sla("medium"), do: "4 h"
+  defp sla(_), do: "24 h"
+
+  defp action("Cookies"), do: "revoke session"
+  defp action("Passwords"), do: "force reset"
+  defp action("Autofill"), do: "notify owner"
+  defp action("Google accounts"), do: "notify owner"
+  defp action(_), do: "record"
+
+  defp detect_type(path) do
+    down = String.downcase(path)
+
+    cond do
+      String.contains?(down, "cookie") -> "Cookies"
+      String.contains?(down, "password") -> "Passwords"
+      String.contains?(down, "autofill") -> "Autofill"
+      String.contains?(down, "information") -> "Information"
+      String.contains?(down, "domain") -> "Domain detect"
+      String.contains?(down, "google") -> "Google accounts"
+      String.contains?(down, "notice") -> "Notice"
+      String.contains?(down, "history") -> "History"
+      String.contains?(down, "login") -> "Logins"
+      true -> "Other log"
+    end
   end
 
   defp folder_name(path) do

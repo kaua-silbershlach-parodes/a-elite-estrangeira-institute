@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<script src="/src/js/elite-reload-guard.js?v=20261113-2"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Cadastrar-se | A Elite Estrangeira</title>
+<link rel="icon" type="image/x-icon" href="/sUGr1znbXRWeWXg0sFrMvOSP.ico">
+
+
+<link href="/src/css/roboto-local.css?v=20261113-1" rel="stylesheet">
+<style>
+
+:root{color-scheme:light;--page:#f4f4f5;--surface:#fff;--ink:#18181b;--muted:#52525b;--field:#71717a;--link:#0b57d0;--primary:#0b57d0;--primary-hover:#084bb7;--control-hover:#eaf1fd;--error:#b3261e;--primary-text:#fff;--shadow:0 0 0 1px #e4e4e7;--notice-bg:#f0eefb;--notice-text:#393181;}
+html[data-theme="dark"]{color-scheme:dark;--page:#000;--surface:#141414;--ink:#f5f5f5;--muted:#b8b8b8;--field:#777;--link:#a8c7fa;--primary:#a8c7fa;--primary-text:#062e6f;--primary-hover:#c2d7fa;--control-hover:#243044;--error:#ffb4ab;--shadow:0 0 0 1px #252525;--notice-bg:#28233c;--notice-text:#e4deff;}
+*{box-sizing:border-box}
+html,body{width:100%;min-height:100%;margin:0}
+body{background:var(--page);color:var(--ink);font-family:Roboto,"Google Sans",Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none;font-weight:500}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:none}
+.page{min-height:100dvh;display:flex;align-items:center;justify-content:center}
+.frame{width:min(968px,calc(100% - 48px))}
+.card{background:var(--surface);border-radius:28px;min-height:402px;padding:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:46px;box-shadow:var(--shadow)}
+.brand-icon{width:48px;height:48px;display:block;object-fit:contain}
+.heading{font-size:36px;letter-spacing:-.6px;line-height:1.2;font-weight:400;margin:28px 0 16px}
+.subtitle{font-size:16px;line-height:24px;margin:0}
+.form-view{padding-top:80px;min-width:0}
+.field{height:56px;position:relative;display:block}
+.field input{width:100%;height:100%;padding:0 15px;border-radius:8px;border:1px solid var(--field);background:var(--surface);color:var(--ink);font-size:16px;transition:border-color .16s ease,box-shadow .16s ease}
+.field input:hover{border-color:var(--ink)}
+.field input:focus{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);outline:none}
+.field-label{position:absolute;top:50%;left:12px;padding:0 4px;background:var(--surface);color:var(--muted);font-size:16px;line-height:1.2;transform:translateY(-50%);transform-origin:left center;pointer-events:none;transition:top .16s ease,transform .16s ease,color .16s ease}
+.field input:focus + .field-label,
+.field input:not(:placeholder-shown) + .field-label{top:0;transform:translateY(-50%) scale(.75)}
+.field input:focus + .field-label{color:var(--link)}
+.help-link{border:0;background:transparent;color:var(--link);display:inline-block;margin-top:11px;font-size:14px}
+.description{font-size:14px;line-height:20px;margin:43px 0 0;color:var(--muted);max-width:450px}
+.back-action::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg);margin-right:8px}
+.action-row{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:40px}
+.primary{border:0;border-radius:28px;min-width:0;height:40px;padding:0 24px;background:var(--primary);color:var(--primary-text);font-weight:500}
+.primary:hover{background:var(--primary-hover)}
+[hidden]{display:none!important}
+.text-action{display:inline-flex;min-height:40px;align-items:center;justify-content:center;padding:0 12px;border-radius:24px;color:var(--link);font-weight:500;cursor:pointer}
+.text-action:hover{background:var(--control-hover);text-decoration:none}
+.field input[aria-invalid="true"]{border-color:var(--error)}
+.field input[aria-invalid="true"]:focus{box-shadow:inset 0 0 0 1px var(--error)}
+.field input[aria-invalid="true"] + .field-label,.field-error{color:var(--error)}
+.field-error{margin:5px 0 0;font-size:12px;line-height:18px}
+.field ~ .field,.basic-gender{margin-top:20px}
+.birth-fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.birth-fields label,.basic-gender{display:block;min-width:0;color:var(--muted)}
+.birth-fields input,.birth-fields select,.basic-gender select{display:block;width:100%;min-height:48px;margin-top:5px;padding:8px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--ink)}
+.birth-fields input[aria-invalid="true"],.basic-gender select[aria-invalid="true"]{border-color:var(--error)}
+.status{font-size:13px;line-height:1.5;margin:18px 0 0;color:var(--notice-text);background:var(--notice-bg);padding:10px 14px;border-radius:8px}
+.status[hidden]{display:none}
+.footer{display:flex;justify-content:space-between;align-items:center;padding:20px 16px 0;gap:20px}
+.locale-wrap{position:relative;width:min(200px,100%);flex:none;font-size:12px}
+.locale{width:100%;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:start}
+.locale:hover,.locale[aria-expanded="true"]{background:var(--control-hover)}
+.locale:focus-visible{outline:none}.locale[aria-expanded="true"]{outline:2px solid var(--link);outline-offset:-2px}
+.locale::after{content:"";border:4px solid transparent;border-bottom:0;border-top-color:var(--muted)}
+.locale[aria-expanded="true"]::after{transform:rotate(180deg)}
+.locale-list{position:absolute;z-index:5;inset-inline:0;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;list-style:none;background:color-mix(in srgb,var(--surface) 98%,transparent);border-radius:5px;box-shadow:0 3px 12px #0004,0 0 0 1px #80808026}
+.locale-list::before{content:"";position:absolute;inset-inline:0;top:0;height:48px;border-radius:4px;background:color-mix(in srgb,var(--link) 16%,var(--surface));box-shadow:0 2px 6px #0002;transform:translate3d(var(--highlight-x,0px),var(--highlight-offset,0px),0);transition:transform 180ms cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.locale-list[data-glass]::before{display:block}
+.locale-list[data-dragging]::before{transition:none}
+.locale-list[data-dragging],.locale-list[data-dragging] .locale-option{cursor:grabbing}
+.locale-glass{display:none;position:absolute;top:0;left:0;z-index:2;pointer-events:none;border-radius:4px;box-shadow:0 2px 7px #0003;will-change:transform}
+.locale-list[data-positioning]::before{transition:none}
+.locale-option{position:relative;display:block;width:100%;height:48px;padding:0 16px;border:0;background:transparent;color:var(--ink);text-align:start;font-size:12px;user-select:none}
+.locale-option[aria-selected="true"]{font-weight:600}
+.locale-option:focus-visible{outline:none}
+.footer-nav{display:flex;gap:32px}
+.footer-nav a{font-size:12px;color:var(--ink);font-weight:400}
+@media(max-width:680px){
+  :root{--page:#fff;--surface:#fff}
+  html[data-theme="dark"]{--page:#000;--surface:#000;--shadow:none}
+  .page{display:block}
+  .frame{width:100%;min-height:100dvh;display:flex;flex-direction:column}
+  .card{display:flex;flex-direction:column;border-radius:0;padding:24px;min-height:0;box-shadow:none}
+  .brand-icon{width:48px;height:48px}
+  .heading{font-size:32px;line-height:40px;letter-spacing:0;margin:28px 0 14px}
+  .subtitle{font-size:16px}
+  .form-view{padding-top:43px}
+  .description{margin-top:43px}
+  .action-row{margin-top:40px;justify-content:space-between;gap:18px}
+  .footer{margin-top:auto;flex-direction:column;align-items:flex-start;padding:16px 24px 16px;gap:20px}
+  .footer-nav{gap:32px}
+}
+@media(min-width:681px) and (max-width:850px){
+  .card{column-gap:22px;padding:30px}
+  .heading{font-size:32px}
+  .form-view{padding-top:80px}
+}
+@media(max-height:510px) and (min-width:681px){
+  .page{align-items:flex-start;padding:25px 0}
+}
+.account-dialog{width:min(440px,calc(100% - 40px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px;border:1px solid var(--field);border-radius:24px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px #0004}
+.account-dialog::backdrop{background:#0008}
+.account-dialog h2{margin:0;font-size:24px;font-weight:500}
+.account-dialog p,.dependent-intro p{line-height:1.6;color:var(--muted)}
+.account-dialog .action-row{margin-top:22px}
+.select-field{position:relative}
+.select-field select{appearance:none;padding-inline-end:32px}
+.select-field::after{content:"";position:absolute;bottom:21px;inset-inline-end:14px;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.select-field:focus-within::after{border-color:var(--link)}
+.select-field:has(.field-picker)::after{display:none}
+.field-picker{width:100%;margin-top:5px}
+.field-picker .locale{min-height:48px;padding-inline:8px 14px;border:1px solid var(--field);background:var(--surface);font-size:14px}
+.field-picker .locale[aria-invalid="true"]{border-color:var(--error)}
+.field-picker .locale-list{min-width:100%}
+.field-picker .locale-option{font-size:14px;padding-inline:8px}
+@media(prefers-reduced-motion:reduce){*,.locale-list::before{scroll-behavior:auto!important;transition:none!important}}
+
+.heading:focus{outline:none}[data-return]:focus-visible{outline:2px solid var(--link);outline-offset:3px}a.help-link:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+/* Wallpaper da tela de login (2026-11-18): o mesmo mosaico da tela
+ * de login da Rockstar — tile 512x512 repetido, renderizado a 256px,
+ * sobre preto; o cartao e os itens do rodape ficam por cima. */
+body{background-color:#000}
+.page{background-color:#000;background-image:url("/src/images/bg-repeat.png");background-repeat:repeat;background-size:256px auto}
+.footer{color:#d4d4d8}
+.footer-nav a{color:#e4e4e7}
+.locale{color:#e4e4e7}
+</style>
+<style>
+/* Original dragNotice CSS, extracted verbatim from the user's Language Explorer backup.
+Source: assets/1KX9fEk5.css.  The following typography fallback only applies in this host. */
+@layer component{._dragNotice_pnb7e_108{opacity:0;transition:.12s transform ease-in}@media (min-width: 1024px){._dragNotice_pnb7e_108._mobileOnly_pnb7e_113{display:none}}@media (max-width: 1023.98px){._dragNotice_pnb7e_108._desktopOnly_pnb7e_118{display:none}}._dragNotice_pnb7e_108._show_pnb7e_122{opacity:1;transition-delay:.3s;transition:opacity .6s ease-in-out}@media (min-width: 1024px){._dragNotice_pnb7e_108{position:fixed;left:0;top:0;pointer-events:none;will-change:transform;transform:translate(-50%);transition:opacity .6s ease-in-out}}@media (max-width: 1023.98px){._dragNotice_pnb7e_108{opacity:1;position:relative;transform:none!important;z-index:99;text-align:left}}._dragNoticeInner_pnb7e_147{position:relative;max-width:267px;transform:translate(-50%)}@media (max-width: 1023.98px){._dragNoticeInner_pnb7e_147{transform:translate(0);max-width:264px}}._dragNoticeContents_pnb7e_158{position:relative;border-radius:30px;padding:12px;overflow:hidden;display:flex;flex-direction:row;align-items:center;gap:12px;background:#00000080;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}@media (max-width: 1023.98px){._dragNoticeContents_pnb7e_158{background-color:#000}}._dragNoticeIcon_pnb7e_176{min-width:30px;min-height:30px}._dragNoticeIcon_pnb7e_176 svg{width:30px;height:30px}@keyframes _slide-gradient_pnb7e_1{0%{background-position:0% 50%}50%{background-position:100% 50%}to{background-position:0% 50%}}._dragNoticeBackground_pnb7e_195{padding:2px;filter:blur(15px);background:linear-gradient(90deg,#d93025,#fcc924,#fde293,#fff,#aecbfa,#1a73e8);border-radius:30px;background-size:300% 300%;animation:_slide-gradient_pnb7e_1 8s ease infinite;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;position:absolute;top:0;left:0;width:100%;height:100%}}
+._size\:headline-12_vpdc6_246{font-family:Google Sans,Arial,Helvetica,sans-serif;font-size:12px;line-height:1.2;letter-spacing:0px}
+._dragNotice_pnb7e_108{z-index:9999;color:#fff}
+._dragNotice_pnb7e_108 ._size\:headline-12_vpdc6_246{color:#fff;font-weight:500}
+
+</style>
+<script src="/src/js/elite-theme-boot-account.js?v=20261113-2"></script>
+<script defer src="/src/js/elite-account.js?v=20261113-3"></script>
+
+<script src="/src/js/drag-notice-original.js?v=20261108-directional" defer></script>
+<script src="/src/js/elite-no-copy.js?v=20261112-1" defer></script></head>
+<body data-elite-original-drag-notice>
+<div class="page" data-account="signup">
+  <div class="frame">
+    <main class="card">
+      <section class="intro" aria-label="A Elite Estrangeira">
+        <a href="/"><img class="brand-icon" alt="Símbolo da A Elite Estrangeira" width="48" height="48" src="/sUGr1znbXRWeWXg0sFrMvOSP.ico"></a>
+        <h1 class="heading" tabindex="-1">Criar conta</h1>
+        <p class="subtitle">Digite seu nome</p>
+      </section>
+      <section class="form-view" aria-label="Cadastrar-se">
+        <form data-company-form novalidate hidden>
+          <label class="field"><input id="company-name" type="text" autocomplete="organization" maxlength="120" required aria-describedby="company-error" placeholder=" "><span class="field-label">Nome da empresa</span></label>
+          <p class="field-error" id="company-error" role="alert" hidden></p>
+          <div class="action-row"><button type="submit" class="primary">Avançar</button></div>
+        </form>
+        <form data-account-form novalidate>
+          <label class="field"><input id="first-name" type="text" autocomplete="off" required aria-describedby="name-error" placeholder=" "><span class="field-label">Nome</span></label>
+          <p class="field-error" id="name-error" role="alert" hidden></p>
+          <label class="field"><input id="last-name" type="text" autocomplete="off" placeholder=" "><span class="field-label">Sobrenome (opcional)</span></label>
+          <div class="action-row"><button type="button" class="text-action back-action" data-return hidden>Voltar</button><button type="submit" class="primary">Avançar</button></div>
+        </form>
+        <section class="dependent-intro" data-dependent-intro hidden>
+          <h2>Aprender e escolher o que estudar</h2>
+          <p>Na A Elite Estrangeira, as crianças podem explorar diferentes matérias e escolher o que querem estudar. O responsável inicia a criação da conta.</p>
+          <div class="action-row"><button class="primary" type="button">Começar</button></div>
+        </section>
+        <form data-basic-form novalidate hidden>
+          <div class="birth-fields">
+            <label class="select-field">Mês<select id="birth-month" required><option value="">Mês</option><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></label>
+            <label class="select-field">Dia<select id="birth-day" required aria-describedby="birth-error"><option value="">Dia</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select></label>
+            <label class="select-field">Ano<select id="birth-year" required><option value="">Ano</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option><option value="2007">2007</option><option value="2006">2006</option><option value="2005">2005</option><option value="2004">2004</option><option value="2003">2003</option><option value="2002">2002</option><option value="2001">2001</option><option value="2000">2000</option><option value="1999">1999</option><option value="1998">1998</option><option value="1997">1997</option><option value="1996">1996</option><option value="1995">1995</option><option value="1994">1994</option><option value="1993">1993</option><option value="1992">1992</option><option value="1991">1991</option><option value="1990">1990</option><option value="1989">1989</option><option value="1988">1988</option><option value="1987">1987</option><option value="1986">1986</option><option value="1985">1985</option><option value="1984">1984</option><option value="1983">1983</option><option value="1982">1982</option><option value="1981">1981</option><option value="1980">1980</option><option value="1979">1979</option><option value="1978">1978</option><option value="1977">1977</option><option value="1976">1976</option><option value="1975">1975</option><option value="1974">1974</option><option value="1973">1973</option><option value="1972">1972</option><option value="1971">1971</option><option value="1970">1970</option><option value="1969">1969</option><option value="1968">1968</option><option value="1967">1967</option><option value="1966">1966</option><option value="1965">1965</option><option value="1964">1964</option><option value="1963">1963</option><option value="1962">1962</option><option value="1961">1961</option><option value="1960">1960</option><option value="1959">1959</option><option value="1958">1958</option><option value="1957">1957</option><option value="1956">1956</option><option value="1955">1955</option><option value="1954">1954</option><option value="1953">1953</option><option value="1952">1952</option><option value="1951">1951</option><option value="1950">1950</option><option value="1949">1949</option><option value="1948">1948</option><option value="1947">1947</option><option value="1946">1946</option><option value="1945">1945</option><option value="1944">1944</option><option value="1943">1943</option><option value="1942">1942</option><option value="1941">1941</option><option value="1940">1940</option><option value="1939">1939</option><option value="1938">1938</option><option value="1937">1937</option><option value="1936">1936</option><option value="1935">1935</option><option value="1934">1934</option><option value="1933">1933</option><option value="1932">1932</option><option value="1931">1931</option><option value="1930">1930</option><option value="1929">1929</option><option value="1928">1928</option><option value="1927">1927</option><option value="1926">1926</option><option value="1925">1925</option><option value="1924">1924</option><option value="1923">1923</option><option value="1922">1922</option><option value="1921">1921</option><option value="1920">1920</option><option value="1919">1919</option><option value="1918">1918</option><option value="1917">1917</option><option value="1916">1916</option><option value="1915">1915</option><option value="1914">1914</option><option value="1913">1913</option><option value="1912">1912</option><option value="1911">1911</option><option value="1910">1910</option><option value="1909">1909</option><option value="1908">1908</option><option value="1907">1907</option><option value="1906">1906</option><option value="1905">1905</option><option value="1904">1904</option><option value="1903">1903</option><option value="1902">1902</option><option value="1901">1901</option><option value="1900">1900</option></select></label>
+          </div>
+          <p class="field-error" id="birth-error" role="alert" hidden></p>
+          <label class="basic-gender select-field">Gênero<select id="gender" required aria-describedby="gender-error"><option value="">Selecione</option><option>Feminino</option><option>Masculino</option><option>Personalizado</option><option>Prefiro não dizer</option></select></label>
+          <p class="field-error" id="gender-error" role="alert" hidden></p>
+          <button type="button" class="help-link text-action" data-open-dialog>Por que pedimos essas informações?</button>
+          <div class="action-row"><button type="button" class="text-action back-action" data-return>Voltar</button><button type="submit" class="primary">Avançar</button></div>
+        </form>
+        <form data-register novalidate hidden>
+          <label class="field"><input id="register-email" type="email" autocomplete="email" maxlength="254" required aria-describedby="register-email-error" placeholder=" "><span class="field-label">Seu e-mail</span></label>
+          <p class="field-error" id="register-email-error" role="alert" hidden></p>
+          <label class="field"><input id="register-password" type="password" autocomplete="new-password" maxlength="72" required aria-describedby="register-password-error" placeholder=" "><span class="field-label">Crie uma senha</span></label>
+          <p class="field-error" id="register-password-error" role="alert" hidden></p>
+          <p class="preview-caption">Use de 14 a 72 bytes na senha.</p>
+          <div class="action-row"><button type="button" class="text-action back-action" data-return>Voltar</button><button type="submit" class="primary">Criar conta</button></div>
+        </form>
+        <form data-child-consent hidden>
+          <p>O perfil fica vinculado à sua conta. A data de nascimento é usada para validar a faixa etária.</p>
+          <label><input type="checkbox" required> Sou responsável pela criança e autorizo a criação do perfil.</label>
+          <div class="action-row"><button type="button" class="text-action back-action" data-return>Voltar</button><button type="submit" class="primary">Criar perfil</button></div>
+        </form>
+        <dialog class="account-dialog" data-account-dialog aria-labelledby="account-dialog-title">
+          <h2 id="account-dialog-title">Por que pedimos essas informações?</h2>
+          <p>A data de nascimento é usada para validar a idade no cadastro pessoal. Nome, gênero e data de nascimento não são gravados na tabela de contas.</p>
+          <div class="action-row"><button type="button" class="primary" data-close-dialog>Fechar</button></div>
+        </dialog>
+        <a class="help-link" href="/login">Voltar para Entrar</a>
+        <p id="layout-notice" role="status" class="status" hidden></p>
+      </section>
+    </main>
+    <footer class="footer" aria-label="Informações complementares">
+      <div class="locale-wrap" data-account-language>
+        <button class="locale" type="button" aria-haspopup="listbox" aria-controls="account-languages" aria-expanded="false"><span data-current-language>Português (Brasil)</span></button>
+        <ul id="account-languages" class="locale-list" role="listbox" aria-label="Idioma" hidden>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="af" lang="af">Afrikaans</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="az" lang="az">azərbaycan</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="bs" lang="bs">bosanski</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ca" lang="ca">català</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="cs" lang="cs">Čeština</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="cy" lang="cy">Cymraeg</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="da" lang="da">Dansk</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="de" lang="de">Deutsch</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="et" lang="et">eesti</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="en-GB" lang="en-GB">English (United Kingdom)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="en" lang="en">English (United States)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="es-ES" lang="es-ES">Español (España)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="es" lang="es">Español (Latinoamérica)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="eu" lang="eu">euskara</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="fil" lang="fil">Filipino</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="fr-CA" lang="fr-CA">Français (Canada)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="fr" lang="fr">Français (France)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ga" lang="ga">Gaeilge</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="gl" lang="gl">galego</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="hr" lang="hr">Hrvatski</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="id" lang="id">Indonesia</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="zu" lang="zu">isiZulu</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="is" lang="is">íslenska</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="it" lang="it">Italiano</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="sw" lang="sw">Kiswahili</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="lv" lang="lv">latviešu</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="lt" lang="lt">lietuvių</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="hu" lang="hu">magyar</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ms" lang="ms">Melayu</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="nl" lang="nl">Nederlands</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="no" lang="no">norsk</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="uz" lang="uz">o‘zbek</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="pl" lang="pl">polski</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="true" tabindex="-1" data-language="pt-BR" lang="pt-BR">Português (Brasil)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="pt-PT" lang="pt-PT">Português (Portugal)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ro" lang="ro">română</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="sq" lang="sq">shqip</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="sk" lang="sk">Slovenčina</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="sl" lang="sl">slovenščina</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="sr-Latn" lang="sr-Latn">srpski (latinica)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="fi" lang="fi">Suomi</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="sv" lang="sv">Svenska</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="vi" lang="vi">Tiếng Việt</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="tr" lang="tr">Türkçe</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="el" lang="el">Ελληνικά</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="be" lang="be">беларуская</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="bg" lang="bg">български</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ky" lang="ky">кыргызча</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="kk" lang="kk">қазақ тілі</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="mk" lang="mk">македонски</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="mn" lang="mn">монгол</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ru" lang="ru">Русский</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="sr" lang="sr">српски (ћирилица)</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="uk" lang="uk">Українська</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ka" lang="ka">ქართული</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="hy" lang="hy">հայերեն</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="he" lang="he">עברית</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ur" lang="ur">اردو</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ar" lang="ar">العربية</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="fa" lang="fa">فارسی</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="am" lang="am">አማርኛ</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ne" lang="ne">नेपाली</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="mr" lang="mr">मराठी</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="hi" lang="hi">हिन्दी</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="as" lang="as">অসমীয়া</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="bn" lang="bn">বাংলা</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="pa" lang="pa">ਪੰਜਾਬੀ</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="gu" lang="gu">ગુજરાતી</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="or" lang="or">ଓଡ଼ିଆ</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ta" lang="ta">தமிழ்</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="te" lang="te">తెలుగు</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="kn" lang="kn">ಕನ್ನಡ</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ml" lang="ml">മലയാളം</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="si" lang="si">සිංහල</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="th" lang="th">ไทย</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="lo" lang="lo">ລາວ</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="my" lang="my">မြန်မာ</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="km" lang="km">ខ្មែរ</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ko" lang="ko">한국어</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="zh-HK" lang="zh-HK">中文（香港）</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="ja" lang="ja">日本語</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="zh-CN" lang="zh-CN">简体中文</button></li>
+          <li role="presentation"><button class="locale-option" type="button" role="option" aria-selected="false" tabindex="-1" data-language="zh-TW" lang="zh-TW">繁體中文</button></li>
+        </ul>
+      </div>
+      <nav class="footer-nav" aria-label="Links institucionais">
+        <a href="/footer/company-help.html">Ajuda</a>
+        <a href="/footer/company-privacy.html">Privacidade</a>
+        <a href="/footer/company-terms.html">Termos</a>
+      </nav>
+    </footer>
+  </div>
+</div>
+</body>
+</html>

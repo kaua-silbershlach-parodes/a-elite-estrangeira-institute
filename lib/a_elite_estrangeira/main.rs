@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::io::Write;
 use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
-use std::process;
+use std::process::{self, Child, Command, Stdio};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -4309,10 +4309,10 @@ fn main() {
     let mut context = WebContext::new(Some(dir.clone()));
 
     let mut phoenix_child: Option<Child> = None;
-    if !phoenix_up(2) {
+    if !phoenix_up() {
         phoenix_child = spawn_phoenix(&request_id);
     }
-    let builder = if phoenix_up(HEALTH_ATTEMPTS) {
+    let builder = if phoenix_up() {
         log("info", &decode(EVENT_PHOENIX_UP), &request_id);
         WebViewBuilder::new_with_web_context(&mut context).with_url(&decode(PHOENIX_URL))
     } else {
@@ -4761,14 +4761,13 @@ fn run(
                     .with_inner_size(LogicalSize::new(BROWSER_WIDTH, BROWSER_HEIGHT))
                     .build(target)
                 {
-                    let identity = default_identity();
+                    let identity = default_profile();
                     match build_browser_webview(
                         &window,
                         &url,
                         &request_id,
                         browser_proxy.clone(),
                         &identity,
-                        &browser_dir,
                     ) {
                         Ok((webview, context)) => {
                             browser = Some((window, webview, context));
