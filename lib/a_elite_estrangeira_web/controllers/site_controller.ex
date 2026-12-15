@@ -12,7 +12,7 @@ defmodule AEliteEstrangeiraWeb.SiteController do
   end
 
   def blank(conn, _params) do
-    html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><link rel=\"stylesheet\" href=\"/src/css/elite-home.css\"><link rel=\"stylesheet\" href=\"/src/css/drag-notice-original.css\"></head><body><div data-elite-original-drag-notice></div><script src=\"/src/js/drag-notice-original.js\"></script></body></html>"
+    html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><link rel=\"stylesheet\" href=\"/src/css/tHfDmB9dATrJZUyEB19-nh8Rz4M7vsBvV2oqBYAAcSKnuMnkpMw1SbpSVC40uq9n81TXjIyXI9uBfRiFN3RnMw.css\"><link rel=\"stylesheet\" href=\"/src/css/s2zqktoUTMZTFBPhpbYzLNy2P39jegWnQwmgjApyjmTgEbUFJyMQNqpRdojKLLS0WFAEJ7vyrNkN2vSW9E_6ww.css\"></head><body><div data-elite-original-drag-notice></div><script src=\"/src/js/drag-notice-original.js\"></script></body></html>"
     conn |> put_resp_content_type("text/html") |> send_resp(200, html)
   end
 

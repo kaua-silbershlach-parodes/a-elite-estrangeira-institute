@@ -42,7 +42,7 @@ window.ELITE_SPA_STATE = {
       "status": "ativa",
       "content": null,
       "contentUrl": "/src/content/pricing-main.html?v=20261113-2",
-      "css": ["/src/css/pricing-escopo.css?v=20261113-1"], "js": ["/src/js/elite-pricing-search.js?v=20261113-3"], "scope": "elite-pricing-scope"
+      "css": ["/src/css/evlLYRhMtfuIu14C00j1h_sAyqDeT7e7T6wZdedVovQAsDiAyW4jePS-CmAVkSp-chtMIahhaIE3iRfAMH88Bw.css?v=20261113-1"], "js": ["/src/js/elite-pricing-search.js?v=20261113-3"], "scope": "elite-pricing-scope"
     },
     {
       "id": "sales",
@@ -53,7 +53,7 @@ window.ELITE_SPA_STATE = {
       "status": "ativa",
       "content": null,
       "contentUrl": "/src/content/sales-main.html?v=20261113-2",
-      "css": ["/src/css/sales-escopo.css?v=20261113-2"], "js": ["/src/js/elite-google-select.js?v=20261113-1", "/src/js/elite-sales-form.js?v=20261113-3"], "scope": "elite-sales-scope"
+      "css": ["/src/css/xvrEv-ROiLfer4XXuWJBynQBdAeKaqaTa4Ka-kOYTntardZ5K7-tquL2R7PKXNwNhAxXd-pZMa5xFJEcHKCQOQ.css?v=20261113-2"], "js": ["/src/js/elite-google-select.js?v=20261113-1", "/src/js/elite-sales-form.js?v=20261113-3"], "scope": "elite-sales-scope"
     },
     {
       "id": "enterprise",
@@ -64,7 +64,7 @@ window.ELITE_SPA_STATE = {
       "status": "ativa",
       "content": null,
       "contentUrl": "/src/content/enterprise-main.html?v=20261114-7",
-      "css": ["/src/css/enterprise-escopo.css?v=20261113-2"], "js": ["/src/js/elite-google-select.js?v=20261113-1", "/src/js/elite-enterprise-form.js?v=20261113-3"], "scope": "elite-enterprise-scope"
+      "css": ["/src/css/A1uqMPejk8ntVa7kYwITaVBetcig4Vj32hBeydD8sb4TBix2KajD_f3ymu0dczmX4jkXewwM3wX1ZtxjVqla9g.css?v=20261113-2"], "js": ["/src/js/elite-google-select.js?v=20261113-1", "/src/js/elite-enterprise-form.js?v=20261113-3"], "scope": "elite-enterprise-scope"
     },
     {
       "id": "login",
