@@ -3,7 +3,7 @@
  * conta (localStorage "elite-account-language"); aqui ela passa a
  * valer tambem para o texto da casca: cabecalho, paineis, hero,
  * rodape e painel de IA. Os dicionarios vivem em
- * /src/i18n-site/<codigo>.json (chave = texto original da pagina,
+ * /assets/i18n-site/<codigo>.json (chave = texto original da pagina,
  * valor = traducao) e sao carregados sob demanda, um por idioma.
  * pt-BR e a lingua-fonte: nada e trocado. O cartao de idiomas fica
  * de fora (os nomes dos idiomas sao os nomes deles mesmos) e as
@@ -104,8 +104,8 @@
     if (code === SRC) { applied = SRC; applyAll(null); return; }
     if (cache[code]) { applied = code; applyAll(cache[code]); return; }
     Promise.all([
-      fetch("/src/i18n-site/en.json?v=20261115-1").then(function(r){return r.json();}),
-      fetch("/src/i18n-site/" + encodeURIComponent(code) + ".json?v=20261115-1").then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+      fetch("/assets/i18n-site/en.json?v=20261115-1").then(function(r){return r.json();}),
+      fetch("/assets/i18n-site/" + encodeURIComponent(code) + ".json?v=20261115-1").then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
     ]).then(function(pair){
         var en=pair[0], target=pair[1], dict={};
         Object.keys(en).forEach(function(k){ if(target[k]!=null) dict[en[k]]=target[k]; });
