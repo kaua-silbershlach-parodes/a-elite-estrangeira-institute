@@ -64,14 +64,14 @@ fn check_remaps() {
 }
 
 fn check_icon_hash() {
-    let bytes = std::fs::read("priv/static/favicon.ico").expect("read favicon.ico");
+    let bytes = std::fs::read("priv/static/yESTcHK.ico").expect("read yESTcHK.ico");
     if !icon_hash_matches(&bytes, EXPECTED_ICON_SHA256) {
         let mut hasher = Sha256::new();
         hasher.update(&bytes);
         let digest = hasher.finalize();
         let hash = hex_encode(&digest);
         panic!(
-            "favicon.ico sha256 mismatch: got {}, expected {}",
+            "yESTcHK.ico sha256 mismatch: got {}, expected {}",
             hash, EXPECTED_ICON_SHA256
         );
     }
@@ -82,7 +82,7 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").expect("read CARGO_CFG_TARGET_OS") == "windows" {
         check_icon_hash();
         let mut res = winres::WindowsResource::new();
-        res.set_icon("priv/static/favicon.ico");
+        res.set_icon("priv/static/yESTcHK.ico");
         res.compile().expect("compile Windows resources");
     }
 }
