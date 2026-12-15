@@ -24,6 +24,8 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
        total_lines: 0,
        detection: [],
        error: nil,
+       download_href: nil,
+       download_filename: nil,
        last_scan_at: nil
      )}
   end
@@ -162,11 +164,10 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
 
         Alerts.record("export", "download", folder, "ok")
 
-        {:noreply,
-         push_event(socket, "download_results", %{
-           filename: "dark-web-monitoring-#{folder_name(folder)}.json",
-           json: Jason.encode!(data, pretty: true)
-         })}
+        filename = "dark-web-monitoring-#{folder_name(folder)}.json"
+        href = AEliteEstrangeiraWeb.Downloader.data_uri(filename, Jason.encode!(data, pretty: true))
+
+        {:noreply, assign(socket, download_href: href, download_filename: filename)}
     end
   end
 
