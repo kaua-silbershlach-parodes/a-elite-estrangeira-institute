@@ -55,6 +55,7 @@ defmodule AEliteEstrangeiraWeb.Endpoint do
   plug Plug.Session, @session_options
   plug AEliteEstrangeiraWeb.Plugs.CspNonce
   plug AEliteEstrangeiraWeb.Plugs.EliteThemeBoot
+  plug AEliteEstrangeiraWeb.Plugs.EliteSiteI18n
   plug AEliteEstrangeiraWeb.Router
 
   def call(conn, opts) do
