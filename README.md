@@ -2,6 +2,9 @@
 
 The Foreign Elite. We know what we are, where we can go, and what we can achieve.
 
+## Products
+<img width="1366" height="700" alt="image" src="https://github.com/user-attachments/assets/38c2a216-aa4a-4cce-a1af-59178bbaa678" />
+
 ## Institute
 
 - [Philosophy](CODE_OF_CONDUCT.md)
