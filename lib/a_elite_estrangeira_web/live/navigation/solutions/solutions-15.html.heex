@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class={assigns[:elite_theme_class] || "light-theme"}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -18,7 +18,6 @@ body {background:#000;}
 html.light-theme,html.light-theme body {color-scheme:light;background:#fff;}
 html.dark-theme,html.dark-theme body {color-scheme:dark;background:#000;}
 </style>
-<AEliteEstrangeiraWeb.Layouts.elite_script name="elite-theme-boot.js" nonce={assigns[:csp_nonce]} />
 <!-- dragNotice: estrutura e animação originais do backup Language Explorer -->
 <link rel="stylesheet" href="/assets/css/s2zqktoUTMZTFBPhpbYzLNy2P39jegWnQwmgjApyjmTgEbUFJyMQNqpRdojKLLS0WFAEJ7vyrNkN2vSW9E_6ww.css?v=20261215-fonts">
 <AEliteEstrangeiraWeb.Layouts.elite_script name="drag-notice-original.js" nonce={assigns[:csp_nonce]} defer />
