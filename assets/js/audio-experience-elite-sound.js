@@ -6,9 +6,9 @@
   root.dataset.eliteAudioReady = "true";
 
   var AUDIO_URLS = {
-    ambient: "/src/audio/10bde3adfaa6a2a8df55bd716e59bd73e9f70854.mp3?v=20261107-audiofix2",
-    headerHover: "/src/audio/42b6a9b08660d057fb6bf6da5c3d567435f5e895.mp3?v=20261107-audiofix2",
-    footerHover: "/src/audio/700a27aebe55c422bf00ff0bd51a6b70d9feb626.mp3?v=20261107-audiofix2"
+    ambient: "https://res.cloudinary.com/letxdnsv/video/upload/v1797352500/10bde3adfaa6a2a8df55bd716e59bd73e9f70854.mp3?v=20261107-audiofix2",
+    headerHover: "https://res.cloudinary.com/letxdnsv/video/upload/v1797352501/42b6a9b08660d057fb6bf6da5c3d567435f5e895.mp3?v=20261107-audiofix2",
+    footerHover: "https://res.cloudinary.com/letxdnsv/video/upload/v1797352502/700a27aebe55c422bf00ff0bd51a6b70d9feb626.mp3?v=20261107-audiofix2"
   };
 
   var audioRuntime = null;
