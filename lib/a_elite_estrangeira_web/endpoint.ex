@@ -28,7 +28,7 @@ defmodule AEliteEstrangeiraWeb.Endpoint do
     plug Plug.SSL, host: "localhost:666", hsts: false, exclude: []
   end
 
-  plug Plug.Static,
+  plug Plug.Static, cache_control_for_vsn_requests: "public, max-age=31536000, immutable",
     at: "/",
     from: :a_elite_estrangeira,
     gzip: not code_reloading?,
