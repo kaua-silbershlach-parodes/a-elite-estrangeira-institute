@@ -6,7 +6,7 @@ defmodule AEliteEstrangeiraWeb.PageController do
   embed_templates "page_html/*"
 
   def mount(_params, _session, socket) do
-    {:ok, socket, layout: false}
+    {:ok, socket}
   end
 
   def render(assigns) do
