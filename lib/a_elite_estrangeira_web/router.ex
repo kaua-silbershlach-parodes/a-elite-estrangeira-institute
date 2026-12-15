@@ -24,9 +24,15 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-whatsapp-leads", IlluminatiWhatsAppLeadsLive
     live "/illuminati-career-control", IlluminatiCareerControlLive
     live "/illuminati-ai-mission-control", IlluminatiAIMissionControlLive
+    live "/documentation", DocumentationLive
+    get "/pricing", SiteController, :blank
+    get "/companies", SiteController, :blank
+    get "/:page", SiteController, :page
   end
 
   scope "/api", AEliteEstrangeiraWeb do
     pipe_through :api
+    get "/navigation", SiteController, :navigation
+    get "/session", SiteController, :session
   end
 end

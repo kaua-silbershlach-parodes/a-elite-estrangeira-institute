@@ -19,7 +19,7 @@ defmodule AEliteEstrangeiraWeb do
       "unknown AEliteEstrangeiraWeb usage #{inspect(which)}, expected one of: :router, :channel, :controller, :live_view, :live_component, :html, :verified_routes"
   end
 
-  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
+  def static_paths, do: ~w(assets fonts images src footer navigation favicon.ico robots.txt audio-experience-elite-sound.js sound-toggle.js sound-toggle.css enterprise.html pricing.html sales.html login.html signup.html index.html)
 
   def router do
     quote do

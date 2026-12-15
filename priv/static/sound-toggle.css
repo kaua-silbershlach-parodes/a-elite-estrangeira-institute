@@ -1,0 +1,16 @@
+/* Icon-only control using original Google Language Explorer media references. */
+.elite-sound-slot {display:none;position:relative;width:24px;height:24px;flex:0 0 24px;align-self:center;}
+@media(min-width:1151px){.elite-sound-slot{display:flex;align-items:center;justify-content:center;}}
+.elite-sound-button{appearance:none;border:0;outline:none;border-radius:0;background:transparent;padding:0;margin:0;width:24px;height:24px;min-width:24px;color:inherit;cursor:pointer;display:block;position:relative;}
+.elite-sound-button img,.elite-sound-button video{position:absolute;inset:0;width:24px;height:24px;object-fit:contain;display:block;pointer-events:none;}
+.elite-sound-button .elite-sound-hover,.elite-sound-button .elite-sound-active{display:none;}
+.elite-sound-button[data-sound="on"] .elite-sound-default{display:none;}
+.elite-sound-button[data-sound="on"] .elite-sound-active{display:block;}
+.elite-sound-button[data-sound="off"]:hover .elite-sound-default,
+.elite-sound-button[data-sound="off"]:focus-visible .elite-sound-default{display:none;}
+.elite-sound-button[data-sound="off"]:hover .elite-sound-hover,
+.elite-sound-button[data-sound="off"]:focus-visible .elite-sound-hover{display:block;}
+.elite-sound-button:focus-visible{outline:2px solid var(--ds-focus-color,#5288f5);outline-offset:4px;border-radius:2px;}
+@media(prefers-reduced-motion:reduce){
+.elite-sound-button .elite-sound-hover,.elite-sound-button .elite-sound-active{animation:none;}
+}

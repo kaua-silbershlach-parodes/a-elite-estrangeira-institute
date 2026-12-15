@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+
+<html class="__className_b91df4 __className_084734 __variable_b91df4 __variable_084734 touch-manipulation font-sans antialiased light-theme" data-triangle-effect="on" data-triangle-flashes="off" lang="pt-BR">
+
+<head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><link data-precedence="next" href="src/css/hIB9CYaRsX7OA93cC39RJKKN.css" rel="stylesheet"/><link data-precedence="next" href="src/css/he9lniPJamcyZusUy8E5c8Zl.css" rel="stylesheet"/><link data-precedence="next" href="src/css/mO3oGaIHYZ4YXJJtCXRTwQsE.css" rel="stylesheet"/><link data-precedence="next" href="src/css/WAWYvpU2Ha3zqWyYJBgNAYjl.css" rel="stylesheet"/><link data-precedence="next" href="src/css/SlDlY89w0Y6c4XHTiLtI84pM.css" rel="stylesheet"/><link data-precedence="next" href="src/css/oOgDjFsX6kKaDu60CQL3EiDC.css" rel="stylesheet"/><link data-precedence="next" href="src/css/quozWtsjhEyMjgD1LLQZasXT.css" rel="stylesheet"/><link data-precedence="next" href="src/css/VpPTBQSGkjYiTMEQQU6m34il.css" rel="stylesheet"/><link data-precedence="next" href="src/css/HYlZdWqL8QT6FfatHN8drAoc.css" rel="stylesheet"/><link data-precedence="next" href="src/css/CDF2kufGdmv0lRY1V97ylOHB.css" rel="stylesheet"/><link data-precedence="next" href="src/css/vbe96kbPUPCWbEN2KQ5tS5c2.css" rel="stylesheet"/><link href="/src/css/n4AvQscvjgcPXiR1qcKN4nwT.css?v=445a589e7b28" rel="stylesheet"/><title>A Elite Estrangeira</title><link href="sUGr1znbXRWeWXg0sFrMvOSP.ico" rel="icon"/><link as="font" crossorigin="" href="src/fonts/JRwSk4sD0QI2zc8tsplHs0ge.woff2" rel="preload" type="font/woff2"/><link as="font" crossorigin="" href="src/fonts/SzkO1E8d86PQzz5E1weMa2YG.woff2" rel="preload" type="font/woff2"/><script>
+(function () {
+  "use strict";
+  const root = document.documentElement;
+  const storageKey = "elite-academy-theme";
+  const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let preference = "light";
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (saved === "system" || saved === "light" || saved === "dark") preference = saved;
+  } catch (_) {}
+  function applyTheme() {
+    const resolved = preference === "system"
+      ? (media && media.matches ? "dark" : "light")
+      : preference;
+    root.classList.toggle("dark-theme", resolved === "dark");
+    root.classList.toggle("light-theme", resolved === "light");
+    root.style.colorScheme = resolved;
+    root.style.backgroundColor = resolved === "dark" ? "#000" : "#fff";
+    const radios = document.querySelectorAll('fieldset.theme-switcher_root__DrzBE input[type="radio"]');
+    radios.forEach(function (radio) { radio.checked = radio.value === preference; });
+  }
+  applyTheme();
+  function connect() {
+    const fieldset = document.querySelector("fieldset.theme-switcher_root__DrzBE");
+    if (fieldset) {
+      fieldset.addEventListener("change", function (event) {
+        const target = event.target;
+        if (!(target instanceof HTMLInputElement) || !target.checked) return;
+        if (!["system", "light", "dark"].includes(target.value)) return;
+        preference = target.value;
+        try { window.localStorage.setItem(storageKey, preference); } catch (_) {}
+        applyTheme();
+      });
+    }
+    const footer = document.querySelector("footer");
+    if (footer) {
+      function keepPlaceholderHere(event) {
+        const target = event.target;
+        const link = target instanceof Element ? target.closest('a[data-placeholder-link="true"]') : null;
+        if (link && footer.contains(link)) event.preventDefault();
+      }
+      footer.addEventListener("click", keepPlaceholderHere, true);
+      footer.addEventListener("auxclick", keepPlaceholderHere, true);
+    }
+    applyTheme();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", connect, { once: true });
+  } else {
+    connect();
+  }
+  if (media) {
+    const syncSystem = function () { if (preference === "system") applyTheme(); };
+    if (media.addEventListener) media.addEventListener("change", syncSystem);
+    else if (media.addListener) media.addListener(syncSystem);
+  }
+})();
+</script><style id="elite-original-header-visibility">
+/* Use the original header and transitions, but do not make it transparent on load. */
+#header-wrapper,
+#header-wrapper.header_transparentUntilScroll__z99Pm:not(.hasScrolled) {
+ opacity:1!important;
+ visibility:visible!important;
+ background:var(--ds-background-100)!important;
+}
+#header-wrapper.hasScrolled::after {
+ opacity:1!important;
+ background:var(--ds-background-100)!important;
+}
+#header-wrapper>.header_header__z_e5g {opacity:1!important;visibility:visible!important;}
+</style><style id="elite-interaction-safety">
+/* The animated triangle is decorative; keep its animation without capturing mouse events. */
+.hero-brand-mark,.hero-brand-mark * {pointer-events:visiblePainted!important;}
+/* The header logo remains a working link; its SVG paths are decoration. */
+#header-wrapper a[data-testid="header/navbar/logo"] svg {pointer-events:none;}
+/* Ask IA uses the original flex sibling panel layout, without a fixed overlay. */
+</style><style id="elite-profile-banner-flow">
+/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+[data-profile-banner="true"] {
+  position: relative !important;
+  top: auto !important;
+  z-index: auto !important;
+  isolation: isolate;
+}
+</style><script id="elite-triangle-effect-persistence">
+(function(){
+  "use strict";
+  var root=document.documentElement;
+  /* The static page has no /api/navigation settings. Preserve the enabled
+     animation instead of allowing an absent setting to switch it off. */
+  function preserve() {
+    if(root.getAttribute("data-triangle-effect")==="off") {
+      root.setAttribute("data-triangle-effect","on");
+    }
+  }
+  var observer=new MutationObserver(preserve);
+  observer.observe(root,{attributes:true,attributeFilter:["data-triangle-effect"]});
+  preserve();
+})();
+</script>
+<!-- dragNotice: estrutura e animação originais do backup Language Explorer -->
+<link rel="stylesheet" href="/src/css/drag-notice-original.css?v=20261106-original">
+<script src="/src/js/drag-notice-original.js?v=20261108-directional" defer></script>
+<!-- A Elite Estrangeira: site navigation and interactions. -->
+<link rel="stylesheet" href="/src/css/footer-hover-original.css?v=20261108-clean-v1">
+<script src="/src/js/footer-hover-original.js?v=20261108-clean-v1" defer></script>
+<!-- A Elite Estrangeira: site navigation and interactions. -->
+<link rel="stylesheet" href="/src/css/navigation-hover-original.css?v=20261108-clean-v1">
+<script src="/src/js/navigation-hover-original.js?v=20261108-clean-v1" defer></script>
+<script src="/audio-experience-elite-sound.js?v=20261108-sound-v1scroll" defer></script>
+
+<style id="footer-agent-icon-hover-only">
+.footer-agent-icon {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-gray-700, currentColor);
+  transition: color 150ms ease-in-out;
+}
+.footer-agent-icon svg {
+  position: absolute;
+  inset: 4px;
+  display: block;
+  width: 16px;
+  height: 16px;
+  transition: opacity 200ms ease-in-out;
+}
+.footer-agent-icon svg:first-child { opacity: 1; }
+.footer-agent-icon svg:last-child { opacity: 0; }
+.footer-agent-icon:hover { color: var(--ds-gray-1000, currentColor); }
+.footer-agent-icon:hover svg:first-child { opacity: 0; }
+.footer-agent-icon:hover svg:last-child { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .footer-agent-icon,
+  .footer-agent-icon svg { transition: none; }
+}
+</style>
+
+<link rel="stylesheet" href="/sound-toggle.css?v=20261108-google-icon">
+<script src="/sound-toggle.js?v=20261108-google-icon" defer></script>
+
+<style id="aelite-legal-strip-v1">
+/* Independent institutional subfooter. Inherits the site's active light/dark theme. */
+.aelite-legal-strip {
+  border-top: 1px solid var(--ds-gray-400, #363636);
+  margin-top: 44px;
+  padding: 30px 0 8px;
+  color: var(--ds-gray-900, #999);
+  font: inherit;
+}
+.aelite-legal-layout {
+  display: grid; grid-template-columns: minmax(220px,auto) auto minmax(300px,1fr);
+  align-items: start; column-gap: clamp(20px,3vw,48px); row-gap: 20px;
+}
+.aelite-legal-brand {
+  display: inline-flex; align-items:center; gap: 11px; white-space:nowrap;
+  font-weight: 670; font-size: 14px; letter-spacing: .005em;
+  color: var(--ds-gray-1000, currentColor);
+}
+.aelite-legal-brand svg {width: 26px; height: 28px; flex:none}
+.aelite-legal-brand-mark {padding-right: 12px; border-right:1px solid var(--ds-gray-500,#555); display:flex}
+.aelite-legal-badge {border:1px solid currentColor; border-radius:20px; font-size:10px; padding:2px 6px; line-height:1.1;letter-spacing:.03em;}
+.aelite-legal-social {display:flex;align-items:center;gap:18px; padding:4px 0;}
+.aelite-legal-social a {display:flex;align-items:center;justify-content:center;color:var(--ds-gray-900,currentColor);transition:color .15s ease,transform .15s ease}
+.aelite-legal-social a:hover,.aelite-legal-social a:focus-visible {color:var(--geist-foreground,currentColor);transform:translateY(-2px)}
+.aelite-legal-social svg {width:19px;height:19px; fill:none; stroke:currentColor; stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.aelite-legal-details {justify-self:end;text-align:right;min-width:0}
+.aelite-legal-links {display:flex; flex-wrap:wrap;justify-content:flex-end;gap:8px 22px; margin-bottom:13px}
+.aelite-legal-links a {font-size:12px;line-height:1.6;color:var(--ds-gray-1000,currentColor);text-decoration:none;position:relative;white-space:nowrap}
+.aelite-legal-links a::after {content:"";position:absolute;bottom:-2px;left:0;width:0;border-bottom:1px solid currentColor;transition:width .2s ease}
+.aelite-legal-links a:hover::after,.aelite-legal-links a:focus-visible::after {width:100%}
+.aelite-legal-copyright {font-size:12px;line-height:1.7;margin:0;color:var(--ds-gray-700,#888)}
+@media(max-width:1050px) {
+  .aelite-legal-layout {grid-template-columns:1fr auto}
+  .aelite-legal-details {grid-column:1/-1;justify-self:start;text-align:left}
+  .aelite-legal-links {justify-content:flex-start}
+}
+@media(max-width:640px) {
+  .aelite-legal-strip {padding-top:24px;margin-top:30px}
+  .aelite-legal-layout {display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+  .aelite-legal-brand {font-size:13px}
+  .aelite-legal-social {gap:22px}
+  .aelite-legal-details {text-align:left}
+  .aelite-legal-links {gap:10px 18px;justify-content:flex-start}
+  .aelite-legal-links a,.aelite-legal-copyright {font-size:11px}
+}
+@media(prefers-reduced-motion:reduce) {.aelite-legal-social a,.aelite-legal-links a::after {transition:none}}
+</style>
+<style id="elite-footer-statement-20261108">
+/* Apenas o novo slogan e refinamentos de texto legal. */
+.elite-footer-statement {
+  margin: 0 0 clamp(38px, 5.1vw, 68px);
+  padding: 0;
+  max-width: 980px;
+}
+.elite-footer-statement h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: clamp(29px, 2.8vw, 39px);
+  line-height: 1.17;
+  letter-spacing: -0.018em;
+  color: var(--ds-gray-1000, currentColor);
+  text-wrap: pretty;
+}
+.aelite-legal-details {max-width: 100%}
+.aelite-legal-copyright,.aelite-legal-disclaimer {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0;
+  color: var(--ds-gray-700, #888);
+}
+.aelite-legal-disclaimer {margin-top: 5px}
+@media(max-width: 640px) {
+  .elite-footer-statement {margin-bottom: 34px}
+  .elite-footer-statement h2 {font-size: clamp(26px, 7vw, 32px);line-height:1.22}
+  .aelite-legal-links a {white-space:normal;overflow-wrap:anywhere}
+  .aelite-legal-copyright,.aelite-legal-disclaimer {font-size:11px}
+}
+/* Barra jurídica reproduz proporções compactas do footer institucional desktop. */
+@media (min-width: 1151px) {
+  .aelite-legal-layout {
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+    column-gap: clamp(24px, 2.5vw, 44px);
+  }
+  .aelite-legal-details {justify-self: stretch; text-align: right;}
+  .aelite-legal-links {
+    justify-content: flex-end;
+    gap: 8px 14px;
+  }
+  .aelite-legal-links a {
+    font-size: 11px;
+    line-height: 1.65;
+  }
+  .aelite-legal-copyright, .aelite-legal-disclaimer {
+    font-size: 11px;
+    line-height: 1.65;
+  }
+}
+@media (min-width: 1280px) {
+  .aelite-legal-links {flex-wrap: nowrap}
+}
+@media (max-width: 1150px) {
+  .aelite-legal-links a {font-size: 11px}
+}
+</style>
+<script id="elite-account-spa-controller-20261108">
+/* CTI SPA: root URL, templates supplied by same-origin server, no credentials transmitted. */
+(function(){
+"use strict";
+var HOST_ID="elite-account-spa-host";
+var STATE_KEY="eliteAccountView";
+var CLASS="elite-account-spa-active";
+var VIEWS={login:"/login.html",signup:"/signup.html"};
+var current="home",cache=new Map(),generation=0,homeScroll=0,homeTitle=document.title;
+var host=null,shadow=null,previousFocus=null;
+var media=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+var style=document.createElement("style");
+style.id="elite-account-spa-shell-css";
+style.textContent='body.'+CLASS+'{min-height:100dvh!important;margin:0!important;}body.'+CLASS+' > :not(#'+HOST_ID+'){display:none!important;}body.'+CLASS+' > #'+HOST_ID+'{display:block!important;}#'+HOST_ID+'{width:100%;min-height:100dvh;position:relative;z-index:2147483000;contain:layout style;}';
+(document.head||document.documentElement).appendChild(style);
+function preference(){try{return localStorage.getItem("elite-academy-theme")||"light"}catch(e){return "light"}}
+function theme(){
+ var p=preference();
+ if(p==="dark")return "dark";
+ if(p==="system")return media&&media.matches?"dark":"light";
+ if(p==="light")return "light";
+ return document.documentElement.classList.contains("dark-theme")?"dark":"light";
+}
+function syncTheme(){if(host)host.setAttribute("data-theme",theme())}
+function ensureHost(){
+ if(host)return;
+ host=document.createElement("section");host.id=HOST_ID;host.setAttribute("aria-label","Acesso à A Elite Estrangeira");
+ host.setAttribute("data-theme",theme());host.style.display="none";
+ document.body.appendChild(host);
+ shadow=host.attachShadow({mode:"open"});
+ shadow.addEventListener("click",function(event){
+  var t=event.target;var a=t&&t.closest?t.closest("a[href]"):null;
+  if(a){
+   var href=a.getAttribute("href");
+   if(href==="/login"||href==="/signup"){event.preventDefault();transition(href.slice(1),true);return}
+   if(href==="/"||href==="#home"){event.preventDefault();transition("home",true);return}
+   if(href==="#"){event.preventDefault();return}
+  }
+  var b=t&&t.closest?t.closest("button"):null;
+  if(!b)return;
+  if(b.id==="continue-button"){
+   event.preventDefault();
+   var notice=shadow.getElementById("layout-notice");
+   if(notice){notice.hidden=false;notice.textContent="Esta é apenas a interface visual. O acesso da A Elite Estrangeira ainda não está habilitado; nenhum dado foi enviado."}
+  }
+  if(b.classList.contains("locale"))event.preventDefault();
+ });
+}
+function scopedCss(css){
+ return css.replace(/html\[data-theme="dark"\]/g,':host([data-theme="dark"])')
+ .replace(/html\s*,\s*body\s*\{/g,':host{')
+ .replace(/(^|[\s}])body\s*\{/g,'$1:host{')
+ .replace(/:root/g,':host');
+}
+async function load(view){
+ if(cache.has(view))return cache.get(view);
+ var resp=await fetch(VIEWS[view],{credentials:"same-origin",cache:"no-store",headers:{"Accept":"text/html","X-Elite-View":"spa"}});
+ if(!resp.ok)throw Error("HTTP "+resp.status);
+ var doc=new DOMParser().parseFromString(await resp.text(),"text/html");
+ var page=doc.querySelector(".page"),css=doc.querySelector("style");
+ if(!page||!css||!doc.querySelector(".brand-icon"))throw Error("Template inválido");
+ var template={markup:page.outerHTML,css:scopedCss(css.textContent),title:doc.title};
+ cache.set(view,template);
+ return template;
+}
+function placeholder(message){
+ ensureHost();shadow.replaceChildren();
+ var el=document.createElement("div");el.setAttribute("role","status");
+ el.style.cssText="min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;font:15px Arial,sans-serif;padding:24px;text-align:center";
+ el.textContent=message;shadow.appendChild(el);
+}
+function render(template,view){
+ ensureHost();
+ var sheet=document.createElement("style");sheet.textContent=template.css;
+ var parsed=new DOMParser().parseFromString(template.markup,"text/html");
+ var element=parsed.querySelector(".page");
+ if(!element)throw Error("Template sem conteúdo");
+ shadow.replaceChildren(sheet,document.importNode(element,true));
+ host.dataset.view=view;document.title=template.title||"A Elite Estrangeira";syncTheme();
+ var field=shadow.getElementById("account-identifier");
+ if(field)field.focus({preventScroll:true});
+}
+async function open(view){
+ var id=++generation;
+ if(!document.body.classList.contains(CLASS)){homeScroll=scrollY||0;previousFocus=document.activeElement}
+ ensureHost();document.body.classList.add(CLASS);host.style.display="block";syncTheme();
+ if(!cache.has(view))placeholder("Abrindo "+(view==="login"?"Entrar":"Cadastrar-se")+"…");
+ scrollTo(0,0);
+ try{
+  var template=await load(view);
+  if(id!==generation||current!==view)return;
+  render(template,view);
+ }catch(e){
+  if(id!==generation)return;
+  console.error("[Elite SPA] Erro ao carregar a visualização",e);
+  placeholder("Não foi possível abrir a interface. Use o botão Voltar do navegador.");
+ }
+}
+function close(){
+ generation++;document.body.classList.remove(CLASS);
+ if(host){host.style.display="none";host.dataset.view="home"}
+ document.title=homeTitle;scrollTo(0,homeScroll);
+ if(previousFocus&&previousFocus.isConnected)try{previousFocus.focus({preventScroll:true})}catch(e){}
+}
+function transition(view,record){
+ if(view!=="home"&&!Object.prototype.hasOwnProperty.call(VIEWS,view))return;
+ if(!document.body||current===view)return;
+ if(record){
+  var old=history.state&&typeof history.state==="object"?history.state:{};
+  history.pushState(Object.assign({},old,{[STATE_KEY]:view}),"",location.origin+"/");
+ }
+ current=view;
+ if(view==="home")close();else open(view);
+}
+function menuView(anchor){
+ if(!anchor)return null;
+ var u;try{u=new URL(anchor.getAttribute("href"),location.href)}catch(e){return null}
+ if(u.origin!==location.origin)return null;
+ if(u.pathname==="/login"||u.pathname==="/login.html")return "login";
+ if(u.pathname==="/signup"||u.pathname==="/signup.html")return "signup";
+ return null;
+}
+document.addEventListener("click",function(event){
+ if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ var t=event.target;
+ var a=t&&t.closest?t.closest('a[href]'):null;
+ if(!a||!a.closest('#profile-menu,[role="menu"]'))return;
+ var view=menuView(a);if(!view)return;
+ event.preventDefault();event.stopImmediatePropagation();transition(view,true);
+},true);
+window.addEventListener("popstate",function(event){
+ var state=event.state&&event.state[STATE_KEY];
+ transition(state==="login"||state==="signup"?state:"home",false);
+});
+window.addEventListener("storage",function(e){if(!e.key||e.key==="elite-academy-theme")syncTheme()});
+if(media&&media.addEventListener)media.addEventListener("change",syncTheme);
+if(window.MutationObserver){
+ new MutationObserver(syncTheme).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+}
+function boot(){
+ var initial=history.state&&history.state[STATE_KEY];
+ if(initial==="login"||initial==="signup")transition(initial,false);
+ else{
+  var previous=history.state&&typeof history.state==="object"?history.state:{};
+  history.replaceState(Object.assign({},previous,{[STATE_KEY]:"home"}),"",location.origin+"/");
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
+window.EliteAccountSPA={getView:function(){return current},openLogin:function(){transition("login",true)},openSignup:function(){transition("signup",true)},backHome:function(){transition("home",true)}};
+})();
+
+</script>
+</head>
+
+<body class="scroll-smooth antialiased tailwind tailwind-no-preflight" data-page="academy">
+<div class="flex min-w-0" data-elite-layout="original">
+<div class="flex-1 min-w-0" data-elite-page-column="original">
+
+<div class="header_wrapper__POgkx header_sticky__xclS1 header_canGrow__sQHJY header_transparentUntilScroll__z99Pm" data-navigation-header="" data-scrolled="false" id="header-wrapper">
+<header class="header_header__z_e5g" data-cdp-scope='{"name":"header"}'>
+<div class="flex items-center gap-8"><a aria-controls="menu-_R_klbsnpfiv5td96ivb_" aria-expanded="false" class="link_link__hbWKh no-underline vercel-logo inline-flex items-center gap-2 [&amp;_img]:max-w-none" data-brand-context-menu-ready="true" data-cdp-track='{"event":"header_logo_clicked","options":{"send_to":{"product_analytics":true}}}' data-prefetch="true" data-testid="header/navbar/logo" data-zone="6a379c" href="/home" id="menu-button-_R_klbsnpfiv5td96ivbH1_" style="popper:[object Object]">
+<svg aria-hidden="true" class="block shrink-0" fill="none" height="18" viewbox="485 451 230 200" width="18" xmlns="http://www.w3.org/2000/svg">
+<path d="M485 650.4h230L600 451.21z" fill="var(--geist-background, transparent)"></path>
+<path d="M715 650.4 L600 451.21 L485 650.4" opacity="1" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 460.33 L485 650.4" opacity="0.93" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 469.44 L485 650.4" opacity="0.87" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 478.56 L485 650.4" opacity="0.8" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 487.67 L485 650.4" opacity="0.73" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 496.79 L485 650.4" opacity="0.67" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 505.9 L485 650.4" opacity="0.6" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 515.02 L485 650.4" opacity="0.53" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 524.13 L485 650.4" opacity="0.47" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 533.25 L485 650.4" opacity="0.4" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 542.36 L485 650.4" opacity="0.33" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 551.48 L485 650.4" opacity="0.27" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 560.59 L485 650.4" opacity="0.2" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 569.71 L485 650.4" opacity="0.13" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 578.82 L485 650.4" opacity="0.07" stroke="var(--geist-foreground, currentColor)"></path>
+</svg>
+<div aria-hidden="true" class="hidden md:block w-4 text-lg text-center text-zinc-300 dark:text-zinc-600">
+<svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M4.01526 15.3939L4.3107 14.7046L10.3107 0.704556L10.6061 0.0151978L11.9849 0.606077L11.6894 1.29544L5.68942 15.2954L5.39398 15.9848L4.01526 15.3939Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>
+</div>
+<span class="hidden md:inline text-lg font-semibold leading-none whitespace-nowrap shrink-0" data-logo-text="" style="white-space: nowrap; flex-shrink: 0;">A ELITE ESTRANGEIRA</span>
+<svg aria-hidden="true" class="hidden md:block shrink-0" fill="none" height="20" viewbox="1380 0 170 90" width="37" xmlns="http://www.w3.org/2000/svg">
+<rect height="75" rx="37.5" stroke="currentColor" stroke-width="8" width="154" x="1388" y="7.5"></rect>
+<path d="M1421 23.332H1430.241V66.5H1421V23.332ZM1446 23.332H1463.5C1475.5 23.332 1483 31 1483 44.916C1483 58.9 1475.5 66.5 1463.5 66.5H1446V23.332ZM1455.241 31.1144V58.7176H1462.78C1470.8 58.7176 1474.18 54.2792 1474.18 44.916C1474.18 35.5528 1470.8 31.1144 1462.78 31.1144H1455.241ZM1497.6 51.8472C1498.39 56.468 1501.68 59.508 1507.09 59.508C1511.22 59.508 1514.02 57.8664 1513.96 54.7048C1513.9 51.5432 1511.22 49.7192 1504.47 48.0776C1495.11 45.828 1489.09 42.0584 1489.09 35.1272C1489.09 27.284 1495.66 22.3592 1505.51 22.3592C1515.11 22.3592 1521.68 28.2568 1522.71 36.9512L1513.47 37.4376C1512.98 32.8776 1509.82 30.02 1505.26 30.02C1501.25 30.02 1498.39 32.0872 1498.58 35.2488C1498.7 38.8968 1502.95 40.1128 1507.57 41.268C1517.24 43.396 1523.38 47.5304 1523.38 54.4008C1523.38 62.6088 1516.15 67.2296 1506.85 67.2296C1496.33 67.2296 1488.91 61.3928 1488.3 52.2728L1497.6 51.8472Z" fill="currentColor"></path>
+</svg>
+</a>
+<div class="header_main__tztyE">
+<div style="display:contents">
+<nav aria-label="Principal" class="navigation-menu_root__HT1ea" data-orientation="horizontal" dir="ltr">
+<div style="position: relative;">
+<ul class="navigation-menu_list__1vwjh" data-orientation="horizontal" dir="ltr">
+<li><button aria-controls="radix-_r_o_-content-features" aria-expanded="false" class="navigation-menu_trigger__AmZ48" data-active="closed" data-radix-collection-item="" data-state="closed" id="radix-_r_o_-trigger-features" value="features">Produtos<span class="navigation-menu_chevron__qAE7w" style="pointer-events: none;"><svg aria-hidden="true" data-testid="geist-icon" height="16" stroke-linejoin="round" style="width: 14px; height: 14px; color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M12.0607 6.74999L11.5303 7.28032L8.7071 10.1035C8.31657 10.4941 7.68341 10.4941 7.29288 10.1035L4.46966 7.28032L3.93933 6.74999L4.99999 5.68933L5.53032 6.21966L7.99999 8.68933L10.4697 6.21966L11 5.68933L12.0607 6.74999Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span></button>
+<div aria-hidden="true" aria-labelledby="radix-_r_o_-trigger-features" class="navigation-menu_content__VYOa5" data-orientation="horizontal" data-state="closed" dir="ltr" id="radix-_r_o_-content-features" style="pointer-events: none;">
+<ul class="navigation-menu_column__CMeKf">
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-security" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+<a class="link_link__hbWKh no-underline" data-tabindex="" data-zone="6a379c" href="#" tabindex="-1">Título redigido</a></h5>
+<ul aria-describedby="heading-security" class="navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-01.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-02.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-03.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" href="/navigation/products-04.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" href="/navigation/products-05.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+</ul>
+</li>
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-infrastructure" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+                                                                Plataforma principal</h5>
+<ul aria-describedby="heading-infrastructure" class="navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-06.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-07.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-08.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-09.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-10.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+</ul>
+</li>
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-frameworks" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+<a class="link_link__hbWKh no-underline" data-tabindex="" data-zone="6a379c" href="#" tabindex="-1">Título redigido</a></h5>
+<ul aria-describedby="heading-frameworks" class="navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-11.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-12.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-13.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-14.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/products-15.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</li>
+<li><button aria-controls="radix-_r_o_-content-resources" aria-expanded="false" class="navigation-menu_trigger__AmZ48" data-active="closed" data-radix-collection-item="" data-state="closed" id="radix-_r_o_-trigger-resources" value="resources">Recursos<span class="navigation-menu_chevron__qAE7w" style="pointer-events: none;"><svg aria-hidden="true" data-testid="geist-icon" height="16" stroke-linejoin="round" style="width: 14px; height: 14px; color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M12.0607 6.74999L11.5303 7.28032L8.7071 10.1035C8.31657 10.4941 7.68341 10.4941 7.29288 10.1035L4.46966 7.28032L3.93933 6.74999L4.99999 5.68933L5.53032 6.21966L7.99999 8.68933L10.4697 6.21966L11 5.68933L12.0607 6.74999Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span></button>
+<div aria-hidden="true" aria-labelledby="radix-_r_o_-trigger-resources" class="navigation-menu_content__VYOa5" data-orientation="horizontal" data-state="closed" dir="ltr" id="radix-_r_o_-content-resources" style="pointer-events: none;">
+<ul class="navigation-menu_column__CMeKf">
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-company" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+                                                                Empresa</h5>
+<ul aria-describedby="heading-company" class="navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-01.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-02.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-03.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-04.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-05.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+</ul>
+</li>
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-learn" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+                                                                Aprender</h5>
+<ul aria-describedby="heading-learn" class="navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="667155" href="/navigation/resources-06.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="same" href="/navigation/resources-07.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="667155" href="/navigation/resources-08.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="null" href="/navigation/resources-09.html" rel="noopener" tabindex="-1" target="_blank">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="true" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-10.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA navigation-menu_iconHover__D__VG">
+<svg class="invert-theme" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<g clip-path="url(#clip0_872_3188)">
+<path clip-rule="evenodd" d="M8 0V2C11.3137 2 14 4.68629 14 8C14 11.1453 11.5798 13.7254 8.5 13.9795V15.9846C12.6854 15.7265 16 12.2504 16 8C16 3.58172 12.4183 0 8 0ZM7.5 15.9846V13.9795C6.2188 13.8738 5.05174 13.3655 4.12558 12.5815L2.70769 13.9994C4.00133 15.1415 5.66717 15.8716 7.5 15.9846ZM2.00058 13.2923C0.755509 11.882 0 10.0292 0 8H2C2 9.47685 2.53358 10.8291 3.41847 11.8744L2.00058 13.2923Z" fill="url(#paint0_linear_872_3188)" fill-rule="evenodd">
+</path>
+<rect fill="transparent" height="7" rx="3.5" stroke="var(--ds-gray-1000)" stroke-width="2" width="7" x="4.5" y="4.5"></rect>
+</g>
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="paint0_linear_872_3188" x1="8.68832" x2="1.79792" y1="1.98437" y2="8.82805">
+<stop stop-color="#0096FF">
+</stop>
+<stop offset="1" stop-color="#FF1E56">
+</stop>
+</lineargradient>
+<clippath id="clip0_872_3188">
+<rect fill="white" height="16" width="16"></rect>
+</clippath>
+</defs>
+</svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+</ul>
+</li>
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-frameworks" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+                                                                Código aberto</h5>
+<ul aria-describedby="heading-frameworks" class="navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="true" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-11.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA navigation-menu_iconHover__D__VG">
+<svg class="invert-theme" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<g clip-path="url(#clip0_53_108)">
+<circle cx="8" cy="8" fill="black" r="7.375" stroke="var(--ds-gray-1000)" stroke-linecap="round" stroke-linejoin="round" strokewidth="1.25">
+</circle>
+<path d="M10.63 11V5" stroke="url(#paint0_linear_53_108_r_s_)" stroke-miterlimit="1.41421" strokewidth="1.25">
+</path>
+<path cliprule="evenodd" d="M5.995 5.00087V5H4.745V11H5.995V6.96798L12.3615 14.7076C12.712 14.4793 13.0434 14.2242 13.353 13.9453L5.99527 5.00065L5.995 5.00087Z" fill="url(#paint1_linear_53_108_r_s_)" fill-rule="evenodd">
+</path>
+</g>
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="paint0_linear_53_108_r_s_" x1="11.13" x2="11.13" y1="5" y2="11">
+<stop stop-color="white">
+</stop>
+<stop offset="0.609375" stop-color="white" stop-opacity="0.57">
+</stop>
+<stop offset="0.796875" stop-color="white" stop-opacity="0"></stop>
+<stop offset="1" stop-color="white" stop-opacity="0"></stop>
+</lineargradient>
+<lineargradient gradientunits="userSpaceOnUse" id="paint1_linear_53_108_r_s_" x1="9.9375" x2="13.5574" y1="9.0625" y2="13.3992">
+<stop stop-color="white">
+</stop>
+<stop offset="1" stop-color="white" stop-opacity="0"></stop>
+</lineargradient>
+<clippath id="clip0_53_108">
+<rect fill="red" height="16" width="16"></rect>
+</clippath>
+</defs>
+</svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="true" data-radix-collection-item="" data-tabindex="" href="/navigation/resources-12.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA navigation-menu_iconHover__D__VG">
+<svg class="invert-theme" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path d="M8.97614 13.3333H14.924C15.1129 13.3333 15.2985 13.2841 15.4621 13.1905C15.6257 13.0968 15.7616 12.9621 15.856 12.8C15.9504 12.6378 16.0001 12.4538 16 12.2666C15.9999 12.0794 15.9501 11.8955 15.8555 11.7334L11.8611 4.87625C11.7667 4.71411 11.6309 4.57946 11.4673 4.48585C11.3037 4.39225 11.1182 4.34295 10.9293 4.34295C10.7404 4.34295 10.5549 4.39225 10.3913 4.48585C10.2277 4.57946 10.0919 4.71411 9.99751 4.87625L8.97614 6.63074L6.97922 3.19987C6.88473 3.03776 6.74885 2.90313 6.58524 2.80953C6.42162 2.71594 6.23604 2.66666 6.04713 2.66666C5.85822 2.66666 5.67264 2.71594 5.50903 2.80953C5.3454 2.90313 5.20953 3.03776 5.11504 3.19987L0.144471 11.7334C0.0499099 11.8955 8.22996e-05 12.0794 1.01863e-07 12.2666C-8.20958e-05 12.4538 0.0495838 12.6378 0.144003 12.8C0.238421 12.9621 0.374263 13.0968 0.537867 13.1905C0.701468 13.2841 0.887063 13.3333 1.07598 13.3333H4.80956C6.28885 13.3333 7.37977 12.6893 8.13042 11.4329L9.95287 8.3048L10.929 6.63074L13.8586 11.6593H9.95287L8.97614 13.3333ZM4.74869 11.6575L2.14313 11.657L6.04887 4.95264L7.99769 8.3048L6.69287 10.5453C6.19436 11.3605 5.62804 11.6575 4.74869 11.6575Z" fill="#00DC82"></path>
+</svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="true" data-radix-collection-item="" data-tabindex="" href="/navigation/resources-13.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA navigation-menu_iconHover__D__VG">
+<svg class="invert-theme" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path d="M13.7974 2.11525C12.3195 -0.0135593 9.37709 -0.637288 7.26183 0.705085L3.53302 3.09153C2.51607 3.72881 1.81098 4.77288 1.60759 5.95254C1.43132 6.94237 1.58048 7.95932 2.05505 8.84068C1.72963 9.32881 1.51268 9.87119 1.41776 10.4407C1.20082 11.6475 1.48556 12.8949 2.19065 13.8847C3.68217 16.0136 6.61098 16.6373 8.72624 15.2949L12.4551 12.922C13.472 12.2847 14.1771 11.2407 14.3805 10.061C14.5567 9.07119 14.4076 8.05424 13.933 7.17288C14.2584 6.68475 14.4754 6.14237 14.5703 5.57288C14.8008 4.35254 14.5161 3.10508 13.7974 2.11525Z" fill="#FF3E00"></path>
+<path d="M6.8958 14.0881C5.68902 14.4 4.428 13.9254 3.72292 12.9085C3.28902 12.3119 3.12631 11.5661 3.24834 10.8339C3.27546 10.7119 3.30258 10.6034 3.3297 10.4814L3.3975 10.2644L3.58733 10.4C4.03478 10.7254 4.52292 10.9695 5.05173 11.1322L5.18733 11.1729L5.17377 11.3085C5.16021 11.4983 5.21445 11.7017 5.32292 11.8644C5.53987 12.1763 5.91953 12.3254 6.28563 12.2305C6.36699 12.2034 6.44834 12.1763 6.51614 12.1356L10.2314 9.76271C10.4212 9.64068 10.5433 9.46441 10.5839 9.24746C10.6246 9.03051 10.5704 8.8 10.4483 8.62373C10.2314 8.31186 9.85173 8.17627 9.48563 8.27119C9.40428 8.29831 9.32292 8.32542 9.25512 8.3661L7.83139 9.27458C7.60089 9.42373 7.34326 9.5322 7.07207 9.6C5.86529 9.91187 4.60428 9.43729 3.89919 8.42034C3.47885 7.82373 3.30258 7.07797 3.43817 6.34576C3.56021 5.64068 3.99411 5.00339 4.60428 4.62373L8.33309 2.25085C8.5636 2.1017 8.82123 1.99322 9.09241 1.91186C10.2992 1.6 11.5602 2.07458 12.2653 3.09153C12.6992 3.68814 12.8619 4.4339 12.7399 5.1661C12.7128 5.28814 12.6856 5.39661 12.645 5.51864L12.5772 5.73559L12.3873 5.6C11.9399 5.27458 11.4517 5.03051 10.9229 4.8678L10.7873 4.82712L10.8009 4.69153C10.8144 4.50169 10.7602 4.29831 10.6517 4.13559C10.4348 3.82373 10.0551 3.68814 9.68902 3.78305C9.60767 3.81017 9.52631 3.83729 9.45851 3.87797L5.74326 6.25085C5.55343 6.37288 5.43139 6.54915 5.39072 6.7661C5.35004 6.98305 5.40428 7.21356 5.52631 7.38983C5.74326 7.7017 6.12292 7.83729 6.48902 7.74237C6.57038 7.71525 6.65173 7.68814 6.71953 7.64746L8.14326 6.73898C8.37377 6.58983 8.63139 6.48136 8.90258 6.4C10.1094 6.08814 11.3704 6.56271 12.0755 7.57966C12.5094 8.17627 12.6721 8.92203 12.55 9.65424C12.428 10.3593 11.9941 10.9966 11.3839 11.3763L7.65512 13.7492C7.42461 13.8983 7.16699 14.0068 6.8958 14.0881Z" fill="white"></path>
+<defs>
+<rect fill="white" height="16" width="16"></rect>
+</defs>
+</svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="true" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-14.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA navigation-menu_iconHover__D__VG">
+<svg class="invert-theme" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<g clip-path="url(#clip0_872_3188)">
+<path clip-rule="evenodd" d="M8 0V2C11.3137 2 14 4.68629 14 8C14 11.1453 11.5798 13.7254 8.5 13.9795V15.9846C12.6854 15.7265 16 12.2504 16 8C16 3.58172 12.4183 0 8 0ZM7.5 15.9846V13.9795C6.2188 13.8738 5.05174 13.3655 4.12558 12.5815L2.70769 13.9994C4.00133 15.1415 5.66717 15.8716 7.5 15.9846ZM2.00058 13.2923C0.755509 11.882 0 10.0292 0 8H2C2 9.47685 2.53358 10.8291 3.41847 11.8744L2.00058 13.2923Z" fill="url(#paint0_linear_872_3188)" fill-rule="evenodd">
+</path>
+<rect fill="transparent" height="7" rx="3.5" stroke="var(--ds-gray-1000)" stroke-width="2" width="7" x="4.5" y="4.5"></rect>
+</g>
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="paint0_linear_872_3188" x1="8.68832" x2="1.79792" y1="1.98437" y2="8.82805">
+<stop stop-color="#0096FF">
+</stop>
+<stop offset="1" stop-color="#FF1E56">
+</stop>
+</lineargradient>
+<clippath id="clip0_872_3188">
+<rect fill="white" height="16" width="16"></rect>
+</clippath>
+</defs>
+</svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="true" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/resources-15.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA navigation-menu_iconHover__D__VG">
+<svg class="invert-theme" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<g clip-path="url(#clip0_872_3188)">
+<path clip-rule="evenodd" d="M8 0V2C11.3137 2 14 4.68629 14 8C14 11.1453 11.5798 13.7254 8.5 13.9795V15.9846C12.6854 15.7265 16 12.2504 16 8C16 3.58172 12.4183 0 8 0ZM7.5 15.9846V13.9795C6.2188 13.8738 5.05174 13.3655 4.12558 12.5815L2.70769 13.9994C4.00133 15.1415 5.66717 15.8716 7.5 15.9846ZM2.00058 13.2923C0.755509 11.882 0 10.0292 0 8H2C2 9.47685 2.53358 10.8291 3.41847 11.8744L2.00058 13.2923Z" fill="url(#paint0_linear_872_3188)" fill-rule="evenodd">
+</path>
+<rect fill="transparent" height="7" rx="3.5" stroke="var(--ds-gray-1000)" stroke-width="2" width="7" x="4.5" y="4.5"></rect>
+</g>
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="paint0_linear_872_3188" x1="8.68832" x2="1.79792" y1="1.98437" y2="8.82805">
+<stop stop-color="#0096FF">
+</stop>
+<stop offset="1" stop-color="#FF1E56">
+</stop>
+</lineargradient>
+<clippath id="clip0_872_3188">
+<rect fill="white" height="16" width="16"></rect>
+</clippath>
+</defs>
+</svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+
+</ul>
+</li>
+</ul>
+</div>
+</li>
+<li><button aria-controls="radix-_r_o_-content-solutions" aria-expanded="false" class="navigation-menu_trigger__AmZ48" data-active="closed" data-radix-collection-item="" data-state="closed" id="radix-_r_o_-trigger-solutions" value="solutions">Soluções<span class="navigation-menu_chevron__qAE7w" style="pointer-events: none;"><svg aria-hidden="true" data-testid="geist-icon" height="16" stroke-linejoin="round" style="width: 14px; height: 14px; color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M12.0607 6.74999L11.5303 7.28032L8.7071 10.1035C8.31657 10.4941 7.68341 10.4941 7.29288 10.1035L4.46966 7.28032L3.93933 6.74999L4.99999 5.68933L5.53032 6.21966L7.99999 8.68933L10.4697 6.21966L11 5.68933L12.0607 6.74999Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span></button>
+<div aria-hidden="true" aria-labelledby="radix-_r_o_-trigger-solutions" class="navigation-menu_content__VYOa5" data-orientation="horizontal" data-state="closed" dir="ltr" id="radix-_r_o_-content-solutions" style="pointer-events: none;">
+<ul class="navigation-menu_column__CMeKf">
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-use-case" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+                                                                Casos de uso</h5>
+<ul aria-describedby="heading-use-case" class="navigation-menu_links__VRoNf navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-01.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-02.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-03.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-04.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-05.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+</ul>
+</li>
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-get-started" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+                                                                Ferramentas</h5>
+<ul aria-describedby="heading-get-started" class="navigation-menu_links__VRoNf navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="2d9dc9" href="/navigation/solutions-06.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="a-elite-estrangeira-ai" href="/navigation/solutions-07.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg>
+</div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="91c5f9" href="/navigation/solutions-08.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-09.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-10.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+</ul>
+</li>
+<li class="navigation-menu_links__VRoNf">
+<h5 class="text_wrapper__i87JK navigation-menu_heading__osU8W" data-version="v1" id="heading-user-solutions" style="--text-color: var(--ds-gray-900); --text-size: 0.875rem; --text-line-height: 1.25rem; --text-letter-spacing: initial; --text-weight: 400;">
+                                                                Usuários</h5>
+<ul aria-describedby="heading-user-solutions" class="navigation-menu_columnReset__5wkHH">
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-11.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-12.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-13.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-14.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_menuSubLink__jde_U" data-feature="Redigido" data-hover-icon="false" data-radix-collection-item="" data-tabindex="" data-zone="6a379c" href="/navigation/solutions-15.html" tabindex="-1">
+<div class="navigation-menu_icons__8b2lC">
+<div class="flex flex-col items-center justify-center flex-initial navigation-menu_icon__xsndA">
+<svg data-testid="geist-icon" height="16" width="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M5 6V4.5a3 3 0 0 1 6 0V6" stroke-width="1.5"></path><rect x="3.25" y="6" width="9.5" height="8.25" rx="1.7" stroke-width="1.5"></rect></svg></div>
+</div>
+<div class="navigation-menu_menuSubLinkContent___WWcd">
+<div class="navigation-menu_menuItemHeading__r6JQU">Título redigido</div>
+<p class="text_wrapper__i87JK navigation-menu_menuItemText__l6KEM" data-version="v1" style="--text-color: var(--ds-gray-1000); --text-size: 0.75rem; --text-line-height: 1rem; --text-letter-spacing: initial; --text-weight: 400;">Descrição redigida</p>
+</div>
+</a></li>
+
+</ul>
+</li>
+</ul>
+</div>
+</li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_link__vSiGj" data-active="closed" data-prefetch="true" data-zone="6a379c" href="/enterprise">Empresas</a></li>
+<li><a class="link_link__hbWKh no-underline navigation-menu_link__vSiGj" data-active="closed" data-prefetch="true" data-zone="6a379c" href="/pricing">Preços</a></li>
+</ul>
+</div>
+<div class="navigation-menu_viewportPosition__U0Mm6" style="transform: translateX(var(--left-offset));"></div>
+</nav>
+</div>
+</div>
+</div>
+<div class="header_right__RkxkJ">
+<div class="flex items-center gap-3">
+<div class="flex min-[1150px]:hidden w-full">
+<div class="flex justify-center w-full gap-2">
+<div class="cmdklaunch_wrapper__JQ6t7 max-[450px]:w-full"><button class="cmdklaunch_launcher__f9k1l" type="button"><span class="text-gray-700 truncate max-[640px]:hidden">Buscar na Documentação</span><span class="text-gray-700 truncate min-[640px]:hidden">Buscar</span><kbd class="font-sans! shadow-[0_0_0_1px_var(--ds-gray-alpha-400)] !leading-[1.7em] inline-block text-center rounded-sm font-[var(--font-sans)] text-xs [&amp;&gt;span]:text-xs [&amp;&gt;span]:!leading-[1.7em] py-0 h-5 px-1 min-w-5 min-h-5 ml-0.5 leading-5 px-1.5! bg-(--accents-1) text-gray-900" data-geist-kbd="" data-version="v1"><span>⌘ K</span></kbd></button>
+</div><button aria-label="Pergunte à IA" class="outline-none m-0 p-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] bg-[var(--themed-bg,_var(--ds-gray-1000))] font-medium !px-(--geist-gap-half) max-w-full items-center justify-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !pl-[var(--x-padding)] !pr-[var(--x-padding)] rounded-md [--themed-bg:_var(--ds-background-100)] shadow-[0_0_0_1px_var(--themed-border,_transparent)] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--themed-fg:_var(--ds-gray-1000)] [--themed-border:_var(--ds-gray-400)] data-[focus]:shadow-[0_0_0_1px_var(--themed-border,_transparent),0_0_0_2px_var(--ds-background-100),0_0_0_4px_var(--ds-focus-color)] data-[focus]:transition-none text-(length:--geist-form-small-font) [--spinner-size:16px] h-[var(--height)] data-hover:bg-[var(--ds-gray-100)] dark-theme:data-hover:bg-[var(--ds-gray-200)] data-hover:text-[var(--themed-fg)] data-hover:disabled:bg-[var(--ds-gray-100)]" data-geist-button="" data-prefix="false" data-react-aria-pressable="true" data-suffix="false" data-version="v1" style="--geist-icon-size:16px" tabindex="0" type="submit"><span class="truncate inline-block px-1.5">Pergunte à IA</span></button>
+</div>
+</div>
+<div class="flex lg:justify-end gap-3">
+<div class="hidden min-[1150px]:flex min-[1150px]:items-center min-[1150px]:gap-2">
+<div class="cmdklaunch_wrapper__JQ6t7 max-[450px]:w-full"><button class="cmdklaunch_launcher__f9k1l" type="button"><span class="text-gray-700 truncate max-[640px]:hidden">Buscar na Documentação</span><span class="text-gray-700 truncate min-[640px]:hidden">Buscar</span><kbd class="font-sans! shadow-[0_0_0_1px_var(--ds-gray-alpha-400)] !leading-[1.7em] inline-block text-center rounded-sm font-[var(--font-sans)] text-xs [&amp;&gt;span]:text-xs [&amp;&gt;span]:!leading-[1.7em] py-0 h-5 px-1 min-w-5 min-h-5 ml-0.5 leading-5 px-1.5! bg-(--accents-1) text-gray-900" data-geist-kbd="" data-version="v1"><span>⌘ K</span></kbd></button>
+</div><button aria-label="Pergunte à IA" class="outline-none m-0 p-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] bg-[var(--themed-bg,_var(--ds-gray-1000))] font-medium !px-(--geist-gap-half) max-w-full items-center justify-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !pl-[var(--x-padding)] !pr-[var(--x-padding)] rounded-md [--themed-bg:_var(--ds-background-100)] shadow-[0_0_0_1px_var(--themed-border,_transparent)] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--themed-fg:_var(--ds-gray-1000)] [--themed-border:_var(--ds-gray-400)] data-[focus]:shadow-[0_0_0_1px_var(--themed-border,_transparent),0_0_0_2px_var(--ds-background-100),0_0_0_4px_var(--ds-focus-color)] data-[focus]:transition-none text-(length:--geist-form-small-font) [--spinner-size:16px] h-[var(--height)] data-hover:bg-[var(--ds-gray-100)] dark-theme:data-hover:bg-[var(--ds-gray-200)] data-hover:text-[var(--themed-fg)] data-hover:disabled:bg-[var(--ds-gray-100)]" data-geist-button="" data-prefix="false" data-react-aria-pressable="true" data-suffix="false" data-version="v1" style="--geist-icon-size:16px" tabindex="0" type="submit"><span class="truncate inline-block px-1.5">Pergunte à IA</span></button>
+</div>
+<div class="elite-sound-slot" data-elite-sound-slot>
+<button type="button" class="elite-sound-button" data-elite-sound-toggle data-sound="off" aria-pressed="false" aria-label="Enable sound">
+<img class="elite-sound-default" src="https://lh3.googleusercontent.com/7JnL6SAtusrmPR1dCXcbnb5gLEgR6aeBWdg9Bl_yh3iI79KEWRlIu6mdT3sdwsrXZ81Q2SZT3EJOnxcI5rQNSM6ILSXec9UcTpU" alt="" aria-hidden="true" width="24" height="24">
+<video class="elite-sound-hover" loop muted playsinline preload="none" aria-hidden="true"><source src="https://storage.googleapis.com/gweb-mobius-cdn/research-language-explorer/uploads/fcf2bb49998b28c77ba39db0da2aa35d86786caf.webm" type="video/webm"></video>
+<video class="elite-sound-active" loop muted playsinline preload="none" aria-hidden="true"><source src="https://storage.googleapis.com/gweb-mobius-cdn/research-language-explorer/uploads/4511bb1515bed04a0a0bf3d5512fbea0ec273f6f.webm" type="video/webm"></video>
+</button>
+</div><div class="header-profile-slot size-8 hidden min-[1151px]:grid place-items-center">
+<div id="user-status-content"><button aria-controls="menu-_r_10_" aria-expanded="false" aria-haspopup="true" aria-label="Opções da conta" class="outline-none m-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] bg-[var(--themed-bg,_var(--ds-gray-1000))] font-medium !px-(--geist-gap-half) max-w-full items-center justify-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !rounded-full [--themed-bg:_var(--ds-background-100)] shadow-[0_0_0_1px_var(--themed-border,_transparent)] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--themed-fg:_var(--ds-gray-1000)] [--themed-border:_var(--ds-gray-400)] data-[focus]:shadow-[0_0_0_1px_var(--themed-border,_transparent),0_0_0_2px_var(--ds-background-100),0_0_0_4px_var(--ds-focus-color)] data-[focus]:transition-none p-0 w-[var(--geist-form-small-height)] h-[32px] text-(length:--geist-form-small-font) [--spinner-size:16px] data-hover:bg-[var(--ds-gray-100)] dark-theme:data-hover:bg-[var(--ds-gray-200)] data-hover:text-[var(--themed-fg)] data-hover:disabled:bg-[var(--ds-gray-100)]" data-geist-button="" data-geist-menu-button="" data-is-open="false" data-prefix="false" data-react-aria-pressable="true" data-suffix="false" data-version="v1" id="menu-button-_r_11_" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="truncate px-1.5 shrink-0 flex items-center justify-center"><span class="inline-flex items-center justify-center gap-1 flex-nowrap"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M7.75 0C5.95507 0 4.5 1.45507 4.5 3.25V3.75C4.5 5.54493 5.95507 7 7.75 7H8.25C10.0449 7 11.5 5.54493 11.5 3.75V3.25C11.5 1.45507 10.0449 0 8.25 0H7.75ZM6 3.25C6 2.2835 6.7835 1.5 7.75 1.5H8.25C9.2165 1.5 10 2.2835 10 3.25V3.75C10 4.7165 9.2165 5.5 8.25 5.5H7.75C6.7835 5.5 6 4.7165 6 3.75V3.25ZM2.5 14.5V13.1709C3.31958 11.5377 4.99308 10.5 6.82945 10.5H9.17055C11.0069 10.5 12.6804 11.5377 13.5 13.1709V14.5H2.5ZM6.82945 9C4.35483 9 2.10604 10.4388 1.06903 12.6857L1 12.8353V13V15.25V16H1.75H14.25H15V15.25V13V12.8353L14.931 12.6857C13.894 10.4388 11.6452 9 9.17055 9H6.82945Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span></span></button></div>
+</div>
+
+<style>
+                                    @media (min-width: 1151px) {
+                                        #mobile-menu-toggle {
+                                            display: none;
+                                        }
+                                    }
+                                </style>
+<div class="mobile-menu_root__PX9iM" id="mobile-menu-toggle"><!--$-->
+<div class="toggle_mobileMenuToggleWrapper__Fj5qq"><button aria-controls="mobile-menu-content" aria-expanded="false" aria-label="Abrir menu" class="toggle_mobileMenuToggle__W5y02" data-expanded="false" data-variant="default" style="opacity: 1;" type="button">
+<div class="toggle_bar__ySl8w" data-position="top"></div>
+<div class="toggle_bar__ySl8w" data-position="bottom"></div>
+</button></div><!--/$-->
+</div>
+</div>
+</div>
+</div>
+</header>
+</div>
+<aside class="flex gap-x-2 justify-center items-center py-2 leading-5 border-b min-h-[40px] text-[14px] text-blue-900 bg-blue-100 border-blue-400" data-profile-banner="true">
+<div class="flex flex-col gap-2 px-6 w-full items-center text-center md:justify-center md:flex-row">
+<div class="flex gap-2 items-center justify-center">
+<div aria-hidden="true" class="shrink-0">
+<svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path d="M2.5 0.5V0H3.5V0.5C3.5 1.60457 4.39543 2.5 5.5 2.5H6V3V3.5H5.5C4.39543 3.5 3.5 4.39543 3.5 5.5V6H3H2.5V5.5C2.5 4.39543 1.60457 3.5 0.5 3.5H0V3V2.5H0.5C1.60457 2.5 2.5 1.60457 2.5 0.5Z" fill="currentColor"></path>
+<path d="M14.5 4.5V5H13.5V4.5C13.5 3.94772 13.0523 3.5 12.5 3.5H12V3V2.5H12.5C13.0523 2.5 13.5 2.05228 13.5 1.5V1H14H14.5V1.5C14.5 2.05228 14.9477 2.5 15.5 2.5H16V3V3.5H15.5C14.9477 3.5 14.5 3.94772 14.5 4.5Z" fill="currentColor"></path>
+<path d="M8.40706 4.92939L8.5 4H9.5L9.59294 4.92939C9.82973 7.29734 11.7027 9.17027 14.0706 9.40706L15 9.5V10.5L14.0706 10.5929C11.7027 10.8297 9.82973 12.7027 9.59294 15.0706L9.5 16H8.5L8.40706 15.0706C8.17027 12.7027 6.29734 10.8297 3.92939 10.5929L3 10.5V9.5L3.92939 9.40706C6.29734 9.17027 8.17027 7.29734 8.40706 4.92939Z" fill="currentColor"></path>
+</svg>
+</div>
+<p>Kauã Silbershlach Parodes.
+                            <a class="focus-visible:!shadow-[var(--banner-focus-color)] focus-visible:shadow-focus-ring rounded-xs cursor-pointer bg-transparent py-1 font-sans font-medium underline border-none underline-offset-[5px] outline-none px-0 h-6 -my-px hover:text-blue-900 hover:decoration-blue-500 decoration-blue-400 text-blue-1000" href="https://www.linkedin.com/in/kaua-cyber-investigator/" rel="noopener noreferrer" style="--banner-focus-color:var(--ds-blue-600);--tw-shadow:0 0 0 2px var(--ds-background-100), 0 0 0 4px var(--banner-focus-color) !important" target="_blank">Let's
+                                connect on LinkedIn</a>
+</p>
+</div>
+<div></div>
+</div>
+</aside>
+<main class="divide-y divide-(--ds-gray-400) container mx-auto sm:border-x px-0 border-t border-(--ds-gray-400)">
+<div class="grid grid-cols-12 divide-x divide-(--ds-gray-400)">
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+</div>
+<div class="grid grid-cols-12 divide-x divide-(--ds-gray-400)">
+<div class="col-span-1"></div>
+<div class="col-span-10 flex flex-col items-center justify-center text-center px-8 py-16 sm:py-24" data-elite-original-drag-notice="">
+<svg aria-label="Vercel's logo, a triangle, sits in the center of a grid, surrounded by rays of light which are the colors of the rainbow." class="triangle-module__d-3XEG__triangle hero-brand-mark" fill="none" role="img" style="display:block;width:min(150px,42vw);height:auto;" viewbox="460 430 280 230"><path d="M485 650.4h230L600 451.21z" fill="var(--geist-background)"></path><path d="M715 650.4 L600 451.21 L485 650.4" opacity="1" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 460.33 L485 650.4" opacity="0.93" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 469.44 L485 650.4" opacity="0.87" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 478.56 L485 650.4" opacity="0.8" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 487.67 L485 650.4" opacity="0.73" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 496.79 L485 650.4" opacity="0.67" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 505.9 L485 650.4" opacity="0.6" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 515.02 L485 650.4" opacity="0.53" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 524.13 L485 650.4" opacity="0.47" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 533.25 L485 650.4" opacity="0.4" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 542.36 L485 650.4" opacity="0.33" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 551.48 L485 650.4" opacity="0.27" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 560.59 L485 650.4" opacity="0.2" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 569.71 L485 650.4" opacity="0.13" stroke="var(--geist-foreground)"></path><path d="M715 650.4 L600 578.82 L485 650.4" opacity="0.07" stroke="var(--geist-foreground)"></path>
+</svg>
+<h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl mt-8 mb-4 font-semibold tracking-tight">
+                            A Elite Estrangeira</h1>
+<p class="w-full max-w-lg text-base sm:text-lg md:text-xl text-pretty text-muted-foreground">
+                            A Elite Estrangeira. Nós sabemos o que somos, onde podemos chegar e o que podemos realizar. Trazendo a verdadeira luz do conhecimento àqueles capazes de questionar o suficiente para buscá-la.</p>
+</div>
+<div class="col-span-1"></div>
+</div>
+<div class="grid grid-cols-12 divide-x divide-(--ds-gray-400)">
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+<div class="col-span-1 aspect-square"></div>
+</div>
+<div class="grid lg:grid-cols-12 lg:divide-x border-b-0! divide-(--ds-gray-400) border-(--ds-gray-400)">
+<div class="lg:col-span-1"></div>
+<div class="lg:col-span-3 p-4 sm:p-6 md:p-8">
+<h2 class="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight">Cursos</h2>
+</div>
+<div class="lg:col-span-7 grid divide-y divide-(--ds-gray-400)"><div aria-label="Ciclo de Inteligência — Modelo da CIA" id="cursos" class="link_link__hbWKh no-underline p-4 sm:p-6 md:p-8 grid gap-2">
+<h3 class="font-semibold text-lg sm:text-xl md:text-2xl truncate">Ciclo de Inteligência — Modelo da CIA</h3>
+<p class="line-clamp-2 text-muted-foreground text-balance text-sm sm:text-base">Conheça as cinco etapas do ciclo de inteligência descrito pela CIA: planejamento e direção, coleta, processamento, análise e produção, e disseminação. Entenda como informações são transformadas em inteligência para apoiar decisões.</p>
+</div></div>
+<div class="col-span-1"></div>
+</div>
+</main>
+<div class="border-t pt-16">
+<footer class="max-w-[var(--ds-page-width-with-margin)] mx-auto px-[var(--geist-page-margin)] py-10 text-[14px]" data-version="v2"><div class="elite-footer-statement" aria-label="Lema institucional"><h2>A Elite Estrangeira. Nós sabemos o que somos, onde podemos chegar e o que podemos realizar.</h2></div><nav aria-label="Navegação complementar da A Elite Estrangeira"><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6 lg:gap-y-12"><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Primeiros passos</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#cursos">Ciclo de Inteligência</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Redação de Inteligência</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Investigar</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Grafo de Busca</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Busca Dark Web</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Busca de Identidade</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Intel de Domínio</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Perfis de Atores</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Busca de Vazamentos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Busca de IOC</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Busca de Malware</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Mapa ATT&amp;CK</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Análise de Links</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Área de Casos</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Monitorar</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Alertas de Vazamento</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Alertas de Incidente</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Vigiar Credenciais</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Vigiar Telegram</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Vigiar Marca</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Superfície de Ataque</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Vigiar Domínios</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Typosquatting</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Risco de Terceiros</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Feeds de Ameaças</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Proteção Executiva</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Plataforma</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Remoções</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Exportar IOC</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Cofre de Evidências</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Casos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Fluxos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Rotas de Alertas</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Acesso à API</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">STIX/TAXII</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Pontuação de Risco</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Ingestão de Dados</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Integrações</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Recursos</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Preços</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Clientes</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Empresas</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Relatórios</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Webinars</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Artigos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Resumos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Blog</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Documentação</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Glossário</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Parceiros</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Aprender</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Academia</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Coleta</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Revisão de Fontes</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Modelo Diamante</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Análise</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Produção</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Redação Intel</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Técnicas Intel</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Playbooks</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Cobertura</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Logs de Stealer</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Mercados Darknet</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Atores de Ameaça</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Grupos Ransomware</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Telegram</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Discord</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Fóruns</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Mercados</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Domínios e DNS</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Sites de Paste</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Vazamentos</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Segurança Web</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Validação de Entrada</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">XSS</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Injeção SQL</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">CSRF</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">HPP</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Envio de Arquivos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Travessia de Caminhos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Segurança de API</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Segurança de Sessão</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Controle de Acesso</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Codificação de Saída</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Casos de uso</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Inteligência de Ameaças</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Intel de Dark Web</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Detecção de Vazamento</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Monitorar Vazamentos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Vazamento de Credenciais</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Monitorar Marca</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Typosquatting</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Risco de Terceiros</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Superfície de Ataque</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Defesa contra Phishing</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Enriquecer IOC</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Empresa</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">A Elite Estrangeira <svg class="inline" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M11.5 9.75V11.25C11.5 11.3881 11.3881 11.5 11.25 11.5H4.75C4.61193 11.5 4.5 11.3881 4.5 11.25L4.5 4.75C4.5 4.61193 4.61193 4.5 4.75 4.5H6.25H7V3H6.25H4.75C3.7835 3 3 3.7835 3 4.75V11.25C3 12.2165 3.7835 13 4.75 13H11.25C12.2165 13 13 12.2165 13 11.25V9.75V9H11.5V9.75ZM8.5 3H9.25H12.2495C12.6637 3 12.9995 3.33579 12.9995 3.75V6.75V7.5H11.4995V6.75V5.56066L8.53033 8.52978L8 9.06011L6.93934 7.99945L7.46967 7.46912L10.4388 4.5H9.25H8.5V3Z" fill="currentColor" fill-rule="evenodd"></path></svg></a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Sobre</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Carreiras</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Ajuda</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Imprensa</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Jurídico</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Privacidade</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Contato</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Parceiros</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Central de Segurança</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a aria-label="Baixar aplicativo A Elite Estrangeira" class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" data-elite-download-link="true" data-placeholder-link="true" href="#">Baixar</a></li></ul></div><div><h2 class="font-mono uppercase text-[12px] leading-none font-medium my-[var(--geist-gap-half)]">Comunidade</h2><ul class="list-none m-0 p-0"><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Programa de Pesquisa</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Eventos</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Histórias de Clientes</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Fórum</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Newsletter</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]"><a class="link_link__hbWKh no-underline link_secondary__F1rqx flex items-center gap-1.5 w-fit p-0.5 -ml-0.5" href="#" data-placeholder-link="true">Notas de Versão</a></li><li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]">
+<a class="link_link__hbWKh no-underline link_secondary__F1rqx footer_socialIcon__jQjkd" href="#" data-placeholder-link="true"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M8 1.46252C4.40875 1.46252 1.5 4.37029 1.5 7.96032C1.5 10.8356 3.36062 13.2642 5.94438 14.1251C6.26937 14.182 6.39125 13.987 6.39125 13.8165C6.39125 13.6621 6.38313 13.1504 6.38313 12.6063C4.75 12.9068 4.3275 12.2083 4.1975 11.8428C4.12437 11.6559 3.8075 11.0793 3.53125 10.9249C3.30375 10.8031 2.97875 10.5026 3.52312 10.4945C4.035 10.4863 4.40062 10.9656 4.5225 11.1605C5.1075 12.1433 6.04188 11.8671 6.41563 11.6966C6.4725 11.2742 6.64313 10.9899 6.83 10.8275C5.38375 10.665 3.8725 10.1046 3.8725 7.61919C3.8725 6.91255 4.12438 6.32775 4.53875 5.87291C4.47375 5.71046 4.24625 5.04444 4.60375 4.15099C4.60375 4.15099 5.14812 3.98042 6.39125 4.81701C6.91125 4.67081 7.46375 4.59771 8.01625 4.59771C8.56875 4.59771 9.12125 4.67081 9.64125 4.81701C10.8844 3.9723 11.4288 4.15099 11.4288 4.15099C11.7863 5.04444 11.5588 5.71046 11.4938 5.87291C11.9081 6.32775 12.16 6.90443 12.16 7.61919C12.16 10.1127 10.6406 10.665 9.19438 10.8275C9.43 11.0305 9.63313 11.4204 9.63313 12.0296C9.63313 12.8987 9.625 13.5972 9.625 13.8165C9.625 13.987 9.74687 14.1901 10.0719 14.1251C11.3622 13.6896 12.4835 12.8606 13.2779 11.7547C14.0722 10.6488 14.4997 9.32178 14.5 7.96032C14.5 4.37029 11.5913 1.46252 8 1.46252Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>GitHub</a></li>
+<li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]">
+<a class="link_link__hbWKh no-underline link_secondary__F1rqx footer_socialIcon__jQjkd" href="#" data-placeholder-link="true"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M3.5 2C2.67157 2 2 2.67157 2 3.5V12.5C2 13.3284 2.67157 14 3.5 14H12.5C13.3284 14 14 13.3284 14 12.5V3.5C14 2.67157 13.3284 2 12.5 2H3.5ZM4.74556 5.5C5.21057 5.5 5.5 5.16665 5.5 4.75006C5.49133 4.3241 5.21057 4 4.75438 4C4.29824 4 4 4.3241 4 4.75006C4 5.16665 4.28937 5.5 4.73687 5.5H4.74556ZM5.5 6.5V12H4V6.5H5.5ZM7 12H8.5V8.89479C8.5 8.89479 8.60415 7.78962 9.55208 7.78962C10.5 7.78962 10.5 9.02275 10.5 9.02275V12H12V8.8133C12 7.13837 11.25 6.5025 10.125 6.5025C9 6.5025 8.5 7.27778 8.5 7.27778V6.5025H7.00005C7.02383 7.01418 7 12 7 12Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>LinkedIn</a></li>
+<li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]">
+<a class="link_link__hbWKh no-underline link_secondary__F1rqx footer_socialIcon__jQjkd" href="#" data-placeholder-link="true"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M8 1.6c2.2 0 2.48.008 3.34.048.86.04 1.29.184 1.59.384.3.2.52.44.74.74.2.3.344.73.384 1.59.04.86.048 1.14.048 3.34 0 2.2-.008 2.48-.048 3.34-.04.86-.184 1.29-.384 1.59-.2.3-.44.52-.74.74-.3.2-.73.344-1.59.384-.86.04-1.14.048-3.34.048-2.2 0-2.48-.008-3.34-.048-.86-.04-1.29-.184-1.59-.384-.3-.2-.52-.44-.74-.74-.2-.3-.344-.73-.384-1.59C1.608 10.48 1.6 10.2 1.6 8c0-2.2.008-2.48.048-3.34.04-.86.184-1.29.384-1.59.2-.3.44-.52.74-.74.3-.2.73-.344 1.59-.384C5.52 1.608 5.8 1.6 8 1.6zM8 4a4 4 0 100 8 4 4 0 000-8zm0 6.4a2.4 2.4 0 110-4.8 2.4 2.4 0 010 4.8zm4.8-6.4a.9.9 0 11-1.8 0 .9.9 0 011.8 0z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>Instagram</a></li>
+<li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]">
+<a class="link_link__hbWKh no-underline link_secondary__F1rqx footer_socialIcon__jQjkd" href="#" data-placeholder-link="true"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M13.4695 3.39273C14.0722 3.55407 14.5459 4.02773 14.7073 4.63046C14.9988 5.72183 15 8.00023 15 8.00023C15 8.00023 15 10.2786 14.7073 11.37C14.5459 11.9728 14.0722 12.4464 13.4695 12.6077C12.3782 12.9005 7.99998 12.9005 7.99998 12.9005C7.99998 12.9005 3.62183 12.9005 2.53045 12.6077C1.92773 12.4464 1.45407 11.9728 1.29272 11.37C1 10.2786 1 8.00023 1 8.00023C1 8.00023 1 5.72183 1.29272 4.63046C1.45407 4.02773 1.92773 3.55407 2.53045 3.39273C3.62183 3.10001 7.99998 3.10001 7.99998 3.10001C7.99998 3.10001 12.3782 3.10001 13.4695 3.39273ZM10.2362 8.00046L6.59906 10.1002V5.90068L10.2362 8.00046Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg>YouTube</a></li>
+<li class="text-gray-900 py-1 leading-5 focus-visible:rounded-sm focus-visible:outline-none focus-visible:shadow-[var(--ds-focus-ring)]">
+<a class="link_link__hbWKh no-underline link_secondary__F1rqx footer_socialIcon__jQjkd" href="#" data-placeholder-link="true"><svg aria-hidden="true" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path d="M13.55 2.92A13.2 13.2 0 0 0 10.3 1.9l-.4.82a12.1 12.1 0 0 0-3.8 0l-.4-.82a13.2 13.2 0 0 0-3.25 1.02C.39 5.98-.17 8.97.1 11.92a13.4 13.4 0 0 0 4 2.03l.98-1.34a8.8 8.8 0 0 1-1.54-.74l.38-.3a9.46 9.46 0 0 0 8.16 0l.38.3c-.49.29-1 .54-1.54.74l.98 1.34a13.4 13.4 0 0 0 4-2.03c.32-3.42-.55-6.38-2.35-9ZM5.35 10.23c-.78 0-1.42-.72-1.42-1.6s.63-1.6 1.42-1.6c.8 0 1.44.72 1.42 1.6 0 .88-.63 1.6-1.42 1.6Zm5.3 0c-.78 0-1.42-.72-1.42-1.6s.63-1.6 1.42-1.6c.8 0 1.44.72 1.42 1.6 0 .88-.62 1.6-1.42 1.6Z" fill="currentColor"></path>
+</svg>Discord</a></li>
+</ul></div><div><ul class="list-none m-0 p-0"><a aria-label="Voltar ao topo" class="link_link__hbWKh no-underline footer-brand-mark" data-footer-back-to-top="" href="#" data-placeholder-link="true"><svg aria-label="Chefes logo" data-testid="geist-icon" fill="none" height="16" stroke-linejoin="round" style="width:16px;height:32px;color:var(--ds-gray-1000)" viewbox="485 451 230 200" width="16" xmlns="http://www.w3.org/2000/svg">
+<path d="M485 650.4h230L600 451.21z" fill="var(--geist-background, transparent)"></path>
+<path d="M715 650.4 L600 451.21 L485 650.4" opacity="1" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 460.33 L485 650.4" opacity="0.93" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 469.44 L485 650.4" opacity="0.87" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 478.56 L485 650.4" opacity="0.8" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 487.67 L485 650.4" opacity="0.73" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 496.79 L485 650.4" opacity="0.67" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 505.9 L485 650.4" opacity="0.6" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 515.02 L485 650.4" opacity="0.53" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 524.13 L485 650.4" opacity="0.47" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 533.25 L485 650.4" opacity="0.4" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 542.36 L485 650.4" opacity="0.33" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 551.48 L485 650.4" opacity="0.27" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 560.59 L485 650.4" opacity="0.2" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 569.71 L485 650.4" opacity="0.13" stroke="var(--geist-foreground, currentColor)"></path>
+<path d="M715 650.4 L600 578.82 L485 650.4" opacity="0.07" stroke="var(--geist-foreground, currentColor)"></path>
+</svg></a></ul></div></div><div class="footer_statusRow__FHZde"><a class="link_link__hbWKh no-underline status-indicator_link__OFbPq -ml-5" data-no-border="false" data-status-phase="loading" data-terminal-core="true" data-testid="footer/status" href="#" data-placeholder-link="true">
+<div class="status-indicator_content__Lqlf4 !border-none rounded-none bg-transparent hover:!bg-gray-100">
+<span class="status-indicator_indicator__Wc_JX rounded-none" data-footer-status-dot="" data-testid="footer/status/secondary"></span>
+<p class="text-copy-14 status-indicator_statusText__7P9EM geist-ellipsis font-mono font-medium uppercase text-[12px]" data-footer-status-text="">
+                                        Status indisponível</p>
+</div>
+</a>
+<div class="flex items-center gap-1 ml-auto">
+<fieldset class="tailwind theme-switcher_root__DrzBE ml-auto" data-small="">
+<legend class="sr-only">Selecione um tema de exibição:</legend><span style="height:100%"><input aria-label="sistema" id="theme-switch-system-_R_1a5bsnpfiv5td96ivb_" name="academy-theme" type="radio" value="system"/><label for="theme-switch-system-_R_1a5bsnpfiv5td96ivb_"><span class="sr-only">sistema</span><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M0.5 3.25C0.5 1.45507 1.95507 0 3.75 0H8.25C10.0449 0 11.5 1.45507 11.5 3.25V11.25V12H10.75H1.25H0.5V11.25V3.25ZM3.75 1.5C2.7835 1.5 2 2.2835 2 3.25V10.5H10V3.25C10 2.2835 9.2165 1.5 8.25 1.5H3.75ZM3 3.5C3 2.94772 3.44772 2.5 4 2.5H8C8.55228 2.5 9 2.94772 9 3.5V7H3V3.5ZM6.5 9.5H9V8H6.5V9.5Z" fill="currentColor" fill-rule="evenodd" transform="translate(2.5, 2)"></path>
+</svg></label></span><span style="height:100%"><input aria-label="claro" checked="" id="theme-switch-light-_R_1a5bsnpfiv5td96ivb_" name="academy-theme" type="radio" value="light"/><label for="theme-switch-light-_R_1a5bsnpfiv5td96ivb_"><span class="sr-only">claro</span><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M7.75 1V0.25H6.25V1V1.25V2H7.75V1.25V1ZM7 9C8.10457 9 9 8.10457 9 7C9 5.89543 8.10457 5 7 5C5.89543 5 5 5.89543 5 7C5 8.10457 5.89543 9 7 9ZM7 10.5C8.933 10.5 10.5 8.933 10.5 7C10.5 5.067 8.933 3.5 7 3.5C5.067 3.5 3.5 5.067 3.5 7C3.5 8.933 5.067 10.5 7 10.5ZM7.75 12V12.75V13V13.75H6.25V13V12.75V12H7.75ZM12 6.25H12.75H13H13.75V7.75H13H12.75H12V6.25ZM1 6.25H0.25V7.75H1H1.25H2V6.25H1.25H1ZM10.0052 2.93414L10.5355 2.40381L10.7123 2.22703L11.2426 1.6967L12.3033 2.75736L11.773 3.28769L11.5962 3.46447L11.0659 3.9948L10.0052 2.93414ZM2.22703 10.7123L1.6967 11.2426L2.75736 12.3033L3.28769 11.773L3.46447 11.5962L3.9948 11.0659L2.93414 10.0052L2.40381 10.5355L2.22703 10.7123ZM2.93414 3.9948L2.40381 3.46447L2.22703 3.28769L1.6967 2.75736L2.75736 1.6967L3.28769 2.22703L3.46447 2.40381L3.9948 2.93414L2.93414 3.9948ZM10.7123 11.773L11.2426 12.3033L12.3033 11.2426L11.773 10.7123L11.5962 10.5355L11.0659 10.0052L10.0052 11.0659L10.5355 11.5962L10.7123 11.773Z" fill="currentColor" fill-rule="evenodd" transform="translate(1.25, 1.25)"></path>
+</svg></label></span><span style="height:100%"><input aria-label="escuro" id="theme-switch-dark-_R_1a5bsnpfiv5td96ivb_" name="academy-theme" type="radio" value="dark"/><label for="theme-switch-dark-_R_1a5bsnpfiv5td96ivb_"><span class="sr-only">escuro</span><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color:currentColor" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M10.5 0.25V1V1.5H11L11.75 1.5V3H11H10.5V3.5V4.25H9V3.5V3H8.5H7.75V1.5H8.5H9V1V0.25H10.5ZM3.25514 2.75496C2.33413 3.53491 1.75 4.69972 1.75 6C1.75 8.34721 3.65279 10.25 6 10.25C7.30029 10.25 8.4651 9.66587 9.24505 8.74485C9.16377 8.74827 9.08207 8.74999 9 8.74999C5.82436 8.74999 3.25 6.17563 3.25 2.99999C3.25 2.91792 3.25172 2.83623 3.25514 2.75496ZM0.25 6C0.25 3.51072 1.83142 1.39271 4.042 0.592193L5.00256 1.55275C4.83933 2.00347 4.75 2.49047 4.75 2.99999C4.75 5.3472 6.65279 7.24999 9 7.24999C9.50953 7.24999 9.99653 7.16065 10.4473 6.99743L11.4078 7.95798C10.6073 10.1686 8.48929 11.75 6 11.75C2.82436 11.75 0.25 9.17564 0.25 6Z" fill="currentColor" fill-rule="evenodd" transform="translate(2.25, 2.25)"></path>
+</svg></label></span>
+</fieldset>
+<span aria-hidden="true" class="footer-agent-icon" data-footer-agent-icon="true"><svg data-slot="geist-icon" height="16" style="color: currentcolor;" viewBox="0 0 16 16" width="16">
+<g>
+<path d="M13.76 1.01A2.5 2.5 0 0 1 16 3.5v9a2.5 2.5 0 0 1-2.5 2.5h-11a2.5 2.5 0 0 1-2.49-2.24L0 12.5v-9c0-1.3.98-2.36 2.24-2.49L2.5 1h11zM1.5 12.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V5h-13zm5.25-5.57v4.01h-1.5V6.92zm4 4h-1.5v-4h1.5zm-9-8.43a.25.25 0 0 0-.25.25v1c0 .14.11.25.25.25H3V2.5zM4 2.5V4h1.5V2.5zm2.5 0V4h1.25c.14 0 .25-.11.25-.25v-1a.25.25 0 0 0-.25-.25z" fill="currentColor">
+</path>
+</g>
+</svg><svg data-slot="geist-icon" height="16" style="color: currentcolor;" viewBox="0 0 16 16" width="16">
+<g>
+<path d="M13.76 1.01A2.5 2.5 0 0 1 16 3.5v9a2.5 2.5 0 0 1-2.5 2.5h-11a2.5 2.5 0 0 1-2.49-2.24L0 12.5v-9c0-1.3.98-2.36 2.24-2.49L2.5 1h11zM1.5 12.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V5h-13zM3.63 10H2.38V8.75h1.25zm3.75 0H6.13V8.75h1.25zm2.5 0H8.62V8.75h1.26zm3.74 0h-1.24V8.75h1.24zm-7.5-1.25h-2.5V7.5h2.5zm6.26 0h-2.5V7.5h2.5zM1.74 2.5a.25.25 0 0 0-.25.25v1c0 .14.11.25.25.25H3V2.5zM4 2.5V4h1.5V2.5zm2.5 0V4h1.25c.14 0 .25-.11.25-.25v-1a.25.25 0 0 0-.25-.25z" fill="currentColor">
+</path>
+</g>
+</svg></span>
+</div>
+</div>
+</nav>
+
+<section class="aelite-legal-strip" data-aelite-legal-strip="v1" aria-label="Informações institucionais e legais">
+  <div class="aelite-legal-layout">
+    <div class="aelite-legal-brand" aria-label="A Elite Estrangeira CTI">
+      <span class="aelite-legal-brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 29 15.7 3.5 29.5 29" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/><path d="m15.7 3.5-4.8 9" stroke="#168cff" stroke-width="2.5"/></svg></span>
+      <span>A ELITE ESTRANGEIRA</span><span class="aelite-legal-badge">CTI</span>
+    </div>
+    <div class="aelite-legal-social" role="group" aria-label="Redes sociais"><a href="#" data-placeholder-link="true" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 10v7M7 7v.1M11 17v-7h3v1.3c1.8-2.5 4.2-1.1 4.2 1.6V17"/></svg></a><a href="#" data-placeholder-link="true" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l16 18M20 3 4 21M4 3h4l12 18h-4"/></svg></a><a href="#" data-placeholder-link="true" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg></a><a href="#" data-placeholder-link="true" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a><a href="#" data-placeholder-link="true" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 .9-4-2-6-2M15 21v-3a3.4 3.4 0 0 0-.9-2.6c3-.3 6-1.4 6-6.3A4.8 4.8 0 0 0 18.7 6 4.5 4.5 0 0 0 18.6 2S17.3 1.7 15 4a14 14 0 0 0-6 0C6.7 1.7 5.4 2 5.4 2A4.5 4.5 0 0 0 5.3 6 4.8 4.8 0 0 0 4 9.1c0 4.9 3 6 6 6.3a3.4 3.4 0 0 0-.9 2.6v3"/></svg></a></div>
+    <div class="aelite-legal-details">
+      <div class="aelite-legal-links" role="group" aria-label="Políticas e termos"><a href="#" data-placeholder-link="true">Política de Privacidade</a><a href="#" data-placeholder-link="true">Termos e Condições</a><a href="#" data-placeholder-link="true">Não venda nem compartilhe minhas informações pessoais</a><a href="#" data-placeholder-link="true">Aviso de Cookies</a></div>
+      <p class="aelite-legal-copyright">© 2026 A Elite Estrangeira (CTI). Todos os direitos reservados.</p>
+      <p class="aelite-legal-disclaimer">Nossos Termos e Condições detalham nossos direitos de marca registrada e direitos autorais. Qualquer uso não autorizado é expressamente proibido.</p>
+    </div>
+  </div>
+</section>
+</footer>
+</div>
+
+</div>
+<aside class="shrink-0 z-100 sticky h-screen top-0 right-0 transition-transformation ease-in-out transition-[width] duration-250 w-0 overflow-hidden" data-ask-ai-panel="" aria-hidden="true">
+<div class="w-[360px] h-full" data-ask-ai-shell="">
+<div class="border-l border-gray-200 h-screen flex flex-col justify-end overflow-hidden whitespace-nowrap bg-background-100 relative">
+<div class="flex items-center justify-between pl-3.5 pr-2 py-2 sticky top-0 bg-background-100 h-16 z-10" data-ask-ai-header="">
+<h2 class="font-semibold text-sm">Pergunte à IA</h2>
+<div class="flex items-center gap-0.5"><span class="inline-flex items-center" data-testid="legacy/tooltip-trigger" data-version="v1" tabindex="0"><button aria-label="Copy chat as markdown" class="outline-none m-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] font-medium !px-(--geist-gap-half) max-w-full items-center justify-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] shadow-none opacity-50 [--x-padding:6px] [--height:32px] geist-new-themed geist-new-tertiary geist-new-tertiary-fill rounded-md bg-transparent [--themed-border:_transparent] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--lighten-color:_rgba(255,_255,_255,_0.8)] data-hover:![--themed-border:_var(--ds-gray-alpha-200)] p-0 w-[var(--geist-form-small-height)] h-[32px] text-(length:--geist-form-small-font) [--spinner-size:16px] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] !text-gray-800" data-geist-button="" data-prefix="false" data-react-aria-pressable="true" data-suffix="false" data-testid="copy/button" data-version="v1" disabled="" style="--geist-icon-size: 16px;" tabindex="0" title="Copy entire conversation as markdown" type="button"><span class="truncate px-1.5 inline-flex items-center justify-center shrink-0">
+<div class="relative size-4">
+<div class="absolute transition-all duration-200 ease-in-out opacity-0 scale-50">
+<svg data-slot="geist-icon" height="16" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="m15.56 4-.53.53-8.8 8.8c-.68.68-1.78.68-2.47 0l.53-.54-.53.53-2.79-2.79L.44 10 1.5 8.94l.53.53 2.8 2.8c.1.09.25.09.35 0l8.79-8.8.53-.53z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></div>
+<div class="absolute transition-all duration-200 ease-in-out opacity-100 scale-100">
+<svg data-slot="geist-icon" height="16" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M8.25 2c.14 0 .25.11.25.25V3H10v-.75C10 1.28 9.22.5 8.25.5h-5.5C1.78.5 1 1.28 1 2.25v7.5c0 .97.78 1.75 1.75 1.75H4.5V10H2.75a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm5 4c.14 0 .25.11.25.25v7.5q-.02.23-.25.25h-5.5a.25.25 0 0 1-.25-.25v-7.5c0-.14.11-.25.25-.25zm0 9.5c.97 0 1.75-.78 1.75-1.75v-7.5c0-.97-.78-1.75-1.75-1.75h-5.5C6.78 4.5 6 5.28 6 6.25v7.5c0 .97.78 1.75 1.75 1.75z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></div>
+</div>
+</span></button></span><span class="inline-flex items-center" data-testid="legacy/tooltip-trigger" data-version="v1" tabindex="0"><button aria-label="Clear chat" class="outline-none m-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] font-medium !px-(--geist-gap-half) max-w-full items-center justify-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] shadow-none opacity-50 [--x-padding:6px] [--height:32px] geist-new-themed geist-new-tertiary geist-new-tertiary-fill rounded-md bg-transparent [--themed-border:_transparent] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--lighten-color:_rgba(255,_255,_255,_0.8)] data-hover:![--themed-border:_var(--ds-gray-alpha-200)] p-0 w-[var(--geist-form-small-height)] h-[32px] text-(length:--geist-form-small-font) [--spinner-size:16px] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] !text-gray-800" data-geist-button="" data-prefix="false" data-react-aria-pressable="true" data-suffix="false" data-version="v1" disabled="" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="truncate px-1.5 inline-flex items-center justify-center shrink-0"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="width: 14px; height: 14px; color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M6.75 2.75C6.75 2.05964 7.30964 1.5 8 1.5C8.69036 1.5 9.25 2.05964 9.25 2.75V3H6.75V2.75ZM5.25 3V2.75C5.25 1.23122 6.48122 0 8 0C9.51878 0 10.75 1.23122 10.75 2.75V3H12.9201H14.25H15V4.5H14.25H13.8846L13.1776 13.6917C13.0774 14.9942 11.9913 16 10.6849 16H5.31508C4.00874 16 2.92263 14.9942 2.82244 13.6917L2.11538 4.5H1.75H1V3H1.75H3.07988H5.25ZM4.31802 13.5767L3.61982 4.5H12.3802L11.682 13.5767C11.6419 14.0977 11.2075 14.5 10.6849 14.5H5.31508C4.79254 14.5 4.3581 14.0977 4.31802 13.5767Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span></button></span><button aria-label="Close chat" class="outline-none m-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] font-medium !px-(--geist-gap-half) max-w-full items-center justify-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] geist-new-themed geist-new-tertiary geist-new-tertiary-fill rounded-md bg-transparent [--themed-border:_transparent] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--lighten-color:_rgba(255,_255,_255,_0.8)] data-hover:![--themed-border:_var(--ds-gray-alpha-200)] p-0 w-[var(--geist-form-small-height)] h-[32px] text-(length:--geist-form-small-font) [--spinner-size:16px] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] shadow-none !text-gray-800" data-geist-button="" data-prefix="false" data-react-aria-pressable="true" data-suffix="false" data-version="v1" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="truncate px-1.5 inline-flex items-center justify-center shrink-0"><svg data-close-icon="desktop" data-testid="geist-icon" height="16" stroke-linejoin="round" style="width: 14px; height: 14px; color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M12.8536 8.7071C13.2441 8.31657 13.2441 7.68341 12.8536 7.29288L9.03034 3.46966L8.50001 2.93933L7.43935 3.99999L7.96968 4.53032L11.4393 7.99999L7.96968 11.4697L7.43935 12L8.50001 13.0607L9.03034 12.5303L12.8536 8.7071ZM7.85356 8.7071C8.24408 8.31657 8.24408 7.68341 7.85356 7.29288L4.03034 3.46966L3.50001 2.93933L2.43935 3.99999L2.96968 4.53032L6.43935 7.99999L2.96968 11.4697L2.43935 12L3.50001 13.0607L4.03034 12.5303L7.85356 8.7071Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg><svg aria-hidden="true" data-close-icon="mobile" data-slot="geist-icon" height="16" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="m12.47 13.53.53.53L14.06 13l-.53-.53L9.06 8l4.47-4.47.53-.53L13 1.94l-.53.53L8 6.94 3.53 2.47 3 1.94 1.94 3l.53.53L6.94 8l-4.47 4.47-.53.53L3 14.06l.53-.53L8 9.06z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span></button></div>
+</div>
+<div class="relative overflow-y-auto flex-1" role="log">
+<div style="height: 100%; width: 100%; overflow: auto;">
+<div class="p-4"></div>
+</div>
+</div>
+<div>
+<div class="px-4 pt-4 pb-2">
+<div class="relative overflow-hidden w-full overflow-x-auto whitespace-nowrap" dir="ltr" style="position: relative; --radix-scroll-area-corner-width: 0px; --radix-scroll-area-corner-height: 0px;">
+<style>
+                                    [data-radix-scroll-area-viewport] {
+                                        scrollbar-width: none;
+                                        -ms-overflow-style: none;
+                                        -webkit-overflow-scrolling: touch;
+                                    }
+
+                                    [data-radix-scroll-area-viewport]::-webkit-scrollbar {
+                                        display: none
+                                    }
+                                </style>
+<div class="h-full w-full rounded-[inherit]" data-radix-scroll-area-viewport="" style="overflow: scroll;">
+<div style="min-width: 100%; display: table;">
+<div class="space-y-2 cursor-text w-full"><button class="outline-none m-0 p-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] !px-(--geist-gap-half) max-w-full items-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !pl-[var(--x-padding)] !pr-[var(--x-padding)] geist-new-themed geist-new-tertiary geist-new-tertiary-fill rounded-md bg-transparent !text-[var(--themed-bg,_var(--ds-gray-1000))] [--themed-border:_transparent] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--lighten-color:_rgba(255,_255,_255,_0.8)] data-hover:![--themed-border:_var(--ds-gray-alpha-200)] text-(length:--geist-form-small-font) [--spinner-size:16px] h-[var(--height)] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] w-full font-normal justify-start hover:!bg-gray-alpha-100" data-geist-button="" data-prefix="true" data-react-aria-pressable="true" data-suffix="false" data-version="v1" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="mr-0.5 min-w-5 shrink-0 flex items-center justify-center"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: var(--ds-gray-700);" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M8 1L0 15H16L8 1ZM8 4.02335L2.58477 13.5H13.4152L8 4.02335Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span><span class="truncate inline-block px-1.5">Qual é o melhor
+                                                    curso para começar?</span></button><button class="outline-none m-0 p-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] !px-(--geist-gap-half) max-w-full items-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !pl-[var(--x-padding)] !pr-[var(--x-padding)] geist-new-themed geist-new-tertiary geist-new-tertiary-fill rounded-md bg-transparent !text-[var(--themed-bg,_var(--ds-gray-1000))] [--themed-border:_transparent] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--lighten-color:_rgba(255,_255,_255,_0.8)] data-hover:![--themed-border:_var(--ds-gray-alpha-200)] text-(length:--geist-form-small-font) [--spinner-size:16px] h-[var(--height)] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] w-full font-normal justify-start hover:!bg-gray-alpha-100" data-geist-button="" data-prefix="true" data-react-aria-pressable="true" data-suffix="false" data-version="v1" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="mr-0.5 min-w-5 shrink-0 flex items-center justify-center"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: var(--ds-gray-700);" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M0 2C0 1.44772 0.447715 1 1 1H15C15.5523 1 16 1.44772 16 2V10.5C16 11.0523 15.5523 11.5 15 11.5H8.75V14.5H9.75H10.5V16H9.75H6.25H5.5V14.5H6.25H7.25V11.5H1C0.447714 11.5 0 11.0523 0 10.5V2ZM1.5 2.5V10H14.5V2.5H1.5Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span><span class="truncate inline-block px-1.5">O que há no curso
+                                                    de AI SDK?</span></button><button class="outline-none m-0 p-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] !px-(--geist-gap-half) max-w-full items-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !pl-[var(--x-padding)] !pr-[var(--x-padding)] geist-new-themed geist-new-tertiary geist-new-tertiary-fill rounded-md bg-transparent !text-[var(--themed-bg,_var(--ds-gray-1000))] [--themed-border:_transparent] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--lighten-color:_rgba(255,_255,_255,_0.8)] data-hover:![--themed-border:_var(--ds-gray-alpha-200)] text-(length:--geist-form-small-font) [--spinner-size:16px] h-[var(--height)] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] w-full font-normal justify-start hover:!bg-gray-alpha-100" data-geist-button="" data-prefix="true" data-react-aria-pressable="true" data-suffix="false" data-version="v1" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="mr-0.5 min-w-5 shrink-0 flex items-center justify-center"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: var(--ds-gray-700);" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M7 2H9V0.75V0H10.5V0.75V2H13C13.5523 2 14 2.44772 14 3V5.5H15.25H16V7H15.25H14V9H15.25H16V10.5H15.25H14V13C14 13.5523 13.5523 14 13 14H10.5V15.25V16H9V15.25V14H7V15.25V16H5.5V15.25V14H3C2.44772 14 2 13.5523 2 13V10.5H0.75H0V9H0.75H2V7H0.75H0V5.5H0.75H2V3C2 2.44772 2.44772 2 3 2H5.5V0.75V0H7V0.75V2ZM3.5 8.98228V3.5H12.5V9H10C9.56114 9 9.29513 8.85208 9.13685 8.68588C8.96919 8.50984 8.875 8.26309 8.875 8C8.875 7.73691 8.96919 7.49016 9.13685 7.31412C9.29513 7.14792 9.56114 7 10 7V5.5C8.82792 5.5 7.9118 5.74294 7.16034 6.13019C6.41599 6.51379 5.87229 7.01955 5.42887 7.4794C5.29221 7.62111 5.17056 7.75171 5.05789 7.87267L5.05789 7.87267C4.78031 8.17066 4.55724 8.41014 4.2986 8.6132C4.04734 8.81045 3.80061 8.93775 3.5 8.98228ZM3.5 10.4907V12.5H12.5V10.5H10C9.18886 10.5 8.51737 10.2104 8.05065 9.72037C7.59331 9.24016 7.375 8.61191 7.375 8C7.375 7.91436 7.37928 7.8284 7.38788 7.74258C7.06615 7.96886 6.78522 8.23377 6.50863 8.5206C6.41912 8.61343 6.32548 8.71405 6.22828 8.8185L6.22819 8.8186C5.92315 9.14637 5.58298 9.5119 5.22484 9.79305C4.75982 10.1581 4.20727 10.437 3.5 10.4907Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span><span class="truncate inline-block px-1.5">Posso aprender
+                                                    shadcn/ui?</span></button><button class="outline-none m-0 p-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] !px-(--geist-gap-half) max-w-full items-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !pl-[var(--x-padding)] !pr-[var(--x-padding)] geist-new-themed geist-new-tertiary geist-new-tertiary-fill rounded-md bg-transparent !text-[var(--themed-bg,_var(--ds-gray-1000))] [--themed-border:_transparent] [--themed-hover-bg:_var(--ds-gray-alpha-200)] [--lighten-color:_rgba(255,_255,_255,_0.8)] data-hover:![--themed-border:_var(--ds-gray-alpha-200)] text-(length:--geist-form-small-font) [--spinner-size:16px] h-[var(--height)] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] w-full font-normal justify-start hover:!bg-gray-alpha-100" data-geist-button="" data-prefix="true" data-react-aria-pressable="true" data-suffix="false" data-version="v1" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="mr-0.5 min-w-5 shrink-0 flex items-center justify-center"><svg data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: var(--ds-gray-700);" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M14.5 8C14.5 11.5899 11.5899 14.5 8 14.5C4.41015 14.5 1.5 11.5899 1.5 8C1.5 4.41015 4.41015 1.5 8 1.5C11.5899 1.5 14.5 4.41015 14.5 8ZM16 8C16 12.4183 12.4183 16 8 16C3.58172 16 0 12.4183 0 8C0 3.58172 3.58172 0 8 0C12.4183 0 16 3.58172 16 8ZM8.75 4.75V4H7.25V4.75V7.875C7.25 8.18976 7.39819 8.48615 7.65 8.675L9.55 10.1L10.15 10.55L11.05 9.35L10.45 8.9L8.75 7.625V4.75Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span><span class="truncate inline-block px-1.5">Quanto tempo duram
+                                                    os módulos?</span></button></div>
+</div>
+</div>
+</div>
+<p class="mt-3 px-2 text-label-14 text-gray-900">Dica: Abra e feche este bate-papo com<kbd class="font-sans! bg-[var(--ds-background-100)] !leading-[1.7em] inline-block text-center rounded-sm font-[var(--font-sans)] text-xs [&amp;&gt;span]:text-xs [&amp;&gt;span]:!leading-[1.7em] py-0 h-5 px-1 min-w-5 min-h-5 ml-1.5 text-gray-900 shadow-xs ring ring-gray-alpha-400" data-geist-kbd="" data-version="v1"><span style="min-width: 1em; display: inline-block;">Ctrl</span></kbd><kbd class="bg-[var(--ds-background-100)] !leading-[1.7em] inline-block text-center rounded-sm font-[var(--font-sans)] text-xs [&amp;&gt;span]:text-xs [&amp;&gt;span]:!leading-[1.7em] py-0 h-5 px-1 min-w-5 min-h-5 ml-1 text-gray-900 font-mono! shadow-xs ring ring-gray-alpha-400" data-geist-kbd="" data-version="v1"><span>I</span></kbd></p>
+</div>
+<div class="p-4">
+<div class="pb-2 pt-2 cursor-text border border-gray-300 rounded-xl shadow-xs focus-within:border-gray-500 transition-colors duration-250">
+<form class="flex flex-col items-center gap-2"><textarea class="flex bg-transparent py-2 text-base disabled:cursor-not-allowed disabled:opacity-50 md:text-sm w-full resize-none rounded-none shadow-none outline-hidden ring-0 font-sans min-h-0 placeholder:text-gray-600 focus-visible:ring-0 px-4" name="message" placeholder="Faça uma pergunta..."></textarea>
+<div class="flex items-center justify-between w-full px-2">
+<div class="flex items-center gap-1 w-full"><span aria-live="polite" class="ml-2 text-[11px] leading-none tabular-nums text-(--ds-gray-500)">0/1000</span>
+</div><button aria-label="Submit" class="outline-none m-0 border-0 align-baseline no-underline group/trigger relative cursor-pointer select-none transform translate-z-0 flex text-[var(--themed-fg,_var(--ds-background-100))] bg-[var(--themed-bg,_var(--ds-gray-1000))] font-medium !px-(--geist-gap-half) max-w-full items-center justify-center transition-[border-color, background,color,transform,box-shadow] duration-[150ms] ease-in-out data-[focus]:transition-none data-[focus]:shadow-[var(--ds-focus-ring)] [&amp;_svg]:shrink-0 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed disabled:text-[var(--ds-gray-700)] disabled:bg-[var(--ds-gray-100)] aria-disabled:text-[var(--ds-gray-700)] aria-disabled:bg-[var(--ds-gray-100)] disabled:![--themed-border:_var(--ds-gray-400)] [--x-padding:6px] [--height:32px] !pl-[var(--x-padding)] !pr-[var(--x-padding)] rounded-md text-(length:--geist-form-small-font) [--spinner-size:16px] data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_22%))] dark-theme:data-hover:bg-[var(--themed-hover-bg,_hsl(0,_0%,_80%))] data-hover:[--themed-border:var(--themed-hover-bg,_var(--ds-gray-200))] data-hover:disabled:bg-[var(--ds-gray-100)] animate-fade-in-scale h-8 w-8 p-0" data-geist-button="" data-prefix="false" data-react-aria-pressable="true" data-suffix="false" data-version="v1" disabled="" style="--geist-icon-size: 16px;" tabindex="0" type="submit"><span class="truncate px-1.5 inline-flex items-center justify-center shrink-0"><svg class="h-4 w-4" data-testid="geist-icon" height="16" stroke-linejoin="round" style="color: currentcolor;" viewbox="0 0 16 16" width="16">
+<path clip-rule="evenodd" d="M8.70711 1.39644C8.31659 1.00592 7.68342 1.00592 7.2929 1.39644L2.21968 6.46966L1.68935 6.99999L2.75001 8.06065L3.28034 7.53032L7.25001 3.56065V14.25V15H8.75001V14.25V3.56065L12.7197 7.53032L13.25 8.06065L14.3107 6.99999L13.7803 6.46966L8.70711 1.39644Z" fill="currentColor" fill-rule="evenodd"></path>
+</svg></span></button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<script defer src="/src/js/71V03zxoJvkhJ9MHcPhY4uvq.js"></script>
+<script id="elite-original-nav-link-guard">
+(function(){
+ document.addEventListener("click",function(event){
+  var link=event.target&&event.target.closest&&event.target.closest('nav.navigation-menu_root__HT1ea a');
+  if(link){event.preventDefault();}
+ },true);
+ document.addEventListener("auxclick",function(event){
+  var link=event.target&&event.target.closest&&event.target.closest('nav.navigation-menu_root__HT1ea a');
+  if(link)event.preventDefault();
+ },true);
+})();
+</script>
+
+
+</body>
+
+</html>
+

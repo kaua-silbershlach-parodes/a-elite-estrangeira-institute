@@ -1,0 +1,110 @@
+/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+#header-wrapper [data-context-sliding-highlight] {
+  isolation: isolate;
+  --context-highlight-x: 0px;
+  --context-highlight-y: 0px;
+  --context-highlight-width: 0px;
+  --context-highlight-height: 0px;
+  --context-highlight-radius: 6px;
+  --context-highlight-duration: 240ms;
+  --context-highlight-background: var(--ds-gray-alpha-200);
+  position: relative !important;
+}
+
+#header-wrapper [data-context-sliding-highlight]::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: var(--context-highlight-width);
+  height: var(--context-highlight-height);
+  pointer-events: none;
+  content: "";
+  background: var(--context-highlight-background);
+  border-radius: var(--context-highlight-radius);
+  opacity: 0;
+  transform: translate3d(
+    var(--context-highlight-x),
+    var(--context-highlight-y),
+    0
+  );
+  transition:
+    transform var(--context-highlight-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    width var(--context-highlight-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    height var(--context-highlight-duration) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 120ms ease;
+  will-change: transform, width, height;
+}
+
+#header-wrapper [data-context-sliding-highlight][data-context-highlight-visible="true"]::before {
+  opacity: 1;
+}
+
+/* Original header-nav variant: rounded sliding capsule, 210ms motion. */
+#header-wrapper [data-context-highlight-variant="header-nav"] {
+  --context-highlight-background: var(--ds-gray-200);
+  --context-highlight-radius: 9999px;
+  --context-highlight-duration: 210ms;
+}
+
+#header-wrapper [data-context-highlight-variant="header-nav"]::before {
+  box-shadow: none;
+}
+
+#header-wrapper [data-context-highlight-variant="header-nav"] > li > :is(a, button) {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+#header-wrapper [data-context-highlight-variant="header-nav"] > li > :is(a, button)[data-context-highlight-active="true"] {
+  color: var(--ds-gray-1000) !important;
+}
+
+#header-wrapper [data-context-highlight-variant="header-nav"] > li > .navigation-menu_trigger__AmZ48[data-context-highlight-active="true"] .navigation-menu_chevron__qAE7w {
+  rotate: 180deg;
+}
+
+/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+.navigation-menu_content__VYOa5[data-globe-info-loading="true"] [data-globe-info-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 9px, 0) scale(.985);
+  filter: blur(3px);
+  animation: illuminati-globe-info-reveal 520ms cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--globe-info-reveal-index, 0) * 58ms);
+  will-change: opacity, transform, filter;
+}
+
+.navigation-menu_content__VYOa5[data-globe-info-loading="true"] [data-globe-info-reveal="title"] {
+  transform: translate3d(0, 12px, 0) scaleY(.94);
+  transform-origin: left bottom;
+}
+
+@keyframes illuminati-globe-info-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0) scale(.985);
+    filter: blur(3px);
+  }
+  58% {
+    opacity: 1;
+    filter: blur(.45px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #header-wrapper [data-context-sliding-highlight]::before {
+    transition: opacity 120ms;
+  }
+
+  .navigation-menu_content__VYOa5[data-globe-info-loading="true"] [data-globe-info-reveal] {
+    animation-duration: 80ms;
+    animation-delay: 0ms;
+    filter: none;
+  }
+}

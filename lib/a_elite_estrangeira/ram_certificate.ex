@@ -28,7 +28,7 @@ defmodule AEliteEstrangeira.RamCertificate do
     config = Application.get_env(:a_elite_estrangeira, AEliteEstrangeiraWeb.Endpoint, [])
     https = Keyword.get(config, :https, [])
 
-    if https != [] and Keyword.get(config, :server) != false do
+    if https != [] and Keyword.get(config, :server) != false and not File.exists?("priv/cert/localhost.pem") do
       {certificate, key} = generate()
 
       thousand_island_options = Keyword.get(https, :thousand_island_options, [])
