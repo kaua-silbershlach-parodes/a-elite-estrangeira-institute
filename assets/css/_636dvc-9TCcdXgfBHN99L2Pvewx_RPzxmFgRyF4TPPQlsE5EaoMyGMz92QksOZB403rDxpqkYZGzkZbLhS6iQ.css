@@ -493,7 +493,7 @@ html[data-triangle-effect="on"][data-triangle-flashes="off"].dark-theme .hero-br
     animation: none !important;
 }
 
-/* Shared contextual highlight: one surface follows the current nav/sidebar item. */
+
 [data-context-sliding-highlight] {
     position: relative !important;
     isolation: isolate;
@@ -762,8 +762,7 @@ body[data-page="docs"]
     color: var(--ds-gray-1000) !important;
 }
 
-/* Keep the shared Geist typography authoritative on the documentation route.
-   The imported documentation bundle defines a second set of font variables. */
+
 body[data-page="docs"],
 body[data-page="docs"] button,
 body[data-page="docs"] input,
@@ -863,11 +862,7 @@ body[data-page="docs"] pre {
     overflow: visible !important;
 }
 
-/*
- * Keep the desktop shell in its closed state until the Ask AI launcher is
- * explicitly activated. The width utility can otherwise be overridden by a
- * page-specific stylesheet, leaving the header looking permanently compact.
- */
+
 [data-ask-ai-panel][aria-hidden="true"] {
     width: 0 !important;
     min-width: 0 !important;
@@ -885,12 +880,7 @@ body[data-page="docs"] pre {
     pointer-events: auto !important;
 }
 
-/*
- * Keep the complete wordmark on desktop without defeating the responsive
- * `hidden md:inline` contract in the shared header. The previous unbounded
- * override exposed the full name on narrow screens and squeezed the search,
- * Ask AI and menu controls into an unreadable row.
- */
+
 @media (min-width: 768px) {
     html:not([data-ask-ai-open]) [data-logo-text] {
         display: inline !important;
@@ -903,12 +893,7 @@ body[data-page="docs"] pre {
     }
 }
 
-/*
- * Marketplace and documentation use the same navigation shell, but each page
- * also loads a large route-specific stylesheet. Keep the shell dimensions
- * authoritative after those bundles so page CSS cannot make the header wider
- * than the viewport.
- */
+
 :is(body[data-page="marketplace"], body[data-page="docs"], body[data-page="protech-line"]) #header-wrapper,
 :is(body[data-page="marketplace"], body[data-page="docs"], body[data-page="protech-line"])
     #header-wrapper
@@ -1105,11 +1090,7 @@ body[data-page="docs"] pre {
     }
 }
 
-/*
- * The 360px Ask AI rail reduces the width available to the page without
- * changing viewport media queries. Compact the desktop header against that
- * remaining width instead of allowing the brand and navigation to overlap.
- */
+
 html[data-ask-ai-open]
     #header-wrapper
     a[data-testid="header/navbar/logo"] {
@@ -1381,7 +1362,7 @@ html[data-mobile-menu-open] #mobile-menu-toggle .toggle_mobileMenuToggleWrapper_
     }
 }
 
-/* Marketplace: keep the main card column inside the shared page container. */
+
 body[data-page="marketplace"] .marketplace-content,
 body[data-page="marketplace"] .marketplace-content main,
 body[data-page="marketplace"] .marketplace-content main .grid,
@@ -1443,7 +1424,7 @@ body[data-page="marketplace"] .marketplace-content main [class~="@xl-page:grid-c
     }
 }
 
-/* Shared sticky shell: the profile banner follows the header on every page. */
+
 #header-wrapper {
     position: sticky !important;
     top: 0 !important;
@@ -2072,8 +2053,7 @@ body[data-page="protech-line"] .protech-line-content #overview {
     }
 }
 
-/* Docs header help control: keep the 32px click target, but render only the
-   question-mark icon. The original circular Geist button chrome is removed. */
+
 body[data-page="docs"] [data-navigation-header] [data-idm-account-help] {
     width: 32px !important;
     min-width: 32px !important;
@@ -2120,7 +2100,7 @@ body[data-page="docs"] [data-navigation-header] [data-idm-account-help] > span {
     }
 }
 
-/* Documentation keeps its original main while sharing this site's sticky shell. */
+
 body[data-page="docs"] {
     background: var(--ds-background-100);
 }
@@ -2139,7 +2119,7 @@ body[data-page="docs"] main.layout-module__FPY_ma__main {
     background: var(--ds-background-100);
 }
 
-/* Docs already ends its main with a divider after the feedback block. */
+
 body[data-page="docs"]
     .border-t.pt-16:has(> footer[data-version="v2"]) {
     border-top-width: 0 !important;
@@ -2268,11 +2248,7 @@ body[data-page="docs"] aside[aria-labelledby="toc-heading"] {
 }
 
 @media (min-width: 961px) {
-    /*
-     * The sidebar is absolutely positioned inside this first flex item. With
-     * no in-flow child the item collapses to zero width, so right: 0 places
-     * the entire 300px sidebar outside the viewport on the left.
-     */
+    
     body[data-page="docs"]
         .layout-module__FPY_ma__wrapper
         > div:first-child {
@@ -2313,7 +2289,7 @@ body[data-page="docs"] aside[aria-labelledby="toc-heading"] {
     }
 }
 
-/* Client-facing security project collection. */
+
 body[data-page="marketplace"] .security-projects-groups > :not(:first-child),
 body[data-page="marketplace"] .security-projects-legacy-featured {
     display: none !important;
@@ -2569,7 +2545,7 @@ body[data-page="marketplace"] .security-projects-legacy-featured {
     }
 }
 
-/* Button-local progress only: no page or header overlay. */
+
 [data-button-loading="true"] {
     position: relative !important;
     pointer-events: none !important;
@@ -2617,10 +2593,7 @@ body[data-page="marketplace"] .security-projects-legacy-featured {
 }
 
 
-/* Ask AI keeps its original desktop rail behavior: when opened, the 360px
- * rail remains in the parent flex flow so the header and document content
- * contract to the left exactly as before. Only the right-hand "Nesta página"
- * TOC is removed from that flow and parked beneath the Ask AI rail. */
+
 @media (min-width: 1024px) {
     html[data-ask-ai-open] body[data-page="docs"] aside[aria-labelledby="toc-heading"] {
         position: fixed !important;
@@ -2642,10 +2615,7 @@ body[data-page="marketplace"] .security-projects-legacy-featured {
 }
 
 
-/* Account/help popover remains above the page while open. Entering any top-level
- * header navigation item closes it before Produtos/Recursos/Soluções/etc. open.
- * Keep the original visible surface outline instead of hiding the popover below
- * another layer. */
+
 #profile-menu-portal > [data-popper-placement] {
     z-index: 2001 !important;
 }
@@ -2657,10 +2627,7 @@ body[data-page="marketplace"] .security-projects-legacy-featured {
 }
 
 
-/* Header scroll opacity must not trail fast wheel/trackpad movement.
- * The header remains transparent at scrollY=0, but the first non-zero scroll
- * state is fully opaque in the same paint; only the grow/collapse height may
- * continue animating. */
+
 #header-wrapper.header_transparentUntilScroll__z99Pm[data-scrolled="true"]::after {
     opacity: 1 !important;
     background-color: var(--ds-background-200) !important;
@@ -2676,11 +2643,7 @@ body[data-page="marketplace"] .security-projects-legacy-featured {
     transition-delay: 0ms !important;
 }
 
-/* Docs sidebar startup skeleton.
- * The real static navigation remains in place, but is inert during boot. Only
- * rows intersecting the sidebar viewport receive a running skeleton animation;
- * offscreen rows remain static so Chromium does not spend animation frames on
- * the full navigation tree. */
+
 body[data-page="docs"] [data-sidebar-nav="true"][data-sidebar-loading="true"] {
     --docs-sidebar-skeleton-base: var(--ds-gray-alpha-300);
     --docs-sidebar-skeleton-peak: var(--ds-gray-alpha-500);
@@ -2743,9 +2706,7 @@ body[data-page="docs"]
     animation: docs-sidebar-skeleton-shimmer 1.55s linear infinite;
 }
 
-/* Search/input skeleton: preserve the real input outline while matching the
-   supplied long-left / short-right geometry. Interaction is locked until boot
-   release by the inert state applied to the skeleton-covered chrome. */
+
 body[data-page="docs"]
     [data-sidebar-nav="true"][data-sidebar-loading="true"]
     button:has([data-search-icon="true"])::before,
@@ -2774,9 +2735,7 @@ body[data-page="docs"]
     width: 35px;
 }
 
-/* Category headings follow the same left-block + right-bar skeleton pattern
-   used by the rows below, so the section title no longer appears as a tiny
-   unrelated bar during boot. */
+
 body[data-page="docs"]
     [data-sidebar-nav="true"][data-sidebar-loading="true"]
     [data-sidebar-category="true"]
@@ -2821,9 +2780,7 @@ body[data-page="docs"]
     height: 16px;
 }
 
-/* Item skeletons reuse the real anchors/buttons for exact geometry. The
-   skeleton-covered sidebar is inert during boot, so clicks, keyboard activation
-   and context actions cannot run until the loading state is released. */
+
 body[data-page="docs"]
     [data-sidebar-nav="true"][data-sidebar-loading="true"]
     ul
@@ -2879,9 +2836,7 @@ body[data-page="docs"] [data-skeleton-interaction-lock="true"] {
     user-select: none !important;
 }
 
-/* The dynamic center content is withheld during the boot window so expensive
- * page setup does not compete with the chrome skeleton. Pages that already
- * contain their own explicit skeleton placeholders remain visible. */
+
 body[data-page="docs"][data-docs-content-loading="true"]
     main.layout-module__FPY_ma__main
     > .layout-module__FPY_ma__wrapper
@@ -2891,9 +2846,7 @@ body[data-page="docs"][data-docs-content-loading="true"]
     pointer-events: none !important;
 }
 
-/* Sidebar scroll fades: a soft top and bottom veil over the scrollable list
-   area, without hard cut rectangles. This stays above the text and skeletons
-   while preserving interaction. */
+
 body[data-page="docs"] [data-sidebar-nav="true"] > div.relative.overflow-hidden {
     position: relative;
 }
@@ -2920,9 +2873,7 @@ body[data-page="docs"] [data-sidebar-nav="true"] > div.relative.overflow-hidden:
     background: linear-gradient(to top, var(--ds-background-100) 0%, rgba(0, 0, 0, 0) 100%);
 }
 
-/* Docs header startup skeleton: during the initial boot, mirror the supplied
-   search/button/badge placeholder geometry for the academy launcher, Novo Scan
-   and the account/help badge without rebuilding the header structure. */
+
 body[data-page="docs"][data-docs-chrome-loading="true"] [data-navigation-header] .header_right__RkxkJ {
     --docs-header-skeleton-base: var(--ds-gray-alpha-300);
     --docs-header-skeleton-peak: var(--ds-gray-alpha-500);
@@ -3005,9 +2956,7 @@ body[data-page="docs"][data-docs-chrome-loading="true"] [data-navigation-header]
     }
 }
 
-/* Skeleton pseudo-elements never receive pointer events. The underlying
-   controls are intentionally inert until docs:sidebar-ready, then regain their
-   original interaction semantics in one release step. */
+
 
 @keyframes docs-sidebar-skeleton-shimmer {
     0% {
@@ -3045,12 +2994,7 @@ body[data-page="docs"][data-docs-chrome-loading="true"] [data-navigation-header]
     }
 }
 
-/* Docs sidebar rendering budget.
- * Keep every navigation item as static HTML for deep links, keyboard access,
- * search and accessibility, but let Chromium skip style/layout/paint work for
- * category subtrees that are outside the sidebar viewport. The remembered
- * intrinsic block size prevents scrollbar/thumb jumps when a skipped category
- * becomes visible. No JavaScript pagination or scroll listener is required. */
+
 @supports (content-visibility: auto) {
     body[data-page="docs"] [data-sidebar-nav="true"] [data-sidebar-category="true"] {
         content-visibility: auto;
@@ -3058,7 +3002,7 @@ body[data-page="docs"][data-docs-chrome-loading="true"] [data-navigation-header]
     }
 }
 
-/* Revo Uninstaller Pro — Limpador de Histórico / Todos os programas (2026-08-16) */
+
 .revo-history-shell,.revo-programs-shell{width:100%;min-width:0;color:var(--ds-gray-1000,#ededed)}
 .revo-history-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0 0 12px;padding:3px;border:1px solid var(--ds-gray-alpha-400,rgba(255,255,255,.12));border-radius:10px;background:var(--ds-gray-alpha-100,rgba(255,255,255,.04));overflow:hidden}
 .revo-history-tab{display:flex;align-items:center;justify-content:center;min-height:38px;padding:7px 10px;border-radius:7px;color:var(--ds-gray-900,#bbb);text-decoration:none;font-size:13px;font-weight:500;text-align:center;transition:background .14s ease,color .14s ease,box-shadow .14s ease}
@@ -3094,8 +3038,7 @@ body[data-page="docs"][data-docs-chrome-loading="true"] [data-navigation-header]
 
 @media(max-width:900px){.revo-history-tabs{grid-template-columns:1fr}.revo-programs-toolbar{flex-wrap:wrap}.revo-programs-search{flex-basis:100%}.revo-programs-count{margin-left:0}.revo-program-list-grid{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none;min-width:0}}
 
-/* 2026-08-16 — Resumo executivo dinâmico das páginas Revo. Base visual derivada do bloco
-   de assistência fornecido pelo usuário, sem React/Tailwind em runtime. */
+
 body[data-page="docs"] .executive-summary-card {
     width: 100%;
     margin-top: 16px;
@@ -3370,12 +3313,12 @@ body[data-page="docs"] .executive-summary-menu-icon svg {
     }
 }
 
-/* v22 — menus Revo persistentes e sempre contidos na viewport. */
+
 .revo-program-context,.revo-program-toolbar-menu{box-sizing:border-box;max-width:min(390px,calc(100vw - 20px));max-height:calc(100vh - 20px);}
 .revo-program-context[data-viewport-fit="true"],.revo-program-toolbar-menu[data-viewport-fit="true"]{padding-top:5px;padding-bottom:5px;}
 .revo-program-context .revo-program-submenu,.revo-program-toolbar-menu .revo-program-submenu{box-sizing:border-box;max-width:min(300px,calc(100vw - 20px));max-height:calc(100vh - 20px);}
 
-/* 2026-08-16 — páginas secundárias do Revo Uninstaller Pro: Windows Apps, Browser Extensions, Logs Database e Hunter Mode. */
+
 .revo-secondary-shell .revo-programs-status{margin-top:0}
 .revo-secondary-table{width:max(100%,980px)}
 .revo-secondary-table th:nth-child(1){width:320px}
@@ -3427,7 +3370,7 @@ body[data-page="docs"] .executive-summary-menu-icon svg {
 .revo-hunter-running{max-height:430px;overflow:auto;overscroll-behavior:contain;padding-right:2px}
 .revo-hunter-pid{margin-left:6px;color:var(--ds-gray-800,#888);font-size:10px;font-weight:500}
 
-/* v25 — submenu Revo sem o fade da lista principal e com hover real nos itens. */
+
 body[data-page="docs"] [data-sidebar-nav="true"][data-revo-detail-open="true"] > div.relative.overflow-hidden::before,
 body[data-page="docs"] [data-sidebar-nav="true"][data-revo-detail-open="true"] > div.relative.overflow-hidden::after {
     display: none !important;
@@ -3451,7 +3394,7 @@ body[data-page="docs"] [data-revo-sidebar-detail="true"]:not([inert]) a[href]:fo
     color: var(--ds-gray-1000, #ededed) !important;
 }
 
-/* Todas as descrições principais do Revo permanecem em uma única linha. */
+
 body[data-page="docs"] [data-revo-page-description],
 body[data-page="docs"] [data-revo-selected-description],
 body[data-page="docs"] .revo-page-description-line {
@@ -3462,7 +3405,7 @@ body[data-page="docs"] .revo-page-description-line {
     text-overflow: ellipsis;
 }
 
-/* SVGs do context menu no tamanho nativo dos sprites: evita reamostragem 17px e recortes serrilhados. */
+
 .revo-program-menu-icon {
     width: 20px !important;
     height: 20px !important;
@@ -3488,7 +3431,7 @@ body[data-page="docs"] .revo-page-description-line {
     shape-rendering: geometricPrecision;
 }
 
-/* v27 — todas as tabelas de dados do Revo reutilizam a mesma superfície Geist do Gerenciador de Inicialização. */
+
 .revo-geist-table-viewport{
   min-height:0;
   border:0;
@@ -3610,7 +3553,7 @@ body[data-page="docs"] .revo-page-description-line {
   .revo-extensions-table-inner{min-width:1050px}
 }
 
-/* 2026-08-16 — History Cleaner usa exatamente a mesma superfície Geist do Gerenciador de Inicialização. */
+
 .revo-history-table-viewport{min-height:250px}
 .revo-history-table-inner{min-width:920px!important}
 .revo-history-data-table .revo-history-table-item{display:flex;align-items:center;gap:10px;min-width:0;width:100%;cursor:pointer}
@@ -3621,10 +3564,7 @@ body[data-page="docs"] .revo-page-description-line {
 .revo-history-data-table [data-history-status=true]{font-size:12px;white-space:nowrap}
 .revo-bottom-controls{display:block;width:100%}
 
-/* 2026-08-16 — Optimizer legado integrado ao estilo Revo/A Elite Estrangeira.
- * v32: remove divergências de layout introduzidas na v31. A superfície é a mesma
- * tabela Geist do Gerenciador de Inicialização e o overflow fica contido no
- * wrapper horizontal, nunca sobre o TOC/sidebar da direita. */
+
 body[data-docs-static-optimizer="true"] [data-optimizer-page-description="true"]{
   white-space:nowrap;
   overflow:hidden;
@@ -3655,8 +3595,7 @@ body[data-docs-static-optimizer="true"] [data-optimizer-table-host="true"],
 .optimizer-loading{min-height:150px;display:flex;align-items:center;justify-content:center;border:1px solid var(--ds-gray-alpha-400,rgba(255,255,255,.12));border-radius:8px;color:var(--ds-gray-900,#aaa);font-size:13px;text-align:center;padding:24px}
 .optimizer-loading-error{color:var(--ds-red-800,#ff8585)}
 .optimizer-empty-row{height:96px!important;text-align:center;color:var(--ds-gray-800,#888)!important}
-/* A v31 usava z-index:780 e largura própria; isso fazia o menu furar a hierarquia
- * do header e divergir das demais superfícies Revo. */
+
 .optimizer-context-menu{
   position:fixed!important;
   z-index:calc(var(--header-zindex,75) - 1)!important;
@@ -3667,7 +3606,7 @@ body[data-docs-static-optimizer="true"] [data-optimizer-table-host="true"],
 .optimizer-context-menu .revo-program-menu-row{min-height:var(--revo-program-row-height,35px)}
 .optimizer-context-menu .revo-program-menu-icon svg{width:20px;height:20px;shape-rendering:geometricPrecision}
 .optimizer-context-menu .revo-program-menu-arrow svg{width:16px;height:16px}
-/* Submenu sobrepõe 1px do menu pai: não existe zona morta entre os dois menus. */
+
 .optimizer-context-menu .revo-program-submenu{
   left:calc(100% - 1px);
   max-width:min(300px,calc(100vw - 20px));
@@ -3688,7 +3627,7 @@ body[data-docs-static-optimizer="true"] [data-optimizer-table-host="true"],
 }
 
 
-/* 2026-08-16 v33 — rodapé documental uniforme e resumo executivo com altura suficiente. */
+
 body[data-page="docs"] .docs-last-updated {
     margin-top: 48px;
     margin-bottom: 18px;

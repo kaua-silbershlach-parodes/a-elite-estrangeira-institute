@@ -1,5 +1,4 @@
-/* Mega-menu dos paineis do header (modelo da imagem do Kaua, 2026-11-14):
-   coluna de opcoes a esquerda, grade central, trilho direito "Feature". */
+
 html,
 body {
   overflow-x: clip;
@@ -140,8 +139,7 @@ body {
   font-weight: 500;
   cursor: pointer;
 }
-/* Setas do header (imagem do Kaua): botoes circulares em outline dos dois
-   lados do menu, para passar as opcoes; a lista rola na horizontal. */
+
 .navigation-menu_list__1vwjh {
   overflow-x: auto;
   scrollbar-width: none;
@@ -190,8 +188,7 @@ body {
   height: 16px;
   display: block;
 }
-/* Contorno do menu (imagem do Kaua): a lista e as setas vivem dentro de
-   uma pilula com outline e um ponto de luz no centro do topo. */
+
 .eh-pill {
   display: inline-flex;
   align-items: center;
@@ -203,14 +200,11 @@ body {
 .eh-pill .navigation-menu_list__1vwjh {
   margin: 0 26px;
 }
-/* Header original mais alto (imagem do Kaua): espaco vazio no topo da
-   faixa, empurrando a fileira do logo/menu para baixo. */
+
 #header-wrapper .header_header__z_e5g {
   padding-top: 40px;
 }
-/* O navigation como parte da pagina (home): secao FORA do bloco do
-   conteudo, ocupando a largura inteira da pagina, sem sobrar espaco
-   nas laterais — exibida de padrao, no lugar do painel suspenso. */
+
 .elite-nav-sec {
   margin: 22px 0 0;
   padding: 0;
@@ -226,7 +220,7 @@ body {
 .elite-nav-box .emm {
   margin: 0 auto;
 }
-/* Faixa do header com todos os itens cabendo: nao rola por nada. */
+
 .navigation-menu_list__1vwjh.eh-fit {
   overflow-x: clip !important;
 }

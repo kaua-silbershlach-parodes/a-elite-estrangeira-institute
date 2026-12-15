@@ -1,4 +1,4 @@
-/* Icon-only control using original Google Language Explorer media references. */
+
 .sound-slot {display:none;position:relative;width:24px;height:24px;flex:0 0 24px;align-self:center;}
 @media(min-width:1151px){.sound-slot{display:flex;align-items:center;justify-content:center;}}
 .sound-button{appearance:none;border:0;outline:none;border-radius:0;background:transparent;padding:0;margin:0;width:24px;height:24px;min-width:24px;color:inherit;cursor:pointer;display:block;position:relative;}

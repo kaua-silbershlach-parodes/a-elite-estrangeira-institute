@@ -1,5 +1,4 @@
-/* A Elite Estrangeira — aviso flutuante de navegação.
-   Implementação original independente, sem dependências. */
+
 .efg-hint {
   position: fixed;
   left: 0;

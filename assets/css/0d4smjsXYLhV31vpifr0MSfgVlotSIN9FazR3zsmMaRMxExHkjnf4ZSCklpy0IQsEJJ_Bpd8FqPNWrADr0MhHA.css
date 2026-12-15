@@ -1,4 +1,4 @@
-/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+
 #header-wrapper [data-context-sliding-highlight] {
   isolation: isolate;
   --context-highlight-x: 0px;
@@ -40,7 +40,7 @@
   opacity: 1;
 }
 
-/* Original header-nav variant: rounded sliding capsule, 210ms motion. */
+
 #header-wrapper [data-context-highlight-variant="header-nav"] {
   --context-highlight-background: var(--ds-gray-200);
   --context-highlight-radius: 9999px;
@@ -65,7 +65,7 @@
   rotate: 180deg;
 }
 
-/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+
 .navigation-menu_content__VYOa5[data-globe-info-loading="true"] [data-globe-info-reveal] {
   opacity: 0;
   transform: translate3d(0, 9px, 0) scale(.985);

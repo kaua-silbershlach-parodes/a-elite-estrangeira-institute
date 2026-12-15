@@ -1,6 +1,4 @@
-/* Faixa fixa inferior da marca (referencia do Kaua, 2026-11-14):
-   sempre visivel no pe da tela, POR CIMA do conteudo, sem tocar no
-   rodape — o padding no fim do body faz o rodape parar acima dela. */
+
 body {
   padding-bottom: 120px;
 }

@@ -1,4 +1,4 @@
-/* A Elite Estrangeira: isolated site interaction styles and scripts. */
+
 footer a { white-space: normal; }
 
 footer a[data-footer-hover-arrow-ready="true"] {
@@ -227,5 +227,5 @@ footer a[data-footer-replace-icon="true"]:focus-visible .illuminati-footer-icon-
   }
 }
 
-/* A Elite Estrangeira: downward download arrow using the existing footer hover slot. */
+
 footer a[data-elite-download-link="true"] .illuminati-arrow-sans svg { transform: rotate(90deg); transform-origin: center; }
