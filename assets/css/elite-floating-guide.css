@@ -1,0 +1,96 @@
+/* A Elite Estrangeira — aviso flutuante de navegação.
+   Implementação original independente, sem dependências. */
+.efg-hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10000;
+  width: max-content;
+  max-width: min(268px, calc(100vw - 24px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 240ms ease, visibility 240ms ease;
+  will-change: transform, opacity;
+  font-family: Arial, Helvetica, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.efg-hint[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+.efg-hint__halo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 32px;
+  background: linear-gradient(95deg, #ea4335, #fbbc04, #fff6bc, #fff, #aecbfa, #4285f4, #ea4335);
+  background-size: 300% 300%;
+  filter: blur(14px);
+  opacity: .45;
+  animation: efg-color-drift 8s ease-in-out infinite;
+}
+.efg-hint__surface {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 12px;
+  isolation: isolate;
+  box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 30px;
+  background: rgba(8, 8, 10, .81);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 7px 28px rgba(0,0,0,.28);
+}
+.efg-hint__surface::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.6px;
+  background: linear-gradient(90deg, #ea4335, #fbbc04, #fff0b2, #fff, #aecbfa, #4285f4, #ea4335);
+  background-size: 300% 300%;
+  animation: efg-color-drift 8s ease-in-out infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.efg-hint__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  color: #fff;
+}
+.efg-hint__icon svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+.efg-hint__label {
+  max-width: 190px;
+  font: 500 12px/1.5 Arial, Helvetica, sans-serif;
+  letter-spacing: .005em;
+  color: #f8fafc;
+  text-align: left;
+}
+@keyframes efg-color-drift {
+  0%, 100% { background-position: 0% 48%; }
+  50% { background-position: 100% 53%; }
+}
+@media (hover: none), (pointer: coarse) {
+  .efg-hint { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .efg-hint { transition: none; will-change: auto; }
+  .efg-hint__halo, .efg-hint__surface::before { animation: none; }
+}

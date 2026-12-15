@@ -1,0 +1,262 @@
+/* Mega-menu dos paineis do header (modelo da imagem do Kaua, 2026-11-14):
+   coluna de opcoes a esquerda, grade central, trilho direito "Feature". */
+html,
+body {
+  overflow-x: clip;
+}
+.emm {
+  display: flex;
+  align-items: stretch;
+  width: min(1240px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 18px;
+  box-sizing: border-box;
+  color: var(--ds-gray-1000);
+}
+.emm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 216px;
+  width: 216px;
+  padding-right: 14px;
+  border-right: 1px solid var(--ds-gray-300);
+  box-sizing: border-box;
+}
+.emm-tab {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ds-gray-1000);
+  cursor: pointer;
+  text-align: left;
+}
+.emm-tab:hover {
+  background: var(--ds-gray-alpha-100);
+}
+.emm-tab.is-active {
+  background: var(--ds-gray-alpha-200);
+}
+.emm-chev {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--ds-gray-600);
+}
+.emm-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 20px 0 22px;
+  box-sizing: border-box;
+}
+.emm-pane {
+  display: none;
+}
+.emm-pane.is-active {
+  display: block;
+}
+.emm-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.emm-sub {
+  margin: 4px 0 14px;
+  font-size: 13px;
+  color: var(--ds-gray-900);
+}
+.emm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+.emm-grid .navigation-menu_menuSubLink__jde_U {
+  position: relative;
+  padding-right: 32px;
+}
+.emm-lock {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--ds-gray-600);
+  pointer-events: none;
+}
+.emm-rail {
+  flex: 0 0 262px;
+  width: 262px;
+  padding-left: 20px;
+  border-left: 1px solid var(--ds-gray-300);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.emm-rail-title {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.emm-rail-text {
+  margin: 6px 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ds-gray-900);
+}
+.emm-globe {
+  border-radius: 12px;
+  background: #000;
+  overflow: hidden;
+  line-height: 0;
+}
+.emm-globe img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.emm-cta {
+  margin-top: 14px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--ds-gray-1000);
+  color: var(--geist-background);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* Setas do header (imagem do Kaua): botoes circulares em outline dos dois
+   lados do menu, para passar as opcoes; a lista rola na horizontal. */
+.navigation-menu_list__1vwjh {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.navigation-menu_list__1vwjh::-webkit-scrollbar {
+  display: none;
+}
+.navigation-menu_list__1vwjh > li {
+  flex: 0 0 auto;
+}
+.eh-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--ds-gray-1000);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.eh-emblem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.eh-arrow[data-eh-scroll="-1"] {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.eh-arrow[data-eh-scroll="1"] {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+.eh-arrow:hover {
+  background: var(--ds-gray-alpha-100);
+}
+.eh-arrow svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+/* Contorno do menu (imagem do Kaua): a lista e as setas vivem dentro de
+   uma pilula com outline e um ponto de luz no centro do topo. */
+.eh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 4px;
+  border: 1px solid var(--ds-gray-400);
+  border-radius: 24px;
+}
+.eh-pill .navigation-menu_list__1vwjh {
+  margin: 0 26px;
+}
+/* Header original mais alto (imagem do Kaua): espaco vazio no topo da
+   faixa, empurrando a fileira do logo/menu para baixo. */
+#header-wrapper .header_header__z_e5g {
+  padding-top: 40px;
+}
+/* O navigation como parte da pagina (home): secao FORA do bloco do
+   conteudo, ocupando a largura inteira da pagina, sem sobrar espaco
+   nas laterais — exibida de padrao, no lugar do painel suspenso. */
+.elite-nav-sec {
+  margin: 22px 0 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+.elite-nav-box {
+  border-top: 1px solid var(--ds-gray-300);
+  border-bottom: 1px solid var(--ds-gray-300);
+  background: var(--ds-background-200);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.elite-nav-box .emm {
+  margin: 0 auto;
+}
+/* Faixa do header com todos os itens cabendo: nao rola por nada. */
+.navigation-menu_list__1vwjh.eh-fit {
+  overflow-x: clip !important;
+}
+@media (min-width: 1500px) {
+  .eh-pill .navigation-menu_list__1vwjh {
+    overflow-x: clip !important;
+  }
+}
+.eh-pill::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ds-gray-1000) 50%, transparent);
+  pointer-events: none;
+}
+.eh-pill::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ds-gray-1000);
+  box-shadow: 0 0 10px 2px rgba(128, 128, 128, 0.6);
+  pointer-events: none;
+}
