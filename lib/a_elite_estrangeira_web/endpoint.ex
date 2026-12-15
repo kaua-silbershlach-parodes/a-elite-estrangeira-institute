@@ -17,7 +17,7 @@ defmodule AEliteEstrangeiraWeb.Endpoint do
 
   @live_connect [session: @session_options]
 
-  @content_security_policy "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; media-src 'self' https://res.cloudinary.com; font-src 'self'; connect-src 'self' wss://localhost:666 ws://localhost:666 wss://127.0.0.1:666; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+  @content_security_policy "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; media-src 'self' https://res.cloudinary.com; font-src 'self' https://res.cloudinary.com; connect-src 'self' wss://localhost:666 ws://localhost:666 wss://127.0.0.1:666; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
   @permissions_policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=(), fullscreen=(), picture-in-picture=(), display-capture=(), clipboard-read=(), clipboard-write=(), web-share=(), bluetooth=(), serial=(), hid=(), midi=(), encrypted-media=(), xr-spatial-tracking=()"
 
   socket "/live", Phoenix.LiveView.Socket,
