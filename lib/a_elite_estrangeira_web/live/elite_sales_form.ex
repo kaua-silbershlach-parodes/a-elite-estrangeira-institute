@@ -69,8 +69,8 @@ defmodule AEliteEstrangeiraWeb.EliteSalesForm do
   @doc "Form attributes: submission is held, never sent to the URL."
   def form_attrs do
     [
-      "data-testid": @form_testid,
       {String.to_atom(@guard_attr), "1"},
+      "data-testid": @form_testid,
       "phx-submit": "sales_form_guard"
     ]
   end
@@ -78,10 +78,10 @@ defmodule AEliteEstrangeiraWeb.EliteSalesForm do
   @doc "Consent input attributes."
   def input_attrs(checked \\ false) do
     [
+      {String.to_atom(@toggle_attr), "1"},
       id: @input_id,
       type: "checkbox",
       checked: checked,
-      {String.to_atom(@toggle_attr), "1"},
       "phx-change": "sales_consent_toggle"
     ]
   end
