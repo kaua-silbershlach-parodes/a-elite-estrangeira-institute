@@ -25,8 +25,9 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/illuminati-career-control", IlluminatiCareerControlLive
     live "/illuminati-ai-mission-control", IlluminatiAIMissionControlLive
     live "/documentation", DocumentationLive
-    get "/pricing", SiteController, :blank
-    get "/companies", SiteController, :blank
+    live "/pricing", PricingLive
+    live "/companies", EnterpriseLive
+    live "/contact/sales", SalesLive
     get "/:page", SiteController, :page
   end
 
