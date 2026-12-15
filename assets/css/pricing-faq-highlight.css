@@ -1,0 +1,22 @@
+/* A Elite Estrangeira — FAQ da pagina de precos com sliding highlight
+   (2026-11-14). A superficie que desliza entre as perguntas usa a cor
+   e o raio que o hover antigo das linhas ja tinha (cinza-100 solido,
+   6px — os mesmos valores da variante docs-sidebar do sistema de
+   destaque), sem o anel interno (todas as variantes do sistema o
+   removem). O texto da linha fica acima da superficie, como os itens
+   do header, e o acende-apaga instantaneo antigo sai de cena quando
+   o efeito esta ativo. */
+#pricing-faq {
+  --context-highlight-background: var(--ds-gray-100);
+  --context-highlight-radius: 6px;
+}
+#pricing-faq::before {
+  box-shadow: none;
+}
+#pricing-faq .faq-hit {
+  position: relative;
+  z-index: 1;
+}
+#pricing-faq[data-context-sliding-highlight] .faq-hit:hover {
+  background-color: transparent !important;
+}

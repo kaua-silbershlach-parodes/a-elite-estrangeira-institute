@@ -1,0 +1,87 @@
+/* A Elite Estrangeira — barra de rolagem da janela (2026-11-14).
+   No navegador de teste a barra padrao ja seguia o tema com os
+   mesmos valores dos docs da Vercel (claro: trilho 252 e botao 139;
+   escuro: trilho 44 e botao 159), mas no navegador do Kaua ela
+   ficava sempre forte — o navegador dele prende a barra ao tema do
+   sistema, nao ao da pagina. Entao as cores passam a vir da propria
+   pagina, dirigidas pela classe do tema no <html>, com os valores
+   exatos medidos: a geometria continua a classica (15px, botao de
+   ~9px embutido) e a cor segue o tema do SITE em qualquer navegador. */
+html::-webkit-scrollbar {
+  width: 15px;
+}
+html::-webkit-scrollbar-track {
+  background: rgb(252, 252, 252);
+}
+html::-webkit-scrollbar-thumb {
+  background: rgb(139, 139, 139);
+  border: 3px solid rgb(252, 252, 252);
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+html.dark-theme::-webkit-scrollbar-track {
+  background: rgb(44, 44, 44);
+}
+html.dark-theme::-webkit-scrollbar-thumb {
+  background: rgb(159, 159, 159);
+  border-color: rgb(44, 44, 44);
+}
+
+/* Separador "/" do logotipo no header (2026-11-14): nos docs da
+   Vercel ele usa o cinza fraco do sistema (gray-300 no claro,
+   gray-600 no escuro — medido rgb(230) no claro). O nosso marcava
+   text-zinc-300/dark:text-zinc-600, classes que nao existem no CSS
+   deste site — a barra herdava a cor forte do texto e nunca mudava.
+   Aqui ela ganha os mesmos tokens do sistema, pela classe do tema. */
+.elite-logo-sep {
+  color: var(--ds-gray-300);
+}
+.dark-theme .elite-logo-sep,
+.dark .elite-logo-sep {
+  color: var(--ds-gray-600);
+}
+
+/* Itens dos paineis de navegacao (Produtos, Recursos e Solucoes):
+   ao passar o mouse, o icone do item se transforma numa estrela
+   (o svg da estrela entra no HTML de cada item, irmao do icone
+   original; aqui so a troca, seca, sem animacao). */
+.navigation-menu_menuSubLink__jde_U .navigation-menu_icon__xsndA {
+  position: relative;
+}
+.navigation-menu_menuSubLink__jde_U .elite-star-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+.navigation-menu_menuSubLink__jde_U:hover .navigation-menu_icons__8b2lC > .navigation-menu_icon__xsndA:first-child > svg:first-of-type {
+  opacity: 0;
+}
+.navigation-menu_menuSubLink__jde_U:hover .elite-star-icon {
+  opacity: 1;
+}
+
+/* Overflow horizontal (2026-11-15): a pagina nao pode passar da
+   largura da janela. O layout tem pecas que vivem fora da tela por
+   desenho (a gaveta "Pergunte a IA" estacionada a direita, SVGs
+   decorativos mais largos que a secao, pecas em 100vw) e no
+   navegador do Kaua uma delas empurrava a pagina ~60px alem da
+   janela: barra horizontal no zoom e espaco morto a direita.
+   overflow-x: clip na raiz corta qualquer vazamento sem quebrar
+   o header sticky (hidden quebraria) — mesma correcao que ja
+   tinha resolvido isto na rodada do header e se perdeu no revert. */
+html, body {
+  overflow-x: clip;
+}
+
+/* Menu da conta — Entrar/Cadastrar-se (2026-11-15): a capsula do
+   sliding highlight usa a mesma superficie do hover que os itens
+   ja tem (o cinza alfa 100 do data-highlighted deles), sem o anel
+   interno da capsula do menu principal. */
+#profile-menu {
+  --context-highlight-background: var(--ds-gray-alpha-100);
+}
+#profile-menu[data-context-sliding-highlight]::before {
+  box-shadow: none;
+}
