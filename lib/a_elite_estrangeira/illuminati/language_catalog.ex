@@ -88,7 +88,10 @@ defmodule AEliteEstrangeira.Illuminati.LanguageCatalog do
             {String.downcase(mapped.code), mapped}
           end)
 
-        :persistent_term.put({__MODULE__, cache_key}, entries)
+        if map_size(entries) > 0 do
+          :persistent_term.put({__MODULE__, cache_key}, entries)
+        end
+
         entries
 
       entries ->
