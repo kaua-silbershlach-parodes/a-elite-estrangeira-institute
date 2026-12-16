@@ -28,6 +28,26 @@ defmodule AEliteEstrangeiraWeb.ScriptAssets do
     end
   end
 
+  @hashed ~w(71V03zxoJvkhJ9MHcPhY4uvq.js elite-route-state.js elite-spa-router.js navigation-hover-original.js drag-notice-original.js)
+
+  def hashed?(name), do: name in @hashed
+
+  def hashed_path(name) when is_binary(name) do
+    "/assets/js/" <> digest(name) <> ".js"
+  end
+
+  def body_for_digest(digest) when is_binary(digest) do
+    Enum.find_value(@hashed, fn name ->
+      if digest(name) == digest, do: File.read!(script_path(name))
+    end)
+  end
+
+  defp digest(name) do
+    :crypto.hash(:sha256, File.read!(script_path(name)))
+    |> Base.encode16(case: :lower)
+    |> binary_part(0, 32)
+  end
+
   defp script_path(name) do
     priv =
       Path.join([:code.priv_dir(:a_elite_estrangeira), "static", "assets", "js", name])

@@ -28,6 +28,7 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/pricing", PricingLive
     live "/companies", EnterpriseLive
     live "/contact/sales", SalesLive
+    get "/assets/js/:file", SiteController, :script
     get "/:page", SiteController, :page
   end
 

@@ -13,8 +13,14 @@ defmodule AEliteEstrangeiraWeb.Layouts do
   Renders a site script as a base64 data URI with the request CSP nonce.
   """
   def elite_script(assigns) do
-    assigns =
-      assign(assigns, :src, AEliteEstrangeiraWeb.ScriptAssets.data_uri(assigns.name))
+    src =
+      if AEliteEstrangeiraWeb.ScriptAssets.hashed?(assigns.name) do
+        AEliteEstrangeiraWeb.ScriptAssets.hashed_path(assigns.name)
+      else
+        AEliteEstrangeiraWeb.ScriptAssets.data_uri(assigns.name)
+      end
+
+    assigns = assign(assigns, :src, src)
 
     ~H"""
     <script src={@src} nonce={@nonce} defer={@defer}></script>
