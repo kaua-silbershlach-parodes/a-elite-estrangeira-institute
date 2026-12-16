@@ -26,7 +26,7 @@ defmodule AEliteEstrangeira.Illuminati.LanguageCatalog do
 
   def lookup(_code), do: {:error, :unknown_language}
 
-  def search(query, limit \ 10)
+  def search(query, limit \\ 10)
 
   def search(query, limit) when is_binary(query) and is_integer(limit) do
     needle = String.downcase(query)
