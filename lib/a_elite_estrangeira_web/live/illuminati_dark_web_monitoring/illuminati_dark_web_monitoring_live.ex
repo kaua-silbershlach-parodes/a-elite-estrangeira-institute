@@ -24,6 +24,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
        files: [],
        total_lines: 0,
        detection: [],
+       analytics: nil,
        error: nil,
        download_href: nil,
        download_filename: nil,
@@ -128,6 +129,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
            folder: path,
            files: files,
            detection: detection_summary(files),
+           analytics: AEliteEstrangeira.Illuminati.Analytics.detection_summary(detection_summary(files)),
            total_lines: total_lines,
            error: nil,
            last_scan_at: now
@@ -156,7 +158,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
         data = %{
           folder: folder,
           files: socket.assigns.files, detection: socket.assigns.detection,
-          total_lines: socket.assigns.total_lines
+          total_lines: socket.assigns.total_lines, analytics: socket.assigns.analytics
         }
 
         Logger.info(

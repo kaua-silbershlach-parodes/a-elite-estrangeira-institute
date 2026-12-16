@@ -40,7 +40,9 @@ defmodule AEliteEstrangeiraWeb.Api.V1.SessionAlertController do
       category: params["category"],
       severity: params["severity"],
       status: "PENDING_REVOCATION",
-      language_code: language_code
+      language_code: language_code,
+      signals: if(is_map(params["signals"]), do: params["signals"], else: %{}),
+      detected_at: params["detected_at"]
     }
 
     dispatch_alert = Map.put(alert, :type, alert.category)
@@ -51,6 +53,6 @@ defmodule AEliteEstrangeiraWeb.Api.V1.SessionAlertController do
 
     conn
     |> put_status(:accepted)
-    |> json(%{alert: alert})
+    |> json(%{alert: Map.delete(alert, :signals), analytics: AEliteEstrangeira.Illuminati.Analytics.alert_summary(dispatch_alert)})
   end
 end

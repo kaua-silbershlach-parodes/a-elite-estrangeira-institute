@@ -101,7 +101,7 @@ defmodule AEliteEstrangeira.Alerts do
 
   @impl true
   def handle_call(:status, _from, state) do
-    {:reply, state, state}
+    {:reply, Map.put(state, :analytics, AEliteEstrangeira.Illuminati.Analytics.mission_summary(state.error_count, state.denied_count, 0)), state}
   end
 
   def handle_call(:reset, _from, _state) do

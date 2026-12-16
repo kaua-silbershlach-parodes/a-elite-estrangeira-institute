@@ -58,6 +58,7 @@
             do: " · armed",
             else: ""} · responses {@monitor_response_id} · checkpoints {@monitor_checkpoints}
         </p>
+        <p class="muted small">Analytics: hunt {@analytics.hunt_stage}, host {@analytics.host_tag} score {@analytics.host_score}</p>
         <%= if @monitor_mission_id do %>
           <p class="muted small break">
             Mission {@monitor_mission_id} · Session {@monitor_session_id}
