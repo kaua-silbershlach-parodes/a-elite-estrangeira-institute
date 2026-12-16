@@ -5,9 +5,11 @@ Intelligence Cycle. Times are Brasilia time.
 
 ## Registry
 
-- [census/census.md](census/census.md) - books, steps, checkpoints, percent applied.
+- [census/census.md](census/census.md) - books, checkpoints, blocks, total time.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
+- [scripts/](scripts/) - script versions used per book.
+- [cases/](cases/) - example cases.
 
 ## Runs
 
