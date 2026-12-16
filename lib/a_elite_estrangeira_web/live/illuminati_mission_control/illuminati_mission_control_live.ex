@@ -8,6 +8,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.EtsRegistry
   alias AEliteEstrangeira.Illuminati.AccessControl
   alias AEliteEstrangeira.Illuminati.RiskAssessment
+  alias AEliteEstrangeira.Illuminati.ThirdPartyGovernance
 
   @monitor_max_cycles_cap 50
   @monitor_timeout_ms 600_000
@@ -64,6 +65,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
 
   def risk_assessment(request), do: RiskAssessment.evaluate(request)
   def risk_treatment(request), do: RiskAssessment.analyze(request)
+  def third_party_governance(request), do: ThirdPartyGovernance.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
