@@ -7,5 +7,5 @@ Checkpoints every 20 pages. Times are Brasilia time.
 | [book-1](../books/book-1.md) | 2026-12-09 | 28 | Step 1-17 | 2h49min47s |
 | [book-2](../books/book-2.md) | 2026-12-07 | 24 | Step 1-9 | 1h20min49s |
 | [book-3](../books/book-3.md) | 2026-12-16 | 2 | Step 1-2 | 0h10min00s |
-| [book-4](../books/book-4.md) | 2026-12-16 | 5 | Step 1-5 | 0h25min00s |
-| **Total** | | **59** | **33** | **4h45min36s** |
+| [book-4](../books/book-4.md) | 2026-12-16 | 6 | Step 1-6 | 0h30min00s |
+| **Total** | | **60** | **34** | **4h50min36s** |
