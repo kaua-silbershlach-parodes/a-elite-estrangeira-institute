@@ -20,6 +20,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.ThirdPartyGovernance
   alias AEliteEstrangeira.Illuminati.ThreatModel
   alias AEliteEstrangeira.Illuminati.TrustedEvaluation
+  alias AEliteEstrangeira.Illuminati.WebApplicationSecurity
 
   @monitor_max_cycles_cap 50
   @monitor_timeout_ms 600_000
@@ -88,6 +89,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def security_models(request), do: SecurityModels.evaluate(request)
   def trusted_evaluation(request), do: TrustedEvaluation.evaluate(request)
   def platform_database(request), do: PlatformDatabase.evaluate(request)
+  def web_application_security(request), do: WebApplicationSecurity.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
