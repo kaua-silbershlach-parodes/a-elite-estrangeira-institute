@@ -28,6 +28,13 @@ Recovery and Mission modes for the operation itself. The virtual
 employee trains, farms and operates under the same checkpoint
 discipline across every product.
 
+Illuminati WhatsApp Leads participates through the SIEM dispatcher.
+Leads stay redacted by design, with contact hash, status and message
+count, and the dispatcher sends redacted alerts for SIEM, SOAR and
+MISP integration. The virtual employee follows lead status and alert
+dispatch over the same MCP connection, without raw contact values
+leaving the Institute.
+
 Credentials stay outside the repository, in the operator vault or
 environment. The application debugging port is opt-in through
 ELITE_CDP_PORT and bound to loopback only.
