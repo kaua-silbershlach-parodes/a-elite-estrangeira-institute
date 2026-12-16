@@ -17,6 +17,8 @@ defmodule AEliteEstrangeira.Alerts do
   @log_max_age_days 30
   @log_files ["phx-start.log", "phx-err.log", "exe-out.log", "exe-err.log", "cargo-build.log"]
   @max_field_length 200
+  @seen_table :a_elite_estrangeira_alerts_seen
+  @seen_cap 10_000
   @invisible_chars ["\u{00AD}", "\u{200B}", "\u{200C}", "\u{200D}", "\u{2060}", "\u{FEFF}"]
 
   def start_link(opts \\ []) do
@@ -56,6 +58,7 @@ defmodule AEliteEstrangeira.Alerts do
 
   @impl true
   def init(_) do
+    ensure_seen_table()
     :timer.send_interval(@check_interval_ms, :check)
     :timer.send_interval(@log_check_interval_ms, :check_log_volume)
     {:ok, fresh_state()}
@@ -95,6 +98,8 @@ defmodule AEliteEstrangeira.Alerts do
   end
 
   def handle_call(:reset, _from, _state) do
+    ensure_seen_table()
+    :ets.delete_all_objects(@seen_table)
     {:reply, :ok, fresh_state()}
   end
 
@@ -103,8 +108,6 @@ defmodule AEliteEstrangeira.Alerts do
       last_event_at: now_ms(),
       error_count: 0,
       error_window_start: now_ms(),
-      seen_keys: MapSet.new(),
-      seen_types: MapSet.new(),
       type_counts: %{},
       type_window_start: now_ms(),
       denied_count: 0,
@@ -157,26 +160,30 @@ defmodule AEliteEstrangeira.Alerts do
 
   defp check_first_sighting(state, category, type, event_id)
        when category in ["route", "host"] do
-    key = {category, type, event_id}
+    key = {:key, category, type, event_id}
 
-    if MapSet.member?(state.seen_keys, key) do
-      state
-    else
-      Logger.warning("alert first_sighting category=#{category} type=#{type} event=#{event_id}")
-      %{state | seen_keys: MapSet.put(state.seen_keys, key)}
+    case mark_seen(key) do
+      :known ->
+        state
+
+      :new ->
+        Logger.warning("alert first_sighting category=#{category} type=#{type} event=#{event_id}")
+        state
     end
   end
 
   defp check_first_sighting(state, _category, _type, _event_id), do: state
 
   defp check_change(state, category, type) do
-    type_key = {category, type}
+    type_key = {:type, category, type}
 
-    if MapSet.member?(state.seen_types, type_key) do
-      state
-    else
-      Logger.warning("alert change category=#{category} type=#{type}")
-      %{state | seen_types: MapSet.put(state.seen_types, type_key)}
+    case mark_seen(type_key) do
+      :known ->
+        state
+
+      :new ->
+        Logger.warning("alert change category=#{category} type=#{type}")
+        state
     end
   end
 
@@ -275,4 +282,40 @@ defmodule AEliteEstrangeira.Alerts do
   end
 
   defp now_ms, do: System.monotonic_time(:millisecond)
+  # First-seen registry: atomic insert in a bounded ETS table.
+  # Keys carry category, type and event id only, never raw values.
+  defp ensure_seen_table do
+    case :ets.whereis(@seen_table) do
+      :undefined ->
+        :ets.new(@seen_table, [:named_table, :public, :set, read_concurrency: true])
+
+      _tid ->
+        @seen_table
+    end
+  end
+
+  defp mark_seen(key) do
+    ensure_seen_table()
+
+    if :ets.insert_new(@seen_table, {key, now_ms()}) do
+      trim_seen_table()
+      :new
+    else
+      :known
+    end
+  end
+
+  defp trim_seen_table do
+    size = :ets.info(@seen_table, :size)
+
+    if size > @seen_cap do
+      @seen_table
+      |> :ets.tab2list()
+      |> Enum.sort_by(fn {_key, seen_at} -> seen_at end)
+      |> Enum.take(size - @seen_cap)
+      |> Enum.each(fn {key, _seen_at} -> :ets.delete(@seen_table, key) end)
+    end
+
+    :ok
+  end
 end
