@@ -20,4 +20,6 @@ Wednesday, December 16, 2026
 
 | 6:55 PM | RIGHTS AND PRIVACY DECISION | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Guard rights and personal data decisions ([commit 07b197a](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/07b197a2e723c8253846f79b5f2f3aaa91e50b70133d04bcefcc4a029bc5e026)) |
 
+| 6:59 PM | COMPLIANCE ETHICS AND POLICY GOVERNANCE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Govern compliance ethics and policy ([commit e2ced9d](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/e2ced9d05d48e0c10e34166a6eb830dcd270dc66e8d8fb6fc0ec5ce1f2ddf30c)) |
+
 RON: A Elite Estrangeira Institute
