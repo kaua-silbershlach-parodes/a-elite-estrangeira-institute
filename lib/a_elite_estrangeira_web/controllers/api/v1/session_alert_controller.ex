@@ -9,6 +9,20 @@ defmodule AEliteEstrangeiraWeb.Api.V1.SessionAlertController do
   use AEliteEstrangeiraWeb, :controller
 
   def create(conn, params) do
+    case AEliteEstrangeira.Backpressure.check(:session_alert) do
+      :ok -> accept(conn, params)
+      {:shed, retry_after_ms} -> shed(conn, retry_after_ms)
+    end
+  end
+
+  defp shed(conn, retry_after_ms) do
+    conn
+    |> put_resp_header("retry-after", Integer.to_string(div(retry_after_ms + 999, 1000)))
+    |> put_status(:too_many_requests)
+    |> json(%{error: "backpressure", retry_after_ms: retry_after_ms})
+  end
+
+  defp accept(conn, params) do
     alert = %{
       token_hash: params["token_hash"],
       category: params["category"],

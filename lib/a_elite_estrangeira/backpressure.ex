@@ -1,5 +1,18 @@
 defmodule AEliteEstrangeira.Backpressure do
-  @moduledoc false
+  @moduledoc """
+  Server backpressure: protects the machinery against floods.
+
+  Fixed one second window per operation:
+    - inside the limit -> `:ok`
+    - above the limit -> `{:shed, retry_after_ms}` (the caller applies
+      backoff and checks again; HTTP callers answer 429 with a
+      `Retry-After` header)
+
+  The default limit comes from `A_ELITE_ESTRANGEIRA_MAX_RPS`
+  (default 2000, clamped to 1..10_000). Named operations carry their
+  own defaults. `set_limit/2` and `reset/1` exist for tests and
+  runtime tuning.
+  """
 
   use GenServer
 
@@ -25,6 +38,10 @@ defmodule AEliteEstrangeira.Backpressure do
     GenServer.call(__MODULE__, {:status, operation})
   end
 
+  def status_all do
+    GenServer.call(__MODULE__, :status_all)
+  end
+
   def reset(operation \\ :all) do
     GenServer.call(__MODULE__, {:reset, operation})
   end
@@ -44,21 +61,39 @@ defmodule AEliteEstrangeira.Backpressure do
     cond do
       shedding?(op, now) ->
         Logger.warning("backpressure shed operation=#{operation} retry_after_ms=#{op.shed_until - now}")
-        {:reply, {:shed, op.shed_until - now}, put_op(state, operation, op)}
+        {:reply, {:shed, op.shed_until - now},
+         put_op(state, operation, %{op | shed_count: Map.get(op, :shed_count, 0) + 1})}
 
       op.count < op.limit ->
-        {:reply, :ok, put_op(state, operation, %{op | count: op.count + 1})}
+        {:reply, :ok,
+         put_op(state, operation, %{
+           op
+           | count: op.count + 1,
+             accepted_count: Map.get(op, :accepted_count, 0) + 1
+         })}
 
       true ->
         shed_until = op.window_start + @window_ms
         Logger.warning("backpressure shed operation=#{operation} retry_after_ms=#{max(shed_until - now, 0)}")
-        {:reply, {:shed, max(shed_until - now, 0)}, put_op(state, operation, %{op | shed_until: shed_until})}
+        {:reply, {:shed, max(shed_until - now, 0)},
+         put_op(state, operation, %{
+           op
+           | shed_until: shed_until,
+             shed_count: Map.get(op, :shed_count, 0) + 1
+         })}
     end
   end
 
   def handle_call({:set_limit, operation, n}, _from, state) do
     state = normalize_state(state)
-    op = %{limit: n, count: 0, shed_until: nil, window_start: now_ms()}
+    op = %{
+      limit: n,
+      count: 0,
+      shed_until: nil,
+      window_start: now_ms(),
+      accepted_count: 0,
+      shed_count: 0
+    }
     {:reply, :ok, put_op(state, operation, op)}
   end
 
@@ -66,6 +101,11 @@ defmodule AEliteEstrangeira.Backpressure do
     state = normalize_state(state)
     op = op_state(state, operation, now_ms())
     {:reply, Map.put(op, :now_ms, now_ms()), state}
+  end
+
+  def handle_call(:status_all, _from, state) do
+    state = normalize_state(state)
+    {:reply, Map.put(state.ops, :now_ms, now_ms()), state}
   end
 
   def handle_call({:reset, :all}, _from, _state) do
@@ -101,7 +141,14 @@ defmodule AEliteEstrangeira.Backpressure do
 
   defp op_state(%{ops: ops}, operation, now) do
     Map.get_lazy(ops, operation, fn ->
-      %{limit: default_limit(operation), window_start: now, count: 0, shed_until: nil}
+      %{
+        limit: default_limit(operation),
+        window_start: now,
+        count: 0,
+        shed_until: nil,
+        accepted_count: 0,
+        shed_count: 0
+      }
     end)
   end
 
@@ -127,6 +174,12 @@ defmodule AEliteEstrangeira.Backpressure do
   defp default_limit(:live_socket), do: 100
 
   defp default_limit(:page), do: 100
+
+  defp default_limit(:invicti), do: 100
+
+  defp default_limit(:dark_web_monitoring), do: 100
+
+  defp default_limit(:session_alert), do: 100
 
   defp default_limit(_operation) do
     case System.get_env("A_ELITE_ESTRANGEIRA_MAX_RPS") do
