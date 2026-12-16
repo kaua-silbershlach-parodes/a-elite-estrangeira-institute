@@ -294,4 +294,291 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurityTest do
              :restricted
            ]
   end
+
+  test "locked managed wiring closet allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :wiring_closet,
+                 closet_locked: true,
+                 cables_managed: true,
+                 cable_trays_used: true,
+                 power_data_separated: true,
+                 access_controlled: true
+               }
+             ])
+  end
+
+  test "unlocked intermingled wiring closet denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :wiring_closet}])
+
+    assert :wiring_closet_unlocked in reasons
+    assert :power_data_intermingled in reasons
+  end
+
+  test "controlled shared demarcation point allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :demarcation_point,
+                 demarc_access_controlled: true,
+                 shared_demarc_reviewed: true,
+                 closet_locked: true,
+                 monitored_alarmed: true
+               }
+             ])
+  end
+
+  test "uncontrolled demarcation point denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :demarcation_point}])
+
+    assert :demarc_uncontrolled in reasons
+  end
+
+  test "slab to slab fire rated server room allows and is preferred" do
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :server_room,
+                 dimensions_equally_secure: true,
+                 fire_rating_hours: 1,
+                 slab_to_slab_walls: true,
+                 walls_cut_resistant: true,
+                 access_controlled: true,
+                 egress_unblocked: true
+               }
+             ])
+  end
+
+  test "weak server room denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :server_room, fire_rating_hours: 0}])
+
+    assert :server_room_fire_rating_low in reasons
+    assert :server_room_walls_not_slab_to_slab in reasons
+  end
+
+  test "encrypted offsite media in separate disaster zone allows and is preferred" do
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :media_storage,
+                 media_offsite: true,
+                 media_encrypted: true,
+                 rotation_procedure_strict: true,
+                 carrier_bonded_insured: true,
+                 separate_disaster_zone: true,
+                 informal_storage_prohibited: true
+               }
+             ])
+  end
+
+  test "unencrypted informal media storage denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :media_storage}])
+
+    assert :media_not_encrypted in reasons
+    assert :media_informal_storage in reasons
+  end
+
+  test "complete computer lockdown allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :computer_lockdown,
+                 protected_location: true,
+                 tamper_seals: true,
+                 removable_media_disabled: true,
+                 external_ports_disabled: true,
+                 port_controls: true,
+                 switch_controls: true,
+                 idle_screen_locked: true,
+                 least_privilege_applied: true,
+                 physical_layer_verified: true
+               }
+             ])
+  end
+
+  test "assumed secure physical layer denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :computer_lockdown}])
+
+    assert :physical_layer_assumed_secure in reasons
+    assert :external_ports_enabled in reasons
+  end
+
+  test "assessed risk based physical threat with life safety allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :physical_threat,
+                 threat_type: :smoke_fire,
+                 threat_assessed: true,
+                 life_safety_planned: true,
+                 risk_based: true,
+                 critical_assets_focused: true,
+                 safety_balanced: true,
+                 joint_ownership: true,
+                 evacuation_planned: true
+               }
+             ])
+  end
+
+  test "unplanned life safety denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :physical_threat, threat_type: :earthquake}])
+
+    assert :life_safety_unplanned in reasons
+  end
+
+  test "assessed reinforced structural event allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :structural_event,
+                 structural_assessment_done: true,
+                 reinforcement_planned: true,
+                 evacuation_planned: true,
+                 life_safety_planned: true
+               }
+             ])
+  end
+
+  test "detected pumped flood control allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :flood_control,
+                 moisture_detectors: true,
+                 humidity_detectors: true,
+                 warning_sources_monitored: true,
+                 pumps_installed: true,
+                 evacuation_planned: true
+               }
+             ])
+  end
+
+  test "dedicated monitored hvac allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :hvac,
+                 hvac_dedicated: true,
+                 hvac_controllable: true,
+                 independent_power: true,
+                 emergency_shutoff: true,
+                 positive_pressure: true,
+                 air_intakes_protected: true,
+                 environment_monitored: true,
+                 shutoff_valves: true,
+                 positive_drains: true,
+                 closed_loop_cooling: true
+               }
+             ])
+  end
+
+  test "unprotected hvac intakes deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :hvac}])
+
+    assert :air_intakes_unprotected in reasons
+    assert :hvac_shutoff_absent in reasons
+  end
+
+  test "optimal temperature and humidity allow" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :environmental_conditions,
+                 temperature_c: 22,
+                 humidity_percent: 50,
+                 grounding_verified: true,
+                 antistatic_flooring: true,
+                 antistatic_mats: true,
+                 environment_monitored: true
+               }
+             ])
+  end
+
+  test "dry hot conditions hold with static risk" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :environmental_conditions,
+                 temperature_c: 30,
+                 humidity_percent: 20,
+                 grounding_verified: true,
+                 antistatic_flooring: true,
+                 antistatic_mats: true,
+                 environment_monitored: true
+               }
+             ])
+
+    assert :temperature_out_of_range in reasons
+    assert :static_risk_high in reasons
+  end
+
+  test "filtered controlled air quality allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :air_quality,
+                 particulates_controlled: true,
+                 corrosive_gases_controlled: true,
+                 air_filtered: true,
+                 positive_pressure: true,
+                 environment_monitored: true
+               }
+             ])
+  end
+
+  test "conditioned shielded power with backup allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :electrical_power,
+                 power_event: :blackout,
+                 shielding_installed: true,
+                 grounding_verified: true,
+                 power_conditioned: true,
+                 cables_routed_safely: true,
+                 power_data_separated: true,
+                 backup_power_ready: true,
+                 environment_monitored: true
+               }
+             ])
+  end
+
+  test "power without backup denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :electrical_power, power_event: :surge}])
+
+    assert :backup_power_absent in reasons
+  end
+
+  test "invalid threat and power values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :physical_threat, threat_type: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :electrical_power, power_event: :unknown}])
+  end
+
+  test "catalogues expose physical threats and power events" do
+    assert :earthquake in FacilitySecurity.physical_threats()
+    assert :sabotage in FacilitySecurity.physical_threats()
+
+    assert FacilitySecurity.power_events() == [
+             :fault,
+             :sag,
+             :brownout,
+             :blackout,
+             :spike,
+             :surge,
+             :transient,
+             :noise
+           ]
+  end
 end

@@ -74,6 +74,68 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
   ends or shared. Shared keys and combinations give
   no accountability, so individual credentials with
   logging are required where attribution matters.
+
+  Physical security underpins every logical control
+  and is often overlooked, so it is risk based,
+  focused on critical intellectual property, balanced
+  with human safety, and owned jointly by corporate
+  and information security. Its objectives add safety
+  to confidentiality, integrity and availability, and
+  physical access control is the central mechanism.
+  A physical compromise can defeat authentication,
+  encryption and redundancy that assume a secure
+  physical layer, so that assumption is never made.
+
+  Wiring closets keep cables managed in trays, never
+  tangled and never intermingled between power and
+  data, because disorder raises cost, invites mistakes
+  and lets crosstalk corrupt signals. Closets stay
+  locked, and the demarcation point where carrier
+  circuits enter, often shared in multi tenant
+  buildings, is tightly controlled. Server rooms are
+  equally secure in all three dimensions: a steel
+  door in a weak wall is poor security, every surface
+  carries at least a one hour fire rating, walls run
+  slab to slab and resist cutting.
+
+  Sensitive backup media lives off site and encrypted,
+  rotated by strict procedure through a bonded and
+  insured carrier to a site the same disaster cannot
+  reach, never informally at an employee home.
+  Computers are locked down by place and device:
+  servers in protected rooms or cabinets with seals,
+  disabled removable media and ports and faceplate
+  locks; workstations with firmware passwords, seals,
+  screen filters and locked idle screens; laptops
+  with cable locks and lockable luggage. Port, cable
+  and switch controls enforce least privilege on
+  physical interfaces.
+
+  Threats span smoke, fire, toxins, water, temperature
+  extremes, structural failure, power loss and human
+  action, each weighed for people first. Earthquakes
+  and structural weakening call for professional
+  assessment, reinforcement or evacuation; floods
+  call for moisture and humidity detection, pumps and
+  evacuation, with warning sources monitored. Heating,
+  ventilation and cooling are dedicated and
+  controllable, on independent power with emergency
+  shutoff, positive pressure, protected intakes,
+  environmental monitoring, shutoff valves and drains.
+
+  Operating conditions hold near 21 to 23 degrees
+  Celsius and 40 to 60 percent relative humidity:
+  excess humidity corrodes, low humidity builds static
+  that destroys electronics, countered by grounding,
+  antistatic flooring, mats, coverings and sprays.
+  Air quality limits particulates and corrosive gases
+  through filtration and controlled airflow. Electrical
+  power is shielded, grounded, conditioned and routed
+  away from interference; noise, electromagnetic and
+  radio frequency interference are controlled, and
+  faults, sags, brownouts, blackouts, spikes, surges
+  and transients are distinguished by direction and
+  duration so backup power answers the right event.
   """
 
   @kinds [
@@ -92,8 +154,35 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
     :enclosed_area,
     :door,
     :window,
-    :lock
+    :lock,
+    :wiring_closet,
+    :demarcation_point,
+    :server_room,
+    :media_storage,
+    :computer_lockdown,
+    :physical_threat,
+    :structural_event,
+    :flood_control,
+    :hvac,
+    :environmental_conditions,
+    :air_quality,
+    :electrical_power
   ]
+  @threat_type [
+    :smoke_fire,
+    :toxin,
+    :water_flood,
+    :temperature_extreme,
+    :structural_failure,
+    :power_loss,
+    :human_action,
+    :explosion,
+    :utility_loss,
+    :earthquake,
+    :weather,
+    :sabotage
+  ]
+  @power_event [:fault, :sag, :brownout, :blackout, :spike, :surge, :transient, :noise]
   @gate_class [:residential, :commercial, :industrial, :restricted]
   @badge_type [:photo, :smart_card, :proximity, :memory_card]
   @sensor_type [
@@ -178,9 +267,77 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
     :copying_controlled,
     :distribution_controlled,
     :rekeying_planned,
-    :accountability_logged
+    :accountability_logged,
+    :risk_based,
+    :critical_assets_focused,
+    :safety_balanced,
+    :joint_ownership,
+    :physical_layer_verified,
+    :cables_managed,
+    :cable_trays_used,
+    :power_data_separated,
+    :closet_locked,
+    :demarc_access_controlled,
+    :shared_demarc_reviewed,
+    :dimensions_equally_secure,
+    :walls_cut_resistant,
+    :media_offsite,
+    :media_encrypted,
+    :rotation_procedure_strict,
+    :carrier_bonded_insured,
+    :separate_disaster_zone,
+    :informal_storage_prohibited,
+    :protected_location,
+    :tamper_seals,
+    :removable_media_disabled,
+    :external_ports_disabled,
+    :faceplate_locked,
+    :firmware_password,
+    :screen_filter,
+    :idle_screen_locked,
+    :cable_lock,
+    :lockable_luggage,
+    :port_controls,
+    :switch_controls,
+    :least_privilege_applied,
+    :life_safety_planned,
+    :threat_assessed,
+    :structural_assessment_done,
+    :reinforcement_planned,
+    :evacuation_planned,
+    :moisture_detectors,
+    :humidity_detectors,
+    :warning_sources_monitored,
+    :pumps_installed,
+    :hvac_dedicated,
+    :hvac_controllable,
+    :independent_power,
+    :emergency_shutoff,
+    :positive_pressure,
+    :air_intakes_protected,
+    :environment_monitored,
+    :shutoff_valves,
+    :positive_drains,
+    :closed_loop_cooling,
+    :antistatic_flooring,
+    :antistatic_mats,
+    :grounding_verified,
+    :particulates_controlled,
+    :corrosive_gases_controlled,
+    :air_filtered,
+    :shielding_installed,
+    :power_conditioned,
+    :cables_routed_safely,
+    :backup_power_ready
   ]
-  @numeric_fields [:fence_height_m, :lighting_height_m, :illumination_foot_candles]
+  @numeric_fields [
+    :fence_height_m,
+    :lighting_height_m,
+    :illumination_foot_candles,
+    :fire_rating_hours,
+    :temperature_c,
+    :humidity_percent
+  ]
   @max_records 64
 
   @spec evaluate(map()) :: {:ok, map()} | {:error, :invalid_request}
@@ -216,6 +373,12 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
   @spec gate_classes() :: [atom()]
   def gate_classes, do: @gate_class
 
+  @spec physical_threats() :: [atom()]
+  def physical_threats, do: @threat_type
+
+  @spec power_events() :: [atom()]
+  def power_events, do: @power_event
+
   defp valid_record?(%{} = record) do
     Map.get(record, :kind) in @kinds and
       Map.get(record, :gate_class, :commercial) in @gate_class and
@@ -223,6 +386,8 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
       Map.get(record, :sensor_type, :passive_infrared) in @sensor_type and
       Map.get(record, :window_type, :laminated) in @window_type and
       Map.get(record, :lock_type, :pin_tumbler) in @lock_type and
+      Map.get(record, :threat_type, :smoke_fire) in @threat_type and
+      Map.get(record, :power_event, :fault) in @power_event and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end) and
       Enum.all?(@numeric_fields, fn field ->
         value = Map.get(record, field, 0)
@@ -253,6 +418,18 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
       |> door_reasons(record)
       |> window_reasons(record)
       |> lock_reasons(record)
+      |> wiring_reasons(record)
+      |> demarc_reasons(record)
+      |> server_room_reasons(record)
+      |> media_reasons(record)
+      |> lockdown_reasons(record)
+      |> threat_reasons(record)
+      |> structural_reasons(record)
+      |> flood_reasons(record)
+      |> hvac_reasons(record)
+      |> environment_reasons(record)
+      |> air_reasons(record)
+      |> power_reasons(record)
 
     %{
       kind: record.kind,
@@ -276,6 +453,20 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
   defp status(%{kind: :lock, lock_type: type}) when type in [:warded, :wafer], do: :legacy
   defp status(%{kind: :badge, badge_type: :photo}), do: :legacy
   defp status(%{kind: :window, window_type: :plain}), do: :legacy
+
+  defp status(%{kind: :media_storage} = record) do
+    if flag(record, :media_offsite) and flag(record, :media_encrypted) and
+         flag(record, :separate_disaster_zone),
+       do: :preferred,
+       else: :standard
+  end
+
+  defp status(%{kind: :server_room} = record) do
+    if number(record, :fire_rating_hours) >= 1 and flag(record, :slab_to_slab_walls),
+      do: :preferred,
+      else: :standard
+  end
+
   defp status(_record), do: :standard
 
   defp fence_reasons(reasons, %{kind: :perimeter_fence} = record) do
@@ -455,6 +646,157 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
 
   defp lock_reasons(reasons, _record), do: reasons
 
+  defp wiring_reasons(reasons, %{kind: :wiring_closet} = record) do
+    reasons
+    |> add_unless(flag(record, :closet_locked), :wiring_closet_unlocked)
+    |> add_unless(flag(record, :cables_managed), :cables_unmanaged)
+    |> add_unless(flag(record, :cable_trays_used), :cable_trays_absent)
+    |> add_unless(flag(record, :power_data_separated), :power_data_intermingled)
+    |> add_unless(flag(record, :access_controlled), :wiring_closet_uncontrolled)
+  end
+
+  defp wiring_reasons(reasons, _record), do: reasons
+
+  defp demarc_reasons(reasons, %{kind: :demarcation_point} = record) do
+    reasons
+    |> add_unless(flag(record, :demarc_access_controlled), :demarc_uncontrolled)
+    |> add_unless(flag(record, :shared_demarc_reviewed), :shared_demarc_unreviewed)
+    |> add_unless(flag(record, :closet_locked), :demarc_unlocked)
+    |> add_unless(flag(record, :monitored_alarmed), :demarc_unmonitored)
+  end
+
+  defp demarc_reasons(reasons, _record), do: reasons
+
+  defp server_room_reasons(reasons, %{kind: :server_room} = record) do
+    reasons
+    |> add_unless(flag(record, :dimensions_equally_secure), :server_room_dimension_weak)
+    |> add_if(number(record, :fire_rating_hours) < 1, :server_room_fire_rating_low)
+    |> add_unless(flag(record, :slab_to_slab_walls), :server_room_walls_not_slab_to_slab)
+    |> add_unless(flag(record, :walls_cut_resistant), :server_room_walls_cuttable)
+    |> add_unless(flag(record, :access_controlled), :server_room_uncontrolled)
+    |> add_unless(flag(record, :egress_unblocked), :server_room_egress_blocked)
+  end
+
+  defp server_room_reasons(reasons, _record), do: reasons
+
+  defp media_reasons(reasons, %{kind: :media_storage} = record) do
+    reasons
+    |> add_unless(flag(record, :media_offsite), :media_not_offsite)
+    |> add_unless(flag(record, :media_encrypted), :media_not_encrypted)
+    |> add_unless(flag(record, :rotation_procedure_strict), :media_rotation_uncontrolled)
+    |> add_unless(flag(record, :carrier_bonded_insured), :media_carrier_unbonded)
+    |> add_unless(flag(record, :separate_disaster_zone), :media_same_disaster_zone)
+    |> add_unless(flag(record, :informal_storage_prohibited), :media_informal_storage)
+  end
+
+  defp media_reasons(reasons, _record), do: reasons
+
+  defp lockdown_reasons(reasons, %{kind: :computer_lockdown} = record) do
+    reasons
+    |> add_unless(flag(record, :protected_location), :computer_unprotected_location)
+    |> add_unless(flag(record, :tamper_seals), :tamper_seals_absent)
+    |> add_unless(flag(record, :removable_media_disabled), :removable_media_enabled)
+    |> add_unless(flag(record, :external_ports_disabled), :external_ports_enabled)
+    |> add_unless(flag(record, :port_controls), :port_controls_absent)
+    |> add_unless(flag(record, :switch_controls), :switch_controls_absent)
+    |> add_unless(flag(record, :idle_screen_locked), :idle_screen_unlocked)
+    |> add_unless(flag(record, :least_privilege_applied), :physical_least_privilege_absent)
+    |> add_unless(flag(record, :physical_layer_verified), :physical_layer_assumed_secure)
+  end
+
+  defp lockdown_reasons(reasons, _record), do: reasons
+
+  defp threat_reasons(reasons, %{kind: :physical_threat} = record) do
+    reasons
+    |> add_unless(flag(record, :threat_assessed), :physical_threat_unassessed)
+    |> add_unless(flag(record, :life_safety_planned), :life_safety_unplanned)
+    |> add_unless(flag(record, :risk_based), :physical_security_not_risk_based)
+    |> add_unless(flag(record, :critical_assets_focused), :critical_assets_unfocused)
+    |> add_unless(flag(record, :safety_balanced), :safety_not_balanced)
+    |> add_unless(flag(record, :joint_ownership), :physical_ownership_split)
+    |> add_unless(flag(record, :evacuation_planned), :evacuation_unplanned)
+  end
+
+  defp threat_reasons(reasons, _record), do: reasons
+
+  defp structural_reasons(reasons, %{kind: :structural_event} = record) do
+    reasons
+    |> add_unless(flag(record, :structural_assessment_done), :structural_assessment_absent)
+    |> add_unless(flag(record, :reinforcement_planned), :structural_reinforcement_absent)
+    |> add_unless(flag(record, :evacuation_planned), :structural_evacuation_unplanned)
+    |> add_unless(flag(record, :life_safety_planned), :structural_life_safety_unplanned)
+  end
+
+  defp structural_reasons(reasons, _record), do: reasons
+
+  defp flood_reasons(reasons, %{kind: :flood_control} = record) do
+    reasons
+    |> add_unless(flag(record, :moisture_detectors), :moisture_detection_absent)
+    |> add_unless(flag(record, :humidity_detectors), :humidity_detection_absent)
+    |> add_unless(flag(record, :warning_sources_monitored), :flood_warnings_unmonitored)
+    |> add_unless(flag(record, :pumps_installed), :flood_pumps_absent)
+    |> add_unless(flag(record, :evacuation_planned), :flood_evacuation_unplanned)
+  end
+
+  defp flood_reasons(reasons, _record), do: reasons
+
+  defp hvac_reasons(reasons, %{kind: :hvac} = record) do
+    reasons
+    |> add_unless(flag(record, :hvac_dedicated), :hvac_not_dedicated)
+    |> add_unless(flag(record, :hvac_controllable), :hvac_uncontrollable)
+    |> add_unless(flag(record, :independent_power), :hvac_power_not_independent)
+    |> add_unless(flag(record, :emergency_shutoff), :hvac_shutoff_absent)
+    |> add_unless(flag(record, :positive_pressure), :positive_pressure_absent)
+    |> add_unless(flag(record, :air_intakes_protected), :air_intakes_unprotected)
+    |> add_unless(flag(record, :environment_monitored), :environment_unmonitored)
+    |> add_unless(flag(record, :shutoff_valves), :utility_shutoff_valves_absent)
+    |> add_unless(flag(record, :positive_drains), :positive_drains_absent)
+    |> add_unless(flag(record, :closed_loop_cooling), :closed_loop_cooling_absent)
+  end
+
+  defp hvac_reasons(reasons, _record), do: reasons
+
+  defp environment_reasons(reasons, %{kind: :environmental_conditions} = record) do
+    temperature = number(record, :temperature_c)
+    humidity = number(record, :humidity_percent)
+
+    reasons
+    |> add_if(temperature < 21 or temperature > 23, :temperature_out_of_range)
+    |> add_if(humidity < 40 or humidity > 60, :humidity_out_of_range)
+    |> add_if(humidity < 40, :static_risk_high)
+    |> add_if(humidity > 60, :corrosion_risk_high)
+    |> add_unless(flag(record, :grounding_verified), :grounding_unverified)
+    |> add_unless(flag(record, :antistatic_flooring), :antistatic_flooring_absent)
+    |> add_unless(flag(record, :antistatic_mats), :antistatic_mats_absent)
+    |> add_unless(flag(record, :environment_monitored), :conditions_unmonitored)
+  end
+
+  defp environment_reasons(reasons, _record), do: reasons
+
+  defp air_reasons(reasons, %{kind: :air_quality} = record) do
+    reasons
+    |> add_unless(flag(record, :particulates_controlled), :particulates_uncontrolled)
+    |> add_unless(flag(record, :corrosive_gases_controlled), :corrosive_gases_uncontrolled)
+    |> add_unless(flag(record, :air_filtered), :air_unfiltered)
+    |> add_unless(flag(record, :positive_pressure), :air_positive_pressure_absent)
+    |> add_unless(flag(record, :environment_monitored), :air_quality_unmonitored)
+  end
+
+  defp air_reasons(reasons, _record), do: reasons
+
+  defp power_reasons(reasons, %{kind: :electrical_power} = record) do
+    reasons
+    |> add_unless(flag(record, :shielding_installed), :power_shielding_absent)
+    |> add_unless(flag(record, :grounding_verified), :power_grounding_unverified)
+    |> add_unless(flag(record, :power_conditioned), :power_unconditioned)
+    |> add_unless(flag(record, :cables_routed_safely), :power_cables_routed_unsafely)
+    |> add_unless(flag(record, :power_data_separated), :power_data_cables_intermingled)
+    |> add_unless(flag(record, :backup_power_ready), :backup_power_absent)
+    |> add_unless(flag(record, :environment_monitored), :power_events_unmonitored)
+  end
+
+  defp power_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :fence_below_deterrence,
     :gate_uncontrolled,
@@ -476,7 +818,22 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
     :egress_blocked,
     :lock_mechanism_weak,
     :lock_credential_shared,
-    :lock_use_unaccountable
+    :lock_use_unaccountable,
+    :wiring_closet_unlocked,
+    :power_data_intermingled,
+    :demarc_uncontrolled,
+    :server_room_fire_rating_low,
+    :server_room_walls_not_slab_to_slab,
+    :server_room_egress_blocked,
+    :media_not_encrypted,
+    :media_informal_storage,
+    :external_ports_enabled,
+    :physical_layer_assumed_secure,
+    :life_safety_unplanned,
+    :structural_life_safety_unplanned,
+    :hvac_shutoff_absent,
+    :air_intakes_unprotected,
+    :backup_power_absent
   ]
 
   defp decide(reasons) do
