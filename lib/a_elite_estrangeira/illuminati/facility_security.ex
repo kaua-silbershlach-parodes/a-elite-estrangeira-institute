@@ -136,6 +136,36 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
   faults, sags, brownouts, blackouts, spikes, surges
   and transients are distinguished by direction and
   duration so backup power answers the right event.
+
+  Fire needs fuel, heat and oxygen, so detection and
+  suppression are separate duties tied together:
+  optical and ionisation smoke sensing, heat sensing
+  by temperature and rate of rise, and flame sensing
+  by pulsation and infrared energy detect, while
+  sprinklers, extinguishers and gas discharge
+  suppress. A detector without a linked response
+  only announces the fire. Fire class decides the
+  agent: ordinary combustibles take water, flammable
+  liquids and electrical fires take gas or carbon
+  dioxide, combustible metals take dry powder, and
+  water on the wrong class endangers people and
+  equipment. Water cools, carbon dioxide and soda
+  acid displace oxygen and fuel, and clean gas
+  interrupts the chemical reaction, each weighed for
+  occupant safety before equipment.
+
+  Suppression treats only the affected zone, delays
+  release for investigation and evacuation, and shuts
+  ventilation down before discharge. Wet pipe answers
+  at once, dry pipe buys power down time, pre action
+  adds manual intervention, and deluge floods too
+  much for electronics. Portable extinguishers sit
+  marked, unobstructed and inspected within reach of
+  electrical equipment and exits. Gas must mix fully,
+  reach effective concentration fast and flood the
+  whole space while staying breathable; a legacy
+  ozone depleting agent is maintained only where it
+  already exists, never installed new.
   """
 
   @kinds [
@@ -166,8 +196,17 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
     :hvac,
     :environmental_conditions,
     :air_quality,
-    :electrical_power
+    :electrical_power,
+    :fire_detection,
+    :fire_suppression,
+    :suppression_system,
+    :portable_extinguisher,
+    :gas_suppression
   ]
+  @fire_detector [:optical_smoke, :ionisation_smoke, :heat, :rate_of_rise, :flame]
+  @fire_class [:ordinary_combustible, :flammable_liquid, :electrical, :combustible_metal]
+  @suppression_agent [:water, :soda_acid, :carbon_dioxide, :clean_gas, :dry_powder, :legacy_gas]
+  @suppression_system [:wet_pipe, :dry_pipe, :pre_action, :deluge, :gas_discharge]
   @threat_type [
     :smoke_fire,
     :toxin,
@@ -328,7 +367,28 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
     :shielding_installed,
     :power_conditioned,
     :cables_routed_safely,
-    :backup_power_ready
+    :backup_power_ready,
+    :detector_tested,
+    :alarm_audible_visible,
+    :remote_alert_linked,
+    :suppression_linked,
+    :agent_matches_fire_class,
+    :occupant_safety_reviewed,
+    :equipment_damage_reviewed,
+    :zone_identified,
+    :release_delayed,
+    :hvac_shutdown_before_release,
+    :evacuation_window,
+    :false_alarm_abort,
+    :power_down_window,
+    :manual_intervention_window,
+    :extinguisher_marked,
+    :extinguisher_unobstructed,
+    :extinguisher_inspected,
+    :extinguisher_reachable,
+    :gas_fully_mixed,
+    :gas_total_flooding,
+    :legacy_agent_existing_only
   ]
   @numeric_fields [
     :fence_height_m,
@@ -336,7 +396,10 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
     :illumination_foot_candles,
     :fire_rating_hours,
     :temperature_c,
-    :humidity_percent
+    :humidity_percent,
+    :extinguisher_distance_feet,
+    :gas_concentration_percent,
+    :gas_breathable_limit_percent
   ]
   @max_records 64
 
@@ -379,6 +442,18 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
   @spec power_events() :: [atom()]
   def power_events, do: @power_event
 
+  @spec fire_detectors() :: [atom()]
+  def fire_detectors, do: @fire_detector
+
+  @spec fire_classes() :: [atom()]
+  def fire_classes, do: @fire_class
+
+  @spec suppression_agents() :: [atom()]
+  def suppression_agents, do: @suppression_agent
+
+  @spec suppression_systems() :: [atom()]
+  def suppression_systems, do: @suppression_system
+
   defp valid_record?(%{} = record) do
     Map.get(record, :kind) in @kinds and
       Map.get(record, :gate_class, :commercial) in @gate_class and
@@ -388,6 +463,10 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
       Map.get(record, :lock_type, :pin_tumbler) in @lock_type and
       Map.get(record, :threat_type, :smoke_fire) in @threat_type and
       Map.get(record, :power_event, :fault) in @power_event and
+      Map.get(record, :fire_detector, :optical_smoke) in @fire_detector and
+      Map.get(record, :fire_class, :ordinary_combustible) in @fire_class and
+      Map.get(record, :suppression_agent, :water) in @suppression_agent and
+      Map.get(record, :suppression_system, :pre_action) in @suppression_system and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end) and
       Enum.all?(@numeric_fields, fn field ->
         value = Map.get(record, field, 0)
@@ -430,6 +509,11 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
       |> environment_reasons(record)
       |> air_reasons(record)
       |> power_reasons(record)
+      |> fire_detection_reasons(record)
+      |> fire_suppression_reasons(record)
+      |> suppression_system_reasons(record)
+      |> extinguisher_reasons(record)
+      |> gas_reasons(record)
 
     %{
       kind: record.kind,
@@ -467,6 +551,9 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
       else: :standard
   end
 
+  defp status(%{kind: :suppression_system, suppression_system: :pre_action}), do: :preferred
+  defp status(%{kind: :fire_suppression, suppression_agent: :legacy_gas}), do: :legacy
+  defp status(%{kind: :gas_suppression, suppression_agent: :legacy_gas}), do: :legacy
   defp status(_record), do: :standard
 
   defp fence_reasons(reasons, %{kind: :perimeter_fence} = record) do
@@ -797,6 +884,120 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
 
   defp power_reasons(reasons, _record), do: reasons
 
+  defp fire_detection_reasons(reasons, %{kind: :fire_detection} = record) do
+    reasons
+    |> add_unless(flag(record, :detector_tested), :fire_detector_untested)
+    |> add_unless(flag(record, :alarm_audible_visible), :fire_alarm_not_announced)
+    |> add_unless(flag(record, :remote_alert_linked), :fire_alert_not_remote)
+    |> add_unless(flag(record, :suppression_linked), :detection_without_suppression)
+    |> add_unless(flag(record, :zone_identified), :fire_zone_unidentified)
+  end
+
+  defp fire_detection_reasons(reasons, _record), do: reasons
+
+  defp fire_suppression_reasons(reasons, %{kind: :fire_suppression} = record) do
+    fire_class = Map.get(record, :fire_class, :ordinary_combustible)
+    agent = Map.get(record, :suppression_agent, :water)
+
+    matched =
+      case {fire_class, agent} do
+        {:ordinary_combustible, agent} when agent in [:water, :soda_acid] ->
+          true
+
+        {:flammable_liquid, agent}
+        when agent in [:soda_acid, :carbon_dioxide, :clean_gas, :legacy_gas] ->
+          true
+
+        {:electrical, agent} when agent in [:carbon_dioxide, :clean_gas, :legacy_gas] ->
+          true
+
+        {:combustible_metal, :dry_powder} ->
+          true
+
+        _ ->
+          false
+      end
+
+    reasons
+    |> add_unless(
+      matched and flag(record, :agent_matches_fire_class),
+      :agent_mismatched_fire_class
+    )
+    |> add_if(
+      agent == :water and fire_class in [:flammable_liquid, :electrical],
+      :water_on_wrong_fire_class
+    )
+    |> add_if(
+      agent == :legacy_gas and not flag(record, :legacy_agent_existing_only),
+      :legacy_agent_new_install
+    )
+    |> add_unless(
+      flag(record, :occupant_safety_reviewed),
+      :suppression_occupant_safety_unreviewed
+    )
+    |> add_unless(
+      flag(record, :equipment_damage_reviewed),
+      :suppression_equipment_damage_unreviewed
+    )
+    |> add_unless(flag(record, :life_safety_planned), :fire_life_safety_unplanned)
+  end
+
+  defp fire_suppression_reasons(reasons, _record), do: reasons
+
+  defp suppression_system_reasons(reasons, %{kind: :suppression_system} = record) do
+    system = Map.get(record, :suppression_system, :pre_action)
+
+    reasons
+    |> add_unless(flag(record, :zone_identified), :suppression_zone_unidentified)
+    |> add_unless(flag(record, :release_delayed), :suppression_release_immediate)
+    |> add_unless(flag(record, :hvac_shutdown_before_release), :hvac_running_at_discharge)
+    |> add_unless(flag(record, :evacuation_window), :suppression_evacuation_window_absent)
+    |> add_unless(flag(record, :false_alarm_abort), :false_alarm_abort_absent)
+    |> add_if(system == :deluge, :deluge_excessive_for_electronics)
+    |> add_unless(
+      system != :dry_pipe or flag(record, :power_down_window),
+      :dry_pipe_power_down_absent
+    )
+    |> add_unless(
+      system != :pre_action or flag(record, :manual_intervention_window),
+      :pre_action_intervention_absent
+    )
+  end
+
+  defp suppression_system_reasons(reasons, _record), do: reasons
+
+  defp extinguisher_reasons(reasons, %{kind: :portable_extinguisher} = record) do
+    reasons
+    |> add_if(number(record, :extinguisher_distance_feet) > 50, :extinguisher_too_far)
+    |> add_unless(flag(record, :extinguisher_marked), :extinguisher_unmarked)
+    |> add_unless(flag(record, :extinguisher_unobstructed), :extinguisher_obstructed)
+    |> add_unless(flag(record, :extinguisher_inspected), :extinguisher_uninspected)
+    |> add_unless(flag(record, :extinguisher_reachable), :extinguisher_unreachable)
+    |> add_unless(flag(record, :agent_matches_fire_class), :extinguisher_agent_mismatched)
+  end
+
+  defp extinguisher_reasons(reasons, _record), do: reasons
+
+  defp gas_reasons(reasons, %{kind: :gas_suppression} = record) do
+    concentration = number(record, :gas_concentration_percent)
+    limit = number(record, :gas_breathable_limit_percent)
+    agent = Map.get(record, :suppression_agent, :clean_gas)
+
+    reasons
+    |> add_unless(flag(record, :gas_fully_mixed), :gas_not_fully_mixed)
+    |> add_unless(flag(record, :gas_total_flooding), :gas_not_total_flooding)
+    |> add_if(concentration <= 0, :gas_concentration_insufficient)
+    |> add_if(limit > 0 and concentration > limit, :gas_concentration_unbreathable)
+    |> add_if(
+      agent == :legacy_gas and not flag(record, :legacy_agent_existing_only),
+      :legacy_gas_new_install
+    )
+    |> add_unless(flag(record, :occupant_safety_reviewed), :gas_occupant_safety_unreviewed)
+    |> add_unless(flag(record, :evacuation_window), :gas_evacuation_window_absent)
+  end
+
+  defp gas_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :fence_below_deterrence,
     :gate_uncontrolled,
@@ -833,7 +1034,14 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
     :structural_life_safety_unplanned,
     :hvac_shutoff_absent,
     :air_intakes_unprotected,
-    :backup_power_absent
+    :backup_power_absent,
+    :detection_without_suppression,
+    :agent_mismatched_fire_class,
+    :water_on_wrong_fire_class,
+    :legacy_agent_new_install,
+    :fire_life_safety_unplanned,
+    :gas_concentration_unbreathable,
+    :legacy_gas_new_install
   ]
 
   defp decide(reasons) do

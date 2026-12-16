@@ -581,4 +581,146 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurityTest do
              :noise
            ]
   end
+
+  test "linked tested fire detection allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :fire_detection,
+                 fire_detector: :optical_smoke,
+                 detector_tested: true,
+                 alarm_audible_visible: true,
+                 remote_alert_linked: true,
+                 suppression_linked: true,
+                 zone_identified: true
+               }
+             ])
+  end
+
+  test "detection without suppression denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :fire_detection, fire_detector: :heat, detector_tested: true}])
+
+    assert :detection_without_suppression in reasons
+  end
+
+  test "matched electrical suppression allows and water denies" do
+    base = %{
+      kind: :fire_suppression,
+      fire_class: :electrical,
+      agent_matches_fire_class: true,
+      occupant_safety_reviewed: true,
+      equipment_damage_reviewed: true,
+      life_safety_planned: true
+    }
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([Map.put(base, :suppression_agent, :clean_gas)])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([Map.put(base, :suppression_agent, :water)])
+
+    assert :water_on_wrong_fire_class in reasons
+  end
+
+  test "metal fire needs dry powder and legacy gas is legacy" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :fire_suppression,
+                 fire_class: :combustible_metal,
+                 suppression_agent: :dry_powder,
+                 agent_matches_fire_class: true,
+                 occupant_safety_reviewed: true,
+                 equipment_damage_reviewed: true,
+                 life_safety_planned: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{status: :legacy, decision: :deny}]}} =
+             evaluate([
+               %{
+                 kind: :fire_suppression,
+                 fire_class: :electrical,
+                 suppression_agent: :legacy_gas,
+                 agent_matches_fire_class: true,
+                 occupant_safety_reviewed: true,
+                 equipment_damage_reviewed: true,
+                 life_safety_planned: true
+               }
+             ])
+  end
+
+  test "pre action zoned delayed suppression allows" do
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :suppression_system,
+                 suppression_system: :pre_action,
+                 zone_identified: true,
+                 release_delayed: true,
+                 hvac_shutdown_before_release: true,
+                 evacuation_window: true,
+                 false_alarm_abort: true,
+                 manual_intervention_window: true
+               }
+             ])
+  end
+
+  test "deluge and immediate release hold" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             evaluate([%{kind: :suppression_system, suppression_system: :deluge}])
+
+    assert :deluge_excessive_for_electronics in reasons
+    assert :suppression_release_immediate in reasons
+  end
+
+  test "inspected reachable extinguisher allows and distant holds" do
+    base = %{
+      kind: :portable_extinguisher,
+      extinguisher_marked: true,
+      extinguisher_unobstructed: true,
+      extinguisher_inspected: true,
+      extinguisher_reachable: true,
+      agent_matches_fire_class: true
+    }
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([Map.put(base, :extinguisher_distance_feet, 40)])
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             evaluate([Map.put(base, :extinguisher_distance_feet, 80)])
+
+    assert :extinguisher_too_far in reasons
+  end
+
+  test "breathable total flooding gas allows and unbreathable denies" do
+    base = %{
+      kind: :gas_suppression,
+      suppression_agent: :clean_gas,
+      gas_fully_mixed: true,
+      gas_total_flooding: true,
+      occupant_safety_reviewed: true,
+      evacuation_window: true,
+      gas_breathable_limit_percent: 10
+    }
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([Map.put(base, :gas_concentration_percent, 7)])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([Map.put(base, :gas_concentration_percent, 12)])
+
+    assert :gas_concentration_unbreathable in reasons
+  end
+
+  test "fire catalogues and invalid values" do
+    assert :flame in FacilitySecurity.fire_detectors()
+    assert :electrical in FacilitySecurity.fire_classes()
+    assert :clean_gas in FacilitySecurity.suppression_agents()
+    assert :pre_action in FacilitySecurity.suppression_systems()
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :fire_detection, fire_detector: :unknown}])
+  end
 end

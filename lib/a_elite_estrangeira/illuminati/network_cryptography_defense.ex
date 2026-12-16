@@ -63,6 +63,19 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   infrared support where the scene demands it. Checks
   without defined response, retention and review hold,
   and surveillance without lawful purpose denies.
+
+  Communication rests on shared numbering, protocols
+  and layers. Binary, decimal, octal and hexadecimal
+  notation name the same values in different bases,
+  and a protocol fixes message format, order and the
+  action each message triggers, so independent systems
+  interoperate. Layered models divide communication
+  into manageable functions that change one layer
+  without rewriting the rest. Encapsulation wraps each
+  layer data in its own header and trailer on sending
+  and strips exactly that wrapping on receiving, in
+  reverse order, so a peer layer reads only its own
+  control information and payload stays intact.
   """
 
   @kinds [
@@ -73,8 +86,14 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :hash_collision,
     :hidden_data,
     :contraband_check,
-    :video_surveillance
+    :video_surveillance,
+    :numbering_system,
+    :network_protocol,
+    :layered_model,
+    :encapsulation
   ]
+  @numbering_base [:binary, :octal, :decimal, :hexadecimal]
+  @layer_model [:osi, :tcp_ip]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
   @mode [:tunnel, :transport]
   @hash [:sha512, :sha384, :sha256, :sha1, :md5]
@@ -113,7 +132,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :detection_ready,
     :recognition_ready,
     :identification_ready,
-    :illumination_adequate
+    :illumination_adequate,
+    :notation_defined,
+    :range_checked,
+    :message_format_defined,
+    :message_order_defined,
+    :actions_defined,
+    :standards_based,
+    :interoperability_tested,
+    :layers_separated,
+    :layer_change_isolated,
+    :peer_layer_only,
+    :header_added,
+    :trailer_added,
+    :decapsulation_reverse_order,
+    :payload_intact
   ]
   @max_records 64
 
@@ -147,11 +180,19 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec surveillance_levels() :: [atom()]
   def surveillance_levels, do: [:detection, :recognition, :identification]
 
+  @spec numbering_bases() :: [atom()]
+  def numbering_bases, do: @numbering_base
+
+  @spec layer_models() :: [atom()]
+  def layer_models, do: @layer_model
+
   defp valid_record?(%{} = record) do
     Map.get(record, :kind) in @kinds and
       Map.get(record, :protocol, :ikev2) in @protocol and
       Map.get(record, :mode, :tunnel) in @mode and
       Map.get(record, :hash, :sha256) in @hash and
+      Map.get(record, :numbering_base, :binary) in @numbering_base and
+      Map.get(record, :layer_model, :tcp_ip) in @layer_model and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -169,6 +210,10 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> hidden_data_reasons(record)
       |> contraband_reasons(record)
       |> surveillance_reasons(record)
+      |> numbering_reasons(record)
+      |> protocol_reasons(record)
+      |> layered_reasons(record)
+      |> encapsulation_reasons(record)
 
     %{
       kind: record.kind,
@@ -283,6 +328,44 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp surveillance_reasons(reasons, _record), do: reasons
 
+  defp numbering_reasons(reasons, %{kind: :numbering_system} = record) do
+    reasons
+    |> add_unless(flag(record, :notation_defined), :numbering_notation_undefined)
+    |> add_unless(flag(record, :range_checked), :numbering_range_unchecked)
+  end
+
+  defp numbering_reasons(reasons, _record), do: reasons
+
+  defp protocol_reasons(reasons, %{kind: :network_protocol} = record) do
+    reasons
+    |> add_unless(flag(record, :message_format_defined), :protocol_format_undefined)
+    |> add_unless(flag(record, :message_order_defined), :protocol_order_undefined)
+    |> add_unless(flag(record, :actions_defined), :protocol_actions_undefined)
+    |> add_unless(flag(record, :standards_based), :protocol_not_standards_based)
+    |> add_unless(flag(record, :interoperability_tested), :interoperability_untested)
+  end
+
+  defp protocol_reasons(reasons, _record), do: reasons
+
+  defp layered_reasons(reasons, %{kind: :layered_model} = record) do
+    reasons
+    |> add_unless(flag(record, :layers_separated), :layers_not_separated)
+    |> add_unless(flag(record, :layer_change_isolated), :layer_change_not_isolated)
+    |> add_unless(flag(record, :peer_layer_only), :peer_layer_boundary_broken)
+  end
+
+  defp layered_reasons(reasons, _record), do: reasons
+
+  defp encapsulation_reasons(reasons, %{kind: :encapsulation} = record) do
+    reasons
+    |> add_unless(flag(record, :header_added), :encapsulation_header_absent)
+    |> add_unless(flag(record, :decapsulation_reverse_order), :decapsulation_order_wrong)
+    |> add_unless(flag(record, :payload_intact), :payload_not_intact)
+    |> add_unless(flag(record, :peer_layer_only), :encapsulation_peer_boundary_broken)
+  end
+
+  defp encapsulation_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -304,7 +387,10 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :embedded_structure_accepted,
     :concealment_without_encryption,
     :check_purpose_unlawful,
-    :surveillance_purpose_unlawful
+    :surveillance_purpose_unlawful,
+    :protocol_format_undefined,
+    :protocol_order_undefined,
+    :payload_not_intact
   ]
 
   defp decide(reasons) do

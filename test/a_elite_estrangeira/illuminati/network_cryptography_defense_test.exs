@@ -217,4 +217,75 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} = evaluate([%{kind: :ipsec_vpn, protocol: :unknown}])
     assert {:error, :invalid_request} = NetworkCryptographyDefense.evaluate(nil)
   end
+
+  test "defined numbering and protocol allow" do
+    assert {:ok, %{summary: %{allowed: 2}}} =
+             evaluate([
+               %{
+                 kind: :numbering_system,
+                 numbering_base: :hexadecimal,
+                 notation_defined: true,
+                 range_checked: true
+               },
+               %{
+                 kind: :network_protocol,
+                 message_format_defined: true,
+                 message_order_defined: true,
+                 actions_defined: true,
+                 standards_based: true,
+                 interoperability_tested: true
+               }
+             ])
+  end
+
+  test "undefined protocol format denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :network_protocol}])
+
+    assert :protocol_format_undefined in reasons
+  end
+
+  test "separated layered model allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :layered_model,
+                 layer_model: :tcp_ip,
+                 layers_separated: true,
+                 layer_change_isolated: true,
+                 peer_layer_only: true
+               }
+             ])
+  end
+
+  test "ordered encapsulation allows and broken payload denies" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :encapsulation,
+                 header_added: true,
+                 trailer_added: true,
+                 decapsulation_reverse_order: true,
+                 payload_intact: true,
+                 peer_layer_only: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny}]}} =
+             evaluate([%{kind: :encapsulation, header_added: true}])
+  end
+
+  test "network foundation catalogues and invalid values" do
+    assert NetworkCryptographyDefense.numbering_bases() == [
+             :binary,
+             :octal,
+             :decimal,
+             :hexadecimal
+           ]
+
+    assert :osi in NetworkCryptographyDefense.layer_models()
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :numbering_system, numbering_base: :unknown}])
+  end
 end
