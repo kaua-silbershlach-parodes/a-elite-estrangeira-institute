@@ -288,4 +288,175 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :numbering_system, numbering_base: :unknown}])
   end
+
+  test "reference and internet layer catalogues map both ways" do
+    assert NetworkCryptographyDefense.osi_layers() == [
+             :physical,
+             :data_link,
+             :network,
+             :transport,
+             :session,
+             :presentation,
+             :application
+           ]
+
+    assert NetworkCryptographyDefense.tcp_ip_layers() == [
+             :network_access,
+             :internet,
+             :host_to_host_transport,
+             :application
+           ]
+
+    assert NetworkCryptographyDefense.osi_to_tcp_ip(:data_link) == :network_access
+    assert NetworkCryptographyDefense.osi_to_tcp_ip(:network) == :internet
+    assert NetworkCryptographyDefense.osi_to_tcp_ip(:presentation) == :application
+    assert NetworkCryptographyDefense.osi_to_tcp_ip(:unknown) == nil
+    assert NetworkCryptographyDefense.tcp_ip_to_osi(:network_access) == [:physical, :data_link]
+
+    assert NetworkCryptographyDefense.tcp_ip_to_osi(:application) == [
+             :session,
+             :presentation,
+             :application
+           ]
+
+    assert NetworkCryptographyDefense.ipv4_classes() == [
+             :class_a,
+             :class_b,
+             :class_c,
+             :class_d,
+             :class_e
+           ]
+
+    assert NetworkCryptographyDefense.broadcast_types() == [:directed, :limited]
+    assert NetworkCryptographyDefense.nat_types() == [:one_to_one, :pool, :many_to_one]
+    assert NetworkCryptographyDefense.dns_query_types() == [:forward, :reverse]
+  end
+
+  test "complete layer packet addressing translation and resolution allow" do
+    assert {:ok, %{summary: %{allowed: 9}}} =
+             evaluate([
+               %{
+                 kind: :osi_layer,
+                 osi_layer: :transport,
+                 layer_function_defined: true,
+                 adjacent_interfaces_defined: true,
+                 peer_communication_defined: true,
+                 layer_security_defined: true
+               },
+               %{
+                 kind: :tcp_ip_layer,
+                 tcp_ip_layer: :internet,
+                 client_server_defined: true,
+                 ports_defined: true,
+                 transport_service_defined: true,
+                 routing_defined: true,
+                 address_mapping_defined: true,
+                 frame_format_defined: true,
+                 medium_interface_defined: true
+               },
+               %{
+                 kind: :ip_packet,
+                 header_positional: true,
+                 header_length_checked: true,
+                 source_address_present: true,
+                 destination_address_present: true,
+                 best_effort_acknowledged: true,
+                 reliability_delegated: true
+               },
+               %{
+                 kind: :ipv4_address,
+                 ipv4_class: :class_c,
+                 cidr_notation_used: true,
+                 network_host_split_defined: true,
+                 subnet_sized: true,
+                 address_unique: true,
+                 reserved_class_respected: true
+               },
+               %{
+                 kind: :broadcast_address,
+                 broadcast_type: :limited,
+                 broadcast_scoped: true,
+                 router_forwarding_blocked: true,
+                 host_bits_checked: true,
+                 broadcast_rate_limited: true
+               },
+               %{
+                 kind: :private_addressing,
+                 private_range_used: true,
+                 internal_structure_hidden: true,
+                 egress_translation_defined: true,
+                 private_not_routed_publicly: true
+               },
+               %{
+                 kind: :network_address_translation,
+                 nat_type: :many_to_one,
+                 mapping_defined: true,
+                 pool_sized: true,
+                 port_mapping_unique: true,
+                 inbound_rules_defined: true,
+                 internal_structure_hidden: true
+               },
+               %{
+                 kind: :name_resolution,
+                 resolution_method: :dns,
+                 dns_query: :forward,
+                 hierarchy_defined: true,
+                 forward_lookup_defined: true,
+                 reverse_lookup_defined: true,
+                 resolver_configured: true,
+                 host_table_maintained: true,
+                 distributed_resolution: true
+               },
+               %{
+                 kind: :dns_security,
+                 response_authenticated: true,
+                 transaction_id_randomized: true,
+                 source_port_randomized: true,
+                 cache_validation_defined: true,
+                 registrar_protected: true,
+                 spoofing_monitored: true,
+                 hijack_monitored: true,
+                 authenticated_records_validated: true,
+                 resolver_allowlisted: true
+               }
+             ])
+  end
+
+  test "unauthenticated name answers and public private routing deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: dns_reasons}]}} =
+             evaluate([%{kind: :dns_security}])
+
+    assert :dns_response_unauthenticated in dns_reasons
+    assert :dns_cache_unvalidated in dns_reasons
+
+    assert {:ok, %{records: [%{decision: :deny}]}} =
+             evaluate([%{kind: :private_addressing, private_range_used: true}])
+
+    assert {:ok, %{records: [%{decision: :deny}]}} =
+             evaluate([%{kind: :broadcast_address, broadcast_type: :directed}])
+
+    assert {:ok, %{records: [%{decision: :deny}]}} =
+             evaluate([%{kind: :ip_packet, header_positional: true}])
+  end
+
+  test "reserved address class and invalid layer values" do
+    assert {:ok, %{records: [%{status: :reserved}]}} =
+             evaluate([
+               %{
+                 kind: :ipv4_address,
+                 ipv4_class: :class_e,
+                 cidr_notation_used: true,
+                 network_host_split_defined: true,
+                 subnet_sized: true,
+                 address_unique: true,
+                 reserved_class_respected: true
+               }
+             ])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :osi_layer, osi_layer: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :network_address_translation, nat_type: :unknown}])
+  end
 end

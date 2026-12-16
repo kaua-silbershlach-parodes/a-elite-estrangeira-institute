@@ -76,6 +76,49 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   and strips exactly that wrapping on receiving, in
   reverse order, so a peer layer reads only its own
   control information and payload stays intact.
+
+  Seven reference layers separate physical signalling,
+  data link framing and hardware addressing, network
+  addressing and routing, transport sequencing and
+  integrity, session establishment and recovery,
+  presentation encoding and compression, and the
+  application services a program requests. Each layer
+  interfaces only with its neighbours and its peer, so
+  a failure is located at one layer instead of the
+  whole stack. The four layer internet model folds
+  session, presentation and application together, keeps
+  host to host transport with its ports and service
+  level, routes at the internet layer, and merges data
+  link with physical into network access, mapping
+  network addresses to hardware addresses and bits to
+  frames on copper or fibre.
+
+  Internet protocol delivery is connectionless and
+  best effort: packets are positional, header fields
+  sit at fixed bit offsets, and reliability, ordering
+  and connection state belong to the transport above.
+  Address classes split network and host portions,
+  classless notation sizes subnets flexibly, directed
+  broadcast reaches every host on one segment while
+  limited broadcast never crosses a router, and host
+  portions of all zeros or all ones are never assigned
+  to a single host. Private ranges stay inside, hide
+  internal structure and leave only through address
+  translation: one to one for published systems, a
+  pool for many connections, or many to one with port
+  translation for homes and small offices.
+
+  Name resolution maps names to addresses and back,
+  forward and reverse, through a distributed hierarchy
+  from root to top level to subdomain to host, because
+  a single table is a single point of failure. The
+  protocol carries no built in authentication, so
+  spoofed replies, cache poisoning and domain hijack
+  redirect trusted names to hostile addresses unless
+  transaction and port entropy, response validation,
+  authenticated records, protected registration and
+  monitoring prove every answer before it is cached
+  or followed.
   """
 
   @kinds [
@@ -90,10 +133,26 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :numbering_system,
     :network_protocol,
     :layered_model,
-    :encapsulation
+    :encapsulation,
+    :osi_layer,
+    :tcp_ip_layer,
+    :ip_packet,
+    :ipv4_address,
+    :broadcast_address,
+    :private_addressing,
+    :network_address_translation,
+    :name_resolution,
+    :dns_security
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
+  @osi_layer [:physical, :data_link, :network, :transport, :session, :presentation, :application]
+  @tcp_ip_layer [:network_access, :internet, :host_to_host_transport, :application]
+  @ipv4_class [:class_a, :class_b, :class_c, :class_d, :class_e]
+  @broadcast_type [:directed, :limited]
+  @nat_type [:one_to_one, :pool, :many_to_one]
+  @resolution_method [:host_table, :dns]
+  @dns_query [:forward, :reverse]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
   @mode [:tunnel, :transport]
   @hash [:sha512, :sha384, :sha256, :sha1, :md5]
@@ -146,7 +205,56 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :header_added,
     :trailer_added,
     :decapsulation_reverse_order,
-    :payload_intact
+    :payload_intact,
+    :layer_function_defined,
+    :adjacent_interfaces_defined,
+    :peer_communication_defined,
+    :layer_security_defined,
+    :client_server_defined,
+    :ports_defined,
+    :transport_service_defined,
+    :routing_defined,
+    :address_mapping_defined,
+    :frame_format_defined,
+    :medium_interface_defined,
+    :header_positional,
+    :header_length_checked,
+    :source_address_present,
+    :destination_address_present,
+    :best_effort_acknowledged,
+    :reliability_delegated,
+    :cidr_notation_used,
+    :network_host_split_defined,
+    :subnet_sized,
+    :address_unique,
+    :reserved_class_respected,
+    :broadcast_scoped,
+    :router_forwarding_blocked,
+    :host_bits_checked,
+    :broadcast_rate_limited,
+    :private_range_used,
+    :internal_structure_hidden,
+    :egress_translation_defined,
+    :private_not_routed_publicly,
+    :mapping_defined,
+    :pool_sized,
+    :port_mapping_unique,
+    :inbound_rules_defined,
+    :hierarchy_defined,
+    :forward_lookup_defined,
+    :reverse_lookup_defined,
+    :resolver_configured,
+    :host_table_maintained,
+    :distributed_resolution,
+    :response_authenticated,
+    :transaction_id_randomized,
+    :source_port_randomized,
+    :cache_validation_defined,
+    :registrar_protected,
+    :spoofing_monitored,
+    :hijack_monitored,
+    :authenticated_records_validated,
+    :resolver_allowlisted
   ]
   @max_records 64
 
@@ -186,6 +294,41 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec layer_models() :: [atom()]
   def layer_models, do: @layer_model
 
+  @spec osi_layers() :: [atom()]
+  def osi_layers, do: @osi_layer
+
+  @spec tcp_ip_layers() :: [atom()]
+  def tcp_ip_layers, do: @tcp_ip_layer
+
+  @spec ipv4_classes() :: [atom()]
+  def ipv4_classes, do: @ipv4_class
+
+  @spec broadcast_types() :: [atom()]
+  def broadcast_types, do: @broadcast_type
+
+  @spec nat_types() :: [atom()]
+  def nat_types, do: @nat_type
+
+  @spec dns_query_types() :: [atom()]
+  def dns_query_types, do: @dns_query
+
+  @spec osi_to_tcp_ip(atom()) :: atom() | nil
+  def osi_to_tcp_ip(layer) when layer in [:physical, :data_link], do: :network_access
+  def osi_to_tcp_ip(:network), do: :internet
+  def osi_to_tcp_ip(:transport), do: :host_to_host_transport
+
+  def osi_to_tcp_ip(layer) when layer in [:session, :presentation, :application],
+    do: :application
+
+  def osi_to_tcp_ip(_layer), do: nil
+
+  @spec tcp_ip_to_osi(atom()) :: [atom()]
+  def tcp_ip_to_osi(:network_access), do: [:physical, :data_link]
+  def tcp_ip_to_osi(:internet), do: [:network]
+  def tcp_ip_to_osi(:host_to_host_transport), do: [:transport]
+  def tcp_ip_to_osi(:application), do: [:session, :presentation, :application]
+  def tcp_ip_to_osi(_layer), do: []
+
   defp valid_record?(%{} = record) do
     Map.get(record, :kind) in @kinds and
       Map.get(record, :protocol, :ikev2) in @protocol and
@@ -193,6 +336,13 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :hash, :sha256) in @hash and
       Map.get(record, :numbering_base, :binary) in @numbering_base and
       Map.get(record, :layer_model, :tcp_ip) in @layer_model and
+      Map.get(record, :osi_layer, :network) in @osi_layer and
+      Map.get(record, :tcp_ip_layer, :internet) in @tcp_ip_layer and
+      Map.get(record, :ipv4_class, :class_c) in @ipv4_class and
+      Map.get(record, :broadcast_type, :limited) in @broadcast_type and
+      Map.get(record, :nat_type, :many_to_one) in @nat_type and
+      Map.get(record, :resolution_method, :dns) in @resolution_method and
+      Map.get(record, :dns_query, :forward) in @dns_query and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -214,6 +364,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> protocol_reasons(record)
       |> layered_reasons(record)
       |> encapsulation_reasons(record)
+      |> osi_reasons(record)
+      |> tcp_ip_reasons(record)
+      |> ip_packet_reasons(record)
+      |> ipv4_reasons(record)
+      |> broadcast_reasons(record)
+      |> private_reasons(record)
+      |> nat_reasons(record)
+      |> resolution_reasons(record)
+      |> dns_security_reasons(record)
 
     %{
       kind: record.kind,
@@ -234,6 +393,18 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
        do: :legacy
 
   defp status(%{kind: :hash_collision, hash: hash}) when hash in [:sha1, :md5], do: :legacy
+
+  defp status(%{kind: :dns_security} = record) do
+    if flag(record, :response_authenticated) and
+         flag(record, :authenticated_records_validated),
+       do: :preferred,
+       else: :standard
+  end
+
+  defp status(%{kind: :ipv4_address, ipv4_class: class})
+       when class in [:class_d, :class_e],
+       do: :reserved
+
   defp status(_record), do: :standard
 
   defp vpn_reasons(reasons, %{kind: :ipsec_vpn} = record) do
@@ -366,6 +537,113 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp encapsulation_reasons(reasons, _record), do: reasons
 
+  defp osi_reasons(reasons, %{kind: :osi_layer} = record) do
+    reasons
+    |> add_unless(flag(record, :layer_function_defined), :layer_function_undefined)
+    |> add_unless(flag(record, :adjacent_interfaces_defined), :layer_interface_undefined)
+    |> add_unless(flag(record, :peer_communication_defined), :peer_communication_undefined)
+    |> add_unless(flag(record, :layer_security_defined), :layer_security_undefined)
+  end
+
+  defp osi_reasons(reasons, _record), do: reasons
+
+  defp tcp_ip_reasons(reasons, %{kind: :tcp_ip_layer} = record) do
+    reasons
+    |> add_unless(flag(record, :client_server_defined), :client_server_undefined)
+    |> add_unless(flag(record, :ports_defined), :ports_undefined)
+    |> add_unless(flag(record, :transport_service_defined), :transport_service_undefined)
+    |> add_unless(flag(record, :routing_defined), :routing_undefined)
+    |> add_unless(flag(record, :address_mapping_defined), :address_mapping_undefined)
+    |> add_unless(flag(record, :frame_format_defined), :frame_format_undefined)
+    |> add_unless(flag(record, :medium_interface_defined), :medium_interface_undefined)
+  end
+
+  defp tcp_ip_reasons(reasons, _record), do: reasons
+
+  defp ip_packet_reasons(reasons, %{kind: :ip_packet} = record) do
+    reasons
+    |> add_unless(flag(record, :header_positional), :packet_header_not_positional)
+    |> add_unless(flag(record, :header_length_checked), :packet_header_length_unchecked)
+    |> add_unless(flag(record, :source_address_present), :packet_source_absent)
+    |> add_unless(flag(record, :destination_address_present), :packet_destination_absent)
+    |> add_unless(flag(record, :best_effort_acknowledged), :best_effort_assumed_reliable)
+    |> add_unless(flag(record, :reliability_delegated), :reliability_not_delegated)
+  end
+
+  defp ip_packet_reasons(reasons, _record), do: reasons
+
+  defp ipv4_reasons(reasons, %{kind: :ipv4_address} = record) do
+    reasons
+    |> add_unless(flag(record, :cidr_notation_used), :cidr_notation_absent)
+    |> add_unless(flag(record, :network_host_split_defined), :network_host_split_undefined)
+    |> add_unless(flag(record, :subnet_sized), :subnet_unsized)
+    |> add_unless(flag(record, :address_unique), :address_not_unique)
+    |> add_unless(flag(record, :reserved_class_respected), :reserved_class_misused)
+  end
+
+  defp ipv4_reasons(reasons, _record), do: reasons
+
+  defp broadcast_reasons(reasons, %{kind: :broadcast_address} = record) do
+    reasons
+    |> add_unless(flag(record, :broadcast_scoped), :broadcast_unscoped)
+    |> add_unless(flag(record, :router_forwarding_blocked), :broadcast_forwarded)
+    |> add_unless(flag(record, :host_bits_checked), :host_bits_unchecked)
+    |> add_unless(flag(record, :broadcast_rate_limited), :broadcast_unlimited)
+  end
+
+  defp broadcast_reasons(reasons, _record), do: reasons
+
+  defp private_reasons(reasons, %{kind: :private_addressing} = record) do
+    reasons
+    |> add_unless(flag(record, :private_range_used), :private_range_unused)
+    |> add_unless(flag(record, :internal_structure_hidden), :internal_structure_exposed)
+    |> add_unless(flag(record, :egress_translation_defined), :egress_translation_undefined)
+    |> add_unless(flag(record, :private_not_routed_publicly), :private_address_routed_publicly)
+  end
+
+  defp private_reasons(reasons, _record), do: reasons
+
+  defp nat_reasons(reasons, %{kind: :network_address_translation} = record) do
+    reasons
+    |> add_unless(flag(record, :mapping_defined), :translation_mapping_undefined)
+    |> add_unless(flag(record, :pool_sized), :translation_pool_unsized)
+    |> add_unless(flag(record, :port_mapping_unique), :port_mapping_not_unique)
+    |> add_unless(flag(record, :inbound_rules_defined), :inbound_translation_undefined)
+    |> add_unless(flag(record, :internal_structure_hidden), :translated_structure_exposed)
+  end
+
+  defp nat_reasons(reasons, _record), do: reasons
+
+  defp resolution_reasons(reasons, %{kind: :name_resolution} = record) do
+    reasons
+    |> add_unless(flag(record, :hierarchy_defined), :resolution_hierarchy_undefined)
+    |> add_unless(flag(record, :forward_lookup_defined), :forward_lookup_undefined)
+    |> add_unless(flag(record, :reverse_lookup_defined), :reverse_lookup_undefined)
+    |> add_unless(flag(record, :resolver_configured), :resolver_unconfigured)
+    |> add_unless(flag(record, :host_table_maintained), :host_table_unmaintained)
+    |> add_unless(flag(record, :distributed_resolution), :resolution_single_point)
+  end
+
+  defp resolution_reasons(reasons, _record), do: reasons
+
+  defp dns_security_reasons(reasons, %{kind: :dns_security} = record) do
+    reasons
+    |> add_unless(flag(record, :response_authenticated), :dns_response_unauthenticated)
+    |> add_unless(flag(record, :transaction_id_randomized), :dns_transaction_predictable)
+    |> add_unless(flag(record, :source_port_randomized), :dns_source_port_predictable)
+    |> add_unless(flag(record, :cache_validation_defined), :dns_cache_unvalidated)
+    |> add_unless(flag(record, :registrar_protected), :domain_registration_unprotected)
+    |> add_unless(flag(record, :spoofing_monitored), :dns_spoofing_unmonitored)
+    |> add_unless(flag(record, :hijack_monitored), :domain_hijack_unmonitored)
+    |> add_unless(
+      flag(record, :authenticated_records_validated),
+      :dns_records_unvalidated
+    )
+    |> add_unless(flag(record, :resolver_allowlisted), :dns_resolver_untrusted)
+  end
+
+  defp dns_security_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -390,7 +668,17 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :surveillance_purpose_unlawful,
     :protocol_format_undefined,
     :protocol_order_undefined,
-    :payload_not_intact
+    :payload_not_intact,
+    :layer_function_undefined,
+    :packet_source_absent,
+    :packet_destination_absent,
+    :address_not_unique,
+    :broadcast_unscoped,
+    :private_address_routed_publicly,
+    :dns_response_unauthenticated,
+    :dns_cache_unvalidated,
+    :domain_registration_unprotected,
+    :dns_records_unvalidated
   ]
 
   defp decide(reasons) do
