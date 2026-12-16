@@ -15,6 +15,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.PersonnelSecurity
   alias AEliteEstrangeira.Illuminati.RightsPrivacy
   alias AEliteEstrangeira.Illuminati.RiskAssessment
+  alias AEliteEstrangeira.Illuminati.SecurityModels
   alias AEliteEstrangeira.Illuminati.ThirdPartyGovernance
   alias AEliteEstrangeira.Illuminati.ThreatModel
 
@@ -82,6 +83,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def asset_classification(request), do: AssetClassification.evaluate(request)
   def data_lifecycle(request), do: DataLifecycle.evaluate(request)
   def baseline_operations(request), do: BaselineOperations.evaluate(request)
+  def security_models(request), do: SecurityModels.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
