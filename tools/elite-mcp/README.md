@@ -1,6 +1,6 @@
 # Elite Windows MCP prototype
 
-External prototype only. MCP stdio server exposing the 25
+External prototype only, outside the platform, controlling the whole Institute from the outside. MCP stdio server exposing the 25
 muse-agent-v2 tools through Tailscale Serve, so an AI can interact
 with the real interface inside the application window on Windows:
 screenshot, ui_elements, click, type_text, press_key, find_template,
