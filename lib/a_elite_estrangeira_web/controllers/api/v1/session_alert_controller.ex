@@ -23,11 +23,24 @@ defmodule AEliteEstrangeiraWeb.Api.V1.SessionAlertController do
   end
 
   defp accept(conn, params) do
+    language_code =
+      case params["language_code"] do
+        code when is_binary(code) ->
+          case AEliteEstrangeira.Illuminati.LanguageCatalog.lookup(code) do
+            {:ok, entry} -> entry.code
+            {:error, _reason} -> "en"
+          end
+
+        _ ->
+          "en"
+      end
+
     alert = %{
       token_hash: params["token_hash"],
       category: params["category"],
       severity: params["severity"],
-      status: "PENDING_REVOCATION"
+      status: "PENDING_REVOCATION",
+      language_code: language_code
     }
 
     conn
