@@ -43,6 +43,12 @@ defmodule AEliteEstrangeiraWeb.Api.V1.SessionAlertController do
       language_code: language_code
     }
 
+    dispatch_alert = Map.put(alert, :type, alert.category)
+
+    Task.start(fn ->
+      AEliteEstrangeira.Illuminati.SiemDispatcher.dispatch(dispatch_alert)
+    end)
+
     conn
     |> put_status(:accepted)
     |> json(%{alert: alert})
