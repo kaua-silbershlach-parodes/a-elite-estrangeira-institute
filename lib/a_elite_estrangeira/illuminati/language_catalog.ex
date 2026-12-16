@@ -10,6 +10,7 @@ defmodule AEliteEstrangeira.Illuminati.LanguageCatalog do
 
   @catalog_file "languages/catalog.json"
   @translatable_file "languages/translatable.json"
+  @search_file "languages/search.json"
 
   def lookup(code) when is_binary(code) do
     code = String.downcase(code)
@@ -24,6 +25,19 @@ defmodule AEliteEstrangeira.Illuminati.LanguageCatalog do
   end
 
   def lookup(_code), do: {:error, :unknown_language}
+
+  def search(query, limit \ 10)
+
+  def search(query, limit) when is_binary(query) and is_integer(limit) do
+    needle = String.downcase(query)
+    limit = limit |> max(1) |> min(50)
+
+    search_index()
+    |> Enum.filter(fn entry -> String.contains?(String.downcase(entry.name), needle) end)
+    |> Enum.take(limit)
+  end
+
+  def search(_query, _limit), do: []
 
   def summary(code) do
     case lookup(code) do
@@ -48,6 +62,25 @@ defmodule AEliteEstrangeira.Illuminati.LanguageCatalog do
           language_translated_keys: 0,
           language_total_keys: 0
         }
+    end
+  end
+
+  defp search_index do
+    case :persistent_term.get({__MODULE__, :language_search}, nil) do
+      nil ->
+        entries =
+          Enum.map(read_entries(@search_file), fn entry ->
+            %{name: entry["name"], type: entry["type"], code: entry["code"], label: entry["label"]}
+          end)
+
+        if entries != [] do
+          :persistent_term.put({__MODULE__, :language_search}, entries)
+        end
+
+        entries
+
+      entries ->
+        entries
     end
   end
 
