@@ -5,7 +5,8 @@ The Foreign Elite. We know what we are, where we can go, and what we can achieve
 ## Institute
 
 - [Philosophy](CODE_OF_CONDUCT.md)
-- [Schedule](SECURITY.md)
+- [Schedule](schedules/README.md)
+- [Security](SECURITY.md)
 - [Naming](NAMING.md)
 - [Charter](docs/CHARTER.md)
 - [Products](docs/products/)
