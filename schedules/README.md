@@ -22,8 +22,7 @@ Intelligence Cycle. Times are Brasilia time.
 
 ## Operation
 
-Operated by Illuminati Mission Control. Checkpoints are every 20
-pages. Every checkpoint posts its own commit to GitHub automatically.
+Operated by Illuminati Mission Control. Checkpoints are every 20 pages. Every checkpoint posts its own commit to GitHub automatically.
 
 ## Product
 
