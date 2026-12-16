@@ -68,7 +68,14 @@ defmodule AEliteEstrangeira.Alerts do
   def handle_cast({:record, category, type, event_id, result, now}, state) do
     Logger.info("audit category=#{category} type=#{type} event=#{event_id} result=#{result}")
 
-    state = %{state | last_event_at: now, flatline_alerted: false}
+    interval = max(now - state.last_event_at, 0)
+
+    state = %{
+      state
+      | last_event_at: now,
+        flatline_alerted: false,
+        interval_stats: AEliteEstrangeira.Stats.push(state.interval_stats, interval)
+    }
     state = maybe_roll_error_window(state, now)
     state = maybe_roll_type_window(state, now)
     state = check_first_sighting(state, category, type, event_id)
@@ -113,7 +120,8 @@ defmodule AEliteEstrangeira.Alerts do
       denied_count: 0,
       denied_window_start: now_ms(),
       flatline_alerted: false,
-      supervisor_pids: %{}
+      supervisor_pids: %{},
+      interval_stats: AEliteEstrangeira.Stats.new(100)
     }
   end
 

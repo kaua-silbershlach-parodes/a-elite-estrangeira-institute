@@ -21,7 +21,7 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
 
   def payload(alert) when is_map(alert) do
     type = alert |> Map.get(:type, "other") |> to_string()
-    {severity, sla, action} = Map.get(@severities, type, {"low", "24 h", "record"})
+    {severity, sla, action} = Map.get(severities(), type, {"low", "24 h", "record"})
 
     language =
       alert
@@ -44,6 +44,17 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
       detected_at: Map.get(alert, :detected_at, DateTime.utc_now() |> DateTime.to_iso8601()),
       value: "[REDACTED_PRIVACY_BY_DESIGN]"
     })
+  end
+
+  defp severities do
+    case :persistent_term.get({__MODULE__, :severities}, nil) do
+      nil ->
+        :persistent_term.put({__MODULE__, :severities}, @severities)
+        @severities
+
+      severities ->
+        severities
+    end
   end
 
   def dispatch(alert) when is_map(alert) do
