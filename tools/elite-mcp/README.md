@@ -18,6 +18,16 @@ coverage. The virtual SOC employee uses this connection to operate
 the products, follow severity coverage and keep training and
 operation moving, with specialists on demand.
 
+Illuminati AI Mission Control drives this connection through its
+monitor checkpoints. Each checkpoint records the mission step, so a
+long operation resumes from a known point instead of starting over.
+The monitor modes already in the code set the working rhythm:
+Training Mode, Power Training Mode and Farming Mode for building and
+repeating capability, with Boss Raid, Arena, Guild, Party, Defense,
+Recovery and Mission modes for the operation itself. The virtual
+employee trains, farms and operates under the same checkpoint
+discipline across every product.
+
 Credentials stay outside the repository, in the operator vault or
 environment. The application debugging port is opt-in through
 ELITE_CDP_PORT and bound to loopback only.
