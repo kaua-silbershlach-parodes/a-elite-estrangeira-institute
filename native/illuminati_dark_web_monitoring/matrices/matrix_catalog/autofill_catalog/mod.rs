@@ -1,5 +1,4 @@
-// autofill_catalog: function catalog grouping its type catalogs, which live
-// beside it, one folder per file type at the same level.
+// autofill_catalog: the Autofill file type, Function::Autofill.
 // Ownership only; census counts live once in file_types::CATALOG_CENSUS,
 // the single registry fed by every newly catalogued source.
 use super::file_types::FileType;

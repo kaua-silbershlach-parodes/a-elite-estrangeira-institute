@@ -1,4 +1,4 @@
-// logins_json_catalog: the LoginsJson file type, owned by session_catalog.
+// logins_json_catalog: the LoginsJson file type, Function::Session.
 // Ownership only; census counts live once in file_types::CATALOG_CENSUS,
 // the single registry fed by every newly catalogued source.
 use super::file_types::FileType;

@@ -1,4 +1,4 @@
-// numeric_id_catalog: the NumericId file type, owned by matrix_catalog.
+// numeric_id_catalog: the NumericId file type, Function::Matrix.
 // Ownership only; census counts live once in file_types::CATALOG_CENSUS,
 // the single registry fed by every newly catalogued source.
 use super::file_types::FileType;

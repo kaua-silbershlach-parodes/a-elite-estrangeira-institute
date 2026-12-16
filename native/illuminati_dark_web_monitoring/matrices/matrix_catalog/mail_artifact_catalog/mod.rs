@@ -1,4 +1,4 @@
-// mail_artifact_catalog: the MailArtifact file type, owned by account_catalog.
+// mail_artifact_catalog: the MailArtifact file type, Function::Account.
 // Ownership only; census counts live once in file_types::CATALOG_CENSUS,
 // the single registry fed by every newly catalogued source.
 use super::file_types::FileType;

@@ -1,4 +1,4 @@
-// credentials_catalog: the Credentials file type, owned by session_catalog.
+// credentials_catalog: the Credentials file type, Function::Session.
 // Ownership only; census counts live once in file_types::CATALOG_CENSUS,
 // the single registry fed by every newly catalogued source.
 use super::file_types::FileType;
