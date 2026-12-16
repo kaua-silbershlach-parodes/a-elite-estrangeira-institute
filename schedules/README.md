@@ -9,7 +9,7 @@ Intelligence Cycle. Times are Brasilia time.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
 - [userscripts/book-3.js](userscripts/book-3.js) - userscript version used per book.
-- [use-cases/](use-cases/) - example use cases.
+- [use-cases/book-3.md](use-cases/book-3.md) - first checkpoint use case.
 
 ## Runs
 
