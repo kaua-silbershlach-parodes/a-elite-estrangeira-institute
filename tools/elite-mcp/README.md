@@ -1,6 +1,6 @@
 # Elite Windows MCP prototype
 
-External prototype only. MCP stdio server exposing the 25
+External prototype only, outside the platform, controlling the whole Institute from the outside. MCP stdio server exposing the 25
 muse-agent-v2 tools through Tailscale Serve, so an AI can interact
 with the real interface inside the application window on Windows:
 screenshot, ui_elements, click, type_text, press_key, find_template,
@@ -48,6 +48,29 @@ report through the Writing Engine, a lead in WhatsApp Leads becomes
 a dispatched alert, and every step is recorded at a checkpoint the
 virtual employee can resume from. All products stay interlinked
 through this one connection.
+
+Illuminati Invicti Scanner and Illuminati Invicti Browser complete
+the validation side. The scanner holds targets and scans with
+findings count, checkpointing each scan so a resumed mission never
+rescans a finished target. The browser is the controlled session
+surface where the CDP client and the humanized mouse work inside the
+real window, checkpointing each validated navigation step.
+
+Illuminati Career Control runs on its own track, for the owner
+account only. Example flow: send applications to a set number of
+openings with the current resume PDF, checkpointing every send with
+opening hash, resume version, status and running count. When the
+count is reached, the module swaps the PDF by itself, records the
+swap checkpoint and continues with the next openings under the new
+version, never repeating an opening already sent. If the flow stops
+midway, it resumes from the last checkpoint knowing how many were
+sent and with which PDF.
+
+Every product can alert on WhatsApp through Illuminati WhatsApp
+Leads: a critical detection with severity and SLA, a finished scan
+with findings count, a checkpoint blocked or waiting approval, or a
+career round completed with the PDF swapped. Alerts stay redacted
+by design, hash, status and count only.
 
 Credentials stay outside the repository, in the operator vault or
 environment. The application debugging port is opt-in through
