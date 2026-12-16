@@ -16,6 +16,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.DataLifecycle
   alias AEliteEstrangeira.Illuminati.DistributedCryptography
   alias AEliteEstrangeira.Illuminati.EndpointDeviceSecurity
+  alias AEliteEstrangeira.Illuminati.NetworkCryptographyDefense
   alias AEliteEstrangeira.Illuminati.PersonnelSecurity
   alias AEliteEstrangeira.Illuminati.PlatformDatabase
   alias AEliteEstrangeira.Illuminati.PublicKeyCryptography
@@ -100,6 +101,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def cipher_systems(request), do: CipherSystems.evaluate(request)
   def public_key_cryptography(request), do: PublicKeyCryptography.evaluate(request)
   def certificate_lifecycle(request), do: CertificateLifecycle.evaluate(request)
+  def network_cryptography_defense(request), do: NetworkCryptographyDefense.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
