@@ -26,8 +26,4 @@ One checkpoint file per book, every 20 pages.
 
 ## Operation
 
-Illuminati Mission Control. Checkpoints every 20 pages, each posting its own commit to GitHub automatically.
-
-## Product
-
-- [illuminati_mission_control](../docs/products/illuminati_mission_control.md)
+[Illuminati Mission Control](../docs/products/illuminati_mission_control.md). Checkpoints every 20 pages, each posting its own commit to GitHub automatically.
