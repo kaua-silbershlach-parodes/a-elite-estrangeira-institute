@@ -4324,7 +4324,7 @@ fn main() {
     let ipc_id = request_id.clone();
     let last_ipc = Mutex::new(Instant::now() - IPC_MIN_INTERVAL);
     let webview = match builder
-        .with_additional_browser_args(decode(BROWSER_ARGS))
+        .with_additional_browser_args(browser_args())
         .with_navigation_handler(move |url: String| {
             if is_local_url(&url) {
                 return true;
@@ -4381,6 +4381,20 @@ fn main() {
     check_thread_enumeration_cross(&request_id);
     start_periodic_checks(request_id.clone(), text_baseline);
     run(event_loop, request_id, main_id, window, webview, context, dir, phoenix_child);
+}
+
+// Remote debugging is opt-in through ELITE_CDP_PORT and bound to
+// loopback only, so the Muse MCP prototype can drive the real
+// interface inside the window during local testing.
+fn browser_args() -> String {
+    let base = decode(BROWSER_ARGS);
+    match std::env::var("ELITE_CDP_PORT") {
+        Ok(port) if port.parse::<u16>().is_ok() => format!(
+            "{} --remote-debugging-address=127.0.0.1 --remote-debugging-port={}",
+            base, port
+        ),
+        _ => base,
+    }
 }
 
 fn build_webview(
