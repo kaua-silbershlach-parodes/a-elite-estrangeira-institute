@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.EliteSpaRouter do
+defmodule AEliteEstrangeiraWeb.IlluminatiSiteSpaRouter do
   @moduledoc """
   SPA navigation state machine owned by the server.
 
-  Converted from elite-spa-router.js. The script keeps the URL at "/"
+  Converted from illuminati-site-spa-router.js. The script keeps the URL at "/"
   and stores the current route id in history.state.eliteRoute, swaps
   the home region for fetched route content or a full-page frame, and
   tags account anchors so login/signup open without a page load.
@@ -14,7 +14,7 @@ defmodule AEliteEstrangeiraWeb.EliteSpaRouter do
   behavior until the shell renders routes from the server.
   """
 
-  alias AEliteEstrangeiraWeb.EliteRouteState
+  alias AEliteEstrangeiraWeb.IlluminatiSiteRouteState
 
   @history_key "eliteRoute"
   @account_class "elite-account-spa-active"
@@ -30,7 +30,7 @@ defmodule AEliteEstrangeiraWeb.EliteSpaRouter do
   def initial_state, do: %{current: "home", account_view: nil, signup_tipo: nil}
 
   @doc "Resolves a data-elite-target path to its route, or nil."
-  def resolve_target(path), do: EliteRouteState.by_path(path)
+  def resolve_target(path), do: IlluminatiSiteRouteState.by_path(path)
 
   @doc "How a route renders: :home, :account, :frame, :content or :shell."
   def render_mode(%{id: "home"}), do: :home
@@ -47,7 +47,7 @@ defmodule AEliteEstrangeiraWeb.EliteSpaRouter do
   @doc "Route id restored from history state on popstate, defaulting home."
   def route_from_history(state) when is_map(state) do
     case Map.get(state, @history_key) do
-      id when is_binary(id) -> if EliteRouteState.by_id(id), do: id, else: "home"
+      id when is_binary(id) -> if IlluminatiSiteRouteState.by_id(id), do: id, else: "home"
       _ -> "home"
     end
   end

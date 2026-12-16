@@ -1,9 +1,9 @@
-defmodule AEliteEstrangeiraWeb.AudioExperienceEliteSound do
+defmodule AEliteEstrangeiraWeb.IlluminatiSiteAudioSound do
   @moduledoc """
   Site sound configuration owned by the server.
 
   Replaces the configuration half of the former
-  audio-experience-elite-sound.js script: the asset URLs, the stored
+  illuminati-site-audio-sound.js script: the asset URLs, the stored
   preference, the gain and volume levels, the hover selectors and the
   timing rules now live here, so templates and the remaining client
   hook read one definition instead of values buried in a script.

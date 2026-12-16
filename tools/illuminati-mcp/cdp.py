@@ -96,7 +96,7 @@ def main():
             "return 'display='+getComputedStyle(m).display+' menu='+r(m)+' card='+r(c)})()"))
         result = cdp.call("Page.captureScreenshot", {"format": "png"})
         import base64
-        with open(r"D:\elite-mcp\exe-avatar.png", "wb") as f:
+        with open(r"D:\illuminati-mcp\exe-avatar.png", "wb") as f:
             f.write(base64.b64decode(result["result"]["data"]))
         print("screenshot saved")
     elif command == "screenshot":

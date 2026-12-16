@@ -1,13 +1,13 @@
-defmodule AEliteEstrangeiraWeb.EliteEnterpriseForm do
+defmodule AEliteEstrangeiraWeb.IlluminatiSiteEnterpriseForm do
   @moduledoc """
   Enterprise page form guard, owned by the server.
 
-  Replaces the former elite-enterprise-form.js script. There is no
+  Replaces the former illuminati-site-enterprise-form.js script. There is no
   lead backend or destination, so submission is held: the native
   submit would put the field values in the URL. The reference markup
   ships its selects disabled and enables them when the page mounts;
   the server renders them enabled instead. Select enhancement is
-  `AEliteEstrangeiraWeb.Plugs.EliteGoogleSelect`.
+  `AEliteEstrangeiraWeb.Plugs.IlluminatiSiteGoogleSelect`.
   """
 
   @scope_class "elite-enterprise-scope"

@@ -56,10 +56,10 @@
         <% end %>
       </div>
       <table class="results">
-        <thead><tr><th>Type</th><th>Files</th><th>Lines</th><th>Severity</th><th>SLA</th><th>Action</th><th>State</th><th>Detected at</th><th>Value</th></tr></thead>
+        <thead><tr><th>Type</th><th>Files</th><th>Lines</th><th>Severity</th><th>SLA</th><th>Action</th><th>State</th><th>Owner</th><th>Ack</th><th>Detected at</th><th>Updated at</th><th>Value</th></tr></thead>
         <tbody>
           <%= for row <- @detection do %>
-            <tr><td>{row.type}</td><td>{row.files}</td><td>{row.lines}</td><td>{row.severity}</td><td>{row.sla}</td><td>{row.action}</td><td>{row.state} <button type="button" phx-click="advance" phx-value-type={row.type}>Advance</button></td><td>{row.detected_at}</td><td>{row.value}</td></tr>
+            <tr><td>{row.type}</td><td>{row.files}</td><td>{row.lines}</td><td>{row.severity}</td><td>{row.sla}</td><td>{row.action}</td><td>{row.state} <button type="button" phx-click="advance" phx-value-type={row.type}>Advance</button></td><td>{row.owner}</td><td>{row.acknowledged_at || "pending"} <%= if !row.acknowledged_at do %><button type="button" phx-click="ack" phx-value-type={row.type}>Ack</button><% end %></td><td>{row.detected_at}</td><td>{row.updated_at}</td><td>{row.value}</td></tr>
           <% end %>
         </tbody>
       </table>

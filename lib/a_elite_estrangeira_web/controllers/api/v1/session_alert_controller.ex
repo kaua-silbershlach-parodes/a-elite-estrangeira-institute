@@ -35,11 +35,17 @@ defmodule AEliteEstrangeiraWeb.Api.V1.SessionAlertController do
           "en"
       end
 
+    state =
+      AEliteEstrangeira.Illuminati.DetectionLifecycle.normalize_state(
+        params["state"] || params["status"]
+      )
+
     alert = %{
       token_hash: params["token_hash"],
       category: params["category"],
       severity: params["severity"],
-      status: "PENDING_REVOCATION",
+      state: state,
+      status: AEliteEstrangeira.Illuminati.DetectionLifecycle.status_for(state),
       language_code: language_code,
       signals: if(is_map(params["signals"]), do: params["signals"], else: %{}),
       detected_at: params["detected_at"]

@@ -1,9 +1,9 @@
-defmodule AEliteEstrangeiraWeb.EliteAccount do
+defmodule AEliteEstrangeiraWeb.IlluminatiSiteAccount do
   @moduledoc """
   Account controller state owned by the server.
 
-  Converted from elite-account.js (11,191 lines, minified, with large
-  built-in translation tables). The script exposes window.EliteAccount
+  Converted from illuminati-site-account.js (11,191 lines, minified, with large
+  built-in translation tables). The script exposes window.IlluminatiSiteAccount
   with a single mount(page) entry, auto-mounts a .page[data-account]
   element on DOMContentLoaded, and drives the sign-in, registration,
   child-consent, company and recovery forms inside the account shell.

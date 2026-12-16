@@ -1,15 +1,15 @@
-defmodule AEliteEstrangeiraWeb.EliteSalesForm do
+defmodule AEliteEstrangeiraWeb.IlluminatiSiteSalesForm do
   @moduledoc """
   Sales page form guard and consent toggle, owned by the server.
 
-  Replaces the former elite-sales-form.js script. There is no lead
+  Replaces the former illuminati-site-sales-form.js script. There is no lead
   backend or destination, so submission is held: the native submit
   would put the field values in the URL. The consent toggle applies
   the exact class swap the original component makes when checked and
   unchecked, measured on the reference page; the server renders the
   classes for the current state instead of swapping them in the
   browser. Select enhancement is
-  `AEliteEstrangeiraWeb.Plugs.EliteGoogleSelect`.
+  `AEliteEstrangeiraWeb.Plugs.IlluminatiSiteGoogleSelect`.
   """
 
   @form_testid "contact/sales/form"

@@ -12,7 +12,7 @@ defmodule AEliteEstrangeiraWeb.Layouts do
   @doc """
   Renders a site script as a base64 data URI with the request CSP nonce.
   """
-  def elite_script(assigns) do
+  def illuminati_site_script(assigns) do
     src =
       if AEliteEstrangeiraWeb.ScriptAssets.hashed?(assigns.name) do
         AEliteEstrangeiraWeb.ScriptAssets.hashed_path(assigns.name)

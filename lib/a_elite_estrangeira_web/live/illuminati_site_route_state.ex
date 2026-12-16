@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.EliteRouteState do
+defmodule AEliteEstrangeiraWeb.IlluminatiSiteRouteState do
   @moduledoc """
   SPA route inventory owned by the server.
 
-  Converted from elite-route-state.js (window.ELITE_SPA_STATE, version 3).
+  Converted from illuminati-site-route-state.js (window.ELITE_SPA_STATE, version 3).
   The declared total in the script was 158 while the table itself carries
   161 routes; both numbers are preserved here exactly as found. Group
   counts are likewise the declared counts from the script.
@@ -14,9 +14,9 @@ defmodule AEliteEstrangeiraWeb.EliteRouteState do
 
   @routes [
     %{id: "home", title: "A Elite Estrangeira", path: "/", group: "principal", status: "ativa", content: nil},
-    %{id: "pricing", title: "Preços | A Elite Estrangeira", path: "/pricing", group: "principal", status: "ativa", content: nil, full_page: "/pricing", content_url: "/src/content/pricing-main.html?v=20261113-2", css: ["/src/css/evlLYRhMtfuIu14C00j1h_sAyqDeT7e7T6wZdedVovQAsDiAyW4jePS-CmAVkSp-chtMIahhaIE3iRfAMH88Bw.css?v=20261113-1"], js: ["/src/js/elite-pricing-search.js?v=20261113-3"], scope: "elite-pricing-scope"},
-    %{id: "sales", title: "Fale com Vendas | A Elite Estrangeira", path: "/contact/sales", group: "principal", status: "ativa", content: nil, full_page: "/sales.html", content_url: "/src/content/sales-main.html?v=20261113-2", css: ["/src/css/xvrEv-ROiLfer4XXuWJBynQBdAeKaqaTa4Ka-kOYTntardZ5K7-tquL2R7PKXNwNhAxXd-pZMa5xFJEcHKCQOQ.css?v=20261113-2"], js: ["/src/js/elite-google-select.js?v=20261113-1", "/src/js/elite-sales-form.js?v=20261113-3"], scope: "elite-sales-scope"},
-    %{id: "enterprise", title: "Empresas | A Elite Estrangeira", path: "/enterprise", group: "principal", status: "ativa", content: nil, full_page: "/enterprise", content_url: "/src/content/enterprise-main.html?v=20261114-7", css: ["/src/css/A1uqMPejk8ntVa7kYwITaVBetcig4Vj32hBeydD8sb4TBix2KajD_f3ymu0dczmX4jkXewwM3wX1ZtxjVqla9g.css?v=20261113-2"], js: ["/src/js/elite-google-select.js?v=20261113-1", "/src/js/elite-enterprise-form.js?v=20261113-3"], scope: "elite-enterprise-scope"},
+    %{id: "pricing", title: "Preços | A Elite Estrangeira", path: "/pricing", group: "principal", status: "ativa", content: nil, full_page: "/pricing", content_url: "/src/content/pricing-main.html?v=20261113-2", css: ["/src/css/evlLYRhMtfuIu14C00j1h_sAyqDeT7e7T6wZdedVovQAsDiAyW4jePS-CmAVkSp-chtMIahhaIE3iRfAMH88Bw.css?v=20261113-1"], js: ["/src/js/illuminati-site-pricing-search.js?v=20261113-3"], scope: "elite-pricing-scope"},
+    %{id: "sales", title: "Fale com Vendas | A Elite Estrangeira", path: "/contact/sales", group: "principal", status: "ativa", content: nil, full_page: "/sales.html", content_url: "/src/content/sales-main.html?v=20261113-2", css: ["/src/css/xvrEv-ROiLfer4XXuWJBynQBdAeKaqaTa4Ka-kOYTntardZ5K7-tquL2R7PKXNwNhAxXd-pZMa5xFJEcHKCQOQ.css?v=20261113-2"], js: ["/src/js/illuminati-site-google-select.js?v=20261113-1", "/src/js/illuminati-site-sales-form.js?v=20261113-3"], scope: "elite-sales-scope"},
+    %{id: "enterprise", title: "Empresas | A Elite Estrangeira", path: "/enterprise", group: "principal", status: "ativa", content: nil, full_page: "/enterprise", content_url: "/src/content/enterprise-main.html?v=20261114-7", css: ["/src/css/A1uqMPejk8ntVa7kYwITaVBetcig4Vj32hBeydD8sb4TBix2KajD_f3ymu0dczmX4jkXewwM3wX1ZtxjVqla9g.css?v=20261113-2"], js: ["/src/js/illuminati-site-google-select.js?v=20261113-1", "/src/js/illuminati-site-enterprise-form.js?v=20261113-3"], scope: "elite-enterprise-scope"},
     %{id: "login", title: "Entrar | A Elite Estrangeira", path: "/login", group: "principal", status: "ativa", content: "account", section: "account"},
     %{id: "signup", title: "Cadastrar-se | A Elite Estrangeira", path: "/signup", group: "principal", status: "ativa", content: "account", section: "account"},
     %{id: "products-01", title: "Products 01 | A Elite Estrangeira", path: "/navigation/products-01.html", group: "produtos", status: "casca-vazia", content: nil},

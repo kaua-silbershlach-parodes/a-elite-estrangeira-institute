@@ -3,7 +3,7 @@
  * routes: this router swaps only the page region (the elements between
  * the header wrapper and the footer inside the content column), updates
  * the document title and keeps the address bar on the root. The route
- * inventory lives in elite-route-state.js (window.ELITE_SPA_STATE);
+ * inventory lives in illuminati-site-route-state.js (window.ELITE_SPA_STATE);
  * Back/Forward work through the History API, the same pattern the docs
  * SPA in the main bundle already uses. Route items carry no href at
  * all, only a data-elite-target attribute, so the browser status bar

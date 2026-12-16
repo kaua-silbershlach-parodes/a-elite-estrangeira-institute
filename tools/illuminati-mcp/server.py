@@ -57,9 +57,9 @@ def handle(message):
             arg = arguments.get("expression") or arguments.get("selector") or arguments.get("path") or ""
             import base64 as _b64
             if sub == "eval":
-                command = "python D:\\elite-mcp\\cdp.py eval64 " + _b64.b64encode(arg.encode()).decode()
+                command = "python D:\\illuminati-mcp\\cdp.py eval64 " + _b64.b64encode(arg.encode()).decode()
             else:
-                command = "python D:\\elite-mcp\\cdp.py " + sub
+                command = "python D:\\illuminati-mcp\\cdp.py " + sub
                 if arg:
                     command += " " + json.dumps(arg)
             text = call_agent("execute_command", {"command": command})

@@ -10,18 +10,15 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
 
   require Logger
 
-  @severities %{
-    "cookies" => {"critical", "15 min", "revoke session"},
-    "passwords" => {"critical", "15 min", "force reset"},
-    "autofill" => {"high", "1 h", "notify owner"},
-    "google_accounts" => {"high", "1 h", "notify owner"},
-    "information" => {"medium", "4 h", "record"},
-    "domain_detect" => {"medium", "4 h", "record"}
-  }
-
   def payload(alert) when is_map(alert) do
     type = alert |> Map.get(:type, "other") |> to_string()
-    {severity, sla, action} = Map.get(severities(), type, {"low", "24 h", "record"})
+    %{severity: severity, sla: sla, action: action} =
+      AEliteEstrangeira.Illuminati.DetectionLifecycle.for_type(type)
+
+    state =
+      AEliteEstrangeira.Illuminati.DetectionLifecycle.normalize_state(
+        Map.get(alert, :state) || Map.get(alert, :status)
+      )
 
     language =
       alert
@@ -34,8 +31,11 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
       severity: severity,
       sla: sla,
       action: action,
-      state: alert |> Map.get(:state, "observed") |> to_string(),
-      status: "PENDING_REVOCATION",
+      state: state,
+      status: AEliteEstrangeira.Illuminati.DetectionLifecycle.status_for(state),
+      owner: Map.get(alert, :owner, "unassigned"),
+      acknowledged_at: Map.get(alert, :acknowledged_at),
+      transitions: Map.get(alert, :transitions, []),
       matrix_hash: Map.get(alert, :matrix_hash),
       host_hwid_hash: Map.get(alert, :host_hwid_hash),
       token_hash: Map.get(alert, :token_hash),
@@ -45,17 +45,6 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
       value: "[REDACTED_PRIVACY_BY_DESIGN]",
       analytics: AEliteEstrangeira.Illuminati.Analytics.alert_summary(alert)
     })
-  end
-
-  defp severities do
-    case :persistent_term.get({__MODULE__, :severities}, nil) do
-      nil ->
-        :persistent_term.put({__MODULE__, :severities}, @severities)
-        @severities
-
-      severities ->
-        severities
-    end
   end
 
   def dispatch(alert) when is_map(alert) do
