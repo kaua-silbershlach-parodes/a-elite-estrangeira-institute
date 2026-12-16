@@ -1,0 +1,11 @@
+# book-4
+
+Checkpoints every 20 pages. Times are Brasilia time.
+
+Wednesday, December 16, 2026
+
+| Time | Checkpoint | Location | Project Officer | Press | Budget | Note |
+|---|---|---|---|---|---|---|
+| 6:03 PM | ADAPTIVE ASSESSMENT READINESS | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Add adaptive assessment readiness plan ([commit 5d4cb50](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/5d4cb503bbfec58b8b35aefc43d655b9c5d66479697f90177fe090296f21c0b3)) |
+
+RON: A Elite Estrangeira Institute
