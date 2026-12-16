@@ -44,4 +44,6 @@ Wednesday, December 16, 2026
 
 | 8:00 PM | DISTRIBUTED DATA AND CRYPTOGRAPHY FOUNDATIONS | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Govern distributed data and cryptography foundations ([commit dee40d5](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/dee40d5a242fb09441c151c2b11d0c6976a9d4914bf6b66d7bc23622c5796b02)) |
 
+| 8:08 PM | CIPHER SYSTEMS AND SYMMETRIC ALGORITHMS | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Strengthen cipher system selection ([commit f302e57](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/f302e57d39cfd616040edcad5d8e3b65f4ce76bb1d9a95c68dca0d1d3a0ac908)) |
+
 RON: A Elite Estrangeira Institute
