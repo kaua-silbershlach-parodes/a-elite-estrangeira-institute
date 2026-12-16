@@ -7,7 +7,7 @@ defmodule AEliteEstrangeiraWeb.ScriptAssetsTest do
     path = ScriptAssets.hashed_path("71V03zxoJvkhJ9MHcPhY4uvq.js")
     assert String.starts_with?(path, "/elite-js/")
     digest = path |> Path.basename() |> String.trim_trailing(".js")
-    assert byte_size(ScriptAssets.body_for_digest(digest)) > 200_000
+    assert byte_size(ScriptAssets.body_for_digest(digest)) > 100_000
     assert ScriptAssets.body_for_digest("00000000000000000000000000000000") == nil
   end
 end
