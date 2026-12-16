@@ -18,6 +18,8 @@ defmodule AEliteEstrangeira.Backpressure do
 
   require Logger
 
+  alias AEliteEstrangeira.EtsRegistry
+
   @window_ms 1_000
 
   def start_link(opts \\ []) do
@@ -61,10 +63,14 @@ defmodule AEliteEstrangeira.Backpressure do
     cond do
       shedding?(op, now) ->
         Logger.warning("backpressure shed operation=#{operation} retry_after_ms=#{op.shed_until - now}")
+        mirror_counter(operation, :shed)
+
         {:reply, {:shed, op.shed_until - now},
          put_op(state, operation, %{op | shed_count: Map.get(op, :shed_count, 0) + 1})}
 
       op.count < op.limit ->
+        mirror_counter(operation, :accepted)
+
         {:reply, :ok,
          put_op(state, operation, %{
            op
@@ -75,6 +81,8 @@ defmodule AEliteEstrangeira.Backpressure do
       true ->
         shed_until = op.window_start + @window_ms
         Logger.warning("backpressure shed operation=#{operation} retry_after_ms=#{max(shed_until - now, 0)}")
+        mirror_counter(operation, :shed)
+
         {:reply, {:shed, max(shed_until - now, 0)},
          put_op(state, operation, %{
            op
@@ -115,6 +123,12 @@ defmodule AEliteEstrangeira.Backpressure do
   def handle_call({:reset, operation}, _from, state) do
     state = normalize_state(state)
     {:reply, :ok, %{state | ops: Map.delete(state.ops, operation)}}
+  end
+
+  # ETS mirror of accepted/shed counters.
+  defp mirror_counter(operation, kind) do
+    _ = EtsRegistry.incr(EtsRegistry, "backpressure:#{operation}:#{kind}")
+    :ok
   end
 
   defp normalize_state(%{ops: _} = state), do: state
