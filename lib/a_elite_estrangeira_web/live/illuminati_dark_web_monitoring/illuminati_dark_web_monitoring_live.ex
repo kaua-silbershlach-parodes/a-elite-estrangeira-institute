@@ -386,9 +386,13 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
   end
 
   defp throttle do
-    case AEliteEstrangeira.Backpressure.check() do
-      :ok -> :ok
-      {:shed, retry_after_ms} -> Process.sleep(retry_after_ms)
+    case AEliteEstrangeira.Backpressure.check(:dark_web_monitoring) do
+      :ok ->
+        :ok
+
+      {:shed, retry_after_ms} ->
+        Process.sleep(retry_after_ms)
+        throttle()
     end
   end
 

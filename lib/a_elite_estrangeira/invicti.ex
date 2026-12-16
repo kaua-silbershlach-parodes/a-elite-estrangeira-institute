@@ -300,9 +300,13 @@ defmodule AEliteEstrangeira.Invicti do
   end
 
   defp throttle do
-    case Backpressure.check() do
-      :ok -> :ok
-      {:shed, retry_after_ms} -> Process.sleep(retry_after_ms)
+    case Backpressure.check(:invicti) do
+      :ok ->
+        :ok
+
+      {:shed, retry_after_ms} ->
+        Process.sleep(retry_after_ms)
+        throttle()
     end
   end
 
