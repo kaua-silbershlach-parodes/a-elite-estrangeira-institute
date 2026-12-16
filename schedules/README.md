@@ -11,11 +11,15 @@ Intelligence Cycle. Times are Brasilia time.
 
 ## Runs
 
+Daily schedule, presidential form.
+
 - [runs/2026/12/07.md](runs/2026/12/07.md)
 - [runs/2026/12/09.md](runs/2026/12/09.md)
 - [runs/2026/12/16.md](runs/2026/12/16.md)
 
 ## Books
+
+One checkpoint file per book, every 20 pages.
 
 - [books/book-1.md](books/book-1.md)
 - [books/book-2.md](books/book-2.md)
