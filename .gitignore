@@ -26,3 +26,11 @@ a_elite_estrangeira-*.tar
 *.pem
 *.key
 .elixir_ls/
+
+*.patch
+*.err
+/target-7b/
+/target-pkg/
+build-exe.done
+/.vscode/
+/priv/static/windows-cursor.png
