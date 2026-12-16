@@ -191,7 +191,7 @@ defmodule AEliteEstrangeira.Backpressure do
 
   defp default_limit(:invicti), do: 100
 
-  defp default_limit(:dark_web_monitoring), do: 100
+  defp default_limit(:dwb_monitoring), do: 100
 
   defp default_limit(:session_alert), do: 100
 

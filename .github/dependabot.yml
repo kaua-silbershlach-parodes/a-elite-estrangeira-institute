@@ -9,7 +9,7 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
-    directory: "/native/illuminati_dark_web_monitoring"
+    directory: "/native/illuminati_dwb_monitoring"
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
@@ -29,7 +29,7 @@ updates:
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
-    directory: "/native/illuminati_ai_mission_control"
+    directory: "/native/illuminati_mission_control"
     schedule:
       interval: "weekly"
   - package-ecosystem: "github-actions"

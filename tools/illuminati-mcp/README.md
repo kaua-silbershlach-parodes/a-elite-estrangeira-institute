@@ -18,7 +18,7 @@ coverage. The virtual SOC employee uses this connection to operate
 the products, follow severity coverage and keep training and
 operation moving, with specialists on demand.
 
-Illuminati AI Mission Control drives this connection through its
+Illuminati Mission Control drives this connection through its
 monitor checkpoints. Each checkpoint records the mission step, so a
 long operation resumes from a known point instead of starting over.
 The monitor modes already in the code set the working rhythm:
@@ -35,7 +35,7 @@ MISP integration. The virtual employee follows lead status and alert
 dispatch over the same MCP connection, without raw contact values
 leaving the Institute.
 
-Illuminati Dark Web Monitoring is the core the virtual SOC operates
+Illuminati DwB Monitoring is the core the virtual SOC operates
 first: matrix catalog, detection and alert lifecycle, redacted by
 design, with severity, SLA and a pre-decided action on every alert.
 Detections flow to the SIEM dispatcher, the same dispatch path

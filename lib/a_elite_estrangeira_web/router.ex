@@ -17,13 +17,13 @@ defmodule AEliteEstrangeiraWeb.Router do
     pipe_through :browser
 
     live "/", PageController
-    live "/illuminati-dark-web-monitoring", IlluminatiDarkWebMonitoringLive
+    live "/illuminati-dwb-monitoring", IlluminatiDwbMonitoringLive
     live "/illuminati-invicti-scanner", IlluminatiInvictiScannerLive
     live "/illuminati-invicti-browser", IlluminatiInvictiBrowserLive
     live "/illuminati-writing-engine", IlluminatiWritingEngineLive
     live "/illuminati-whatsapp-leads", IlluminatiWhatsAppLeadsLive
     live "/illuminati-career-control", IlluminatiCareerControlLive
-    live "/illuminati-ai-mission-control", IlluminatiAIMissionControlLive
+    live "/illuminati-mission-control", IlluminatiMissionControlLive
     live "/documentation", DocumentationLive
     live "/pricing", PricingLive
     live "/companies", EnterpriseLive
