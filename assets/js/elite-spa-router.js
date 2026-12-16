@@ -337,7 +337,7 @@
   function fetchRouteContent(route) {
     if (route.content || !route.contentUrl) return Promise.resolve();
     if (route._fetchPromise) return route._fetchPromise;
-    route._fetchPromise = fetch(route.contentUrl).then(function (res) { return res.text(); }).then(function (html) {
+    route._fetchPromise = (window.__eliteBackoff ? window.__eliteBackoff(route.contentUrl) : fetch(route.contentUrl)).then(function (res) { return res.text(); }).then(function (html) {
       route.content = html;
       delete route._fetchPromise;
     }).catch(function () { delete route._fetchPromise; });

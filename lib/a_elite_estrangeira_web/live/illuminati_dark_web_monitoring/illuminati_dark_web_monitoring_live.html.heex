@@ -36,6 +36,7 @@
       <p class="muted">
         {@files |> length()} log files — {@total_lines} lines
       </p>
+      <%= if @analytics do %><p class="muted">Analytics: {@analytics.types} types, {@analytics.critical_types} critical, host {@analytics.host_tag} score {@analytics.host_score}</p><% end %>
       <ul class="files">
         <%= for file <- @files do %>
           <li>

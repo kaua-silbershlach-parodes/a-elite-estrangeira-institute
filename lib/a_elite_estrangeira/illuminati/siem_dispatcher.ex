@@ -42,7 +42,8 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
       files: Map.get(alert, :files, 0),
       lines: Map.get(alert, :lines, 0),
       detected_at: Map.get(alert, :detected_at, DateTime.utc_now() |> DateTime.to_iso8601()),
-      value: "[REDACTED_PRIVACY_BY_DESIGN]"
+      value: "[REDACTED_PRIVACY_BY_DESIGN]",
+      analytics: AEliteEstrangeira.Illuminati.Analytics.alert_summary(alert)
     })
   end
 

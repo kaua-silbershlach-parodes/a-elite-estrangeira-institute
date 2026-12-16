@@ -5,6 +5,7 @@ defmodule AEliteEstrangeira.Invicti do
 
   alias AEliteEstrangeira.Alerts
   alias AEliteEstrangeira.Backpressure
+  alias AEliteEstrangeira.EtsRegistry
 
   @default_url "https://localhost:3443/api/v1"
   @full_scan_profile_id "11111111-1111-1111-1111-111111111111"
@@ -12,6 +13,7 @@ defmodule AEliteEstrangeira.Invicti do
   @key_ttl_seconds 30 * 60
   @circuit_max_failures 3
   @circuit_open_seconds 60
+  @list_cache_ttl_ms 5_000
 
   def default_url, do: @default_url
 
@@ -86,6 +88,10 @@ defmodule AEliteEstrangeira.Invicti do
   end
 
   def list_targets(api_key, base_url \\ @default_url) do
+    cached_list("targets", base_url, fn -> fetch_targets(api_key, base_url) end)
+  end
+
+  defp fetch_targets(api_key, base_url) do
     with :ok <- check_base_url(base_url),
          :ok <- check_circuit(),
          :ok <- throttle() do
@@ -171,6 +177,10 @@ defmodule AEliteEstrangeira.Invicti do
   end
 
   def list_scans(api_key, base_url \\ @default_url) do
+    cached_list("scans", base_url, fn -> fetch_scans(api_key, base_url) end)
+  end
+
+  defp fetch_scans(api_key, base_url) do
     with :ok <- check_base_url(base_url),
          :ok <- check_circuit(),
          :ok <- throttle() do
@@ -262,6 +272,21 @@ defmodule AEliteEstrangeira.Invicti do
           {:error, "API request failed"}
       end
       |> log_api("stop_scan", base_url)
+    end
+  end
+
+  # Short TTL cache for list endpoints, keyed by hashed base URL.
+  defp cached_list(kind, base_url, fun) do
+    key = "invicti:" <> kind <> ":" <> (:crypto.hash(:sha256, to_string(base_url)) |> Base.encode16(case: :lower) |> binary_part(0, 32))
+    case EtsRegistry.get(EtsRegistry, key) do
+      {:ok, value} -> value
+      :miss ->
+        result = fun.()
+        case result do
+          {:ok, _} -> _ = EtsRegistry.put(EtsRegistry, key, result, @list_cache_ttl_ms)
+          _ -> :ok
+        end
+        result
     end
   end
 

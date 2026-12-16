@@ -28,16 +28,20 @@ defmodule AEliteEstrangeiraWeb.ScriptAssets do
     end
   end
 
-  @hashed ~w(71V03zxoJvkhJ9MHcPhY4uvq.js elite-route-state.js elite-spa-router.js navigation-hover-original.js drag-notice-original.js)
+  @hashed ~w(71V03zxoJvkhJ9MHcPhY4uvq.js elite-route-state.js elite-spa-router.js navigation-hover-original.js drag-notice-original.js audio-experience-elite-sound.js sound-toggle.js elite-agent-md.js elite-sound-loader.js)
 
   def hashed?(name), do: name in @hashed
 
   def hashed_path(name) when is_binary(name) do
-    "/assets/js/" <> digest(name) <> ".js"
+    "/elite-js/" <> digest(name) <> ".js"
+  end
+
+  def app_path do
+    "/elite-js/" <> digest("app.js") <> ".js"
   end
 
   def body_for_digest(digest) when is_binary(digest) do
-    Enum.find_value(@hashed, fn name ->
+    Enum.find_value(@hashed ++ ["app.js"], fn name ->
       if digest(name) == digest, do: File.read!(script_path(name))
     end)
   end
@@ -49,13 +53,15 @@ defmodule AEliteEstrangeiraWeb.ScriptAssets do
   end
 
   defp script_path(name) do
+    min = Path.join(["assets", "js", "min", name])
+
     priv =
       Path.join([:code.priv_dir(:a_elite_estrangeira), "static", "assets", "js", name])
 
-    if File.exists?(priv) do
-      priv
-    else
-      Path.join(["assets", "js", name])
+    cond do
+      name in @hashed and File.exists?(min) -> min
+      File.exists?(priv) -> priv
+      true -> Path.join(["assets", "js", name])
     end
   end
 end

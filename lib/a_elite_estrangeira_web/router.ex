@@ -28,8 +28,11 @@ defmodule AEliteEstrangeiraWeb.Router do
     live "/pricing", PricingLive
     live "/companies", EnterpriseLive
     live "/contact/sales", SalesLive
-    get "/assets/js/:file", SiteController, :script
     get "/:page", SiteController, :page
+  end
+
+  scope "/", AEliteEstrangeiraWeb do
+    get "/elite-js/:file", SiteController, :script
   end
 
   scope "/api", AEliteEstrangeiraWeb do

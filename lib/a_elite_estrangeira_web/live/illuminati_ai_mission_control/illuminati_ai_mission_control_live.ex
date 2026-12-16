@@ -5,6 +5,8 @@ defmodule AEliteEstrangeiraWeb.IlluminatiAIMissionControlLive do
 
   require Logger
 
+  alias AEliteEstrangeira.EtsRegistry
+
   @monitor_max_cycles_cap 50
   @monitor_timeout_ms 600_000
   @monitor_max_consecutive_retries 3
@@ -45,6 +47,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiAIMissionControlLive do
         monitor_last_response_hash: nil,
         monitor_consecutive_retries: 0,
         monitor_checkpoints: 0,
+        analytics: AEliteEstrangeira.Illuminati.Analytics.mission_summary(0, 0, 0),
         monitor_timeout_ref: nil,
         monitor_timeout_id: 0,
         monitor_last_browser_action: nil,
@@ -276,6 +279,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiAIMissionControlLive do
         monitor_last_response_hash: nil,
         monitor_consecutive_retries: 0,
         monitor_checkpoints: 0,
+        analytics: AEliteEstrangeira.Illuminati.Analytics.mission_summary(0, 0, 0),
         monitor_ui_snapshot: nil,
         monitor_status: "Armed, sending Step 1"
       )
@@ -496,6 +500,9 @@ defmodule AEliteEstrangeiraWeb.IlluminatiAIMissionControlLive do
   end
 
   defp record_checkpoint(socket) do
+    _ = EtsRegistry.mark_seen(EtsRegistry, "mission:checkpoint:#{socket.assigns.monitor_mission_id}:#{socket.assigns.monitor_step}")
+    _ = EtsRegistry.incr(EtsRegistry, "mission:checkpoints")
+
     Logger.info(
       "illuminati_ai_mission_control monitor checkpoint step=#{socket.assigns.monitor_step} mission=#{socket.assigns.monitor_mission_id}"
     )

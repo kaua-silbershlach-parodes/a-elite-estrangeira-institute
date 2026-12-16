@@ -16,13 +16,13 @@
       defer
       phx-track-static
       type="text/javascript"
-      src={~p"/assets/js/app.js"}
+      src={AEliteEstrangeiraWeb.ScriptAssets.app_path()}
       nonce={assigns[:csp_nonce]}
     >
     </script>
      <link rel="preconnect" href="https://res.cloudinary.com" crossorigin /><link fetchpriority="high" href="/assets/css/tHfDmB9dATrJZUyEB19-nh8Rz4M7vsBvV2oqBYAAcSKnuMnkpMw1SbpSVC40uq9n81TXjIyXI9uBfRiFN3RnMw.css?v=20261215-fonts" rel="stylesheet" />
     <link href="/assets/css/PW6fXn1wa4WujZVjQkNh4M4HcKEFr49Zy9dUTnKrgyM6HN1ZOCuD30_21cwEOsva1yQzsocS9pQCRp_-JYdbOw.css?v=20261215-fonts" rel="stylesheet" />
-    <link href="/yESTcHK.ico" rel="icon" /><link
+    <link href="/yESTcHK.ico" rel="icon" media="(prefers-color-scheme: light)" /><link href="/yESTcHK.ico" rel="icon" media="(prefers-color-scheme: dark)" /><link rel="modulepreload" href={AEliteEstrangeiraWeb.ScriptAssets.hashed_path("elite-route-state.js")} /><link rel="modulepreload" href={AEliteEstrangeiraWeb.ScriptAssets.hashed_path("elite-spa-router.js")} /><link
       as="font"
       crossorigin=""
       href="https://res.cloudinary.com/letxdnsv/raw/upload/v1797360663/JRwSk4sD0QI2zc8tsplHs0ge.woff2"
@@ -46,9 +46,7 @@
     
     <.elite_script name="navigation-hover-original.js" nonce={assigns[:csp_nonce]} defer />
     
-    <.elite_script name="audio-experience-elite-sound.js" nonce={assigns[:csp_nonce]} defer />
-    
-    <.elite_script name="sound-toggle.js" nonce={assigns[:csp_nonce]} defer />
+    <meta name="elite-audio-src" content={AEliteEstrangeiraWeb.ScriptAssets.hashed_path("audio-experience-elite-sound.js")} /><meta name="elite-sound-toggle-src" content={AEliteEstrangeiraWeb.ScriptAssets.hashed_path("sound-toggle.js")} /><.elite_script name="elite-sound-loader.js" nonce={assigns[:csp_nonce]} defer />
      <link href="/assets/css/fAmwbaOdR0JDBwvi381zG3AKFZROlSAOqFycRO_HS8VA61jmAGnBA9pGWQl7NL-96QrWPTckF7t9Mi6jIpoJhQ.css?v=20261215-fonts" rel="stylesheet" />
     <link rel="stylesheet" href="/assets/css/_085W0-O7qDgzfGXJoynbJEvKE2KBqtt_eI5IPz-oNtaOYq6ox9ISWUEhGnA3-Z8Rrh1wvEEP-Pm78sxgYAXGw.css?v=20261215-fonts" /><link
       rel="stylesheet"

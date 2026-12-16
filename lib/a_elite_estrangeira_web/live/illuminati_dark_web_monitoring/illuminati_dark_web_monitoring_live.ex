@@ -7,6 +7,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
   require Logger
 
   alias AEliteEstrangeira.Alerts
+  alias AEliteEstrangeira.EtsRegistry
 
   @max_scan_files 10_000
   @max_scan_depth 10
@@ -23,6 +24,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
        files: [],
        total_lines: 0,
        detection: [],
+       analytics: nil,
        error: nil,
        download_href: nil,
        download_filename: nil,
@@ -127,6 +129,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
            folder: path,
            files: files,
            detection: detection_summary(files),
+           analytics: AEliteEstrangeira.Illuminati.Analytics.detection_summary(detection_summary(files)),
            total_lines: total_lines,
            error: nil,
            last_scan_at: now
@@ -155,7 +158,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
         data = %{
           folder: folder,
           files: socket.assigns.files, detection: socket.assigns.detection,
-          total_lines: socket.assigns.total_lines
+          total_lines: socket.assigns.total_lines, analytics: socket.assigns.analytics
         }
 
         Logger.info(
@@ -434,11 +437,25 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
     end
   end
 
+  # Matrix catalog cache: line counts by hashed path/size/mtime.
   defp count_lines(path) do
-    lines =
-      File.stream!(path)
-      |> Enum.reduce(0, fn _line, count -> count + 1 end)
+    case File.stat(path) do
+      {:ok, %{size: size, mtime: mtime}} ->
+        key = "matrix:lines:" <> (:crypto.hash(:sha256, "#{path}:#{size}:#{inspect(mtime)}") |> Base.encode16(case: :lower) |> binary_part(0, 32))
+        case EtsRegistry.get(EtsRegistry, key) do
+          {:ok, lines} -> {:ok, lines}
+          :miss ->
+            case count_lines_uncached(path) do
+              {:ok, lines} = ok -> _ = EtsRegistry.put(EtsRegistry, key, lines, 3_600_000); ok
+              error -> error
+            end
+        end
+      _ -> count_lines_uncached(path)
+    end
+  end
 
+  defp count_lines_uncached(path) do
+    lines = File.stream!(path) |> Enum.reduce(0, fn _line, count -> count + 1 end)
     {:ok, lines}
   rescue
     _ -> {:error, :unreadable}
