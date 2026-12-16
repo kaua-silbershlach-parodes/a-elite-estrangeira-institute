@@ -8,8 +8,8 @@ defmodule AEliteEstrangeira.Institute.NativeEngine do
 
   use Rustler,
     otp_app: :a_elite_estrangeira,
-    crate: :illuminati_dark_web_monitoring,
-    path: "native/illuminati_dark_web_monitoring"
+    crate: :illuminati_dwb_monitoring,
+    path: "native/illuminati_dwb_monitoring"
 
   def calculate_entropy_nif(_input), do: :erlang.nif_error(:nif_not_loaded)
   def parse_telemetry_file_nif(_content), do: :erlang.nif_error(:nif_not_loaded)

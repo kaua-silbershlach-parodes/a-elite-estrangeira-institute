@@ -38,9 +38,9 @@ under `products/`; naming rules live in [NAMING.md](../NAMING.md).
 
 ## Products
 
-- [illuminati_dark_web_monitoring](products/illuminati_dark_web_monitoring.md)
+- [illuminati_dwb_monitoring](products/illuminati_dwb_monitoring.md)
 - [illuminati_writing_engine](products/illuminati_writing_engine.md)
-- [illuminati_ai_mission_control](products/illuminati_ai_mission_control.md)
+- [illuminati_mission_control](products/illuminati_mission_control.md)
 - [illuminati_career_control](products/illuminati_career_control.md)
 - [illuminati_invicti_scanner](products/illuminati_invicti_scanner.md)
 - [illuminati_invicti_browser](products/illuminati_invicti_browser.md)
