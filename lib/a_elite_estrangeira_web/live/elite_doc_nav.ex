@@ -225,6 +225,7 @@ defmodule AEliteEstrangeiraWeb.EliteDocNav do
         <button
           type="button"
           class={@item}
+          phx-click={Phoenix.LiveView.JS.toggle(to: "#elite-lang-list")}
           aria-haspopup="listbox"
           aria-expanded={to_string(@open)}
           style="background:none;border:0;font:inherit;--geist-icon-size:18px"
@@ -233,14 +234,16 @@ defmodule AEliteEstrangeiraWeb.EliteDocNav do
         </button>
       </div>
       <ul
+        id="elite-lang-list"
         role="listbox"
         aria-label="Idioma"
-        style="max-height:264px;overflow-y:auto;margin:0;padding:0;list-style:none"
-        hidden={!@open}
+        style="display:none;max-height:264px;overflow-y:auto;margin:0;padding:0;list-style:none"
       >
         <li :for={{code, name} <- @languages} role="presentation" style="list-style:none">
           <button
             type="button"
+            phx-click="select_language"
+            phx-value-code={code}
             class={@item <> " elite-lang-item"}
             role="option"
             data-code={code}

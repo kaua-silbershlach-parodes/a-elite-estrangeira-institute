@@ -48,9 +48,11 @@ defmodule AEliteEstrangeiraWeb.Plugs.EliteSiteI18n do
 
   def call(conn, _opts) do
     conn = fetch_cookies(conn)
-    language = language(conn.cookies[@cookie])
+    language = language(conn.params["lang"] || conn.cookies[@cookie])
 
     conn
+    |> put_resp_cookie(@cookie, language, max_age: 31_536_000, path: "/", same_site: "Lax")
+    |> put_session(:elite_language, language)
     |> assign(:elite_language, language)
     |> assign(:elite_language_dictionary, dictionary(language))
   end
