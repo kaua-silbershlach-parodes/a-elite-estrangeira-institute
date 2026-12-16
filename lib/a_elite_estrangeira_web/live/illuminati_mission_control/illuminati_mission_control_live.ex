@@ -17,6 +17,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.EndpointDeviceSecurity
   alias AEliteEstrangeira.Illuminati.PersonnelSecurity
   alias AEliteEstrangeira.Illuminati.PlatformDatabase
+  alias AEliteEstrangeira.Illuminati.PublicKeyCryptography
   alias AEliteEstrangeira.Illuminati.RightsPrivacy
   alias AEliteEstrangeira.Illuminati.RiskAssessment
   alias AEliteEstrangeira.Illuminati.SecurityModels
@@ -96,6 +97,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def endpoint_device_security(request), do: EndpointDeviceSecurity.evaluate(request)
   def distributed_cryptography(request), do: DistributedCryptography.evaluate(request)
   def cipher_systems(request), do: CipherSystems.evaluate(request)
+  def public_key_cryptography(request), do: PublicKeyCryptography.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
