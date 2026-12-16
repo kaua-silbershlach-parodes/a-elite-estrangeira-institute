@@ -15,6 +15,9 @@ parentheses, because a row never links the commit that contains it.
 - Census after the run: 54 checkpoints.
 
 How this Work
-https://github.com/user-attachments/assets/b7f0a4a5-0931-4cab-8c58-2c9eb82bdc04
+
+https://github.com/user-attachments/assets/b40aff07-9b2f-4e9e-beae-c7866379ba90
+
+
 
 RON: A Elite Estrangeira Institute
