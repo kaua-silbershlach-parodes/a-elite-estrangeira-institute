@@ -66,6 +66,13 @@ version, never repeating an opening already sent. If the flow stops
 midway, it resumes from the last checkpoint knowing how many were
 sent and with which PDF.
 
+The same track reads received resumes for analysis. Each received
+resume is checkpointed on intake with document hash, status and
+count, analyzed under the same checkpoint discipline, and resumed
+from the last analysis step if the flow stops, without rereading
+what was already analyzed and without raw personal values leaving
+the Institute.
+
 Every product can alert on WhatsApp through Illuminati WhatsApp
 Leads: a critical detection with severity and SLA, a finished scan
 with findings count, a checkpoint blocked or waiting approval, or a
