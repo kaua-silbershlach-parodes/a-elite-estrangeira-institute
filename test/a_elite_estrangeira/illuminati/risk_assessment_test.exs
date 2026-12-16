@@ -93,4 +93,101 @@ defmodule AEliteEstrangeira.Illuminati.RiskAssessmentTest do
 
     assert {:error, :invalid_request} = RiskAssessment.evaluate("asset-1")
   end
+
+  test "quantitative and qualitative analysis share one decision" do
+    assert {:ok, result} =
+             RiskAssessment.analyze(%{
+               asset_value: 100_000,
+               exposure_factor: 0.25,
+               annual_rate: 0.4,
+               likelihood_level: :high,
+               impact_level: :medium,
+               appetite_ale: 5_000,
+               appetite_score: 3,
+               response: :mitigate,
+               mitigation_orientations: [:vulnerability, :likelihood],
+               confidence: :low,
+               control: %{capital_cost: 2_000, annual_cost: 500, years: 2, ale_after: 4_000}
+             })
+
+    assert result.single_loss_expectancy == 25_000.0
+    assert result.annualized_loss_expectancy == 10_000.0
+    assert result.qualitative_score == 4
+    assert result.excessive
+    assert result.response_valid
+    assert result.false_precision_warning
+    assert result.control_economics.total_cost_of_ownership == 3_000.0
+    assert result.control_economics.annual_saving == 6_000.0
+    assert result.control_economics.justified
+  end
+
+  test "excessive risk requires a valid response" do
+    base = %{
+      asset_value: 10_000,
+      exposure_factor: 1,
+      annual_rate: 1,
+      likelihood_level: :medium,
+      impact_level: :medium,
+      appetite_score: 2
+    }
+
+    assert {:ok, undecided} = RiskAssessment.analyze(base)
+    assert undecided.decision_required
+    refute undecided.response_valid
+
+    assert {:ok, accepted} =
+             RiskAssessment.analyze(
+               Map.merge(base, %{
+                 response: :accept,
+                 acceptance: %{rationale: "bounded", approver: "officer", review_days: 90}
+               })
+             )
+
+    assert accepted.response_valid
+
+    assert {:ok, transferred} =
+             RiskAssessment.analyze(
+               Map.merge(base, %{
+                 response: :transfer,
+                 transfer: %{third_party: "provider", sla: "covered"}
+               })
+             )
+
+    assert transferred.response_valid
+  end
+
+  test "control is not justified while residual risk stays excessive" do
+    assert {:ok, result} =
+             RiskAssessment.analyze(%{
+               asset_value: 100_000,
+               exposure_factor: 0.5,
+               annual_rate: 1,
+               likelihood_level: :low,
+               impact_level: :high,
+               appetite_ale: 10_000,
+               response: :avoid,
+               control: %{capital_cost: 100, annual_cost: 0, ale_after: 20_000}
+             })
+
+    assert result.qualitative_score == 3
+    assert result.response_valid
+    assert result.control_economics.residual_excessive
+    refute result.control_economics.justified
+  end
+
+  test "invalid analysis inputs are rejected" do
+    base = %{
+      asset_value: 100,
+      exposure_factor: 0.5,
+      annual_rate: 1,
+      likelihood_level: :low,
+      impact_level: :low
+    }
+
+    assert {:error, :invalid_request} =
+             RiskAssessment.analyze(%{base | exposure_factor: 50})
+
+    assert {:error, :invalid_request} =
+             RiskAssessment.analyze(Map.put(base, :response, :ignore))
+  end
 end

@@ -10,7 +10,7 @@ defmodule AEliteEstrangeira.Illuminati.RiskAssessment do
   score shows what the chosen controls actually buy. A critical
   task handled again by the same operator requires duty rotation,
   and due diligence is complete only when the asset, its impact
-  and its controls were all reviewed. Identifiers are hashed only.
+  and its controls were all reviewed. Identifiers are hashed only. Quantitative loss expectancy and the qualitative matrix share one appetite decision: excessive risk needs mitigation, avoidance, transfer or formal acceptance, and a control is justified only when its total cost is repaid without leaving residual risk excessive.
   """
 
   @categories [:preventive, :detective, :corrective, :deterrent, :recovery, :compensating]
@@ -141,6 +141,172 @@ defmodule AEliteEstrangeira.Illuminati.RiskAssessment do
     |> Base.encode16(case: :lower)
     |> binary_part(0, 32)
   end
+
+  @levels [:low, :medium, :high]
+  @responses [:mitigate, :avoid, :transfer, :accept]
+  @orientations [:threat, :vulnerability, :impact, :likelihood]
+  @matrix %{
+    low: %{low: 1, medium: 2, high: 3},
+    medium: %{low: 2, medium: 3, high: 4},
+    high: %{low: 3, medium: 4, high: 5}
+  }
+
+  @spec analyze(map()) :: {:ok, map()} | {:error, :invalid_request}
+  def analyze(%{} = request) do
+    with {:ok, asset_value} <- amount(request, :asset_value),
+         {:ok, exposure} <- ratio(request, :exposure_factor),
+         {:ok, rate} <- amount(request, :annual_rate),
+         true <- Map.get(request, :likelihood_level) in @levels,
+         true <- Map.get(request, :impact_level) in @levels,
+         {:ok, appetite_ale} <- optional_amount(request, :appetite_ale),
+         {:ok, appetite_score} <- optional_score(request, :appetite_score),
+         true <- valid_treatment?(request) do
+      sle = round2(asset_value * exposure)
+      ale = round2(sle * rate)
+      qualitative = @matrix[request.likelihood_level][request.impact_level]
+      excessive = excessive?(ale, qualitative, appetite_ale, appetite_score)
+      response = Map.get(request, :response)
+
+      {:ok,
+       %{
+         single_loss_expectancy: sle,
+         annualized_loss_expectancy: ale,
+         qualitative_score: qualitative,
+         excessive: excessive,
+         decision_required: excessive and is_nil(response),
+         response: response,
+         response_valid: response_valid?(request, excessive),
+         mitigation_orientations: orientations(request),
+         control_economics: economics(request, ale, appetite_ale),
+         confidence: confidence(request),
+         false_precision_warning: confidence(request) == :low
+       }}
+    else
+      _ -> {:error, :invalid_request}
+    end
+  end
+
+  def analyze(_request), do: {:error, :invalid_request}
+
+  defp amount(request, key) do
+    case Map.get(request, key) do
+      value when is_number(value) and value >= 0 -> {:ok, value}
+      _ -> :error
+    end
+  end
+
+  defp ratio(request, key) do
+    case Map.get(request, key) do
+      value when is_number(value) and value >= 0 and value <= 1 -> {:ok, value}
+      _ -> :error
+    end
+  end
+
+  defp optional_amount(request, key) do
+    case Map.get(request, key) do
+      nil -> {:ok, nil}
+      value when is_number(value) and value >= 0 -> {:ok, value}
+      _ -> :error
+    end
+  end
+
+  defp optional_score(request, key) do
+    case Map.get(request, key) do
+      nil -> {:ok, nil}
+      value when is_integer(value) and value >= 1 and value <= 5 -> {:ok, value}
+      _ -> :error
+    end
+  end
+
+  defp valid_treatment?(request) do
+    response = Map.get(request, :response)
+    confidence = Map.get(request, :confidence, :medium)
+
+    (is_nil(response) or response in @responses) and confidence in @levels and
+      valid_orientations?(Map.get(request, :mitigation_orientations, [])) and
+      valid_control?(Map.get(request, :control)) and
+      optional_map?(Map.get(request, :acceptance)) and
+      optional_map?(Map.get(request, :transfer))
+  end
+
+  defp valid_orientations?(values) when is_list(values) do
+    Enum.all?(values, &(&1 in @orientations))
+  end
+
+  defp valid_orientations?(_values), do: false
+
+  defp optional_map?(nil), do: true
+  defp optional_map?(value), do: is_map(value)
+
+  defp valid_control?(nil), do: true
+
+  defp valid_control?(
+         %{capital_cost: capital, annual_cost: annual, ale_after: ale_after} = control
+       ) do
+    years = Map.get(control, :years, 1)
+
+    Enum.all?([capital, annual, ale_after], &(is_number(&1) and &1 >= 0)) and
+      is_number(years) and years > 0
+  end
+
+  defp valid_control?(_control), do: false
+
+  defp excessive?(ale, qualitative, appetite_ale, appetite_score) do
+    (not is_nil(appetite_ale) and ale > appetite_ale) or
+      (not is_nil(appetite_score) and qualitative > appetite_score)
+  end
+
+  defp orientations(request) do
+    request |> Map.get(:mitigation_orientations, []) |> Enum.uniq() |> Enum.sort()
+  end
+
+  defp response_valid?(_request, false), do: true
+
+  defp response_valid?(request, true) do
+    case Map.get(request, :response) do
+      :mitigate -> orientations(request) != []
+      :avoid -> true
+      :transfer -> transfer_valid?(Map.get(request, :transfer))
+      :accept -> acceptance_valid?(Map.get(request, :acceptance))
+      _ -> false
+    end
+  end
+
+  defp transfer_valid?(%{third_party: third_party, sla: sla}) do
+    present?(third_party) and present?(sla)
+  end
+
+  defp transfer_valid?(_transfer), do: false
+
+  defp acceptance_valid?(%{rationale: rationale, approver: approver, review_days: days}) do
+    present?(rationale) and present?(approver) and is_integer(days) and days > 0
+  end
+
+  defp acceptance_valid?(_acceptance), do: false
+
+  defp economics(request, ale, appetite_ale) do
+    case Map.get(request, :control) do
+      nil ->
+        nil
+
+      control ->
+        years = Map.get(control, :years, 1)
+        tco = round2(control.capital_cost + control.annual_cost * years)
+        saving = round2(ale - control.ale_after)
+        roi = if tco > 0, do: round2((saving * years - tco) / tco * 100), else: 0.0
+        residual_excessive = not is_nil(appetite_ale) and control.ale_after > appetite_ale
+
+        %{
+          total_cost_of_ownership: tco,
+          annual_saving: saving,
+          roi_percent: roi,
+          residual_excessive: residual_excessive,
+          justified: saving > 0 and roi > 0 and not residual_excessive
+        }
+    end
+  end
+
+  defp confidence(request), do: Map.get(request, :confidence, :medium)
 
   defp hash_id(_value), do: nil
 end

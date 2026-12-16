@@ -63,14 +63,13 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def access_decision(request), do: AccessControl.evaluate(request)
 
   def risk_assessment(request), do: RiskAssessment.evaluate(request)
+  def risk_treatment(request), do: RiskAssessment.analyze(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
 
     if valid_url?(url) do
-      Logger.info(
-        "illuminati_mission_control load_url host=#{URI.parse(url).host}"
-      )
+      Logger.info("illuminati_mission_control load_url host=#{URI.parse(url).host}")
 
       socket =
         socket
@@ -98,9 +97,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
         monitor_next_draft:
           Map.get(params, "monitor_next_draft", socket.assigns.monitor_next_draft)
       )
-      |> assign(
-        monitor_marker: Map.get(params, "monitor_marker", socket.assigns.monitor_marker)
-      )
+      |> assign(monitor_marker: Map.get(params, "monitor_marker", socket.assigns.monitor_marker))
       |> assign(
         monitor_end_message:
           Map.get(params, "monitor_end_message", socket.assigns.monitor_end_message)
@@ -129,7 +126,6 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
       arm_run(socket, draft, mode)
     end
   end
-
 
   def handle_event("monitor_cancel", _params, socket) do
     socket =
@@ -506,7 +502,12 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   end
 
   defp record_checkpoint(socket) do
-    _ = EtsRegistry.mark_seen(EtsRegistry, "mission:checkpoint:#{socket.assigns.monitor_mission_id}:#{socket.assigns.monitor_step}")
+    _ =
+      EtsRegistry.mark_seen(
+        EtsRegistry,
+        "mission:checkpoint:#{socket.assigns.monitor_mission_id}:#{socket.assigns.monitor_step}"
+      )
+
     _ = EtsRegistry.incr(EtsRegistry, "mission:checkpoints")
 
     Logger.info(
