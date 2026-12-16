@@ -1,4 +1,0 @@
-## Gettext template for the Institute error messages.
-msgid ""
-msgstr ""
-"Language: en\n"

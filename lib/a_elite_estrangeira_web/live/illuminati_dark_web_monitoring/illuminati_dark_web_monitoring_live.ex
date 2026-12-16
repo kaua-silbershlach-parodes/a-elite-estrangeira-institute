@@ -8,6 +8,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
 
   alias AEliteEstrangeira.Alerts
   alias AEliteEstrangeira.EtsRegistry
+  alias AEliteEstrangeira.Illuminati.DetectionLifecycle
 
   @max_scan_files 10_000
   @max_scan_depth 10
@@ -177,21 +178,21 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
     def handle_event("advance", %{"type" => type}, socket) do
     detection =
       Enum.map(socket.assigns.detection, fn row ->
-        if row.type == type, do: %{row | state: next_state(row.state)}, else: row
+        if row.type == type, do: DetectionLifecycle.transition(row), else: row
       end)
 
     save_detection(socket.assigns.folder, detection); {:noreply, assign(socket, detection: detection)}
   end
 
-  defp next_state("observed"), do: "validated"
-  defp next_state("validated"), do: "correlated"
-  defp next_state("correlated"), do: "notified"
-  defp next_state("notified"), do: "revocation_requested"
-  defp next_state("revocation_requested"), do: "revoked"
-  defp next_state("revoked"), do: "swept"
-  defp next_state("swept"), do: "eradicated"
-  defp next_state("eradicated"), do: "monitored_for_recurrence"
-  defp next_state(state), do: state
+  def handle_event("ack", %{"type" => type}, socket) do
+    detection =
+      Enum.map(socket.assigns.detection, fn row ->
+        if row.type == type, do: DetectionLifecycle.acknowledge(row), else: row
+      end)
+
+    save_detection(socket.assigns.folder, detection)
+    {:noreply, assign(socket, detection: detection)}
+  end
 
     defp save_detection(nil, _detection), do: :ok
 
@@ -466,34 +467,28 @@ defmodule AEliteEstrangeiraWeb.IlluminatiDarkWebMonitoringLive do
     files
     |> Enum.group_by(&detect_type(&1.path))
     |> Enum.map(fn {type, group} ->
+      %{severity: severity, sla: sla, action: action} = DetectionLifecycle.for_type(type)
+      detected_at = DateTime.utc_now() |> DateTime.to_iso8601()
+
       %{
         type: type,
         files: length(group),
         lines: Enum.reduce(group, 0, fn file, acc -> acc + file.lines end),
-        severity: severity(type), sla: sla(severity(type)), action: action(type), state: "observed", detected_at: DateTime.utc_now() |> DateTime.to_iso8601(), value: "[REDACTED_PRIVACY_BY_DESIGN]"
+        severity: severity,
+        sla: sla,
+        action: action,
+        state: DetectionLifecycle.initial_state(),
+        status: DetectionLifecycle.status_for(DetectionLifecycle.initial_state()),
+        owner: "unassigned",
+        acknowledged_at: nil,
+        transitions: [%{state: DetectionLifecycle.initial_state(), at: detected_at}],
+        detected_at: detected_at,
+        updated_at: detected_at,
+        value: "[REDACTED_PRIVACY_BY_DESIGN]"
       }
     end)
     |> Enum.sort_by(& &1.files, :desc)
   end
-
-    defp severity("Cookies"), do: "critical"
-  defp severity("Passwords"), do: "critical"
-  defp severity("Autofill"), do: "high"
-  defp severity("Google accounts"), do: "high"
-  defp severity("Information"), do: "medium"
-  defp severity("Domain detect"), do: "medium"
-  defp severity(_), do: "low"
-
-    defp sla("critical"), do: "15 min"
-  defp sla("high"), do: "1 h"
-  defp sla("medium"), do: "4 h"
-  defp sla(_), do: "24 h"
-
-  defp action("Cookies"), do: "revoke session"
-  defp action("Passwords"), do: "force reset"
-  defp action("Autofill"), do: "notify owner"
-  defp action("Google accounts"), do: "notify owner"
-  defp action(_), do: "record"
 
   defp detect_type(path) do
     down = String.downcase(path)

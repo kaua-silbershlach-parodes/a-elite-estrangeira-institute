@@ -14,3 +14,8 @@ Revoke at the identity provider, confirm by provider response, never by testing 
 
 ## Pipeline compromise
 Freeze changes, preserve custody, rotate connectors, independent verification.
+
+Severity, SLA, pre-decided action and lifecycle state come from one
+server definition consumed by the monitoring screen, the dispatch payload
+and the session alert API. State is the canonical lifecycle value;
+status is derived from state for external consumers.

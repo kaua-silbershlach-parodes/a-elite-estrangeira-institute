@@ -53,7 +53,6 @@ defmodule AEliteEstrangeira.MixProject do
       {:tailwind, "~> 0.5", runtime: dev},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
-      {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:bandit, "~> 1.5"},
       {:ecto_sql, "~> 3.12"},

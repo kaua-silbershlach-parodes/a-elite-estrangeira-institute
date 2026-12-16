@@ -416,7 +416,7 @@
     // Opcoes de idioma do cartao do avatar (pedido do Kaua, 2026-11-15):
     // a lista de idiomas ganha o MESMO sliding highlight do menu — a
     // superficie desliza de idioma em idioma no hover. O cartao e
-    // montado sob demanda (elite-account-spa.js) e reconstruido quando
+    // montado sob demanda (account-spa.js) e reconstruido quando
     // o menu se re-renderiza; o observador do corpo re-roda esta
     // montagem a cada mutacao e o registro se refaz na lista viva.
     var langList = document.querySelector("#elite-lang-card ul");
