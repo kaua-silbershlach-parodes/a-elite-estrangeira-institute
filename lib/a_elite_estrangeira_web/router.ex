@@ -4,7 +4,6 @@ defmodule AEliteEstrangeiraWeb.Router do
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
-    plug AEliteEstrangeiraWeb.Plugs.EliteSiteI18n
     plug :fetch_live_flash
     plug :put_root_layout, html: {AEliteEstrangeiraWeb.Layouts, :root}
     plug :protect_from_forgery
