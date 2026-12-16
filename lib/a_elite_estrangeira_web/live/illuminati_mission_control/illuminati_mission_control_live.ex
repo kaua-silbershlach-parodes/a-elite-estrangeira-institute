@@ -12,6 +12,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.BaselineOperations
   alias AEliteEstrangeira.Illuminati.CompliancePolicy
   alias AEliteEstrangeira.Illuminati.DataLifecycle
+  alias AEliteEstrangeira.Illuminati.EndpointDeviceSecurity
   alias AEliteEstrangeira.Illuminati.PersonnelSecurity
   alias AEliteEstrangeira.Illuminati.PlatformDatabase
   alias AEliteEstrangeira.Illuminati.RightsPrivacy
@@ -90,6 +91,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def trusted_evaluation(request), do: TrustedEvaluation.evaluate(request)
   def platform_database(request), do: PlatformDatabase.evaluate(request)
   def web_application_security(request), do: WebApplicationSecurity.evaluate(request)
+  def endpoint_device_security(request), do: EndpointDeviceSecurity.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
