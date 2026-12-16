@@ -10,6 +10,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.AssetClassification
   alias AEliteEstrangeira.Illuminati.AttackExposure
   alias AEliteEstrangeira.Illuminati.BaselineOperations
+  alias AEliteEstrangeira.Illuminati.CertificateLifecycle
   alias AEliteEstrangeira.Illuminati.CipherSystems
   alias AEliteEstrangeira.Illuminati.CompliancePolicy
   alias AEliteEstrangeira.Illuminati.DataLifecycle
@@ -98,6 +99,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def distributed_cryptography(request), do: DistributedCryptography.evaluate(request)
   def cipher_systems(request), do: CipherSystems.evaluate(request)
   def public_key_cryptography(request), do: PublicKeyCryptography.evaluate(request)
+  def certificate_lifecycle(request), do: CertificateLifecycle.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
