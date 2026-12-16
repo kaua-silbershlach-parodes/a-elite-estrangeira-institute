@@ -502,6 +502,7 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
              dns: 53,
              ntp: 123,
              bootp: [67, 68],
+             tftp: 69,
              snmp: 161
            }
 
@@ -683,5 +684,232 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} = evaluate([%{kind: :tcp_flags, tcp_flag: :unknown}])
     assert {:error, :invalid_request} = evaluate([%{kind: :port_scan, scan_response: :unknown}])
     assert {:error, :invalid_request} = evaluate([%{kind: :icmp_message, icmp_message: :unknown}])
+  end
+
+  test "application storage and voice catalogues are complete" do
+    assert NetworkCryptographyDefense.remote_access_versions() == [:ssh_v2, :ssh_v1]
+    assert :tftp in NetworkCryptographyDefense.cleartext_services()
+    assert NetworkCryptographyDefense.file_transfer_modes() == [:passive, :active]
+    assert NetworkCryptographyDefense.management_versions() == [:snmp_v3, :snmp_v2c, :snmp_v1]
+    assert NetworkCryptographyDefense.management_modes() == [:polling, :trap]
+    assert NetworkCryptographyDefense.industrial_auth_modes() == [:pki, :preshared_key]
+    assert NetworkCryptographyDefense.storage_access_levels() == [:file_level, :block_level]
+    assert :tcp_ip in NetworkCryptographyDefense.storage_transports()
+    assert NetworkCryptographyDefense.storage_service_ports().block_storage == 3260
+    assert NetworkCryptographyDefense.udp_service_ports().tftp == 69
+    assert :softphone in NetworkCryptographyDefense.voice_endpoints()
+    assert :software_exchange in NetworkCryptographyDefense.voice_architecture_types()
+    assert :registrar_server in NetworkCryptographyDefense.voice_components()
+  end
+
+  test "complete application industrial storage and voice records allow" do
+    assert {:ok, %{summary: %{allowed: 12, preferred: 3}}} =
+             evaluate([
+               %{
+                 kind: :secure_remote_access,
+                 remote_access_version: :ssh_v2,
+                 peer_authenticated: true,
+                 key_authentication_defined: true,
+                 host_identity_verified: true,
+                 encryption_enabled: true,
+                 integrity_protected: true,
+                 cipher_choice_reviewed: true,
+                 compression_reviewed: true
+               },
+               %{
+                 kind: :secure_email,
+                 message_signed: true,
+                 message_encrypted: true,
+                 endpoint_support_defined: true,
+                 server_transit_preserved: true,
+                 sender_certificate_validated: true
+               },
+               %{
+                 kind: :secure_application,
+                 application_support_coded: true,
+                 pki_enrollment_defined: true,
+                 backward_compatibility_reviewed: true,
+                 protection_above_transport_defined: true,
+                 encryption_enabled: true,
+                 integrity_protected: true
+               },
+               %{
+                 kind: :cleartext_protocol,
+                 cleartext_service: :ftp,
+                 file_transfer_mode: :passive,
+                 data_channel_direction_defined: true,
+                 firewall_path_reviewed: true,
+                 replacement_defined: true,
+                 network_segmented: true
+               },
+               %{
+                 kind: :network_management,
+                 management_version: :snmp_v3,
+                 management_mode: :trap,
+                 polling_defined: true,
+                 trap_defined: true,
+                 read_community_scoped: true,
+                 write_community_scoped: true,
+                 management_auth_defined: true,
+                 encryption_enabled: true,
+                 integrity_protected: true
+               },
+               %{
+                 kind: :multilayer_protocol,
+                 layers_spanned_defined: true,
+                 single_layer_not_forced: true,
+                 cross_layer_controls_defined: true
+               },
+               %{
+                 kind: :industrial_protocol,
+                 industrial_auth: :pki,
+                 vendor_interoperability_defined: true,
+                 control_commands_authenticated: true,
+                 key_mode_reviewed: true,
+                 network_segmented: true,
+                 peer_authenticated: true,
+                 encryption_enabled: true,
+                 integrity_protected: true
+               },
+               %{
+                 kind: :network_storage,
+                 storage_access: :block_level,
+                 storage_transport: :tcp_ip,
+                 access_level_defined: true,
+                 fabric_segmented: true,
+                 redundancy_defined: true,
+                 logical_unit_access_controlled: true,
+                 routability_reviewed: true,
+                 storage_port_expected: true
+               },
+               %{
+                 kind: :voice_over_ip,
+                 voice_endpoint: :ip_phone,
+                 endpoint_inventoried: true,
+                 convergence_reviewed: true,
+                 private_link_defined: true,
+                 fallback_line_defined: true,
+                 quality_monitored: true,
+                 codec_reviewed: true
+               },
+               %{
+                 kind: :telephony_exchange,
+                 remote_maintenance_protected: true,
+                 toll_abuse_monitored: true,
+                 voicemail_access_protected: true,
+                 internal_pivot_blocked: true
+               },
+               %{
+                 kind: :multifunction_device,
+                 endpoint_inventoried: true,
+                 function_separation_defined: true,
+                 document_retrieval_enforced: true,
+                 network_bridge_blocked: true
+               },
+               %{
+                 kind: :voice_architecture,
+                 voice_architecture_type: :hybrid_phased,
+                 voice_component: :media_gateway,
+                 deployment_model_defined: true,
+                 component_roles_defined: true,
+                 consolidation_risk_reviewed: true,
+                 signaling_path_monitored: true,
+                 media_path_monitored: true,
+                 provider_interconnect_reviewed: true,
+                 endpoint_identity_verified: true
+               }
+             ])
+  end
+
+  test "legacy cleartext default and pivot records deny" do
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: ssh_reasons}]}} =
+             evaluate([%{kind: :secure_remote_access, remote_access_version: :ssh_v1}])
+
+    assert :remote_access_version_legacy in ssh_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: tftp_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :cleartext_protocol,
+                 cleartext_service: :tftp,
+                 cleartext_credentials_exposed: true
+               }
+             ])
+
+    assert :unauthenticated_file_transfer in tftp_reasons
+    assert :cleartext_credentials_exposed in tftp_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: snmp_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :network_management,
+                 management_version: :snmp_v2c,
+                 default_community_present: true
+               }
+             ])
+
+    assert :default_management_community in snmp_reasons
+    assert :management_write_unscoped in snmp_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy}]}} =
+             evaluate([%{kind: :industrial_protocol, industrial_auth: :preshared_key}])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: storage_reasons}]}} =
+             evaluate([%{kind: :network_storage, storage_access: :block_level}])
+
+    assert :storage_fabric_unsegmented in storage_reasons
+    assert :logical_unit_uncontrolled in storage_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: exchange_reasons}]}} =
+             evaluate([%{kind: :telephony_exchange, default_password_present: true}])
+
+    assert :exchange_default_password in exchange_reasons
+    assert :exchange_internal_pivot_open in exchange_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: device_reasons}]}} =
+             evaluate([%{kind: :multifunction_device, abandoned_document_exposed: true}])
+
+    assert :abandoned_document_exposed in device_reasons
+    assert :multifunction_bridge_open in device_reasons
+  end
+
+  test "active channel and unmonitored voice paths hold" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: ftp_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :cleartext_protocol,
+                 cleartext_service: :ftp,
+                 file_transfer_mode: :active,
+                 data_channel_direction_defined: true,
+                 firewall_path_reviewed: true,
+                 replacement_defined: true,
+                 network_segmented: true
+               }
+             ])
+
+    assert :active_data_channel_reversed in ftp_reasons
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: voice_reasons}]}} =
+             evaluate([%{kind: :voice_architecture, deployment_model_defined: true}])
+
+    assert :voice_signaling_unmonitored in voice_reasons
+    assert :voice_media_unmonitored in voice_reasons
+  end
+
+  test "invalid application storage and voice catalogue values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :secure_remote_access, remote_access_version: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :network_management, management_version: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :industrial_protocol, industrial_auth: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :network_storage, storage_transport: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :voice_architecture, voice_component: :unknown}])
   end
 end

@@ -176,6 +176,86 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   streams, fast datagrams and diagnostic control
   messages each fit different work, and capture
   residue beyond them is examined, not ignored.
+
+  Application protocols carry their own protection or
+  expose everything. Secure remote access authenticates
+  the peer by key, encrypts and integrity protects the
+  session, and its first version stays legacy because
+  interception defeats it. Secure mail signs and
+  encrypts at the endpoints and crosses ordinary servers
+  unchanged, so protection depends on endpoint support
+  and validated certificates, never on the transit
+  server. Transport security above the transport layer
+  only exists where the application codes support for
+  it and enrols in a public key infrastructure, with
+  backward compatibility reviewed instead of assumed.
+
+  Cleartext services name their own risk. Terminal,
+  file, mail and unauthenticated transfer services send
+  credentials and data readable to any observer, an
+  active data channel reverses the expected connection
+  direction through firewalls while a passive channel
+  follows the client, and a transfer service without
+  authentication denies outright. Network management
+  polls devices or receives their traps, shared
+  community strings in cleartext with known defaults
+  expose configuration to readers and change to
+  writers, and only the authenticated, encrypted,
+  integrity protected version is preferred. Some
+  protocols span several layers at once, so defensive
+  classification records every layer spanned instead of
+  forcing one.
+
+  Industrial control protocols move data and commands
+  between central stations and remote equipment, open
+  standards keep vendors interoperable instead of
+  locking the operator to one, and the authentication
+  mode is a version and risk attribute: shared keys
+  alone stay legacy beside public key infrastructure,
+  commands authenticate, and the control network stays
+  segmented from everything else.
+
+  Network storage splits by access level. File level
+  access shares whole files and directories, often from
+  a dedicated appliance with redundant disks, while
+  block level access presents network units like local
+  disks over a dedicated fabric. The transport decides
+  reach: a dedicated fabric segments by construction,
+  encapsulation on the local link is not routable, and
+  block access over the internet protocol routes
+  anywhere, so logical units carry their own access
+  control and expected service ports are verified.
+
+  Voice over data networks digitalises speech between
+  adapters, network telephones and computers, converges
+  voice, video and data on one infrastructure whose
+  quality follows the network, and keeps traditional
+  lines as fallback where reliability demands it. The
+  exchange is the weak point: remote maintenance with
+  a known access number and default password invites
+  call abuse on the company account, exposes voice
+  messages, and pivots into internal systems when the
+  exchange touches the data network. Multifunction
+  devices that fax, copy, print and scan abandon
+  sensitive documents in the open, separate their
+  functions uncertainly, and bridge into the internal
+  network when connected.
+
+  Voice architectures deploy closed between network
+  peers, through an external provider interconnect,
+  hybrid beside a traditional exchange in phases, or
+  as a software exchange routing every call. Media
+  gateways convert between packet and circuit networks,
+  registrar servers locate users who may be anywhere,
+  proxies guard the public and private boundary and
+  translate addresses, message servers hold voice mail,
+  and endpoints identify by address and hardware, which
+  is weak identity alone. Consolidating every role into
+  one device concentrates the surface. Signalling
+  negotiates through the servers while media flows
+  directly between endpoints, so monitoring and quality
+  policy watch both paths, because either alone misses
+  half the call.
   """
 
   @kinds [
@@ -213,7 +293,19 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :icmp_message,
     :ping_probe,
     :traceroute_path,
-    :transport_protocol
+    :transport_protocol,
+    :secure_remote_access,
+    :secure_email,
+    :secure_application,
+    :cleartext_protocol,
+    :network_management,
+    :multilayer_protocol,
+    :industrial_protocol,
+    :network_storage,
+    :voice_over_ip,
+    :telephony_exchange,
+    :multifunction_device,
+    :voice_architecture
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -233,6 +325,28 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @scan_response [:syn_ack, :rst_ack, :no_response]
   @icmp_purpose [:error_report, :network_information, :flow_control, :rerouting]
   @icmp_message [:echo_request, :echo_reply, :destination_unreachable, :time_exceeded]
+  @remote_access_version [:ssh_v2, :ssh_v1]
+  @cleartext_service [:telnet, :ftp, :smtp, :tftp]
+  @file_transfer_mode [:passive, :active]
+  @management_version [:snmp_v3, :snmp_v2c, :snmp_v1]
+  @management_mode [:polling, :trap]
+  @industrial_auth [:pki, :preshared_key]
+  @storage_access [:file_level, :block_level]
+  @storage_transport [:dedicated_fabric, :ethernet_link, :tcp_ip]
+  @voice_endpoint [:ip_phone, :analog_adapter, :softphone]
+  @voice_architecture_type [
+    :closed_peer,
+    :provider_interconnect,
+    :hybrid_phased,
+    :software_exchange
+  ]
+  @voice_component [
+    :media_gateway,
+    :registrar_server,
+    :proxy_server,
+    :message_server,
+    :endpoint_device
+  ]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
   @mode [:tunnel, :transport]
   @hash [:sha512, :sha384, :sha256, :sha1, :md5]
@@ -399,7 +513,67 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :query_type_fit_defined,
     :diagnostic_fit_defined,
     :protocol_id_reviewed,
-    :capture_residue_examined
+    :capture_residue_examined,
+    :key_authentication_defined,
+    :cipher_choice_reviewed,
+    :compression_reviewed,
+    :host_identity_verified,
+    :message_signed,
+    :message_encrypted,
+    :endpoint_support_defined,
+    :server_transit_preserved,
+    :sender_certificate_validated,
+    :application_support_coded,
+    :pki_enrollment_defined,
+    :backward_compatibility_reviewed,
+    :protection_above_transport_defined,
+    :cleartext_credentials_exposed,
+    :unauthenticated_transfer,
+    :data_channel_direction_defined,
+    :firewall_path_reviewed,
+    :replacement_defined,
+    :polling_defined,
+    :trap_defined,
+    :default_community_present,
+    :read_community_scoped,
+    :write_community_scoped,
+    :management_auth_defined,
+    :layers_spanned_defined,
+    :single_layer_not_forced,
+    :cross_layer_controls_defined,
+    :vendor_interoperability_defined,
+    :control_commands_authenticated,
+    :key_mode_reviewed,
+    :network_segmented,
+    :access_level_defined,
+    :fabric_segmented,
+    :redundancy_defined,
+    :logical_unit_access_controlled,
+    :routability_reviewed,
+    :dedicated_switching_defined,
+    :storage_port_expected,
+    :endpoint_inventoried,
+    :convergence_reviewed,
+    :private_link_defined,
+    :fallback_line_defined,
+    :quality_monitored,
+    :codec_reviewed,
+    :remote_maintenance_protected,
+    :default_password_present,
+    :toll_abuse_monitored,
+    :voicemail_access_protected,
+    :internal_pivot_blocked,
+    :function_separation_defined,
+    :document_retrieval_enforced,
+    :abandoned_document_exposed,
+    :network_bridge_blocked,
+    :deployment_model_defined,
+    :component_roles_defined,
+    :consolidation_risk_reviewed,
+    :signaling_path_monitored,
+    :media_path_monitored,
+    :provider_interconnect_reviewed,
+    :endpoint_identity_verified
   ]
   @max_records 64
 
@@ -484,6 +658,42 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec icmp_messages() :: [atom()]
   def icmp_messages, do: @icmp_message
 
+  @spec remote_access_versions() :: [atom()]
+  def remote_access_versions, do: @remote_access_version
+
+  @spec cleartext_services() :: [atom()]
+  def cleartext_services, do: @cleartext_service
+
+  @spec file_transfer_modes() :: [atom()]
+  def file_transfer_modes, do: @file_transfer_mode
+
+  @spec management_versions() :: [atom()]
+  def management_versions, do: @management_version
+
+  @spec management_modes() :: [atom()]
+  def management_modes, do: @management_mode
+
+  @spec industrial_auth_modes() :: [atom()]
+  def industrial_auth_modes, do: @industrial_auth
+
+  @spec storage_access_levels() :: [atom()]
+  def storage_access_levels, do: @storage_access
+
+  @spec storage_transports() :: [atom()]
+  def storage_transports, do: @storage_transport
+
+  @spec voice_endpoints() :: [atom()]
+  def voice_endpoints, do: @voice_endpoint
+
+  @spec voice_architecture_types() :: [atom()]
+  def voice_architecture_types, do: @voice_architecture_type
+
+  @spec voice_components() :: [atom()]
+  def voice_components, do: @voice_component
+
+  @spec storage_service_ports() :: %{atom() => pos_integer()}
+  def storage_service_ports, do: %{block_storage: 3260}
+
   @spec ipv6_header_fields() :: [atom()]
   def ipv6_header_fields do
     [
@@ -507,7 +717,7 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   end
 
   @spec udp_service_ports() :: %{atom() => pos_integer() | [pos_integer()]}
-  def udp_service_ports, do: %{dns: 53, ntp: 123, bootp: [67, 68], snmp: 161}
+  def udp_service_ports, do: %{dns: 53, ntp: 123, bootp: [67, 68], tftp: 69, snmp: 161}
 
   @spec tcp_service_ports() :: %{atom() => pos_integer()}
   def tcp_service_ports do
@@ -575,6 +785,17 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :scan_response, :no_response) in @scan_response and
       Map.get(record, :icmp_purpose, :error_report) in @icmp_purpose and
       Map.get(record, :icmp_message, :echo_request) in @icmp_message and
+      Map.get(record, :remote_access_version, :ssh_v2) in @remote_access_version and
+      Map.get(record, :cleartext_service, :telnet) in @cleartext_service and
+      Map.get(record, :file_transfer_mode, :passive) in @file_transfer_mode and
+      Map.get(record, :management_version, :snmp_v3) in @management_version and
+      Map.get(record, :management_mode, :polling) in @management_mode and
+      Map.get(record, :industrial_auth, :pki) in @industrial_auth and
+      Map.get(record, :storage_access, :file_level) in @storage_access and
+      Map.get(record, :storage_transport, :dedicated_fabric) in @storage_transport and
+      Map.get(record, :voice_endpoint, :ip_phone) in @voice_endpoint and
+      Map.get(record, :voice_architecture_type, :closed_peer) in @voice_architecture_type and
+      Map.get(record, :voice_component, :endpoint_device) in @voice_component and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -619,6 +840,18 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> ping_reasons(record)
       |> traceroute_reasons(record)
       |> transport_protocol_reasons(record)
+      |> secure_remote_access_reasons(record)
+      |> secure_email_reasons(record)
+      |> secure_application_reasons(record)
+      |> cleartext_protocol_reasons(record)
+      |> network_management_reasons(record)
+      |> multilayer_protocol_reasons(record)
+      |> industrial_protocol_reasons(record)
+      |> network_storage_reasons(record)
+      |> voice_over_ip_reasons(record)
+      |> telephony_exchange_reasons(record)
+      |> multifunction_device_reasons(record)
+      |> voice_architecture_reasons(record)
 
     %{
       kind: record.kind,
@@ -668,6 +901,17 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     if flag(record, :echo_reply_received), do: :active, else: :inconclusive
   end
 
+  defp status(%{kind: :secure_remote_access, remote_access_version: :ssh_v2}), do: :preferred
+  defp status(%{kind: :secure_remote_access, remote_access_version: :ssh_v1}), do: :legacy
+  defp status(%{kind: :network_management, management_version: :snmp_v3}), do: :preferred
+
+  defp status(%{kind: :network_management, management_version: version})
+       when version in [:snmp_v1, :snmp_v2c],
+       do: :legacy
+
+  defp status(%{kind: :industrial_protocol, industrial_auth: :pki}), do: :preferred
+  defp status(%{kind: :industrial_protocol, industrial_auth: :preshared_key}), do: :legacy
+  defp status(%{kind: :cleartext_protocol}), do: :legacy
   defp status(_record), do: :standard
 
   defp vpn_reasons(reasons, %{kind: :ipsec_vpn} = record) do
@@ -1068,6 +1312,198 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp transport_protocol_reasons(reasons, _record), do: reasons
 
+  defp secure_remote_access_reasons(reasons, %{kind: :secure_remote_access} = record) do
+    version = Map.get(record, :remote_access_version, :ssh_v2)
+
+    reasons
+    |> add_if(version == :ssh_v1, :remote_access_version_legacy)
+    |> add_unless(flag(record, :peer_authenticated), :remote_peer_unauthenticated)
+    |> add_unless(flag(record, :key_authentication_defined), :remote_key_auth_undefined)
+    |> add_unless(flag(record, :host_identity_verified), :remote_host_identity_unverified)
+    |> add_unless(flag(record, :encryption_enabled), :remote_traffic_unencrypted)
+    |> add_unless(flag(record, :integrity_protected), :remote_integrity_unprotected)
+    |> add_unless(flag(record, :cipher_choice_reviewed), :remote_cipher_unreviewed)
+    |> add_unless(flag(record, :compression_reviewed), :remote_compression_unreviewed)
+  end
+
+  defp secure_remote_access_reasons(reasons, _record), do: reasons
+
+  defp secure_email_reasons(reasons, %{kind: :secure_email} = record) do
+    reasons
+    |> add_unless(flag(record, :message_signed), :mail_unsigned)
+    |> add_unless(flag(record, :message_encrypted), :mail_unencrypted)
+    |> add_unless(flag(record, :endpoint_support_defined), :mail_endpoint_support_undefined)
+    |> add_unless(flag(record, :server_transit_preserved), :mail_transit_not_preserved)
+    |> add_unless(flag(record, :sender_certificate_validated), :mail_certificate_unvalidated)
+  end
+
+  defp secure_email_reasons(reasons, _record), do: reasons
+
+  defp secure_application_reasons(reasons, %{kind: :secure_application} = record) do
+    reasons
+    |> add_unless(flag(record, :application_support_coded), :application_support_uncoded)
+    |> add_unless(flag(record, :pki_enrollment_defined), :application_pki_unenrolled)
+    |> add_unless(
+      flag(record, :backward_compatibility_reviewed),
+      :application_compatibility_unreviewed
+    )
+    |> add_unless(
+      flag(record, :protection_above_transport_defined),
+      :application_protection_layer_undefined
+    )
+    |> add_unless(flag(record, :encryption_enabled), :application_traffic_unencrypted)
+    |> add_unless(flag(record, :integrity_protected), :application_integrity_unprotected)
+  end
+
+  defp secure_application_reasons(reasons, _record), do: reasons
+
+  defp cleartext_protocol_reasons(reasons, %{kind: :cleartext_protocol} = record) do
+    service = Map.get(record, :cleartext_service, :telnet)
+    mode = Map.get(record, :file_transfer_mode, :passive)
+
+    reasons
+    |> add_if(flag(record, :cleartext_credentials_exposed), :cleartext_credentials_exposed)
+    |> add_if(
+      service == :tftp or flag(record, :unauthenticated_transfer),
+      :unauthenticated_file_transfer
+    )
+    |> add_if(service == :ftp and mode == :active, :active_data_channel_reversed)
+    |> add_unless(
+      flag(record, :data_channel_direction_defined),
+      :data_channel_direction_undefined
+    )
+    |> add_unless(flag(record, :firewall_path_reviewed), :cleartext_firewall_path_unreviewed)
+    |> add_unless(flag(record, :replacement_defined), :cleartext_replacement_undefined)
+    |> add_unless(flag(record, :network_segmented), :cleartext_service_unsegmented)
+  end
+
+  defp cleartext_protocol_reasons(reasons, _record), do: reasons
+
+  defp network_management_reasons(reasons, %{kind: :network_management} = record) do
+    version = Map.get(record, :management_version, :snmp_v3)
+
+    reasons
+    |> add_if(version in [:snmp_v1, :snmp_v2c], :management_version_legacy)
+    |> add_if(flag(record, :default_community_present), :default_management_community)
+    |> add_unless(flag(record, :polling_defined), :management_polling_undefined)
+    |> add_unless(flag(record, :trap_defined), :management_trap_undefined)
+    |> add_unless(flag(record, :read_community_scoped), :management_read_unscoped)
+    |> add_unless(flag(record, :write_community_scoped), :management_write_unscoped)
+    |> add_unless(flag(record, :management_auth_defined), :management_auth_undefined)
+    |> add_unless(flag(record, :encryption_enabled), :management_traffic_unencrypted)
+    |> add_unless(flag(record, :integrity_protected), :management_integrity_unprotected)
+  end
+
+  defp network_management_reasons(reasons, _record), do: reasons
+
+  defp multilayer_protocol_reasons(reasons, %{kind: :multilayer_protocol} = record) do
+    reasons
+    |> add_unless(flag(record, :layers_spanned_defined), :layers_spanned_undefined)
+    |> add_unless(flag(record, :single_layer_not_forced), :protocol_forced_single_layer)
+    |> add_unless(flag(record, :cross_layer_controls_defined), :cross_layer_controls_undefined)
+  end
+
+  defp multilayer_protocol_reasons(reasons, _record), do: reasons
+
+  defp industrial_protocol_reasons(reasons, %{kind: :industrial_protocol} = record) do
+    auth = Map.get(record, :industrial_auth, :pki)
+
+    reasons
+    |> add_if(auth == :preshared_key, :industrial_auth_legacy)
+    |> add_unless(
+      flag(record, :vendor_interoperability_defined),
+      :industrial_interoperability_undefined
+    )
+    |> add_unless(
+      flag(record, :control_commands_authenticated),
+      :industrial_commands_unauthenticated
+    )
+    |> add_unless(flag(record, :key_mode_reviewed), :industrial_key_mode_unreviewed)
+    |> add_unless(flag(record, :network_segmented), :industrial_network_unsegmented)
+    |> add_unless(flag(record, :peer_authenticated), :industrial_peer_unauthenticated)
+    |> add_unless(flag(record, :encryption_enabled), :industrial_traffic_unencrypted)
+    |> add_unless(flag(record, :integrity_protected), :industrial_integrity_unprotected)
+  end
+
+  defp industrial_protocol_reasons(reasons, _record), do: reasons
+
+  defp network_storage_reasons(reasons, %{kind: :network_storage} = record) do
+    transport = Map.get(record, :storage_transport, :dedicated_fabric)
+
+    reasons
+    |> add_unless(flag(record, :access_level_defined), :storage_access_level_undefined)
+    |> add_unless(flag(record, :fabric_segmented), :storage_fabric_unsegmented)
+    |> add_unless(flag(record, :redundancy_defined), :storage_redundancy_undefined)
+    |> add_unless(
+      flag(record, :logical_unit_access_controlled),
+      :logical_unit_uncontrolled
+    )
+    |> add_unless(flag(record, :routability_reviewed), :storage_routability_unreviewed)
+    |> add_if(
+      transport == :dedicated_fabric and not flag(record, :dedicated_switching_defined),
+      :storage_switching_undefined
+    )
+    |> add_if(
+      transport == :tcp_ip and not flag(record, :storage_port_expected),
+      :storage_port_unexpected
+    )
+  end
+
+  defp network_storage_reasons(reasons, _record), do: reasons
+
+  defp voice_over_ip_reasons(reasons, %{kind: :voice_over_ip} = record) do
+    reasons
+    |> add_unless(flag(record, :endpoint_inventoried), :voice_endpoint_uninventoried)
+    |> add_unless(flag(record, :convergence_reviewed), :voice_convergence_unreviewed)
+    |> add_unless(flag(record, :private_link_defined), :voice_private_link_undefined)
+    |> add_unless(flag(record, :fallback_line_defined), :voice_fallback_undefined)
+    |> add_unless(flag(record, :quality_monitored), :voice_quality_unmonitored)
+    |> add_unless(flag(record, :codec_reviewed), :voice_codec_unreviewed)
+  end
+
+  defp voice_over_ip_reasons(reasons, _record), do: reasons
+
+  defp telephony_exchange_reasons(reasons, %{kind: :telephony_exchange} = record) do
+    reasons
+    |> add_if(flag(record, :default_password_present), :exchange_default_password)
+    |> add_unless(
+      flag(record, :remote_maintenance_protected),
+      :exchange_remote_maintenance_unprotected
+    )
+    |> add_unless(flag(record, :toll_abuse_monitored), :exchange_toll_abuse_unmonitored)
+    |> add_unless(flag(record, :voicemail_access_protected), :voicemail_access_unprotected)
+    |> add_unless(flag(record, :internal_pivot_blocked), :exchange_internal_pivot_open)
+  end
+
+  defp telephony_exchange_reasons(reasons, _record), do: reasons
+
+  defp multifunction_device_reasons(reasons, %{kind: :multifunction_device} = record) do
+    reasons
+    |> add_if(flag(record, :abandoned_document_exposed), :abandoned_document_exposed)
+    |> add_unless(flag(record, :endpoint_inventoried), :multifunction_uninventoried)
+    |> add_unless(flag(record, :function_separation_defined), :function_separation_undefined)
+    |> add_unless(flag(record, :document_retrieval_enforced), :document_retrieval_unenforced)
+    |> add_unless(flag(record, :network_bridge_blocked), :multifunction_bridge_open)
+  end
+
+  defp multifunction_device_reasons(reasons, _record), do: reasons
+
+  defp voice_architecture_reasons(reasons, %{kind: :voice_architecture} = record) do
+    reasons
+    |> add_unless(flag(record, :deployment_model_defined), :voice_deployment_undefined)
+    |> add_unless(flag(record, :component_roles_defined), :voice_component_roles_undefined)
+    |> add_unless(flag(record, :consolidation_risk_reviewed), :voice_consolidation_unreviewed)
+    |> add_unless(flag(record, :signaling_path_monitored), :voice_signaling_unmonitored)
+    |> add_unless(flag(record, :media_path_monitored), :voice_media_unmonitored)
+    |> add_unless(
+      flag(record, :provider_interconnect_reviewed),
+      :voice_provider_interconnect_unreviewed
+    )
+    |> add_unless(flag(record, :endpoint_identity_verified), :voice_endpoint_identity_weak)
+  end
+
+  defp voice_architecture_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -1120,7 +1556,24 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :socket_pair_not_unique,
     :icmp_essential_blocked,
     :ping_absence_misread,
-    :traceroute_mapping_unauthorized
+    :traceroute_mapping_unauthorized,
+    :remote_access_version_legacy,
+    :remote_peer_unauthenticated,
+    :remote_traffic_unencrypted,
+    :cleartext_credentials_exposed,
+    :unauthenticated_file_transfer,
+    :management_version_legacy,
+    :default_management_community,
+    :management_write_unscoped,
+    :industrial_commands_unauthenticated,
+    :industrial_network_unsegmented,
+    :storage_fabric_unsegmented,
+    :logical_unit_uncontrolled,
+    :exchange_default_password,
+    :exchange_remote_maintenance_unprotected,
+    :exchange_internal_pivot_open,
+    :abandoned_document_exposed,
+    :multifunction_bridge_open
   ]
 
   defp decide(reasons) do
