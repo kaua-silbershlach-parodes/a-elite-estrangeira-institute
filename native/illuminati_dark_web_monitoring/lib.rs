@@ -7,56 +7,9 @@ pub mod autofill;
 pub mod browser_profile;
 pub mod convergence;
 pub mod domain_detect;
-#[path = "matrices/source_1/mod.rs"]
-pub mod source_1;
+#[path = "matrices/matrix_catalog/mod.rs"]
+pub mod matrix_catalog;
 
-#[path = "matrices/source_2/mod.rs"]
-pub mod source_2;
-
-#[path = "matrices/source_3/mod.rs"]
-pub mod source_3;
-
-#[path = "matrices/source_4/mod.rs"]
-pub mod source_4;
-
-#[path = "matrices/source_5/mod.rs"]
-pub mod source_5;
-
-#[path = "matrices/source_6/mod.rs"]
-pub mod source_6;
-
-#[path = "matrices/source_7/mod.rs"]
-pub mod source_7;
-
-#[path = "matrices/source_8/mod.rs"]
-pub mod source_8;
-
-#[path = "matrices/source_9/mod.rs"]
-pub mod source_9;
-
-#[path = "matrices/source_10/mod.rs"]
-pub mod source_10;
-
-#[path = "matrices/source_11/mod.rs"]
-pub mod source_11;
-
-#[path = "matrices/source_12/mod.rs"]
-pub mod source_12;
-
-#[path = "matrices/source_13/mod.rs"]
-pub mod source_13;
-
-#[path = "matrices/source_14/mod.rs"]
-pub mod source_14;
-
-#[path = "matrices/source_15/mod.rs"]
-pub mod source_15;
-
-#[path = "matrices/source_16/mod.rs"]
-pub mod source_16;
-
-#[path = "matrices/source_17/mod.rs"]
-pub mod source_17;
 pub mod google_accounts;
 pub mod history;
 pub mod information_txt;
@@ -73,7 +26,7 @@ use browser_profile::{summarize_browser_artifact, BrowserProfileSummary};
 use history::{parse_history, HistorySummary};
 use convergence::{classify_matrix_family, detect_convergence, MatrixConvergence, MatrixFamily};
 use logins_json::{parse_logins_json, LoginsJsonSummary};
-use source_1::file_types::{classify_file_type, FileType};
+use matrix_catalog::file_types::{classify_file_type, FileType};
 use domain_detect::{parse_domain_detect, DomainDetectSummary};
 use google_accounts::{parse_google_accounts, GoogleAccountsSummary};
 use notice::{parse_notice, NoticeSummary};
