@@ -119,6 +119,63 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   authenticated records, protected registration and
   monitoring prove every answer before it is cached
   or followed.
+
+  Authenticated name records prove origin authority and
+  data integrity through a chain of trust, and prove
+  that an absent record truly does not exist instead of
+  leaving absence indistinguishable from failure. They
+  do not encrypt the answer, so confidentiality is
+  never assumed from validation alone, and an
+  unvalidated fallback never replaces a failed proof.
+
+  A 128 bit address space restores globally unique
+  addressing, hierarchical delegation and route
+  aggregation. Hexadecimal groups compress repeated
+  zero groups once, prefix, subnet and interface parts
+  stay distinct, and autoconfiguration derives a unique
+  interface identifier without exposing a stable
+  hardware identity. Tunnelling one address family
+  over another and translating between families both
+  authenticate their endpoints and gateways. The fixed
+  header carries version, traffic class, flow label,
+  payload length, next header, hop limit and both
+  addresses, and every extension header in the chain
+  is validated before the payload is trusted.
+
+  Datagram transport is connectionless and best
+  effort: low overhead, no delivery guarantee, and
+  loss or reordering tolerated only where the
+  application detects timeout and retries safely. Its
+  eight byte header carries both ports, length and
+  checksum, and known service ports never imply a
+  trusted sender. Stream transport is connection
+  oriented and reliable: a three way handshake opens
+  the session, sequence and acknowledgement numbers
+  order and confirm data, flags signal urgent data,
+  acknowledgement, push, reset, synchronisation,
+  finish and congestion response, and anomalous flag
+  combinations are treated as suspicious. Well known
+  ports name services, ephemeral ports name temporary
+  clients, and a service on an unexpected port is
+  verified rather than assumed.
+
+  A socket pair of source and destination address
+  and port uniquely identifies one connection. A
+  synchronisation probe answered by synchronisation
+  and acknowledgement means open, reset and
+  acknowledgement means closed, and silence means
+  filtered or unknown, never proof of either state.
+  Control messages report errors and network
+  information by type and code, essential types stay
+  available while dangerous types are filtered, an
+  echo reply proves a host active while no reply
+  proves nothing under filtering, and path probes
+  with rising hop limits reveal each responding hop
+  while silent hops and shared egress points are read
+  as filtering and topology, not absence. Reliable
+  streams, fast datagrams and diagnostic control
+  messages each fit different work, and capture
+  residue beyond them is examined, not ignored.
   """
 
   @kinds [
@@ -142,7 +199,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :private_addressing,
     :network_address_translation,
     :name_resolution,
-    :dns_security
+    :dns_security,
+    :dnssec_validation,
+    :ipv6_address,
+    :ipv6_header,
+    :ipv6_transition,
+    :udp_datagram,
+    :tcp_connection,
+    :tcp_header,
+    :tcp_flags,
+    :port_scan,
+    :socket_pair,
+    :icmp_message,
+    :ping_probe,
+    :traceroute_path,
+    :transport_protocol
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -153,6 +224,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @nat_type [:one_to_one, :pool, :many_to_one]
   @resolution_method [:host_table, :dns]
   @dns_query [:forward, :reverse]
+  @ipv6_prefix [:link_local, :multicast, :global_unicast, :ipv6_to_ipv4_gateway]
+  @ipv6_transition [:tunnel, :translation]
+  @next_header [:tcp, :udp, :icmp, :esp, :ah, :destination_options]
+  @transport_protocol [:tcp, :udp, :icmp]
+  @port_class [:well_known, :ephemeral]
+  @tcp_flag [:urg, :ack, :psh, :rst, :syn, :fin, :ece, :cwr, :ns]
+  @scan_response [:syn_ack, :rst_ack, :no_response]
+  @icmp_purpose [:error_report, :network_information, :flow_control, :rerouting]
+  @icmp_message [:echo_request, :echo_reply, :destination_unreachable, :time_exceeded]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
   @mode [:tunnel, :transport]
   @hash [:sha512, :sha384, :sha256, :sha1, :md5]
@@ -254,7 +334,72 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :spoofing_monitored,
     :hijack_monitored,
     :authenticated_records_validated,
-    :resolver_allowlisted
+    :resolver_allowlisted,
+    :origin_authority_validated,
+    :data_integrity_validated,
+    :chain_of_trust_validated,
+    :authenticated_denial_validated,
+    :confidentiality_not_assumed,
+    :unvalidated_fallback_blocked,
+    :prefix_delegation_defined,
+    :route_aggregation_defined,
+    :autoconfiguration_defined,
+    :interface_id_unique,
+    :hardware_identity_hidden,
+    :compression_canonical,
+    :header_fixed_length_checked,
+    :traffic_class_defined,
+    :flow_label_defined,
+    :payload_length_checked,
+    :next_header_chain_validated,
+    :hop_limit_enforced,
+    :tunnel_endpoint_authenticated,
+    :translation_gateway_defined,
+    :transition_monitored,
+    :connectionless_acknowledged,
+    :loss_tolerated,
+    :reordering_tolerated,
+    :application_retry_defined,
+    :datagram_length_checked,
+    :checksum_validated,
+    :service_port_expected,
+    :sender_not_trusted_by_port,
+    :handshake_completed,
+    :session_established,
+    :reliable_delivery_defined,
+    :failure_notified,
+    :sequence_numbers_tracked,
+    :acknowledgement_numbers_tracked,
+    :header_options_checked,
+    :flag_combination_valid,
+    :urgent_flag_justified,
+    :reset_handling_defined,
+    :graceful_finish_defined,
+    :congestion_response_defined,
+    :scan_authorized,
+    :scan_scope_defined,
+    :silence_treated_unknown,
+    :source_port_present,
+    :destination_port_present,
+    :connection_uniquely_identified,
+    :type_code_defined,
+    :error_reporting_defined,
+    :essential_types_allowed,
+    :dangerous_types_filtered,
+    :echo_reply_received,
+    :blocked_traffic_considered,
+    :absence_treated_inconclusive,
+    :tcp_fallback_defined,
+    :ttl_incremented,
+    :silent_hop_tolerated,
+    :multiple_probes_per_hop,
+    :shared_egress_compared,
+    :path_mapping_authorized,
+    :reliability_fit_defined,
+    :query_type_fit_defined,
+    :diagnostic_fit_defined,
+    :protocol_id_reviewed,
+    :capture_residue_examined
   ]
   @max_records 64
 
@@ -312,6 +457,84 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec dns_query_types() :: [atom()]
   def dns_query_types, do: @dns_query
 
+  @spec ipv6_prefixes() :: [atom()]
+  def ipv6_prefixes, do: @ipv6_prefix
+
+  @spec ipv6_transition_methods() :: [atom()]
+  def ipv6_transition_methods, do: @ipv6_transition
+
+  @spec next_headers() :: [atom()]
+  def next_headers, do: @next_header
+
+  @spec transport_protocols() :: [atom()]
+  def transport_protocols, do: @transport_protocol
+
+  @spec port_classes() :: [atom()]
+  def port_classes, do: @port_class
+
+  @spec tcp_flags() :: [atom()]
+  def tcp_flags, do: @tcp_flag
+
+  @spec scan_responses() :: [atom()]
+  def scan_responses, do: @scan_response
+
+  @spec icmp_purposes() :: [atom()]
+  def icmp_purposes, do: @icmp_purpose
+
+  @spec icmp_messages() :: [atom()]
+  def icmp_messages, do: @icmp_message
+
+  @spec ipv6_header_fields() :: [atom()]
+  def ipv6_header_fields do
+    [
+      :version,
+      :traffic_class,
+      :flow_label,
+      :payload_length,
+      :next_header,
+      :hop_limit,
+      :source_address,
+      :destination_address
+    ]
+  end
+
+  @spec udp_header_fields() :: [atom()]
+  def udp_header_fields, do: [:source_port, :destination_port, :length, :checksum]
+
+  @spec tcp_header_fields() :: [atom()]
+  def tcp_header_fields do
+    [:source_port, :destination_port, :sequence_number, :acknowledgement_number, :flags]
+  end
+
+  @spec udp_service_ports() :: %{atom() => pos_integer() | [pos_integer()]}
+  def udp_service_ports, do: %{dns: 53, ntp: 123, bootp: [67, 68], snmp: 161}
+
+  @spec tcp_service_ports() :: %{atom() => pos_integer()}
+  def tcp_service_ports do
+    %{
+      ftp_data: 20,
+      ftp: 21,
+      ssh: 22,
+      telnet: 23,
+      smtp: 25,
+      dns: 53,
+      finger: 79,
+      http: 80,
+      https: 443
+    }
+  end
+
+  @spec port_class(pos_integer()) :: atom() | nil
+  def port_class(port) when is_integer(port) and port >= 1 and port < 1024, do: :well_known
+  def port_class(port) when is_integer(port) and port >= 1024 and port <= 65_535, do: :ephemeral
+  def port_class(_port), do: nil
+
+  @spec scan_port_state(atom()) :: atom() | nil
+  def scan_port_state(:syn_ack), do: :open
+  def scan_port_state(:rst_ack), do: :closed
+  def scan_port_state(:no_response), do: :filtered_or_unknown
+  def scan_port_state(_response), do: nil
+
   @spec osi_to_tcp_ip(atom()) :: atom() | nil
   def osi_to_tcp_ip(layer) when layer in [:physical, :data_link], do: :network_access
   def osi_to_tcp_ip(:network), do: :internet
@@ -343,6 +566,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :nat_type, :many_to_one) in @nat_type and
       Map.get(record, :resolution_method, :dns) in @resolution_method and
       Map.get(record, :dns_query, :forward) in @dns_query and
+      Map.get(record, :ipv6_prefix, :global_unicast) in @ipv6_prefix and
+      Map.get(record, :ipv6_transition, :tunnel) in @ipv6_transition and
+      Map.get(record, :next_header, :tcp) in @next_header and
+      Map.get(record, :transport_protocol, :tcp) in @transport_protocol and
+      Map.get(record, :port_class, :ephemeral) in @port_class and
+      Map.get(record, :tcp_flag, :syn) in @tcp_flag and
+      Map.get(record, :scan_response, :no_response) in @scan_response and
+      Map.get(record, :icmp_purpose, :error_report) in @icmp_purpose and
+      Map.get(record, :icmp_message, :echo_request) in @icmp_message and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -373,6 +605,20 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> nat_reasons(record)
       |> resolution_reasons(record)
       |> dns_security_reasons(record)
+      |> dnssec_reasons(record)
+      |> ipv6_address_reasons(record)
+      |> ipv6_header_reasons(record)
+      |> ipv6_transition_reasons(record)
+      |> udp_reasons(record)
+      |> tcp_connection_reasons(record)
+      |> tcp_header_reasons(record)
+      |> tcp_flag_reasons(record)
+      |> port_scan_reasons(record)
+      |> socket_pair_reasons(record)
+      |> icmp_reasons(record)
+      |> ping_reasons(record)
+      |> traceroute_reasons(record)
+      |> transport_protocol_reasons(record)
 
     %{
       kind: record.kind,
@@ -404,6 +650,23 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   defp status(%{kind: :ipv4_address, ipv4_class: class})
        when class in [:class_d, :class_e],
        do: :reserved
+
+  defp status(%{kind: :dnssec_validation} = record) do
+    if flag(record, :origin_authority_validated) and
+         flag(record, :data_integrity_validated) and
+         flag(record, :authenticated_denial_validated),
+       do: :preferred,
+       else: :standard
+  end
+
+  defp status(%{kind: :ipv6_address, ipv6_prefix: :multicast}), do: :reserved
+  defp status(%{kind: :port_scan, scan_response: :syn_ack}), do: :open
+  defp status(%{kind: :port_scan, scan_response: :rst_ack}), do: :closed
+  defp status(%{kind: :port_scan, scan_response: :no_response}), do: :filtered_or_unknown
+
+  defp status(%{kind: :ping_probe} = record) do
+    if flag(record, :echo_reply_received), do: :active, else: :inconclusive
+  end
 
   defp status(_record), do: :standard
 
@@ -644,6 +907,167 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp dns_security_reasons(reasons, _record), do: reasons
 
+  defp dnssec_reasons(reasons, %{kind: :dnssec_validation} = record) do
+    reasons
+    |> add_unless(flag(record, :origin_authority_validated), :dnssec_origin_unvalidated)
+    |> add_unless(flag(record, :data_integrity_validated), :dnssec_integrity_unvalidated)
+    |> add_unless(flag(record, :chain_of_trust_validated), :dnssec_chain_unvalidated)
+    |> add_unless(flag(record, :authenticated_denial_validated), :dnssec_denial_unvalidated)
+    |> add_unless(flag(record, :confidentiality_not_assumed), :dnssec_confidentiality_assumed)
+    |> add_unless(flag(record, :unvalidated_fallback_blocked), :dnssec_fallback_unvalidated)
+  end
+
+  defp dnssec_reasons(reasons, _record), do: reasons
+
+  defp ipv6_address_reasons(reasons, %{kind: :ipv6_address} = record) do
+    reasons
+    |> add_unless(flag(record, :prefix_delegation_defined), :ipv6_prefix_undelegated)
+    |> add_unless(flag(record, :route_aggregation_defined), :ipv6_routes_unaggregated)
+    |> add_unless(flag(record, :autoconfiguration_defined), :ipv6_autoconfiguration_undefined)
+    |> add_unless(flag(record, :interface_id_unique), :ipv6_interface_id_not_unique)
+    |> add_unless(flag(record, :hardware_identity_hidden), :ipv6_hardware_identity_exposed)
+    |> add_unless(flag(record, :compression_canonical), :ipv6_compression_noncanonical)
+    |> add_unless(flag(record, :subnet_sized), :ipv6_subnet_unsized)
+    |> add_unless(flag(record, :address_unique), :ipv6_address_not_unique)
+  end
+
+  defp ipv6_address_reasons(reasons, _record), do: reasons
+
+  defp ipv6_header_reasons(reasons, %{kind: :ipv6_header} = record) do
+    reasons
+    |> add_unless(flag(record, :header_fixed_length_checked), :ipv6_header_length_unchecked)
+    |> add_unless(flag(record, :traffic_class_defined), :ipv6_traffic_class_undefined)
+    |> add_unless(flag(record, :flow_label_defined), :ipv6_flow_label_undefined)
+    |> add_unless(flag(record, :payload_length_checked), :ipv6_payload_length_unchecked)
+    |> add_unless(flag(record, :next_header_chain_validated), :ipv6_next_header_unvalidated)
+    |> add_unless(flag(record, :hop_limit_enforced), :ipv6_hop_limit_unenforced)
+    |> add_unless(flag(record, :source_address_present), :ipv6_source_absent)
+    |> add_unless(flag(record, :destination_address_present), :ipv6_destination_absent)
+  end
+
+  defp ipv6_header_reasons(reasons, _record), do: reasons
+
+  defp ipv6_transition_reasons(reasons, %{kind: :ipv6_transition} = record) do
+    reasons
+    |> add_unless(flag(record, :tunnel_endpoint_authenticated), :ipv6_tunnel_endpoint_untrusted)
+    |> add_unless(flag(record, :translation_gateway_defined), :ipv6_translation_gateway_undefined)
+    |> add_unless(flag(record, :transition_monitored), :ipv6_transition_unmonitored)
+    |> add_unless(flag(record, :next_header_chain_validated), :ipv6_transition_chain_unvalidated)
+  end
+
+  defp ipv6_transition_reasons(reasons, _record), do: reasons
+
+  defp udp_reasons(reasons, %{kind: :udp_datagram} = record) do
+    reasons
+    |> add_unless(flag(record, :connectionless_acknowledged), :udp_delivery_assumed)
+    |> add_unless(flag(record, :loss_tolerated), :udp_loss_not_tolerated)
+    |> add_unless(flag(record, :reordering_tolerated), :udp_reordering_not_tolerated)
+    |> add_unless(flag(record, :application_retry_defined), :udp_retry_undefined)
+    |> add_unless(flag(record, :source_port_present), :udp_source_port_absent)
+    |> add_unless(flag(record, :destination_port_present), :udp_destination_port_absent)
+    |> add_unless(flag(record, :datagram_length_checked), :udp_length_unchecked)
+    |> add_unless(flag(record, :checksum_validated), :udp_checksum_unvalidated)
+    |> add_unless(flag(record, :service_port_expected), :udp_service_port_unexpected)
+    |> add_unless(flag(record, :sender_not_trusted_by_port), :udp_sender_trusted_by_port)
+  end
+
+  defp udp_reasons(reasons, _record), do: reasons
+
+  defp tcp_connection_reasons(reasons, %{kind: :tcp_connection} = record) do
+    reasons
+    |> add_unless(flag(record, :handshake_completed), :tcp_handshake_incomplete)
+    |> add_unless(flag(record, :session_established), :tcp_session_unestablished)
+    |> add_unless(flag(record, :reliable_delivery_defined), :tcp_reliability_undefined)
+    |> add_unless(flag(record, :failure_notified), :tcp_failure_silent)
+  end
+
+  defp tcp_connection_reasons(reasons, _record), do: reasons
+
+  defp tcp_header_reasons(reasons, %{kind: :tcp_header} = record) do
+    reasons
+    |> add_unless(flag(record, :source_port_present), :tcp_source_port_absent)
+    |> add_unless(flag(record, :destination_port_present), :tcp_destination_port_absent)
+    |> add_unless(flag(record, :sequence_numbers_tracked), :tcp_sequence_untracked)
+    |> add_unless(flag(record, :acknowledgement_numbers_tracked), :tcp_acknowledgement_untracked)
+    |> add_unless(flag(record, :header_length_checked), :tcp_header_length_unchecked)
+    |> add_unless(flag(record, :header_options_checked), :tcp_header_options_unchecked)
+    |> add_unless(flag(record, :service_port_expected), :tcp_service_port_unexpected)
+  end
+
+  defp tcp_header_reasons(reasons, _record), do: reasons
+
+  defp tcp_flag_reasons(reasons, %{kind: :tcp_flags} = record) do
+    reasons
+    |> add_unless(flag(record, :flag_combination_valid), :tcp_flag_combination_anomalous)
+    |> add_unless(flag(record, :urgent_flag_justified), :tcp_urgent_unjustified)
+    |> add_unless(flag(record, :reset_handling_defined), :tcp_reset_unhandled)
+    |> add_unless(flag(record, :graceful_finish_defined), :tcp_finish_undefined)
+    |> add_unless(flag(record, :congestion_response_defined), :tcp_congestion_undefined)
+  end
+
+  defp tcp_flag_reasons(reasons, _record), do: reasons
+
+  defp port_scan_reasons(reasons, %{kind: :port_scan} = record) do
+    reasons
+    |> add_unless(flag(record, :scan_authorized), :port_scan_unauthorized)
+    |> add_unless(flag(record, :scan_scope_defined), :port_scan_scope_undefined)
+    |> add_unless(flag(record, :silence_treated_unknown), :port_scan_silence_misread)
+  end
+
+  defp port_scan_reasons(reasons, _record), do: reasons
+
+  defp socket_pair_reasons(reasons, %{kind: :socket_pair} = record) do
+    reasons
+    |> add_unless(flag(record, :source_address_present), :socket_source_address_absent)
+    |> add_unless(flag(record, :source_port_present), :socket_source_port_absent)
+    |> add_unless(flag(record, :destination_address_present), :socket_destination_address_absent)
+    |> add_unless(flag(record, :destination_port_present), :socket_destination_port_absent)
+    |> add_unless(flag(record, :connection_uniquely_identified), :socket_pair_not_unique)
+  end
+
+  defp socket_pair_reasons(reasons, _record), do: reasons
+
+  defp icmp_reasons(reasons, %{kind: :icmp_message} = record) do
+    reasons
+    |> add_unless(flag(record, :type_code_defined), :icmp_type_code_undefined)
+    |> add_unless(flag(record, :error_reporting_defined), :icmp_error_reporting_undefined)
+    |> add_unless(flag(record, :essential_types_allowed), :icmp_essential_blocked)
+    |> add_unless(flag(record, :dangerous_types_filtered), :icmp_dangerous_unfiltered)
+  end
+
+  defp icmp_reasons(reasons, _record), do: reasons
+
+  defp ping_reasons(reasons, %{kind: :ping_probe} = record) do
+    reasons
+    |> add_unless(flag(record, :blocked_traffic_considered), :ping_blocking_ignored)
+    |> add_unless(flag(record, :absence_treated_inconclusive), :ping_absence_misread)
+    |> add_unless(flag(record, :tcp_fallback_defined), :ping_fallback_undefined)
+  end
+
+  defp ping_reasons(reasons, _record), do: reasons
+
+  defp traceroute_reasons(reasons, %{kind: :traceroute_path} = record) do
+    reasons
+    |> add_unless(flag(record, :ttl_incremented), :traceroute_ttl_not_incremented)
+    |> add_unless(flag(record, :silent_hop_tolerated), :traceroute_silent_hop_misread)
+    |> add_unless(flag(record, :multiple_probes_per_hop), :traceroute_single_probe)
+    |> add_unless(flag(record, :shared_egress_compared), :traceroute_egress_uncompared)
+    |> add_unless(flag(record, :path_mapping_authorized), :traceroute_mapping_unauthorized)
+  end
+
+  defp traceroute_reasons(reasons, _record), do: reasons
+
+  defp transport_protocol_reasons(reasons, %{kind: :transport_protocol} = record) do
+    reasons
+    |> add_unless(flag(record, :reliability_fit_defined), :transport_reliability_fit_undefined)
+    |> add_unless(flag(record, :query_type_fit_defined), :transport_query_fit_undefined)
+    |> add_unless(flag(record, :diagnostic_fit_defined), :transport_diagnostic_fit_undefined)
+    |> add_unless(flag(record, :protocol_id_reviewed), :transport_protocol_id_unreviewed)
+    |> add_unless(flag(record, :capture_residue_examined), :transport_capture_residue_ignored)
+  end
+
+  defp transport_protocol_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -678,7 +1102,25 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :dns_response_unauthenticated,
     :dns_cache_unvalidated,
     :domain_registration_unprotected,
-    :dns_records_unvalidated
+    :dns_records_unvalidated,
+    :dnssec_origin_unvalidated,
+    :dnssec_integrity_unvalidated,
+    :dnssec_fallback_unvalidated,
+    :ipv6_interface_id_not_unique,
+    :ipv6_address_not_unique,
+    :ipv6_hop_limit_unenforced,
+    :ipv6_tunnel_endpoint_untrusted,
+    :udp_checksum_unvalidated,
+    :udp_sender_trusted_by_port,
+    :tcp_handshake_incomplete,
+    :tcp_sequence_untracked,
+    :tcp_flag_combination_anomalous,
+    :port_scan_unauthorized,
+    :port_scan_silence_misread,
+    :socket_pair_not_unique,
+    :icmp_essential_blocked,
+    :ping_absence_misread,
+    :traceroute_mapping_unauthorized
   ]
 
   defp decide(reasons) do

@@ -459,4 +459,229 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :network_address_translation, nat_type: :unknown}])
   end
+
+  test "transport catalogues ports headers and scan states" do
+    assert NetworkCryptographyDefense.ipv6_prefixes() == [
+             :link_local,
+             :multicast,
+             :global_unicast,
+             :ipv6_to_ipv4_gateway
+           ]
+
+    assert NetworkCryptographyDefense.ipv6_transition_methods() == [:tunnel, :translation]
+    assert :esp in NetworkCryptographyDefense.next_headers()
+    assert NetworkCryptographyDefense.transport_protocols() == [:tcp, :udp, :icmp]
+    assert NetworkCryptographyDefense.port_classes() == [:well_known, :ephemeral]
+
+    assert NetworkCryptographyDefense.tcp_flags() == [
+             :urg,
+             :ack,
+             :psh,
+             :rst,
+             :syn,
+             :fin,
+             :ece,
+             :cwr,
+             :ns
+           ]
+
+    assert NetworkCryptographyDefense.scan_responses() == [:syn_ack, :rst_ack, :no_response]
+    assert :time_exceeded in NetworkCryptographyDefense.icmp_messages()
+    assert :hop_limit in NetworkCryptographyDefense.ipv6_header_fields()
+
+    assert NetworkCryptographyDefense.udp_header_fields() == [
+             :source_port,
+             :destination_port,
+             :length,
+             :checksum
+           ]
+
+    assert :sequence_number in NetworkCryptographyDefense.tcp_header_fields()
+
+    assert NetworkCryptographyDefense.udp_service_ports() == %{
+             dns: 53,
+             ntp: 123,
+             bootp: [67, 68],
+             snmp: 161
+           }
+
+    assert NetworkCryptographyDefense.tcp_service_ports().https == 443
+    assert NetworkCryptographyDefense.port_class(443) == :well_known
+    assert NetworkCryptographyDefense.port_class(49_152) == :ephemeral
+    assert NetworkCryptographyDefense.port_class(0) == nil
+    assert NetworkCryptographyDefense.port_class(65_536) == nil
+    assert NetworkCryptographyDefense.scan_port_state(:syn_ack) == :open
+    assert NetworkCryptographyDefense.scan_port_state(:rst_ack) == :closed
+    assert NetworkCryptographyDefense.scan_port_state(:no_response) == :filtered_or_unknown
+  end
+
+  test "complete authenticated addressing transport and diagnostic records allow" do
+    assert {:ok, %{summary: %{allowed: 14, preferred: 1}}} =
+             evaluate([
+               %{
+                 kind: :dnssec_validation,
+                 origin_authority_validated: true,
+                 data_integrity_validated: true,
+                 chain_of_trust_validated: true,
+                 authenticated_denial_validated: true,
+                 confidentiality_not_assumed: true,
+                 unvalidated_fallback_blocked: true
+               },
+               %{
+                 kind: :ipv6_address,
+                 ipv6_prefix: :global_unicast,
+                 prefix_delegation_defined: true,
+                 route_aggregation_defined: true,
+                 autoconfiguration_defined: true,
+                 interface_id_unique: true,
+                 hardware_identity_hidden: true,
+                 compression_canonical: true,
+                 subnet_sized: true,
+                 address_unique: true
+               },
+               %{
+                 kind: :ipv6_header,
+                 next_header: :tcp,
+                 header_fixed_length_checked: true,
+                 traffic_class_defined: true,
+                 flow_label_defined: true,
+                 payload_length_checked: true,
+                 next_header_chain_validated: true,
+                 hop_limit_enforced: true,
+                 source_address_present: true,
+                 destination_address_present: true
+               },
+               %{
+                 kind: :ipv6_transition,
+                 ipv6_transition: :tunnel,
+                 tunnel_endpoint_authenticated: true,
+                 translation_gateway_defined: true,
+                 transition_monitored: true,
+                 next_header_chain_validated: true
+               },
+               %{
+                 kind: :udp_datagram,
+                 transport_protocol: :udp,
+                 port_class: :well_known,
+                 connectionless_acknowledged: true,
+                 loss_tolerated: true,
+                 reordering_tolerated: true,
+                 application_retry_defined: true,
+                 source_port_present: true,
+                 destination_port_present: true,
+                 datagram_length_checked: true,
+                 checksum_validated: true,
+                 service_port_expected: true,
+                 sender_not_trusted_by_port: true
+               },
+               %{
+                 kind: :tcp_connection,
+                 transport_protocol: :tcp,
+                 handshake_completed: true,
+                 session_established: true,
+                 reliable_delivery_defined: true,
+                 failure_notified: true
+               },
+               %{
+                 kind: :tcp_header,
+                 port_class: :ephemeral,
+                 source_port_present: true,
+                 destination_port_present: true,
+                 sequence_numbers_tracked: true,
+                 acknowledgement_numbers_tracked: true,
+                 header_length_checked: true,
+                 header_options_checked: true,
+                 service_port_expected: true
+               },
+               %{
+                 kind: :tcp_flags,
+                 tcp_flag: :ack,
+                 flag_combination_valid: true,
+                 urgent_flag_justified: true,
+                 reset_handling_defined: true,
+                 graceful_finish_defined: true,
+                 congestion_response_defined: true
+               },
+               %{
+                 kind: :port_scan,
+                 scan_response: :no_response,
+                 scan_authorized: true,
+                 scan_scope_defined: true,
+                 silence_treated_unknown: true
+               },
+               %{
+                 kind: :socket_pair,
+                 source_address_present: true,
+                 source_port_present: true,
+                 destination_address_present: true,
+                 destination_port_present: true,
+                 connection_uniquely_identified: true
+               },
+               %{
+                 kind: :icmp_message,
+                 icmp_purpose: :error_report,
+                 icmp_message: :time_exceeded,
+                 type_code_defined: true,
+                 error_reporting_defined: true,
+                 essential_types_allowed: true,
+                 dangerous_types_filtered: true
+               },
+               %{
+                 kind: :ping_probe,
+                 icmp_message: :echo_reply,
+                 echo_reply_received: true,
+                 blocked_traffic_considered: true,
+                 absence_treated_inconclusive: true,
+                 tcp_fallback_defined: true
+               },
+               %{
+                 kind: :traceroute_path,
+                 ttl_incremented: true,
+                 silent_hop_tolerated: true,
+                 multiple_probes_per_hop: true,
+                 shared_egress_compared: true,
+                 path_mapping_authorized: true
+               },
+               %{
+                 kind: :transport_protocol,
+                 transport_protocol: :icmp,
+                 reliability_fit_defined: true,
+                 query_type_fit_defined: true,
+                 diagnostic_fit_defined: true,
+                 protocol_id_reviewed: true,
+                 capture_residue_examined: true
+               }
+             ])
+  end
+
+  test "unvalidated records anomalous flags and misread silence deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: dnssec_reasons}]}} =
+             evaluate([%{kind: :dnssec_validation}])
+
+    assert :dnssec_origin_unvalidated in dnssec_reasons
+    assert :dnssec_fallback_unvalidated in dnssec_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, status: :filtered_or_unknown}]}} =
+             evaluate([%{kind: :port_scan, scan_response: :no_response}])
+
+    assert {:ok, %{records: [%{decision: :deny, status: :inconclusive}]}} =
+             evaluate([%{kind: :ping_probe}])
+
+    assert {:ok, %{records: [%{decision: :deny}]}} =
+             evaluate([%{kind: :tcp_flags, tcp_flag: :syn}])
+
+    assert {:ok, %{records: [%{decision: :deny}]}} =
+             evaluate([%{kind: :udp_datagram, transport_protocol: :udp}])
+
+    assert {:ok, %{records: [%{decision: :deny, status: :reserved}]}} =
+             evaluate([%{kind: :ipv6_address, ipv6_prefix: :multicast}])
+  end
+
+  test "invalid transport catalogue values are rejected" do
+    assert {:error, :invalid_request} = evaluate([%{kind: :ipv6_address, ipv6_prefix: :unknown}])
+    assert {:error, :invalid_request} = evaluate([%{kind: :ipv6_header, next_header: :unknown}])
+    assert {:error, :invalid_request} = evaluate([%{kind: :tcp_flags, tcp_flag: :unknown}])
+    assert {:error, :invalid_request} = evaluate([%{kind: :port_scan, scan_response: :unknown}])
+    assert {:error, :invalid_request} = evaluate([%{kind: :icmp_message, icmp_message: :unknown}])
+  end
 end
