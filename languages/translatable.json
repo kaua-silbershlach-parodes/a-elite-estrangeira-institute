@@ -1,0 +1,7479 @@
+[
+ {
+  "code": "cmn",
+  "iso639": "cmn",
+  "name": "Mandarin Chinese",
+  "endonym": "普通话",
+  "scripts": [],
+  "countries": [
+   "cn",
+   "tw",
+   "hk",
+   "sg"
+  ],
+  "speakers": 1288700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "zh",
+  "iso639": "zho",
+  "name": "Chinese",
+  "endonym": "中文",
+  "scripts": [],
+  "countries": [],
+  "speakers": 1288700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "en",
+  "iso639": "eng",
+  "name": "English",
+  "endonym": "English",
+  "scripts": [],
+  "countries": [
+   "us",
+   "in",
+   "pk",
+   "ng",
+   "ph",
+   "gb",
+   "tz",
+   "ca",
+   "bd",
+   "sd",
+   "au",
+   "id",
+   "th",
+   "za",
+   "mw",
+   "cm",
+   "ke",
+   "my",
+   "gh",
+   "zw",
+   "sg",
+   "ie",
+   "mg",
+   "nz",
+   "lr",
+   "hk",
+   "er",
+   "pg",
+   "ss",
+   "jm",
+   "zm",
+   "lk",
+   "sl",
+   "bw",
+   "rw",
+   "ug",
+   "pr",
+   "tt",
+   "mu",
+   "fj",
+   "sz",
+   "gm",
+   "gy",
+   "sb",
+   "ls",
+   "bz",
+   "mt",
+   "bs",
+   "bb",
+   "vu",
+   "na",
+   "gu",
+   "lc",
+   "gd",
+   "ki",
+   "vc",
+   "je",
+   "im",
+   "ag",
+   "vi",
+   "mh",
+   "dm",
+   "gg",
+   "bm",
+   "ky",
+   "fm",
+   "tc",
+   "kn",
+   "mp",
+   "as",
+   "vg",
+   "sc",
+   "sx",
+   "to",
+   "gi",
+   "ai",
+   "nr",
+   "ck",
+   "bn",
+   "sh",
+   "ws",
+   "io",
+   "ms",
+   "fk",
+   "pw",
+   "nf",
+   "cx",
+   "tk",
+   "nu",
+   "tv",
+   "um",
+   "cc",
+   "pn",
+   "bi",
+   "bq",
+   "cw",
+   "gs",
+   "hm"
+  ],
+  "speakers": 1267445366,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "hi",
+  "iso639": "hin",
+  "name": "Hindi",
+  "endonym": "हिन्दी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 544000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "es",
+  "iso639": "spa",
+  "name": "Spanish",
+  "endonym": "español",
+  "scripts": [],
+  "countries": [
+   "mx",
+   "es",
+   "co",
+   "ar",
+   "ph",
+   "us",
+   "pe",
+   "ve",
+   "cl",
+   "ec",
+   "gt",
+   "cu",
+   "do",
+   "hn",
+   "bo",
+   "sv",
+   "cr",
+   "ni",
+   "uy",
+   "pr",
+   "pa",
+   "gq",
+   "py"
+  ],
+  "speakers": 468360000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ar",
+  "iso639": "ara",
+  "name": "Arabic",
+  "endonym": "العربية",
+  "scripts": [],
+  "countries": [],
+  "speakers": 346277000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ur",
+  "iso639": "urd",
+  "name": "Urdu",
+  "endonym": "اردو",
+  "scripts": [],
+  "countries": [
+   "pk",
+   "in"
+  ],
+  "speakers": 288000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "bn",
+  "iso639": "ben",
+  "name": "Bengali",
+  "endonym": "বাংলা",
+  "scripts": [],
+  "countries": [
+   "bd",
+   "in"
+  ],
+  "speakers": 266000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "pt",
+  "iso639": "por",
+  "name": "Portuguese",
+  "endonym": "português",
+  "scripts": [],
+  "countries": [
+   "br",
+   "ao",
+   "pt",
+   "tl",
+   "mo",
+   "gq"
+  ],
+  "speakers": 225751001,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "fr",
+  "iso639": "fra",
+  "name": "French",
+  "endonym": "français",
+  "scripts": [],
+  "countries": [
+   "fr",
+   "cm",
+   "mg",
+   "ci",
+   "ca",
+   "ml",
+   "bi",
+   "ne",
+   "sn",
+   "tg",
+   "bf",
+   "be",
+   "bj",
+   "cg",
+   "td",
+   "cd",
+   "gn",
+   "cf",
+   "ch",
+   "ga",
+   "re",
+   "lu",
+   "ht",
+   "km",
+   "mq",
+   "gp",
+   "nc",
+   "pf",
+   "gf",
+   "vu",
+   "yt",
+   "gq",
+   "sc",
+   "mc",
+   "mf",
+   "dj",
+   "wf",
+   "bl",
+   "pm",
+   "rw",
+   "tf",
+   "gg",
+   "je",
+   "mu"
+  ],
+  "speakers": 203194940,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "pa",
+  "iso639": "pan",
+  "name": "Punjabi",
+  "endonym": "پنجابی",
+  "scripts": [],
+  "countries": [
+   "pk",
+   "in"
+  ],
+  "speakers": 200000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "id",
+  "iso639": "ind",
+  "name": "Indonesian",
+  "endonym": "Bahasa Indonesia",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 171000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "sw",
+  "iso639": "swa",
+  "name": "Swahili",
+  "endonym": "Kiswahili",
+  "scripts": [],
+  "countries": [],
+  "speakers": 171000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ru",
+  "iso639": "rus",
+  "name": "Russian",
+  "endonym": "русский",
+  "scripts": [],
+  "countries": [
+   "ru",
+   "ua",
+   "kz",
+   "kg",
+   "by"
+  ],
+  "speakers": 170200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ja",
+  "iso639": "jpn",
+  "name": "Japanese",
+  "endonym": "日本語",
+  "scripts": [],
+  "countries": [
+   "jp"
+  ],
+  "speakers": 119000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "pnb",
+  "iso639": "pnb",
+  "name": "Western Panjabi",
+  "endonym": "شاہ مُکھی",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 113000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "te",
+  "iso639": "tel",
+  "name": "Telugu",
+  "endonym": "తెలుగు",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 95000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "lah",
+  "iso639": "lah",
+  "name": "Lahnda",
+  "endonym": null,
+  "scripts": [],
+  "countries": [],
+  "speakers": 93000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "mr",
+  "iso639": "mar",
+  "name": "Marathi",
+  "endonym": "मराठी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 93000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "de",
+  "iso639": "deu",
+  "name": "German",
+  "endonym": "Deutsch",
+  "scripts": [],
+  "countries": [
+   "de",
+   "at",
+   "ch",
+   "be",
+   "it",
+   "lu",
+   "li",
+   "dk"
+  ],
+  "speakers": 91739000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "jv",
+  "iso639": "jav",
+  "name": "Javanese",
+  "endonym": "Basa Jawa",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 91000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "vi",
+  "iso639": "vie",
+  "name": "Vietnamese",
+  "endonym": "Tiếng Việt",
+  "scripts": [],
+  "countries": [
+   "vn"
+  ],
+  "speakers": 85000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "wuu",
+  "iso639": "wuu",
+  "name": "Wu Chinese",
+  "endonym": "吳語",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 84000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "fa",
+  "iso639": "fas",
+  "name": "Persian",
+  "endonym": "فارسی",
+  "scripts": [],
+  "countries": [],
+  "speakers": 82000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "jvn",
+  "iso639": "jvn",
+  "name": "Caribbean Javanese",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "sr"
+  ],
+  "speakers": 82000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ta",
+  "iso639": "tam",
+  "name": "Tamil",
+  "endonym": "தமிழ்",
+  "scripts": [],
+  "countries": [
+   "in",
+   "lk",
+   "sg"
+  ],
+  "speakers": 81530000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "yue",
+  "iso639": "yue",
+  "name": "Yue Chinese",
+  "endonym": "廣東話",
+  "scripts": [],
+  "countries": [
+   "cn",
+   "hk",
+   "mo"
+  ],
+  "speakers": 79000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "arz",
+  "iso639": "arz",
+  "name": "Egyptian Arabic",
+  "endonym": "اللغه المصريه الحديثه",
+  "scripts": [],
+  "countries": [
+   "eg"
+  ],
+  "speakers": 78000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "tr",
+  "iso639": "tur",
+  "name": "Turkish",
+  "endonym": "Türkçe",
+  "scripts": [],
+  "countries": [
+   "tr",
+   "cy"
+  ],
+  "speakers": 76290000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ko",
+  "iso639": "kor",
+  "name": "Korean",
+  "endonym": "한국어",
+  "scripts": [],
+  "countries": [
+   "kr",
+   "kp"
+  ],
+  "speakers": 75000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "fil",
+  "iso639": "fil",
+  "name": "Filipino",
+  "endonym": "Filipino",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 66000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "it",
+  "iso639": "ita",
+  "name": "Italian",
+  "endonym": "italiano",
+  "scripts": [],
+  "countries": [
+   "it",
+   "de",
+   "ch",
+   "mt",
+   "sm",
+   "va"
+  ],
+  "speakers": 65250820,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "cjy",
+  "iso639": "cjy",
+  "name": "Jinyu Chinese",
+  "endonym": "晋语",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 63000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "gu",
+  "iso639": "guj",
+  "name": "Gujarati",
+  "endonym": "ગુજરાતી",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 60000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "th",
+  "iso639": "tha",
+  "name": "Thai",
+  "endonym": "ภาษาไทย",
+  "scripts": [],
+  "countries": [
+   "th"
+  ],
+  "speakers": 55000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ps",
+  "iso639": "pus",
+  "name": "Pashto",
+  "endonym": "پښتو",
+  "scripts": [],
+  "countries": [],
+  "speakers": 53000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "kn",
+  "iso639": "kan",
+  "name": "Kannada",
+  "endonym": "ಕನ್ನಡ",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 49000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "pcm",
+  "iso639": "pcm",
+  "name": "Nigerian Pidgin",
+  "endonym": "Naija",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 45000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ml",
+  "iso639": "mal",
+  "name": "Malayalam",
+  "endonym": "മലയാളം",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 42000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "nan",
+  "iso639": "nan",
+  "name": "Min Nan Chinese",
+  "endonym": "Min Nan",
+  "scripts": [],
+  "countries": [
+   "cn",
+   "tw"
+  ],
+  "speakers": 42000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "om",
+  "iso639": "orm",
+  "name": "Oromo",
+  "endonym": "Afaan Oromoo",
+  "scripts": [],
+  "countries": [],
+  "speakers": 42000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "or",
+  "iso639": "ori",
+  "name": "Odia (Oriya)",
+  "endonym": "ଓଡ଼ିଆ",
+  "scripts": [],
+  "countries": [],
+  "speakers": 42000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "hsn",
+  "iso639": "hsn",
+  "name": "Xiang Chinese",
+  "endonym": "湘語",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 40000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "sd",
+  "iso639": "snd",
+  "name": "Sindhi",
+  "endonym": "سنڌي",
+  "scripts": [],
+  "countries": [
+   "pk",
+   "in"
+  ],
+  "speakers": 38400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "apd",
+  "iso639": "apd",
+  "name": "Sudanese Arabic",
+  "endonym": "لهجة سودانية",
+  "scripts": [],
+  "countries": [
+   "sd"
+  ],
+  "speakers": 37000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ff",
+  "iso639": "ful",
+  "name": "Fulah",
+  "endonym": "Fulfulde",
+  "scripts": [],
+  "countries": [],
+  "speakers": 37000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "pl",
+  "iso639": "pol",
+  "name": "Polish",
+  "endonym": "polski",
+  "scripts": [],
+  "countries": [
+   "pl"
+  ],
+  "speakers": 37000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "am",
+  "iso639": "amh",
+  "name": "Amharic",
+  "endonym": "አማርኛ",
+  "scripts": [],
+  "countries": [
+   "et"
+  ],
+  "speakers": 36000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "arq",
+  "iso639": "arq",
+  "name": "Algerian Arabic",
+  "endonym": "الدارجة الجزائرية",
+  "scripts": [],
+  "countries": [
+   "dz"
+  ],
+  "speakers": 36000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "my",
+  "iso639": "mya",
+  "name": "Myanmar (Burmese)",
+  "endonym": "မြန်မာ",
+  "scripts": [],
+  "countries": [
+   "mm"
+  ],
+  "speakers": 36000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ory",
+  "iso639": "ory",
+  "name": "Odia",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 35000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ms",
+  "iso639": "msa",
+  "name": "Malay",
+  "endonym": "Bahasa Melayu",
+  "scripts": [],
+  "countries": [],
+  "speakers": 34400000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "bho",
+  "iso639": "bho",
+  "name": "Bhojpuri",
+  "endonym": "भोजपुरी",
+  "scripts": [],
+  "countries": [
+   "in",
+   "np",
+   "mu"
+  ],
+  "speakers": 33470000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "hak",
+  "iso639": "hak",
+  "name": "Hakka Chinese",
+  "endonym": "客家話",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 32000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "su",
+  "iso639": "sun",
+  "name": "Sundanese",
+  "endonym": "Basa Sunda",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 32000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ary",
+  "iso639": "ary",
+  "name": "Moroccan Arabic",
+  "endonym": "الداريجة المغريبية",
+  "scripts": [],
+  "countries": [
+   "ma"
+  ],
+  "speakers": 31000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "az",
+  "iso639": "aze",
+  "name": "Azerbaijani",
+  "endonym": "Azərbaycanca",
+  "scripts": [],
+  "countries": [],
+  "speakers": 29230000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "uk",
+  "iso639": "ukr",
+  "name": "Ukrainian",
+  "endonym": "українська",
+  "scripts": [],
+  "countries": [
+   "ua"
+  ],
+  "speakers": 29000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ha",
+  "iso639": "hau",
+  "name": "Hausa",
+  "endonym": "Hausa",
+  "scripts": [],
+  "countries": [
+   "ng",
+   "gh"
+  ],
+  "speakers": 28250000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ig",
+  "iso639": "ibo",
+  "name": "Igbo",
+  "endonym": "Igbo",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 28000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "skr",
+  "iso639": "skr",
+  "name": "Saraiki",
+  "endonym": "سرائیکی",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 28000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "uzn",
+  "iso639": "uzn",
+  "name": "Northern Uzbek",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "uz"
+  ],
+  "speakers": 28000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "yo",
+  "iso639": "yor",
+  "name": "Yoruba",
+  "endonym": "Èdè Yorùbá",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 28000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ceb",
+  "iso639": "ceb",
+  "name": "Cebuano",
+  "endonym": "Cebuano",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 26000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "uz",
+  "iso639": "uzb",
+  "name": "Uzbek",
+  "endonym": "o‘zbek",
+  "scripts": [],
+  "countries": [],
+  "speakers": 26000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "aec",
+  "iso639": "aec",
+  "name": "Saidi Arabic",
+  "endonym": "صعيدى",
+  "scripts": [],
+  "countries": [
+   "eg"
+  ],
+  "speakers": 25000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "awa",
+  "iso639": "awa",
+  "name": "Awadhi",
+  "endonym": "अवधी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 25000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "xmv",
+  "iso639": "xmv",
+  "name": "Antankarana Malagasy",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "mg"
+  ],
+  "speakers": 25000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "nl",
+  "iso639": "nld",
+  "name": "Dutch",
+  "endonym": "Nederlands",
+  "scripts": [],
+  "countries": [
+   "nl",
+   "be",
+   "sr",
+   "aw",
+   "cw",
+   "bq",
+   "sx"
+  ],
+  "speakers": 24085200,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "azb",
+  "iso639": "azb",
+  "name": "South Azerbaijani",
+  "endonym": "تۆرکجه",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 24000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "azj",
+  "iso639": "azj",
+  "name": "North Azerbaijani",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "az"
+  ],
+  "speakers": 24000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "gan",
+  "iso639": "gan",
+  "name": "Gan Chinese",
+  "endonym": "贛語",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 24000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "mg",
+  "iso639": "mlg",
+  "name": "Malagasy",
+  "endonym": "Malagasy",
+  "scripts": [],
+  "countries": [],
+  "speakers": 24000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "rwr",
+  "iso639": "rwr",
+  "name": "Marwari",
+  "endonym": "मारवाड़ी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 22000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ro",
+  "iso639": "ron",
+  "name": "Romanian",
+  "endonym": "română",
+  "scripts": [],
+  "countries": [
+   "ro",
+   "md"
+  ],
+  "speakers": 21100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ne",
+  "iso639": "nep",
+  "name": "Nepali",
+  "endonym": "नेपाली",
+  "scripts": [],
+  "countries": [],
+  "speakers": 20400000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "mai",
+  "iso639": "mai",
+  "name": "Maithili",
+  "endonym": "मैथिली",
+  "scripts": [],
+  "countries": [
+   "in",
+   "np"
+  ],
+  "speakers": 19300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "raj",
+  "iso639": "raj",
+  "name": "Rajasthani",
+  "endonym": "राजस्थानी",
+  "scripts": [],
+  "countries": [],
+  "speakers": 19300000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "sh",
+  "iso639": "hbs",
+  "name": "Serbo-Croatian",
+  "endonym": "srpskohrvatski jezik",
+  "scripts": [],
+  "countries": [],
+  "speakers": 19000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "acm",
+  "iso639": "acm",
+  "name": "Mesopotamian Arabic",
+  "endonym": "لهجة بلاد ما بين النهرين",
+  "scripts": [],
+  "countries": [
+   "iq"
+  ],
+  "speakers": 17000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "as",
+  "iso639": "asm",
+  "name": "Assamese",
+  "endonym": "অসমীয়া",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 17000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "mad",
+  "iso639": "mad",
+  "name": "Madurese",
+  "endonym": "Bhasa Madhura",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 17000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "tts",
+  "iso639": "tts",
+  "name": "Northeastern Thai",
+  "endonym": "ภาษาอีสาน",
+  "scripts": [],
+  "countries": [
+   "th"
+  ],
+  "speakers": 17000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "rkt",
+  "iso639": "rkt",
+  "name": "Rangpuri",
+  "endonym": "অংপুরি",
+  "scripts": [],
+  "countries": [
+   "bd",
+   "in"
+  ],
+  "speakers": 16700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "bgc",
+  "iso639": "bgc",
+  "name": "Haryanvi",
+  "endonym": "हरियाणवी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 16000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "mag",
+  "iso639": "mag",
+  "name": "Magahi",
+  "endonym": "मगही",
+  "scripts": [],
+  "countries": [
+   "in",
+   "np"
+  ],
+  "speakers": 16000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "npi",
+  "iso639": "npi",
+  "name": "Nepali",
+  "endonym": "नेपाली",
+  "scripts": [],
+  "countries": [
+   "np"
+  ],
+  "speakers": 16000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "si",
+  "iso639": "sin",
+  "name": "Sinhala",
+  "endonym": "සිංහල",
+  "scripts": [],
+  "countries": [
+   "lk"
+  ],
+  "speakers": 16000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "za",
+  "iso639": "zha",
+  "name": "Zhuang",
+  "endonym": "Vahcuengh",
+  "scripts": [],
+  "countries": [],
+  "speakers": 16000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "hne",
+  "iso639": "hne",
+  "name": "Chhattisgarhi",
+  "endonym": "छत्तीसगढ़ी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 15000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "km",
+  "iso639": "khm",
+  "name": "Khmer",
+  "endonym": "ខ្មែរ",
+  "scripts": [],
+  "countries": [
+   "kh"
+  ],
+  "speakers": 15000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "pbt",
+  "iso639": "pbt",
+  "name": "Southern Pashto",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "af",
+   "pk",
+   "tj",
+   "tm",
+   "ir"
+  ],
+  "speakers": 14920000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "fuv",
+  "iso639": "fuv",
+  "name": "Nigerian Fulfulde",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 14000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "zu",
+  "iso639": "zul",
+  "name": "Zulu",
+  "endonym": "isiZulu",
+  "scripts": [],
+  "countries": [
+   "za"
+  ],
+  "speakers": 14000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "kk",
+  "iso639": "kaz",
+  "name": "Kazakh",
+  "endonym": "қазақ",
+  "scripts": [],
+  "countries": [
+   "kz",
+   "cn"
+  ],
+  "speakers": 13200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ayn",
+  "iso639": "ayn",
+  "name": "Sanaani Arabic",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ye"
+  ],
+  "speakers": 13000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "dcc",
+  "iso639": "dcc",
+  "name": "Deccan",
+  "endonym": "Deccani",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 13000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ny",
+  "iso639": "nya",
+  "name": "Chichewa",
+  "endonym": "Chichewa",
+  "scripts": [],
+  "countries": [
+   "mw",
+   "zw"
+  ],
+  "speakers": 13000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "sv",
+  "iso639": "swe",
+  "name": "Swedish",
+  "endonym": "svenska",
+  "scripts": [],
+  "countries": [
+   "se",
+   "fi",
+   "ax"
+  ],
+  "speakers": 12226000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "el",
+  "iso639": "ell",
+  "name": "Greek",
+  "endonym": "Ελληνικά",
+  "scripts": [],
+  "countries": [
+   "gr",
+   "cy"
+  ],
+  "speakers": 12200000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "acq",
+  "iso639": "acq",
+  "name": "Ta'Izzi-Adeni Arabic",
+  "endonym": "لهجة تعزية-عدنية",
+  "scripts": [],
+  "countries": [
+   "ye"
+  ],
+  "speakers": 12000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "pes",
+  "iso639": "pes",
+  "name": "Iranian Persian",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "af",
+   "az",
+   "iq",
+   "ir",
+   "tm",
+   "tr"
+  ],
+  "speakers": 12000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "sn",
+  "iso639": "sna",
+  "name": "Shona",
+  "endonym": "Chishona",
+  "scripts": [],
+  "countries": [
+   "zw"
+  ],
+  "speakers": 12000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "hu",
+  "iso639": "hun",
+  "name": "Hungarian",
+  "endonym": "magyar",
+  "scripts": [],
+  "countries": [
+   "hu",
+   "ro",
+   "sk"
+  ],
+  "speakers": 11800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ku",
+  "iso639": "kur",
+  "name": "Kurmanji Kurdish",
+  "endonym": "Kurdî",
+  "scripts": [],
+  "countries": [],
+  "speakers": 11500000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "nds",
+  "iso639": "nds",
+  "name": "Low German",
+  "endonym": "Plattdüütsch",
+  "scripts": [],
+  "countries": [
+   "de",
+   "nl",
+   "br"
+  ],
+  "speakers": 11500000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ckb",
+  "iso639": "ckb",
+  "name": "Sorani Kurdish",
+  "endonym": "سۆرانی",
+  "scripts": [],
+  "countries": [
+   "iq",
+   "ir"
+  ],
+  "speakers": 11100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "acw",
+  "iso639": "acw",
+  "name": "Hijazi Arabic",
+  "endonym": "حجازي",
+  "scripts": [],
+  "countries": [
+   "sa"
+  ],
+  "speakers": 11000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ak",
+  "iso639": "aka",
+  "name": "Twi",
+  "endonym": "Twi",
+  "scripts": [],
+  "countries": [],
+  "speakers": 11000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "wo",
+  "iso639": "wol",
+  "name": "Wolof",
+  "endonym": "Wolof làkk",
+  "scripts": [],
+  "countries": [
+   "sn"
+  ],
+  "speakers": 11000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "nb",
+  "iso639": "nob",
+  "name": "Norwegian Bokmål",
+  "endonym": "bokmål",
+  "scripts": [],
+  "countries": [
+   "no",
+   "bv",
+   "sj"
+  ],
+  "speakers": 10501500,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ti",
+  "iso639": "tir",
+  "name": "Tigrinya",
+  "endonym": "ትግርኛ",
+  "scripts": [],
+  "countries": [
+   "et",
+   "er"
+  ],
+  "speakers": 10100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ayp",
+  "iso639": "ayp",
+  "name": "North Mesopotamian Arabic",
+  "endonym": "لهجة موصلية",
+  "scripts": [],
+  "countries": [
+   "iq"
+  ],
+  "speakers": 10000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "cs",
+  "iso639": "ces",
+  "name": "Czech",
+  "endonym": "čeština",
+  "scripts": [],
+  "countries": [
+   "cz"
+  ],
+  "speakers": 10000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "ilo",
+  "iso639": "ilo",
+  "name": "Ilocano",
+  "endonym": "Ilokano",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 10000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "nnb",
+  "iso639": "nnb",
+  "name": "Nande",
+  "endonym": "Yira",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 10000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "xh",
+  "iso639": "xho",
+  "name": "Xhosa",
+  "endonym": "isiXhosa",
+  "scripts": [],
+  "countries": [
+   "za",
+   "zw"
+  ],
+  "speakers": 10000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "safe"
+ },
+ {
+  "code": "lua",
+  "iso639": "lua",
+  "name": "Luba-Lulua",
+  "endonym": "Ciluba",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 9800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "rw",
+  "iso639": "kin",
+  "name": "Kinyarwanda",
+  "endonym": "Ikinyarwanda",
+  "scripts": [],
+  "countries": [
+   "rw"
+  ],
+  "speakers": 9800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dhd",
+  "iso639": "dhd",
+  "name": "Dhundari",
+  "endonym": "ढूंढारी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 9600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kr",
+  "iso639": "kau",
+  "name": "Kanuri",
+  "endonym": "Kànùrí",
+  "scripts": [],
+  "countries": [],
+  "speakers": 9600000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "prs",
+  "iso639": "prs",
+  "name": "Dari",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "af"
+  ],
+  "speakers": 9600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "be",
+  "iso639": "bel",
+  "name": "Belarusian",
+  "endonym": "беларуская",
+  "scripts": [],
+  "countries": [
+   "by"
+  ],
+  "speakers": 9500000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "cdo",
+  "iso639": "cdo",
+  "name": "Min Dong Chinese",
+  "endonym": "Mìng-dĕ̤ng-ngṳ̄",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 9500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "umb",
+  "iso639": "umb",
+  "name": "Umbundu",
+  "endonym": "Umbundu",
+  "scripts": [],
+  "countries": [
+   "ao"
+  ],
+  "speakers": 9400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hil",
+  "iso639": "hil",
+  "name": "Hiligaynon",
+  "endonym": "Ilonggo",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 9200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "so",
+  "iso639": "som",
+  "name": "Somali",
+  "endonym": "Soomaali",
+  "scripts": [],
+  "countries": [
+   "so",
+   "et"
+  ],
+  "speakers": 9200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ki",
+  "iso639": "kik",
+  "name": "Kikuyu",
+  "endonym": "Gĩkũyũ",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 9100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "swc",
+  "iso639": "swc",
+  "name": "Congo Swahili",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 9100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bm",
+  "iso639": "bam",
+  "name": "Bambara",
+  "endonym": "Bámánánkán",
+  "scripts": [],
+  "countries": [
+   "ml"
+  ],
+  "speakers": 9000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ht",
+  "iso639": "hat",
+  "name": "Haitian Creole",
+  "endonym": "Kreyòl Ayisyen",
+  "scripts": [],
+  "countries": [
+   "ht"
+  ],
+  "speakers": 9000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tw",
+  "iso639": "twi",
+  "name": "Twi",
+  "endonym": "twi",
+  "scripts": [],
+  "countries": [
+   "gh"
+  ],
+  "speakers": 9000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tg",
+  "iso639": "tgk",
+  "name": "Tajik",
+  "endonym": "тоҷикӣ",
+  "scripts": [],
+  "countries": [
+   "tj"
+  ],
+  "speakers": 8900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "he",
+  "iso639": "heb",
+  "name": "Hebrew",
+  "endonym": "עִבְרִית",
+  "scripts": [],
+  "countries": [
+   "il"
+  ],
+  "speakers": 8700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ca",
+  "iso639": "cat",
+  "name": "Catalan",
+  "endonym": "català",
+  "scripts": [],
+  "countries": [
+   "es",
+   "ad"
+  ],
+  "speakers": 8539000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "qu",
+  "iso639": "que",
+  "name": "Quechua",
+  "endonym": "Runa Simi",
+  "scripts": [],
+  "countries": [],
+  "speakers": 8500000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bar",
+  "iso639": "bar",
+  "name": "Bavarian",
+  "endonym": "Boarisch",
+  "scripts": [],
+  "countries": [
+   "at"
+  ],
+  "speakers": 8400000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ii",
+  "iso639": "iii",
+  "name": "Sichuan Yi",
+  "endonym": "Nuosuhxop",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 8400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mos",
+  "iso639": "mos",
+  "name": "Mossi",
+  "endonym": "Mòoré",
+  "scripts": [],
+  "countries": [
+   "bf"
+  ],
+  "speakers": 8300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kmb",
+  "iso639": "kmb",
+  "name": "Kimbundu",
+  "endonym": "Kimbundu",
+  "scripts": [],
+  "countries": [
+   "ao"
+  ],
+  "speakers": 8100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "syl",
+  "iso639": "syl",
+  "name": "Sylheti",
+  "endonym": "সিলেঢী",
+  "scripts": [],
+  "countries": [
+   "bd"
+  ],
+  "speakers": 8100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kg",
+  "iso639": "kon",
+  "name": "Kongo",
+  "endonym": "Kikongo",
+  "scripts": [],
+  "countries": [],
+  "speakers": 8000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "min",
+  "iso639": "min",
+  "name": "Minangkabau",
+  "endonym": "Baso Minangkabau",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 8000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sr",
+  "iso639": "srp",
+  "name": "Serbian",
+  "endonym": "српски",
+  "scripts": [],
+  "countries": [
+   "rs",
+   "me",
+   "ba"
+  ],
+  "speakers": 7890000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "zgh",
+  "iso639": "zgh",
+  "name": "Standard Moroccan Tamazight",
+  "endonym": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+  "scripts": [],
+  "countries": [
+   "ma"
+  ],
+  "speakers": 7800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hmn",
+  "iso639": "hmn",
+  "name": "Hmong",
+  "endonym": "𖬌𖬣𖬵",
+  "scripts": [],
+  "countries": [],
+  "speakers": 7700000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ug",
+  "iso639": "uig",
+  "name": "Uyghur",
+  "endonym": "ئۇيغۇر تىلى",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 7700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "rn",
+  "iso639": "run",
+  "name": "Rundi",
+  "endonym": "Ikirundi",
+  "scripts": [],
+  "countries": [
+   "bi"
+  ],
+  "speakers": 7500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sq",
+  "iso639": "sqi",
+  "name": "Albanian",
+  "endonym": "Shqip",
+  "scripts": [],
+  "countries": [],
+  "speakers": 7500000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bjj",
+  "iso639": "bjj",
+  "name": "Kanauji",
+  "endonym": "कन्नौजी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 7400000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "af",
+  "iso639": "afr",
+  "name": "Afrikaans",
+  "endonym": "Afrikaans",
+  "scripts": [],
+  "countries": [
+   "za"
+  ],
+  "speakers": 7300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sat",
+  "iso639": "sat",
+  "name": "Santali",
+  "endonym": "সাঁওতালী",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 7300000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "emk",
+  "iso639": "emk",
+  "name": "Eastern Maninkakan",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ml",
+   "gn"
+  ],
+  "speakers": 7100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bg",
+  "iso639": "bul",
+  "name": "Bulgarian",
+  "endonym": "български",
+  "scripts": [],
+  "countries": [
+   "bg"
+  ],
+  "speakers": 7000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "vah",
+  "iso639": "vah",
+  "name": "Varhadi-Nagpuri",
+  "endonym": "वऱ्हाडी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 7000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nod",
+  "iso639": "nod",
+  "name": "Northern Thai",
+  "endonym": "ᨣᩴᩤᨾᩮᩬᩥᨦ",
+  "scripts": [],
+  "countries": [
+   "th"
+  ],
+  "speakers": 6600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mn",
+  "iso639": "mon",
+  "name": "Mongolian",
+  "endonym": "Монгол",
+  "scripts": [],
+  "countries": [],
+  "speakers": 6500000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "pst",
+  "iso639": "pst",
+  "name": "Central Pashto",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 6500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "st",
+  "iso639": "sot",
+  "name": "Sesotho",
+  "endonym": "Sesotho",
+  "scripts": [],
+  "countries": [
+   "za",
+   "ls",
+   "zw"
+  ],
+  "speakers": 6400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kri",
+  "iso639": "kri",
+  "name": "Krio",
+  "endonym": "Krio",
+  "scripts": [],
+  "countries": [
+   "sl"
+  ],
+  "speakers": 6300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gsw",
+  "iso639": "gsw",
+  "name": "Swiss German",
+  "endonym": "Schwiizertüütsch",
+  "scripts": [],
+  "countries": [
+   "ch",
+   "fr"
+  ],
+  "speakers": 6120000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bal",
+  "iso639": "bal",
+  "name": "Balochi",
+  "endonym": "Balòci",
+  "scripts": [],
+  "countries": [],
+  "speakers": 6100000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "wtm",
+  "iso639": "wtm",
+  "name": "Mewati",
+  "endonym": "मेवाती",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 6100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tn",
+  "iso639": "tsn",
+  "name": "Tswana",
+  "endonym": "Setswana",
+  "scripts": [],
+  "countries": [
+   "za",
+   "bw",
+   "zw"
+  ],
+  "speakers": 6000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "luy",
+  "iso639": "luy",
+  "name": "Luyia",
+  "endonym": "Oluluhya",
+  "scripts": [],
+  "countries": [],
+  "speakers": 5900000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gn",
+  "iso639": "grn",
+  "name": "Guarani",
+  "endonym": "avañeʼẽ",
+  "scripts": [],
+  "countries": [],
+  "speakers": 5852000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ayl",
+  "iso639": "ayl",
+  "name": "Libyan Arabic",
+  "endonym": "ليبي",
+  "scripts": [],
+  "countries": [
+   "ly"
+  ],
+  "speakers": 5600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bew",
+  "iso639": "bew",
+  "name": "Betawi",
+  "endonym": "Betawi",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 5600000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lg",
+  "iso639": "lug",
+  "name": "Luganda",
+  "endonym": "Oluganda",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 5600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "da",
+  "iso639": "dan",
+  "name": "Danish",
+  "endonym": "dansk",
+  "scripts": [],
+  "countries": [
+   "dk",
+   "gl",
+   "fo"
+  ],
+  "speakers": 5510600,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "no",
+  "iso639": "nor",
+  "name": "Norwegian",
+  "endonym": "norsk",
+  "scripts": [],
+  "countries": [],
+  "speakers": 5500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sou",
+  "iso639": "sou",
+  "name": "Southern Thai",
+  "endonym": "ภาษาปักษ์ใต้",
+  "scripts": [],
+  "countries": [
+   "th"
+  ],
+  "speakers": 5500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bem",
+  "iso639": "bem",
+  "name": "Bemba",
+  "endonym": "Chibemba",
+  "scripts": [],
+  "countries": [
+   "zm"
+  ],
+  "speakers": 5400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ks",
+  "iso639": "kas",
+  "name": "Kashmiri",
+  "endonym": "كٲشُر",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 5400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ktu",
+  "iso639": "ktu",
+  "name": "Kituba",
+  "endonym": "Kikongo-Kituba",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 5400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mup",
+  "iso639": "mup",
+  "name": "Malvi",
+  "endonym": "मालवी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 5400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dip",
+  "iso639": "dip",
+  "name": "Northeastern Dinka",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "sd",
+   "ss"
+  ],
+  "speakers": 5320000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nso",
+  "iso639": "nso",
+  "name": "Sepedi",
+  "endonym": "Sepedi",
+  "scripts": [],
+  "countries": [
+   "za"
+  ],
+  "speakers": 5300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fi",
+  "iso639": "fin",
+  "name": "Finnish",
+  "endonym": "suomi",
+  "scripts": [],
+  "countries": [
+   "fi"
+  ],
+  "speakers": 5200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "khk",
+  "iso639": "khk",
+  "name": "Halh Mongolian",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "mn"
+  ],
+  "speakers": 5200000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "luo",
+  "iso639": "luo",
+  "name": "Luo",
+  "endonym": "Dholuo",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 5200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tpi",
+  "iso639": "tpi",
+  "name": "Tok Pisin",
+  "endonym": "Tok Pisin",
+  "scripts": [],
+  "countries": [
+   "pg"
+  ],
+  "speakers": 5200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ayh",
+  "iso639": "ayh",
+  "name": "Hadrami Arabic",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ye"
+  ],
+  "speakers": 5100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lo",
+  "iso639": "lao",
+  "name": "Lao",
+  "endonym": "ລາວ",
+  "scripts": [],
+  "countries": [
+   "la"
+  ],
+  "speakers": 5100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "suk",
+  "iso639": "suk",
+  "name": "Sukuma",
+  "endonym": "Kisukuma",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 5100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gpe",
+  "iso639": "gpe",
+  "name": "Ghanaian Pidgin English",
+  "endonym": "Ghanaian Pidgin",
+  "scripts": [],
+  "countries": [
+   "gh"
+  ],
+  "speakers": 5000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kng",
+  "iso639": "kng",
+  "name": "Koongo",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 5000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "scn",
+  "iso639": "scn",
+  "name": "Sicilian",
+  "endonym": "Sicilianu",
+  "scripts": [],
+  "countries": [
+   "it"
+  ],
+  "speakers": 5000000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kok",
+  "iso639": "kok",
+  "name": "Konkani",
+  "endonym": "कोंकणी",
+  "scripts": [],
+  "countries": [],
+  "speakers": 4900000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sk",
+  "iso639": "slk",
+  "name": "Slovak",
+  "endonym": "slovenčina",
+  "scripts": [],
+  "countries": [
+   "sk"
+  ],
+  "speakers": 4900000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ban",
+  "iso639": "ban",
+  "name": "Balinese",
+  "endonym": "Basa Bali",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 4800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gug",
+  "iso639": "gug",
+  "name": "Paraguayan Guaraní",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "py"
+  ],
+  "speakers": 4800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "vmf",
+  "iso639": "vmf",
+  "name": "Mainfränkisch",
+  "endonym": "Ostfränkisch",
+  "scripts": [],
+  "countries": [
+   "de"
+  ],
+  "speakers": 4800000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hr",
+  "iso639": "hrv",
+  "name": "Croatian",
+  "endonym": "hrvatski",
+  "scripts": [],
+  "countries": [
+   "hr",
+   "ba"
+  ],
+  "speakers": 4660000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "czh",
+  "iso639": "czh",
+  "name": "Huizhou Chinese",
+  "endonym": "徽州話",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 4600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hae",
+  "iso639": "hae",
+  "name": "Eastern Oromo",
+  "endonym": "Oromoo",
+  "scripts": [],
+  "countries": [
+   "et"
+  ],
+  "speakers": 4500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bug",
+  "iso639": "bug",
+  "name": "Buginese",
+  "endonym": "ᨅᨔ ᨕᨘᨁᨗ",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 4300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "din",
+  "iso639": "din",
+  "name": "Dinka",
+  "endonym": "Thuɔŋjäŋ",
+  "scripts": [],
+  "countries": [],
+  "speakers": 4200000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gom",
+  "iso639": "gom",
+  "name": "Konkani",
+  "endonym": "कोंकणी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 4200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mzn",
+  "iso639": "mzn",
+  "name": "Mazanderani",
+  "endonym": "مازندرانی",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 4200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tcn",
+  "iso639": "tcn",
+  "name": "Tichurong",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "np"
+  ],
+  "speakers": 4200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "uzs",
+  "iso639": "uzs",
+  "name": "Southern Uzbek",
+  "endonym": "اوزبیک تورکچه",
+  "scripts": [],
+  "countries": [
+   "af"
+  ],
+  "speakers": 4200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "aln",
+  "iso639": "aln",
+  "name": "Gheg Albanian",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "rs"
+  ],
+  "speakers": 4100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bvu",
+  "iso639": "bvu",
+  "name": "Bukit Malay",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 4100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kam",
+  "iso639": "kam",
+  "name": "Kamba",
+  "endonym": "Kĩkamba",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 4100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kln",
+  "iso639": "kln",
+  "name": "Kalenjin",
+  "endonym": "Kalenjin",
+  "scripts": [],
+  "countries": [],
+  "speakers": 4100000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bjn",
+  "iso639": "bjn",
+  "name": "Banjar",
+  "endonym": "Banjar",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 4000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hno",
+  "iso639": "hno",
+  "name": "Northern Hindko",
+  "endonym": "Hindko",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 4000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dje",
+  "iso639": "dje",
+  "name": "Zarma",
+  "endonym": "Zarma Sanni",
+  "scripts": [],
+  "countries": [
+   "ne"
+  ],
+  "speakers": 3900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gax",
+  "iso639": "gax",
+  "name": "Borana-Arsi-Guji Oromo",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "et"
+  ],
+  "speakers": 3900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "glk",
+  "iso639": "glk",
+  "name": "Gilaki",
+  "endonym": "گیلکی",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 3900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tk",
+  "iso639": "tuk",
+  "name": "Turkmen",
+  "endonym": "türkmençe",
+  "scripts": [],
+  "countries": [
+   "tm"
+  ],
+  "speakers": 3900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "vmw",
+  "iso639": "vmw",
+  "name": "Makhuwa",
+  "endonym": "Emakhuwa",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 3900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "wry",
+  "iso639": "wry",
+  "name": "Merwari",
+  "endonym": "मेरवारी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 3900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bcc",
+  "iso639": "bcc",
+  "name": "Southern Balochi",
+  "endonym": "بلوچی‎",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 3800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bs",
+  "iso639": "bos",
+  "name": "Bosnian",
+  "endonym": "bosanski",
+  "scripts": [],
+  "countries": [
+   "ba"
+  ],
+  "speakers": 3800000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sid",
+  "iso639": "sid",
+  "name": "Sidamo",
+  "endonym": "Sidaamu Afoo",
+  "scripts": [],
+  "countries": [
+   "et"
+  ],
+  "speakers": 3800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ace",
+  "iso639": "ace",
+  "name": "Achinese",
+  "endonym": "Acèh",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 3700000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "cqd",
+  "iso639": "cqd",
+  "name": "Chuanqiandian Cluster Miao",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 3700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fuc",
+  "iso639": "fuc",
+  "name": "Pulaar",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "sn"
+  ],
+  "speakers": 3700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "swv",
+  "iso639": "swv",
+  "name": "Shekhawati",
+  "endonym": "शेखावाटी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 3700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gbm",
+  "iso639": "gbm",
+  "name": "Garhwali",
+  "endonym": "गढ़वळि",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 3600000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lmn",
+  "iso639": "lmn",
+  "name": "Lambadi",
+  "endonym": "लम्बाडी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 3600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lmo",
+  "iso639": "lmo",
+  "name": "Lombard",
+  "endonym": "Lumbaart",
+  "scripts": [],
+  "countries": [
+   "it"
+  ],
+  "speakers": 3600000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "shn",
+  "iso639": "shn",
+  "name": "Shan",
+  "endonym": "ၵႂၢမ်းတႆးယႂ်",
+  "scripts": [],
+  "countries": [
+   "mm"
+  ],
+  "speakers": 3600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bxg",
+  "iso639": "bxg",
+  "name": "Bangala",
+  "endonym": "Ngala",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 3500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gl",
+  "iso639": "glg",
+  "name": "Galician",
+  "endonym": "Galego",
+  "scripts": [],
+  "countries": [
+   "es"
+  ],
+  "speakers": 3500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tzm",
+  "iso639": "tzm",
+  "name": "Central Atlas Tamazight",
+  "endonym": "Tamaziɣt",
+  "scripts": [],
+  "countries": [
+   "ma"
+  ],
+  "speakers": 3500000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ln",
+  "iso639": "lin",
+  "name": "Lingala",
+  "endonym": "Lingála",
+  "scripts": [],
+  "countries": [
+   "cd",
+   "ao",
+   "cg"
+  ],
+  "speakers": 3420000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ka",
+  "iso639": "kat",
+  "name": "Georgian",
+  "endonym": "ქართული",
+  "scripts": [],
+  "countries": [
+   "ge"
+  ],
+  "speakers": 3400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kab",
+  "iso639": "kab",
+  "name": "Kabyle",
+  "endonym": "القبايل",
+  "scripts": [],
+  "countries": [
+   "dz"
+  ],
+  "speakers": 3400000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mfa",
+  "iso639": "mfa",
+  "name": "Pattani Malay",
+  "endonym": "بهاس جاوي",
+  "scripts": [],
+  "countries": [
+   "th"
+  ],
+  "speakers": 3400000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mvf",
+  "iso639": "mvf",
+  "name": "Peripheral Mongolian",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 3400000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mww",
+  "iso639": "mww",
+  "name": "Hmong Daw",
+  "endonym": "us Hmoob",
+  "scripts": [],
+  "countries": [
+   "cn",
+   "la"
+  ],
+  "speakers": 3400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tiv",
+  "iso639": "tiv",
+  "name": "Tiv",
+  "endonym": "Tiv",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 3400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bik",
+  "iso639": "bik",
+  "name": "Bikol",
+  "endonym": "Bikol",
+  "scripts": [],
+  "countries": [],
+  "speakers": 3300000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "msc",
+  "iso639": "msc",
+  "name": "Sankaran Maninka",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "gn",
+   "ml"
+  ],
+  "speakers": 3300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "acx",
+  "iso639": "acx",
+  "name": "Omani Arabic",
+  "endonym": "اللهجة العمانية",
+  "scripts": [],
+  "countries": [
+   "om"
+  ],
+  "speakers": 3200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bns",
+  "iso639": "bns",
+  "name": "Bundeli",
+  "endonym": "बुन्देली",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 3200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ee",
+  "iso639": "ewe",
+  "name": "Ewe",
+  "endonym": "Eʋegbe",
+  "scripts": [],
+  "countries": [
+   "gh"
+  ],
+  "speakers": 3200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fon",
+  "iso639": "fon",
+  "name": "Fon",
+  "endonym": "Fɔ̀ngbè",
+  "scripts": [],
+  "countries": [
+   "bj"
+  ],
+  "speakers": 3200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gon",
+  "iso639": "gon",
+  "name": "Gondi",
+  "endonym": "गोंडी",
+  "scripts": [],
+  "countries": [],
+  "speakers": 3200000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "knc",
+  "iso639": "knc",
+  "name": "Central Kanuri",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 3200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "war",
+  "iso639": "war",
+  "name": "Waray",
+  "endonym": "Waray",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 3200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lke",
+  "iso639": "lke",
+  "name": "Kenyi",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 3100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mui",
+  "iso639": "mui",
+  "name": "Musi",
+  "endonym": "Baso Palembang",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 3100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sdh",
+  "iso639": "sdh",
+  "name": "Southern Kurdish",
+  "endonym": "کوردی خوارین",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 3100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "shi",
+  "iso639": "shi",
+  "name": "Tachelhit",
+  "endonym": "Taclḥiyt",
+  "scripts": [],
+  "countries": [
+   "ma"
+  ],
+  "speakers": 3100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "yao",
+  "iso639": "yao",
+  "name": "Yao",
+  "endonym": "Ciyawo",
+  "scripts": [],
+  "countries": [
+   "mw"
+  ],
+  "speakers": 3100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bci",
+  "iso639": "bci",
+  "name": "Baoulé",
+  "endonym": "Baoulé",
+  "scripts": [],
+  "countries": [
+   "ci"
+  ],
+  "speakers": 3000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "brh",
+  "iso639": "brh",
+  "name": "Brahui",
+  "endonym": "Bráhuí",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 3000000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "efi",
+  "iso639": "efi",
+  "name": "Efik",
+  "endonym": "Efik",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 3000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fuf",
+  "iso639": "fuf",
+  "name": "Pular",
+  "endonym": "Fuuta Jalon",
+  "scripts": [],
+  "countries": [
+   "gn"
+  ],
+  "speakers": 3000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gdx",
+  "iso639": "gdx",
+  "name": "Godwari",
+  "endonym": "गोड़वाड़ी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 3000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hrx",
+  "iso639": "hrx",
+  "name": "Hunsrik",
+  "endonym": "Hunsrik",
+  "scripts": [],
+  "countries": [
+   "br"
+  ],
+  "speakers": 3000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hy",
+  "iso639": "hye",
+  "name": "Armenian",
+  "endonym": "հայերեն",
+  "scripts": [],
+  "countries": [
+   "am"
+  ],
+  "speakers": 3000000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ibb",
+  "iso639": "ibb",
+  "name": "Ibibio",
+  "endonym": "Ibibio",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 3000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mey",
+  "iso639": "mey",
+  "name": "Hassaniyya",
+  "endonym": "حسانية",
+  "scripts": [],
+  "countries": [
+   "mr",
+   "ml"
+  ],
+  "speakers": 3000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "msi",
+  "iso639": "msi",
+  "name": "Sabah Malay",
+  "endonym": "Sabah Melayu",
+  "scripts": [],
+  "countries": [
+   "my"
+  ],
+  "speakers": 3000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "toi",
+  "iso639": "toi",
+  "name": "Tonga",
+  "endonym": "isiTonga",
+  "scripts": [],
+  "countries": [
+   "zm",
+   "zw"
+  ],
+  "speakers": 3000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tyz",
+  "iso639": "tyz",
+  "name": "Tày",
+  "endonym": "Tày",
+  "scripts": [],
+  "countries": [
+   "vn"
+  ],
+  "speakers": 3000000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "zza",
+  "iso639": "zza",
+  "name": "Zaza",
+  "endonym": "Zazakî",
+  "scripts": [],
+  "countries": [],
+  "speakers": 3000000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kfy",
+  "iso639": "kfy",
+  "name": "Kumaoni",
+  "endonym": "कुमाँऊनी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2900000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ky",
+  "iso639": "kir",
+  "name": "Kyrgyz",
+  "endonym": "кыргызча",
+  "scripts": [],
+  "countries": [
+   "kg"
+  ],
+  "speakers": 2900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sg",
+  "iso639": "sag",
+  "name": "Sango",
+  "endonym": "Sängö",
+  "scripts": [],
+  "countries": [
+   "cf"
+  ],
+  "speakers": 2900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ymm",
+  "iso639": "ymm",
+  "name": "Maay",
+  "endonym": "Af-Maay",
+  "scripts": [],
+  "countries": [
+   "so"
+  ],
+  "speakers": 2900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ay",
+  "iso639": "aym",
+  "name": "Aymara",
+  "endonym": "Aymar aru",
+  "scripts": [],
+  "countries": [],
+  "speakers": 2810000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "avl",
+  "iso639": "avl",
+  "name": "Eastern Egyptian Bedawi Arabic",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "eg"
+  ],
+  "speakers": 2800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bo",
+  "iso639": "bod",
+  "name": "Tibetan",
+  "endonym": "བོད་ཡིག",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 2800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "quh",
+  "iso639": "quh",
+  "name": "South Bolivian Quechua",
+  "endonym": "Runasimi",
+  "scripts": [],
+  "countries": [
+   "bo"
+  ],
+  "speakers": 2800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "doi",
+  "iso639": "doi",
+  "name": "Dogri",
+  "endonym": "डोगरी",
+  "scripts": [],
+  "countries": [],
+  "speakers": 2700000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gno",
+  "iso639": "gno",
+  "name": "Northern Gondi",
+  "endonym": "गोंडी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2700000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "jam",
+  "iso639": "jam",
+  "name": "Jamaican Creole English",
+  "endonym": "Patwa",
+  "scripts": [],
+  "countries": [
+   "jm"
+  ],
+  "speakers": 2700000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nyn",
+  "iso639": "nyn",
+  "name": "Nyankole",
+  "endonym": "Runyankore",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 2700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tgw",
+  "iso639": "tgw",
+  "name": "Tagwana Senoufo",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ci",
+   "ml"
+  ],
+  "speakers": 2700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "cpx",
+  "iso639": "cpx",
+  "name": "Pu-Xian Chinese",
+  "endonym": "Pó-sing-gṳ̂",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 2600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "guz",
+  "iso639": "guz",
+  "name": "Gusii",
+  "endonym": "Ekegusii",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 2600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "meo",
+  "iso639": "meo",
+  "name": "Kedah Malay",
+  "endonym": "Pelat Utagha",
+  "scripts": [],
+  "countries": [
+   "my"
+  ],
+  "speakers": 2600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "pcc",
+  "iso639": "pcc",
+  "name": "Bouyei",
+  "endonym": "Haausqyaix",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 2600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sas",
+  "iso639": "sas",
+  "name": "Sasak",
+  "endonym": "Sasak",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 2600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "seg",
+  "iso639": "seg",
+  "name": "Segeju",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 2600000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bbc",
+  "iso639": "bbc",
+  "name": "Batak Toba",
+  "endonym": "ᯅᯖᯂ᯲ ᯖᯬᯅ",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 2500000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bcl",
+  "iso639": "bcl",
+  "name": "Central Bikol",
+  "endonym": "Bikol Sentral",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 2500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bej",
+  "iso639": "bej",
+  "name": "Beja",
+  "endonym": "bijā",
+  "scripts": [],
+  "countries": [
+   "sd"
+  ],
+  "speakers": 2500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bin",
+  "iso639": "bin",
+  "name": "Bini",
+  "endonym": "Ẹdo",
+  "scripts": [],
+  "countries": [
+   "ng",
+   "bj"
+  ],
+  "speakers": 2500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dyu",
+  "iso639": "dyu",
+  "name": "Dyula",
+  "endonym": "Julakan",
+  "scripts": [],
+  "countries": [],
+  "speakers": 2500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fbl",
+  "iso639": "fbl",
+  "name": "West Albay Bikol",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 2500000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kru",
+  "iso639": "kru",
+  "name": "Kurukh",
+  "endonym": "कुड़ुख़",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2500000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "pam",
+  "iso639": "pam",
+  "name": "Pampanga",
+  "endonym": "Pampanga",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 2500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "phr",
+  "iso639": "phr",
+  "name": "Pahari-Potwari",
+  "endonym": "پوٹھواری",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 2500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ts",
+  "iso639": "tso",
+  "name": "Tsonga",
+  "endonym": "Xitsonga",
+  "scripts": [],
+  "countries": [
+   "za",
+   "zw"
+  ],
+  "speakers": 2500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "knn",
+  "iso639": "knn",
+  "name": "Konkani",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sck",
+  "iso639": "sck",
+  "name": "Sadri",
+  "endonym": "सदरी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "wbq",
+  "iso639": "wbq",
+  "name": "Waddar",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bgq",
+  "iso639": "bgq",
+  "name": "Bagri",
+  "endonym": "बागड़ी",
+  "scripts": [],
+  "countries": [
+   "in",
+   "pk"
+  ],
+  "speakers": 2300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "cgg",
+  "iso639": "cgg",
+  "name": "Chiga",
+  "endonym": "Rukiga",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 2300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dgo",
+  "iso639": "dgo",
+  "name": "Dogri",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lt",
+  "iso639": "lit",
+  "name": "Lithuanian",
+  "endonym": "lietuvių",
+  "scripts": [],
+  "countries": [
+   "lt"
+  ],
+  "speakers": 2300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lu",
+  "iso639": "lub",
+  "name": "Luba-Katanga",
+  "endonym": "Kiluba",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 2300000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "shu",
+  "iso639": "shu",
+  "name": "Chadian Arabic",
+  "endonym": "لهجة تشادية",
+  "scripts": [],
+  "countries": [
+   "td"
+  ],
+  "speakers": 2300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "xog",
+  "iso639": "xog",
+  "name": "Soga",
+  "endonym": "Lusoga",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 2300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "haz",
+  "iso639": "haz",
+  "name": "Hazaragi",
+  "endonym": "آزرگی",
+  "scripts": [],
+  "countries": [
+   "af"
+  ],
+  "speakers": 2200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "jkm",
+  "iso639": "jkm",
+  "name": "Mobwa Karen",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "mm"
+  ],
+  "speakers": 2200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mnp",
+  "iso639": "mnp",
+  "name": "Min Bei Chinese",
+  "endonym": "Mâing-bă̤-ngṳ̌",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 2200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ss",
+  "iso639": "ssw",
+  "name": "Swati",
+  "endonym": "siSwati",
+  "scripts": [],
+  "countries": [
+   "za",
+   "sz"
+  ],
+  "speakers": 2140000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mer",
+  "iso639": "mer",
+  "name": "Meru",
+  "endonym": "Kĩmĩĩrũ",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 2100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mnk",
+  "iso639": "mnk",
+  "name": "Mandinka",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "sn"
+  ],
+  "speakers": 2100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "xnr",
+  "iso639": "xnr",
+  "name": "Kangri",
+  "endonym": "कांगड़ी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2100000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bzc",
+  "iso639": "bzc",
+  "name": "Southern Betsimisaraka Malagasy",
+  "endonym": "Betsimisaraka",
+  "scripts": [],
+  "countries": [
+   "mg"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "cuh",
+  "iso639": "cuh",
+  "name": "Chuka",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "eo",
+  "iso639": "epo",
+  "name": "Esperanto",
+  "endonym": "esperanto",
+  "scripts": [],
+  "countries": [],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "khn",
+  "iso639": "khn",
+  "name": "Khandesi",
+  "endonym": "खान्देशी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ngl",
+  "iso639": "ngl",
+  "name": "Lomwe",
+  "endonym": "Elomwe",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "oc",
+  "iso639": "oci",
+  "name": "Occitan",
+  "endonym": "occitan",
+  "scripts": [],
+  "countries": [
+   "fr"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "pwr",
+  "iso639": "pwr",
+  "name": "Powari",
+  "endonym": "पवारी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2000000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "srz",
+  "iso639": "srz",
+  "name": "Shahmirzadi",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sxu",
+  "iso639": "sxu",
+  "name": "Upper Saxon",
+  "endonym": "Obersächsisch",
+  "scripts": [],
+  "countries": [
+   "de"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tcy",
+  "iso639": "tcy",
+  "name": "Tulu",
+  "endonym": "ತುಳು",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2000000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tt",
+  "iso639": "tat",
+  "name": "Tatar",
+  "endonym": "татар теле",
+  "scripts": [],
+  "countries": [
+   "ru"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "wbr",
+  "iso639": "wbr",
+  "name": "Wagdi",
+  "endonym": "वागड़ी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "wes",
+  "iso639": "wes",
+  "name": "Cameroon Pidgin",
+  "endonym": "Kamtok",
+  "scripts": [],
+  "countries": [
+   "cm"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "zyb",
+  "iso639": "zyb",
+  "name": "Yongbei Zhuang",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 2000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ahr",
+  "iso639": "ahr",
+  "name": "Ahirani",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "brx",
+  "iso639": "brx",
+  "name": "Bodo",
+  "endonym": "Bodo",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1900000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "cib",
+  "iso639": "cib",
+  "name": "Ci Gbe",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "bj"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fat",
+  "iso639": "fat",
+  "name": "Fanti",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "gh"
+  ],
+  "speakers": 1900000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gbh",
+  "iso639": "gbh",
+  "name": "Defi Gbe",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "bj"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mak",
+  "iso639": "mak",
+  "name": "Makasar",
+  "endonym": "ᨅᨔ ᨆᨀᨔᨑ",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1900000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mfp",
+  "iso639": "mfp",
+  "name": "Makassar Malay",
+  "endonym": "Melayu Makassar",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nyf",
+  "iso639": "nyf",
+  "name": "Giryama",
+  "endonym": "Kigiryama",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nym",
+  "iso639": "nym",
+  "name": "Nyamwezi",
+  "endonym": "Kinyamwezi",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sgc",
+  "iso639": "sgc",
+  "name": "Kipsigis",
+  "endonym": "Kipsigis",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "wal",
+  "iso639": "wal",
+  "name": "Wolaytta",
+  "endonym": "Wolaytta",
+  "scripts": [],
+  "countries": [
+   "et"
+  ],
+  "speakers": 1900000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "adx",
+  "iso639": "adx",
+  "name": "Amdo Tibetan",
+  "endonym": "ཨ་མདོའི་སྐད།",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 1800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "als",
+  "iso639": "als",
+  "name": "Tosk Albanian",
+  "endonym": "Schwyzertüütsch",
+  "scripts": [],
+  "countries": [
+   "al"
+  ],
+  "speakers": 1800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ba",
+  "iso639": "bak",
+  "name": "Bashkir",
+  "endonym": "Башҡортса",
+  "scripts": [],
+  "countries": [
+   "ru"
+  ],
+  "speakers": 1800000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bgp",
+  "iso639": "bgp",
+  "name": "Eastern Balochi",
+  "endonym": "بلوچی",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 1800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "cv",
+  "iso639": "chv",
+  "name": "Chuvash",
+  "endonym": "Чӑвашла",
+  "scripts": [],
+  "countries": [
+   "ru"
+  ],
+  "speakers": 1800000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ljp",
+  "iso639": "ljp",
+  "name": "Lampung Api",
+  "endonym": "cawa Lampung",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lrc",
+  "iso639": "lrc",
+  "name": "Northern Luri",
+  "endonym": "لری",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 1800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "men",
+  "iso639": "men",
+  "name": "Mende",
+  "endonym": "Mɛnde",
+  "scripts": [],
+  "countries": [
+   "sl"
+  ],
+  "speakers": 1800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sl",
+  "iso639": "slv",
+  "name": "Slovenian",
+  "endonym": "slovenščina",
+  "scripts": [],
+  "countries": [
+   "si",
+   "it"
+  ],
+  "speakers": 1800000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tum",
+  "iso639": "tum",
+  "name": "Tumbuka",
+  "endonym": "Chitumbuka",
+  "scripts": [],
+  "countries": [
+   "mw"
+  ],
+  "speakers": 1800000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kck",
+  "iso639": "kck",
+  "name": "Kalanga",
+  "endonym": "TjiKalanga",
+  "scripts": [],
+  "countries": [
+   "bw",
+   "zw"
+  ],
+  "speakers": 1720000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "alz",
+  "iso639": "alz",
+  "name": "Alur",
+  "endonym": "Lur",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 1700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ayr",
+  "iso639": "ayr",
+  "name": "Central Aymara",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "bo"
+  ],
+  "speakers": 1700000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lgg",
+  "iso639": "lgg",
+  "name": "Lugbara",
+  "endonym": "Lugbara",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 1700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mjl",
+  "iso639": "mjl",
+  "name": "Mandeali",
+  "endonym": "मंडयाली",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1700000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nd",
+  "iso639": "nde",
+  "name": "North Ndebele",
+  "endonym": "Sindebele",
+  "scripts": [],
+  "countries": [
+   "zw"
+  ],
+  "speakers": 1700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "noe",
+  "iso639": "noe",
+  "name": "Nimadi",
+  "endonym": "निमाड़ी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "rif",
+  "iso639": "rif",
+  "name": "Tarifit",
+  "endonym": "Tarifit",
+  "scripts": [],
+  "countries": [
+   "ma"
+  ],
+  "speakers": 1700000,
+  "status": "Severely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "srr",
+  "iso639": "srr",
+  "name": "Serer",
+  "endonym": "Seereer",
+  "scripts": [],
+  "countries": [
+   "sn"
+  ],
+  "speakers": 1700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tem",
+  "iso639": "tem",
+  "name": "Timne",
+  "endonym": "KʌThemnɛ",
+  "scripts": [],
+  "countries": [
+   "sl"
+  ],
+  "speakers": 1700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "teo",
+  "iso639": "teo",
+  "name": "Teso",
+  "endonym": "Ateso",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 1700000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ach",
+  "iso639": "ach",
+  "name": "Acoli",
+  "endonym": "Acholi",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bhb",
+  "iso639": "bhb",
+  "name": "Bhili",
+  "endonym": "भीली",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "diq",
+  "iso639": "diq",
+  "name": "Dimli",
+  "endonym": "Dimilkî",
+  "scripts": [],
+  "countries": [
+   "tr"
+  ],
+  "speakers": 1600000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fuq",
+  "iso639": "fuq",
+  "name": "Central-Eastern Niger Fulfulde",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ne"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "igl",
+  "iso639": "igl",
+  "name": "Igala",
+  "endonym": "Igala",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "laj",
+  "iso639": "laj",
+  "name": "Lango",
+  "endonym": "Lwo",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mlq",
+  "iso639": "mlq",
+  "name": "Western Maninkakan",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "sn",
+   "ml"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "pse",
+  "iso639": "pse",
+  "name": "Central Malay",
+  "endonym": "Bahasa Pasemah",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sco",
+  "iso639": "sco",
+  "name": "Scots",
+  "endonym": "Scots",
+  "scripts": [],
+  "countries": [
+   "gb"
+  ],
+  "speakers": 1600000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "snm",
+  "iso639": "snm",
+  "name": "Southern Ma'Di",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "swk",
+  "iso639": "swk",
+  "name": "Malawi Sena",
+  "endonym": "Cisena",
+  "scripts": [],
+  "countries": [
+   "mw",
+   "zw"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "xmw",
+  "iso639": "xmw",
+  "name": "Tsimihety Malagasy",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "mg"
+  ],
+  "speakers": 1600000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "aa",
+  "iso639": "aar",
+  "name": "Afar",
+  "endonym": "Qafaraf",
+  "scripts": [],
+  "countries": [
+   "et"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "abl",
+  "iso639": "abl",
+  "name": "Lampung Nyo",
+  "endonym": "cawa Lampung",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "abr",
+  "iso639": "abr",
+  "name": "Abron",
+  "endonym": "Brong",
+  "scripts": [],
+  "countries": [
+   "gh"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "doc",
+  "iso639": "doc",
+  "name": "Northern Dong",
+  "endonym": "Gaeml",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 1500000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dov",
+  "iso639": "dov",
+  "name": "Dombe",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "zw"
+  ],
+  "speakers": 1500000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ffm",
+  "iso639": "ffm",
+  "name": "Maasina Fulfulde",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ml"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kde",
+  "iso639": "kde",
+  "name": "Makonde",
+  "endonym": "Chimakonde",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kmc",
+  "iso639": "kmc",
+  "name": "Southern Dong",
+  "endonym": "Gaeml",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ksw",
+  "iso639": "ksw",
+  "name": "S'Gaw Karen",
+  "endonym": "ကညီကျိ",
+  "scripts": [],
+  "countries": [
+   "mm"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lir",
+  "iso639": "lir",
+  "name": "Liberian English",
+  "endonym": "Kru",
+  "scripts": [],
+  "countries": [
+   "lr"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lth",
+  "iso639": "lth",
+  "name": "Thur",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mni",
+  "iso639": "mni",
+  "name": "Meiteilon (Manipuri)",
+  "endonym": "Meitheiron",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1500000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "pag",
+  "iso639": "pag",
+  "name": "Pangasinan",
+  "endonym": "Pangasinense",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "quz",
+  "iso639": "quz",
+  "name": "Cusco Quechua",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "pe"
+  ],
+  "speakers": 1500000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "qve",
+  "iso639": "qve",
+  "name": "Eastern Apurímac Quechua",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "pe"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "qxq",
+  "iso639": "qxq",
+  "name": "Qashqa'I",
+  "endonym": "قاشقایجا",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sgj",
+  "iso639": "sgj",
+  "name": "Surgujia",
+  "endonym": "सरगुजिया",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "soi",
+  "iso639": "soi",
+  "name": "Sonha",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "np"
+  ],
+  "speakers": 1500000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tke",
+  "iso639": "tke",
+  "name": "Takwane",
+  "endonym": "Emakuana",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "vmk",
+  "iso639": "vmk",
+  "name": "Makhuwa-Shirima",
+  "endonym": "Emakuana",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ydd",
+  "iso639": "ydd",
+  "name": "Eastern Yiddish",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "il"
+  ],
+  "speakers": 1500000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gju",
+  "iso639": "gju",
+  "name": "Gujari",
+  "endonym": "گوجری",
+  "scripts": [],
+  "countries": [
+   "in",
+   "pk"
+  ],
+  "speakers": 1460000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "blt",
+  "iso639": "blt",
+  "name": "Tai Dam",
+  "endonym": "ꪼꪕꪒꪾ",
+  "scripts": [],
+  "countries": [
+   "la",
+   "vn"
+  ],
+  "speakers": 1440000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "anw",
+  "iso639": "anw",
+  "name": "Anaang",
+  "endonym": "Anaang",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 1400000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bxk",
+  "iso639": "bxk",
+  "name": "Bukusu",
+  "endonym": "Lubukusu",
+  "scripts": [],
+  "countries": [
+   "ke"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gog",
+  "iso639": "gog",
+  "name": "Gogo",
+  "endonym": "Cigogo",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hyw",
+  "iso639": "hyw",
+  "name": "Western Armenian",
+  "endonym": "արեւմտահայերէն",
+  "scripts": [],
+  "countries": [
+   "am"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "khg",
+  "iso639": "khg",
+  "name": "Khams Tibetan",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lnb",
+  "iso639": "lnb",
+  "name": "Mbalanhu",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "na"
+  ],
+  "speakers": 1400000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mgh",
+  "iso639": "mgh",
+  "name": "Makhuwa-Meetto",
+  "endonym": "Emakhuwa",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mk",
+  "iso639": "mkd",
+  "name": "Macedonian",
+  "endonym": "македонски",
+  "scripts": [],
+  "countries": [
+   "mk"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mvw",
+  "iso639": "mvw",
+  "name": "Machinga",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "njd",
+  "iso639": "njd",
+  "name": "Ndonde Hamba",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1400000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nn",
+  "iso639": "nno",
+  "name": "Norwegian Nynorsk",
+  "endonym": "nynorsk",
+  "scripts": [],
+  "countries": [
+   "no",
+   "bv",
+   "sj"
+  ],
+  "speakers": 1400000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nne",
+  "iso639": "nne",
+  "name": "Ngandyera",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ao"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nyy",
+  "iso639": "nyy",
+  "name": "Nyakyusa-Ngonde",
+  "endonym": "Ngonde",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "seh",
+  "iso639": "seh",
+  "name": "Sena",
+  "endonym": "Cisena",
+  "scripts": [],
+  "countries": [
+   "mz",
+   "zw"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "shy",
+  "iso639": "shy",
+  "name": "Tachawit",
+  "endonym": "Chaouïa",
+  "scripts": [],
+  "countries": [
+   "dz"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sus",
+  "iso639": "sus",
+  "name": "Susu",
+  "endonym": "Sosoxui",
+  "scripts": [],
+  "countries": [
+   "gn"
+  ],
+  "speakers": 1400000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tmh",
+  "iso639": "tmh",
+  "name": "Tamashek",
+  "endonym": "الطوارق",
+  "scripts": [],
+  "countries": [],
+  "speakers": 1400000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "av",
+  "iso639": "ava",
+  "name": "Avaric",
+  "endonym": "Магӏарул мацӏ",
+  "scripts": [],
+  "countries": [
+   "az",
+   "ru"
+  ],
+  "speakers": 1310000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bgn",
+  "iso639": "bgn",
+  "name": "Western Balochi",
+  "endonym": "رخشانین بلوچی",
+  "scripts": [],
+  "countries": [
+   "pk"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bmm",
+  "iso639": "bmm",
+  "name": "Northern Betsimisaraka Malagasy",
+  "endonym": "Betsimisaraka",
+  "scripts": [],
+  "countries": [
+   "mg"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bum",
+  "iso639": "bum",
+  "name": "Bulu",
+  "endonym": "Nkobô Bulu",
+  "scripts": [],
+  "countries": [
+   "cm"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hay",
+  "iso639": "hay",
+  "name": "Haya",
+  "endonym": "Oluhaya",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hoc",
+  "iso639": "hoc",
+  "name": "Ho",
+  "endonym": "हो जागार",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1300000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mdh",
+  "iso639": "mdh",
+  "name": "Maguindanaon",
+  "endonym": "Magindanaw",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mtr",
+  "iso639": "mtr",
+  "name": "Mewari",
+  "endonym": "मेवाड़ी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "myx",
+  "iso639": "myx",
+  "name": "Masaaba",
+  "endonym": "Lumasaba",
+  "scripts": [],
+  "countries": [
+   "ug"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ve",
+  "iso639": "ven",
+  "name": "Venda",
+  "endonym": "Tshivenḓa",
+  "scripts": [],
+  "countries": [
+   "za",
+   "zw"
+  ],
+  "speakers": 1300000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "rmz",
+  "iso639": "rmz",
+  "name": "Marma",
+  "endonym": "ရက္ခိုင်ဘာသာ",
+  "scripts": [],
+  "countries": [
+   "mm",
+   "bd"
+  ],
+  "speakers": 1220000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "skg",
+  "iso639": "skg",
+  "name": "Sakalava Malagasy",
+  "endonym": "Sakalava",
+  "scripts": [],
+  "countries": [
+   "mg"
+  ],
+  "speakers": 1210000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "any",
+  "iso639": "any",
+  "name": "Anyin",
+  "endonym": "Anyi",
+  "scripts": [],
+  "countries": [
+   "ci"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bhi",
+  "iso639": "bhi",
+  "name": "Bhilali",
+  "endonym": "भिलाली",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bqi",
+  "iso639": "bqi",
+  "name": "Bakhtiari",
+  "endonym": "بختیاری‬",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "btd",
+  "iso639": "btd",
+  "name": "Batak Dairi",
+  "endonym": "Kata Pakpak",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bts",
+  "iso639": "bts",
+  "name": "Batak Simalungun",
+  "endonym": "Sahap Simalungun",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "et",
+  "iso639": "est",
+  "name": "Estonian",
+  "endonym": "eesti",
+  "scripts": [],
+  "countries": [],
+  "speakers": 1200000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "fvr",
+  "iso639": "fvr",
+  "name": "Fur",
+  "endonym": "bèle fòòr",
+  "scripts": [],
+  "countries": [
+   "sd"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hac",
+  "iso639": "hac",
+  "name": "Gurani",
+  "endonym": "گورانی",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 1200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hea",
+  "iso639": "hea",
+  "name": "Northern Qiandong Miao",
+  "endonym": "Hmub",
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kxm",
+  "iso639": "kxm",
+  "name": "Northern Khmer",
+  "endonym": "พซาคแมร",
+  "scripts": [],
+  "countries": [
+   "th"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mfe",
+  "iso639": "mfe",
+  "name": "Morisyen",
+  "endonym": "morisien",
+  "scripts": [],
+  "countries": [
+   "mu"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "quc",
+  "iso639": "quc",
+  "name": "K'iche'",
+  "endonym": "Qatzijob'al",
+  "scripts": [],
+  "countries": [
+   "gt"
+  ],
+  "speakers": 1200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "qud",
+  "iso639": "qud",
+  "name": "Calderón Highland Quichua",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ec"
+  ],
+  "speakers": 1200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "qup",
+  "iso639": "qup",
+  "name": "Southern Pastaza Quechua",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "pe"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "quw",
+  "iso639": "quw",
+  "name": "Tena Lowland Quichua",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ec"
+  ],
+  "speakers": 1200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "qvo",
+  "iso639": "qvo",
+  "name": "Napo Lowland Quechua",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ec"
+  ],
+  "speakers": 1200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "qxl",
+  "iso639": "qxl",
+  "name": "Salasaca Highland Quichua",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "ec"
+  ],
+  "speakers": 1200000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "rej",
+  "iso639": "rej",
+  "name": "Rejang",
+  "endonym": "ꤷꤼꥋ ꤺꤲ꥓",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sef",
+  "iso639": "sef",
+  "name": "Cebaara Senoufo",
+  "endonym": "Cebaara",
+  "scripts": [],
+  "countries": [
+   "ci",
+   "ml"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sjp",
+  "iso639": "sjp",
+  "name": "Surjapuri",
+  "endonym": "सुरजापुरी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "snk",
+  "iso639": "snk",
+  "name": "Soninke",
+  "endonym": "Sooninkanxanne",
+  "scripts": [],
+  "countries": [
+   "ml"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tsc",
+  "iso639": "tsc",
+  "name": "Tswa",
+  "endonym": "Xitswa",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tsg",
+  "iso639": "tsg",
+  "name": "Tausug",
+  "endonym": "Bahasa Sūg",
+  "scripts": [],
+  "countries": [
+   "ph"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "unr",
+  "iso639": "unr",
+  "name": "Mundari",
+  "endonym": "मुंडारि",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "vas",
+  "iso639": "vas",
+  "name": "Vasavi",
+  "endonym": "वासवी",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "vls",
+  "iso639": "vls",
+  "name": "Vlaams",
+  "endonym": "West-Vlaams",
+  "scripts": [],
+  "countries": [
+   "be"
+  ],
+  "speakers": 1200000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "zeh",
+  "iso639": "zeh",
+  "name": "Eastern Hongshuihe Zhuang",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 1200000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "btm",
+  "iso639": "btm",
+  "name": "Batak Mandailing",
+  "endonym": "Saro Mandailing",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1100000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dgd",
+  "iso639": "dgd",
+  "name": "Dagaari Dioula",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "bf"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dgi",
+  "iso639": "dgi",
+  "name": "Northern Dagara",
+  "endonym": "Dagaare",
+  "scripts": [],
+  "countries": [
+   "bf"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dnj",
+  "iso639": "dnj",
+  "name": "Dan",
+  "endonym": "Yacouba",
+  "scripts": [],
+  "countries": [
+   "ci"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ga",
+  "iso639": "gle",
+  "name": "Irish",
+  "endonym": "Gaeilge",
+  "scripts": [],
+  "countries": [
+   "ie"
+  ],
+  "speakers": 1100000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gmv",
+  "iso639": "gmv",
+  "name": "Gamo",
+  "endonym": "Gamo",
+  "scripts": [],
+  "countries": [
+   "et"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gor",
+  "iso639": "gor",
+  "name": "Gorontalo",
+  "endonym": "Bahasa Hulontalo",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1100000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "hoj",
+  "iso639": "hoj",
+  "name": "Hadothi",
+  "endonym": "हरौती",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kha",
+  "iso639": "kha",
+  "name": "Khasi",
+  "endonym": "Khasi",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1100000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "lv",
+  "iso639": "lav",
+  "name": "Latvian",
+  "endonym": "latviešu",
+  "scripts": [],
+  "countries": [],
+  "speakers": 1100000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "mtq",
+  "iso639": "mtq",
+  "name": "Muong",
+  "endonym": "Thiểng Mường",
+  "scripts": [],
+  "countries": [
+   "vn"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sc",
+  "iso639": "srd",
+  "name": "Sardinian",
+  "endonym": "Sardu",
+  "scripts": [],
+  "countries": [],
+  "speakers": 1100000,
+  "status": null,
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tig",
+  "iso639": "tig",
+  "name": "Tigre",
+  "endonym": "ትግረ",
+  "scripts": [],
+  "countries": [
+   "er"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tkg",
+  "iso639": "tkg",
+  "name": "Tesaka Malagasy",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "mg"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "zne",
+  "iso639": "zne",
+  "name": "Zande",
+  "endonym": "Pazande",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 1100000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "tly",
+  "iso639": "tly",
+  "name": "Talysh",
+  "endonym": "Tolışə",
+  "scripts": [],
+  "countries": [
+   "az",
+   "ir",
+   "ru"
+  ],
+  "speakers": 1006000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ars",
+  "iso639": "ars",
+  "name": "Najdi Arabic",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "sa"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bez",
+  "iso639": "bez",
+  "name": "Bena",
+  "endonym": "Ekibena",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bfz",
+  "iso639": "bfz",
+  "name": "Mahasu Pahari",
+  "endonym": "महासुई",
+  "scripts": [],
+  "countries": [
+   "in"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "bom",
+  "iso639": "bom",
+  "name": "Berom",
+  "endonym": "Cèn Bèrom",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "chw",
+  "iso639": "chw",
+  "name": "Chuwabu",
+  "endonym": "Echuwabo",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "dga",
+  "iso639": "dga",
+  "name": "Southern Dagaare",
+  "endonym": "Dagaare",
+  "scripts": [],
+  "countries": [
+   "gh"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "eu",
+  "iso639": "eus",
+  "name": "Basque",
+  "endonym": "euskara",
+  "scripts": [],
+  "countries": [
+   "es"
+  ],
+  "speakers": 1000000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "gur",
+  "iso639": "gur",
+  "name": "Farefare",
+  "endonym": "Frafra",
+  "scripts": [],
+  "countries": [
+   "gh"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "igb",
+  "iso639": "igb",
+  "name": "Ebira",
+  "endonym": "Ebira",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ijc",
+  "iso639": "ijc",
+  "name": "Izon",
+  "endonym": "Ịzọn",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "jax",
+  "iso639": "jax",
+  "name": "Jambi Malay",
+  "endonym": "Baso Jambi",
+  "scripts": [],
+  "countries": [
+   "id"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kbp",
+  "iso639": "kbp",
+  "name": "Kabiyè",
+  "endonym": "kabɩyɛ",
+  "scripts": [],
+  "countries": [
+   "tg"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "kjp",
+  "iso639": "kjp",
+  "name": "Pwo Eastern Karen",
+  "endonym": "အရှေ့ဖလုံ",
+  "scripts": [],
+  "countries": [
+   "mm"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "ksb",
+  "iso639": "ksb",
+  "name": "Shambala",
+  "endonym": "kisambaa",
+  "scripts": [],
+  "countries": [
+   "tz"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "loz",
+  "iso639": "loz",
+  "name": "Lozi",
+  "endonym": "siLozi",
+  "scripts": [],
+  "countries": [
+   "zm"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "luz",
+  "iso639": "luz",
+  "name": "Southern Luri",
+  "endonym": "لُرِی",
+  "scripts": [],
+  "countries": [
+   "ir"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "new",
+  "iso639": "new",
+  "name": "Newari",
+  "endonym": "नेपाल भाषा",
+  "scripts": [],
+  "countries": [
+   "np"
+  ],
+  "speakers": 1000000,
+  "status": "Definitely endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nga",
+  "iso639": "nga",
+  "name": "Ngbaka",
+  "endonym": "Ngbàkà",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "nup",
+  "iso639": "nup",
+  "name": "Nupe-Nupe-Tako",
+  "endonym": "Nupe",
+  "scripts": [],
+  "countries": [
+   "ng"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "rki",
+  "iso639": "rki",
+  "name": "Rakhine",
+  "endonym": "ရခိုင်ဘာသာ",
+  "scripts": [],
+  "countries": [
+   "mm"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "rng",
+  "iso639": "rng",
+  "name": "Ronga",
+  "endonym": "XiRonga",
+  "scripts": [],
+  "countries": [
+   "mz"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sop",
+  "iso639": "sop",
+  "name": "Songe",
+  "endonym": "Kisongye",
+  "scripts": [],
+  "countries": [
+   "cd"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "sro",
+  "iso639": "sro",
+  "name": "Campidanese Sardinian",
+  "endonym": "sardu campidanesu",
+  "scripts": [],
+  "countries": [
+   "it"
+  ],
+  "speakers": 1000000,
+  "status": "Vulnerable",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "trf",
+  "iso639": "trf",
+  "name": "Trinidadian Creole English",
+  "endonym": "Trinidadian Creole",
+  "scripts": [],
+  "countries": [
+   "tt"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ },
+ {
+  "code": "zgn",
+  "iso639": "zgn",
+  "name": "Guibian Zhuang",
+  "endonym": null,
+  "scripts": [],
+  "countries": [
+   "cn"
+  ],
+  "speakers": 1000000,
+  "status": "Not endangered",
+  "translated_keys": 0,
+  "total_keys": 2,
+  "tier": "careful"
+ }
+]
