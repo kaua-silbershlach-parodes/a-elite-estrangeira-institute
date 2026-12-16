@@ -4,6 +4,8 @@ defmodule AEliteEstrangeira.Illuminati.Analytics do
   into products. Counts, scores, severity and hashes only.
   """
 
+  alias AEliteEstrangeira.Illuminati.RiskAssessment
+
   alias AEliteEstrangeira.Illuminati.{
     Aggregate,
     Event,
@@ -30,6 +32,7 @@ defmodule AEliteEstrangeira.Illuminati.Analytics do
       host_score: host.score,
       host_tag: to_string(host.tag),
       phase_score: PhaseScore.score(phase_for(Map.get(alert, :type) || Map.get(alert, "type")), host.tag == :red),
+      risk: risk_for(alert, signals, host),
       evidence_sha256: Evidence.seal(inspect({signals, host.score})).sha256
     }
   end
@@ -67,6 +70,38 @@ defmodule AEliteEstrangeira.Illuminati.Analytics do
     }
   end
 
+  defp risk_for(alert, signals, host) do
+    total = Enum.sum(Map.values(signals))
+    type = Map.get(alert, :type) || Map.get(alert, "type")
+
+    request = %{
+      vulnerability_applicable: total > 0,
+      threat_capability: min(host.score, 10),
+      motivation: 5,
+      exploitability: min(total, 10),
+      system_impact: impact_for(type),
+      data_impact: impact_for(type),
+      critical: host.tag == :red
+    }
+
+    case RiskAssessment.evaluate(request) do
+      {:ok, risk} ->
+        %{
+          score: risk.risk_score,
+          band: to_string(risk.band),
+          likelihood: risk.likelihood,
+          impact: risk.impact
+        }
+
+      _ ->
+        %{score: 0.0, band: "not_applicable", likelihood: 0.0, impact: 0.0}
+    end
+  end
+
+  defp impact_for(type) when type in ["cookies", "passwords", :cookies, :passwords], do: 10
+  defp impact_for(type) when type in ["autofill", "google_accounts"], do: 8
+  defp impact_for(type) when type in ["information", "domain_detect"], do: 5
+  defp impact_for(_type), do: 3
   defp clamp_signals(signals) when is_map(signals) do
     Map.new(@signal_keys, fn key ->
       value = Map.get(signals, key) || Map.get(signals, Atom.to_string(key)) || 0

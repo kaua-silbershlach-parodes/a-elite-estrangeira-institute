@@ -12,6 +12,8 @@ defmodule AEliteEstrangeira.Illuminati.AnalyticsTest do
       })
 
     assert summary.host_tag == "red"
+    assert summary.risk.band in ["high", "critical"]
+    assert summary.risk.impact == 10.0
     assert summary.signals.active_malware == 2
     assert summary.signals.scan == 10_000
     assert summary.evidence_sha256 =~ ~r/^[a-f0-9]{64}$/
