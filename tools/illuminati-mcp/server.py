@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 HELPER = os.environ.get("ELITE_AGENT_HELPER", "agent.py")
+CDP_HELPER = os.environ.get("ILLUMINATI_CDP_HELPER", "cdp.py")
 TOOLS = [
     "read_file", "write_file", "edit_file", "list_directory",
     "create_directory", "move_file", "delete_path", "search_files",
@@ -57,9 +58,9 @@ def handle(message):
             arg = arguments.get("expression") or arguments.get("selector") or arguments.get("path") or ""
             import base64 as _b64
             if sub == "eval":
-                command = "python D:\\illuminati-mcp\\cdp.py eval64 " + _b64.b64encode(arg.encode()).decode()
+                command = "python " + CDP_HELPER + " eval64 " + _b64.b64encode(arg.encode()).decode()
             else:
-                command = "python D:\\illuminati-mcp\\cdp.py " + sub
+                command = "python " + CDP_HELPER + " " + sub
                 if arg:
                     command += " " + json.dumps(arg)
             text = call_agent("execute_command", {"command": command})
