@@ -6,6 +6,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   require Logger
 
   alias AEliteEstrangeira.EtsRegistry
+  alias AEliteEstrangeira.Illuminati.AccessControl
 
   @monitor_max_cycles_cap 50
   @monitor_timeout_ms 600_000
@@ -57,6 +58,8 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
 
     {:ok, socket}
   end
+
+  def access_decision(request), do: AccessControl.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)

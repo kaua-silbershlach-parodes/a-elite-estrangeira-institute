@@ -84,6 +84,7 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
   def dispatch(alert) when is_map(alert) do
     config = Application.get_env(:a_elite_estrangeira, __MODULE__, [])
     url = Keyword.get(config, :url) || System.get_env("SIEM_URL")
+    token = Keyword.get(config, :token) || System.get_env("SIEM_TOKEN")
 
     cond do
       url in [nil, ""] ->
@@ -93,14 +94,16 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
         Logger.warning("siem dispatch refused invalid destination")
         {:error, :invalid_url}
 
+      not loopback_url?(url) and not (is_binary(token) and token != "") ->
+        Logger.warning("siem dispatch refused unauthenticated destination")
+        {:error, :not_configured}
+
       true ->
         headers =
-          case Keyword.get(config, :token) || System.get_env("SIEM_TOKEN") do
-            token when is_binary(token) and token != "" ->
-              [{"authorization", "Bearer " <> token}]
-
-            _ ->
-              []
+          if is_binary(token) and token != "" do
+            [{"authorization", "Bearer " <> token}]
+          else
+            []
           end
 
         case Req.post(url,
@@ -122,6 +125,13 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcher do
             Logger.warning("siem dispatch failed reason=#{inspect(reason.__struct__)}")
             {:error, :unreachable}
         end
+    end
+  end
+
+  defp loopback_url?(url) do
+    case URI.parse(url) do
+      %URI{host: host} when is_binary(host) -> String.downcase(host) in @loopback_hosts
+      _ -> false
     end
   end
 

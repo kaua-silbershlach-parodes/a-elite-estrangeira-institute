@@ -74,4 +74,25 @@ defmodule AEliteEstrangeira.Illuminati.SiemDispatcherTest do
     assert SiemDispatcher.valid_url?("https://example.test/alerts")
     refute SiemDispatcher.valid_url?("http://example.test/alerts")
   end
+
+  test "remote dispatch without authentication is refused" do
+    previous = Application.get_env(:a_elite_estrangeira, SiemDispatcher)
+
+    on_exit(fn ->
+      if previous == nil do
+        Application.delete_env(:a_elite_estrangeira, SiemDispatcher)
+      else
+        Application.put_env(:a_elite_estrangeira, SiemDispatcher, previous)
+      end
+    end)
+
+    Application.put_env(:a_elite_estrangeira, :island_mode, false)
+
+    Application.put_env(:a_elite_estrangeira, SiemDispatcher,
+      url: "https://example.test/alerts",
+      token: ""
+    )
+
+    assert {:error, :not_configured} = SiemDispatcher.dispatch(%{type: "cookies"})
+  end
 end
