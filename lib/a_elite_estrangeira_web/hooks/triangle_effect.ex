@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.IlluminatiSiteTriangleEffect do
+defmodule AEliteEstrangeiraWeb.TriangleEffect do
   @moduledoc """
   Triangle effect state owned by the server.
 
-  Replaces the former illuminati-site-triangle-effect.js script, which only forced
+  Replaces the former triangle-effect.js script, which only forced
   data-triangle-effect back to "on" in the browser. The root layout now
   renders the attribute from this module, so the enabled animation is
   preserved without any client script.

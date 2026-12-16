@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.IlluminatiSiteAgentMd do
+defmodule AEliteEstrangeiraWeb.AgentMd do
   @moduledoc """
   "View as Agent" footer button, resolved on the server.
 
-  Replaces the former illuminati-site-agent-md.js script, which intercepted the
+  Replaces the former agent-md.js script, which intercepted the
   footer button click and opened the Markdown version of the current
   page in a new tab. The URL rules are identical: a fixed
   `data-agent-md` destination wins, the root maps to `/index.md`, an

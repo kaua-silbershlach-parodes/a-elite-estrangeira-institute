@@ -28,7 +28,7 @@ defmodule AEliteEstrangeiraWeb.ScriptAssets do
     end
   end
 
-  @hashed ~w(71V03zxoJvkhJ9MHcPhY4uvq.js illuminati-site-route-state.js illuminati-site-spa-router.js navigation-hover-original.js drag-notice-original.js illuminati-site-audio-sound.js sound-toggle.js illuminati-site-agent-md.js illuminati-site-sound-loader.js)
+  @hashed ~w(71V03zxoJvkhJ9MHcPhY4uvq.js route-state.js spa-router.js navigation-hover-original.js drag-notice-original.js audio-sound.js sound-toggle.js agent-md.js sound-loader.js)
 
   def hashed?(name), do: name in @hashed
 

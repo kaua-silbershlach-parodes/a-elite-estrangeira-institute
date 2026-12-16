@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.IlluminatiSiteAccountSpa do
+defmodule AEliteEstrangeiraWeb.AccountSpa do
   @moduledoc """
   Account view shell state owned by the server.
 
-  Converted from illuminati-site-account-spa.js. The script fetches the login and
+  Converted from account-spa.js. The script fetches the login and
   signup templates same-origin, renders them inside a shadow host over
   the home page, keeps the URL at "/" with the view in
   history.state.eliteAccountView, and syncs the host theme from the

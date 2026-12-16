@@ -1,9 +1,9 @@
-defmodule AEliteEstrangeiraWeb.IlluminatiSiteDocNav do
+defmodule AEliteEstrangeiraWeb.DocNav do
   @moduledoc """
   Standalone document navigation and account language card, owned by
   the server.
 
-  Replaces the former illuminati-site-doc-nav.js script. Every route already
+  Replaces the former doc-nav.js script. Every route already
   exists as a complete page prepared on the server; a click on a route
   item loads that page as a document instead of assembling anything in
   the browser, and items without a prepared page keep the default
@@ -27,8 +27,8 @@ defmodule AEliteEstrangeiraWeb.IlluminatiSiteDocNav do
   }
 
   @account_sources [
-    "/src/js/illuminati-site-account.js?v=20261113-3",
-    "/src/js/illuminati-site-account-spa.js?v=20261115-11"
+    "/src/js/account.js?v=20261113-3",
+    "/src/js/account-spa.js?v=20261115-11"
   ]
 
   @language_key "elite-account-language"

@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.Plugs.IlluminatiSiteGoogleSelect do
+defmodule AEliteEstrangeiraWeb.Plugs.GoogleSelect do
   @moduledoc """
   Account-style select picker, rendered by the server.
 
-  Replaces the former illuminati-site-google-select.js script: the picker used
+  Replaces the former google-select.js script: the picker used
   on the account pages (month, day, year and gender), reused by the
   imported forms. The native select stays in the form, hidden, as the
   data model; the server renders the same picker markup the script

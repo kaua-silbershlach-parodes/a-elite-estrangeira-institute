@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.Plugs.IlluminatiSiteThemeBoot do
+defmodule AEliteEstrangeiraWeb.Plugs.ThemeBoot do
   @moduledoc """
   Theme preference resolved by the server.
 
-  Replaces the former illuminati-site-theme-boot.js script, which read the
+  Replaces the former theme-boot.js script, which read the
   elite-academy-theme preference from localStorage in the browser and
   toggled light-theme/dark-theme on the root element of every footer
   and navigation page. The preference now travels in a cookie with the
@@ -25,8 +25,8 @@ defmodule AEliteEstrangeiraWeb.Plugs.IlluminatiSiteThemeBoot do
     preference = preference(conn.cookies[@cookie])
 
     conn
-    |> assign(:illuminati_site_theme_preference, preference)
-    |> assign(:illuminati_site_theme_class, theme_class(preference))
+    |> assign(:theme_preference, preference)
+    |> assign(:theme_class, theme_class(preference))
   end
 
   @doc "Normalizes a stored preference, defaulting to light."

@@ -1,9 +1,9 @@
-defmodule AEliteEstrangeiraWeb.Plugs.IlluminatiSiteThemeBootHome do
+defmodule AEliteEstrangeiraWeb.Plugs.ThemeBootHome do
   @moduledoc """
   Home theme preference and boot guards, owned by the server.
 
   Extends the theme half already converted from
-  illuminati-site-theme-boot-home.js: the preference is read from the
+  theme-boot-home.js: the preference is read from the
   elite-academy-theme cookie (the legacy zeit-theme value still wins
   when present, as in the script), defaults to system on the home
   page, and resolves against the visitor color scheme. Root classes,

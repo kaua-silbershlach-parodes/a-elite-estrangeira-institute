@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.IlluminatiSitePricingSearch do
+defmodule AEliteEstrangeiraWeb.PricingSearch do
   @moduledoc """
   Pricing feature search, filtered on the server.
 
-  Replaces the former illuminati-site-pricing-search.js script, reproducing the
+  Replaces the former pricing-search.js script, reproducing the
   original page behavior: comparison rows filter by feature name and
   description only, never by plan values; a matching group title keeps
   the whole group, a matching category title keeps the whole category,

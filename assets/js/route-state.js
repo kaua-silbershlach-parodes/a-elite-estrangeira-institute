@@ -1,7 +1,7 @@
 /* A Elite Estrangeira: SPA route state.
  * Single organized inventory of every route the SPA knows: what it is,
  * how many there are, grouped, and each route's status. The router
- * (illuminati-site-spa-router.js) reads this file; nothing is hard-coded there.
+ * (spa-router.js) reads this file; nothing is hard-coded there.
  * Generated from the real pages on disk on 2026-11-12.
  */
 window.ELITE_SPA_STATE = {

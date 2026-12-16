@@ -1,8 +1,8 @@
-defmodule AEliteEstrangeiraWeb.IlluminatiSiteNoCopy do
+defmodule AEliteEstrangeiraWeb.NoCopy do
   @moduledoc """
   Content protection rendered by the server.
 
-  Replaces the former illuminati-site-no-copy.js script: the same user-select rules
+  Replaces the former no-copy.js script: the same user-select rules
   are emitted as a nonce style element, and drag protection is covered by
   -webkit-user-drag. Form fields stay selectable and editable.
   """
