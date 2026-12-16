@@ -9,6 +9,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.AccessControl
   alias AEliteEstrangeira.Illuminati.AttackExposure
   alias AEliteEstrangeira.Illuminati.CompliancePolicy
+  alias AEliteEstrangeira.Illuminati.PersonnelSecurity
   alias AEliteEstrangeira.Illuminati.RightsPrivacy
   alias AEliteEstrangeira.Illuminati.RiskAssessment
   alias AEliteEstrangeira.Illuminati.ThirdPartyGovernance
@@ -74,6 +75,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def attack_exposure(request), do: AttackExposure.evaluate(request)
   def rights_privacy(request), do: RightsPrivacy.evaluate(request)
   def compliance_policy(request), do: CompliancePolicy.evaluate(request)
+  def personnel_security(request), do: PersonnelSecurity.evaluate(request)
 
   def handle_event("load_url", %{"url" => url}, socket) do
     url = normalize_url(url)
