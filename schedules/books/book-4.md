@@ -48,6 +48,8 @@ Wednesday, December 16, 2026
 
 | 8:12 PM | PUBLIC KEY CRYPTOGRAPHY AND SIGNATURES | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Verify signatures and public key trust ([commit 3e0312f](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/3e0312f797c1bb688a6d0408bae4bcc8757db0508ec5c73b4e4df738992e696a)) |
 
-| 8:22 PM | CERTIFICATE LIFECYCLE AND KEY MANAGEMENT | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | .00 | Govern certificate lifecycle and key management ([commit ac1f792](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/ac1f7923c9ad212590563c32afb53396dca4d851a2345ba3455267a538e32b25)) |
+| 8:22 PM | CERTIFICATE LIFECYCLE AND KEY MANAGEMENT | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Govern certificate lifecycle and key management ([commit ac1f792](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/ac1f7923c9ad212590563c32afb53396dca4d851a2345ba3455267a538e32b25)) |
+
+| 8:27 PM | IPSEC AND CRYPTO ATTACK DEFENSE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Defend network cryptography and hidden data ([commit fd5a4d4](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/fd5a4d463a77efb7a1d9cb2a00a0013570c6514830e11ff501cca6eaf46867c5)) |
 
 RON: A Elite Estrangeira Institute
