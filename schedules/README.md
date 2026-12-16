@@ -1,7 +1,7 @@
 # Schedules Index
 
 Single entry point for the Institute schedules. Every block is an
-Intelligence Cycle. Times are America/Sao_Paulo.
+Intelligence Cycle. Times are Brasilia time.
 
 ## Registry
 
