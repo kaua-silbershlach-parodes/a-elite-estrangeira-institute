@@ -10,7 +10,6 @@ Every block is a checkpoint, every 20 pages. Times are Brasilia time.
 | Project Officer | 4 | Kauã Silbershlach Parodes |
 | Press | 5 | Closed, Open |
 | Budget | 6 | $0.00 |
-| Commit | 7 | commit hyperlink when posted |
-| Note | 8 | short result |
+| Note | 7 | short result, commit hyperlink in parentheses at the end when posted |
 
 RON: A Elite Estrangeira Institute
