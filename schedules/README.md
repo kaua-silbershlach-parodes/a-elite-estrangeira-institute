@@ -23,6 +23,7 @@ One checkpoint file per book, every 20 pages.
 
 - [books/book-1.md](books/book-1.md)
 - [books/book-2.md](books/book-2.md)
+- [books/book-3.md](books/book-3.md)
 
 ## Operation
 
