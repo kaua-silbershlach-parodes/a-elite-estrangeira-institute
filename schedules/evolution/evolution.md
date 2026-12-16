@@ -9,3 +9,5 @@ The whole repository is read before applying, nothing left behind.
 Current operation: userscript, until the Institute extension and
 Illuminati Mission Control are finished.
 From book-3, every checkpoint Note ends with its commit hyperlink in parentheses.
+Read blacklist: named folders and files are skipped, never read.
+Modes: direct is the default so the userscript can advance; dryrun when ordered.
