@@ -309,11 +309,18 @@ defmodule AEliteEstrangeira.Alerts do
     size = :ets.info(@seen_table, :size)
 
     if size > @seen_cap do
-      @seen_table
-      |> :ets.tab2list()
-      |> Enum.sort_by(fn {_key, seen_at} -> seen_at end)
-      |> Enum.take(size - @seen_cap)
-      |> Enum.each(fn {key, _seen_at} -> :ets.delete(@seen_table, key) end)
+      excess = size - @seen_cap
+
+      oldest =
+        :ets.foldl(
+          fn {key, seen_at}, acc -> [{seen_at, key} | acc] end,
+          [],
+          @seen_table
+        )
+        |> Enum.sort()
+        |> Enum.take(excess)
+
+      Enum.each(oldest, fn {_seen_at, key} -> :ets.delete(@seen_table, key) end)
     end
 
     :ok
