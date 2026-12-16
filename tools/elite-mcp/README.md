@@ -35,6 +35,20 @@ MISP integration. The virtual employee follows lead status and alert
 dispatch over the same MCP connection, without raw contact values
 leaving the Institute.
 
+Illuminati Dark Web Monitoring is the core the virtual SOC operates
+first: matrix catalog, detection and alert lifecycle, redacted by
+design, with severity, SLA and a pre-decided action on every alert.
+Detections flow to the SIEM dispatcher, the same dispatch path
+Illuminati WhatsApp Leads uses, so one alert discipline covers both.
+
+Illuminati Writing Engine closes the loop on paper: documents with
+title hash, status and word count, produced under Mission Control
+checkpoints. A detection in Dark Web Monitoring becomes a written
+report through the Writing Engine, a lead in WhatsApp Leads becomes
+a dispatched alert, and every step is recorded at a checkpoint the
+virtual employee can resume from. All products stay interlinked
+through this one connection.
+
 Credentials stay outside the repository, in the operator vault or
 environment. The application debugging port is opt-in through
 ELITE_CDP_PORT and bound to loopback only.
