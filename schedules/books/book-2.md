@@ -4,7 +4,7 @@ Checkpoints every 20 pages. Times are Brasilia time.
 
 Monday, December 7, 2026
 
-| Time | Intelligence Cycle | Location | Project Officer | Press | Budget | Note |
+| Time | Checkpoint | Location | Project Officer | Press | Budget | Note |
 |---|---|---|---|---|---|---|
 | 8:32 AM | ENCRYPTED SESSION | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | checkpoint opened |
 | 8:41 AM | ENCRYPTED SESSION | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | main.rs preview |

@@ -4,7 +4,7 @@ Checkpoints every 20 pages. Times are Brasilia time.
 
 Wednesday, December 9, 2026
 
-| Time | Intelligence Cycle | Location | Project Officer | Press | Budget | Note |
+| Time | Checkpoint | Location | Project Officer | Press | Budget | Note |
 |---|---|---|---|---|---|---|
 | 7:46 PM | NETWORK BOUNDARY VERIFICATION | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Verify the network boundary at startup (commit 2ddc7d6) |
 | 7:46 PM | NETWORK BOUNDARY VERIFICATION | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Verify the network boundary at startup (commit 2ddc7d6) |
