@@ -40,6 +40,8 @@ Wednesday, December 16, 2026
 
 | 7:42 PM | WEB APPLICATION AND INPUT SECURITY | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Harden web application input handling ([commit aeab7fd](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/aeab7fd5182e48964acf4769cc901b7c1c4884361b737c356408a8c791f79b30)) |
 
-| 7:51 PM | ENDPOINT DEVICE AND INDUSTRIAL CONTROL SECURITY | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | .00 | Secure endpoint devices and industrial control ([commit 20f1f0f](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/20f1f0febd4b2179c5443b8505b50602c697b61d95b473366c358005c03addc2)) |
+| 7:51 PM | ENDPOINT DEVICE AND INDUSTRIAL CONTROL SECURITY | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Secure endpoint devices and industrial control ([commit 20f1f0f](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/20f1f0febd4b2179c5443b8505b50602c697b61d95b473366c358005c03addc2)) |
+
+| 8:00 PM | DISTRIBUTED DATA AND CRYPTOGRAPHY FOUNDATIONS | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Govern distributed data and cryptography foundations ([commit dee40d5](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/dee40d5a242fb09441c151c2b11d0c6976a9d4914bf6b66d7bc23622c5796b02)) |
 
 RON: A Elite Estrangeira Institute
