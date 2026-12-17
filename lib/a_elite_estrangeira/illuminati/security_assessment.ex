@@ -46,6 +46,17 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   collection from authorized active probing, credential
   exposure is checked by hash and count only, and
   human-targeting safeguards are defined before execution.
+  Human-targeting delivery is measured, not improvised:
+  campaign mode declared, recipient identity kept as hash
+  only, report rate measured beside click and submission
+  rates, sophistication tier declared before comparison,
+  and expected indicators registered before delivery.
+  Native interpreter chains are monitored as process
+  lineage, execution policy is a safety net and never the
+  sole control, beacon periodicity and session lifecycle
+  are tracked by metadata, capability categories are
+  classified for severity, and simulated exfiltration is
+  separated from real data loss.
 
   Only metadata enters this module: kinds, counts, flags,
   scores and hashes. No raw identifier, credential, payload or
@@ -1007,6 +1018,47 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :human_targeting_safeguards_defined, false),
           :human_targeting_safeguards_missing
         )
+        |> add_if(
+          not flag(request, :social_engineering_mode_declared, false),
+          :social_engineering_mode_undeclared
+        )
+        |> add_if(
+          not flag(request, :recipient_token_hash_only, false),
+          :recipient_identity_exposed
+        )
+        |> add_if(not flag(request, :report_rate_measured, false), :report_rate_unmeasured)
+        |> add_if(
+          not flag(request, :sophistication_tier_declared, false),
+          :sophistication_tier_undeclared
+        )
+        |> add_if(
+          not flag(request, :expected_indicators_declared, false),
+          :expected_indicators_undeclared
+        )
+        |> add_if(
+          not flag(request, :native_interpreter_chain_monitored, false),
+          :native_interpreter_chain_unmonitored
+        )
+        |> add_if(
+          not flag(request, :execution_policy_not_sole_control, false),
+          :execution_policy_sole_control
+        )
+        |> add_if(
+          not flag(request, :beacon_periodicity_monitored, false),
+          :beacon_periodicity_unmonitored
+        )
+        |> add_if(
+          not flag(request, :session_lifecycle_tracked, false),
+          :session_lifecycle_untracked
+        )
+        |> add_if(
+          not flag(request, :capability_categories_classified, false),
+          :capability_categories_unclassified
+        )
+        |> add_if(
+          not flag(request, :simulated_exfiltration_separated, false),
+          :simulated_exfiltration_mixed
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1100,6 +1152,29 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :active_recon_unauthorized,
                :credential_exposure_unchecked,
                :human_targeting_safeguards_missing
+             ],
+             &(&1 in gaps)
+           ),
+         social_engineering_ready:
+           not Enum.any?(
+             [
+               :social_engineering_mode_undeclared,
+               :recipient_identity_exposed,
+               :report_rate_unmeasured,
+               :sophistication_tier_undeclared,
+               :expected_indicators_undeclared
+             ],
+             &(&1 in gaps)
+           ),
+         delivery_chain_ready:
+           not Enum.any?(
+             [
+               :native_interpreter_chain_unmonitored,
+               :execution_policy_sole_control,
+               :beacon_periodicity_unmonitored,
+               :session_lifecycle_untracked,
+               :capability_categories_unclassified,
+               :simulated_exfiltration_mixed
              ],
              &(&1 in gaps)
            ),

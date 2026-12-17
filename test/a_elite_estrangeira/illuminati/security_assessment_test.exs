@@ -1105,7 +1105,18 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       passive_recon_defined: true,
       active_recon_authorized: true,
       credential_exposure_checked_hash_only: true,
-      human_targeting_safeguards_defined: true
+      human_targeting_safeguards_defined: true,
+      social_engineering_mode_declared: true,
+      recipient_token_hash_only: true,
+      report_rate_measured: true,
+      sophistication_tier_declared: true,
+      expected_indicators_declared: true,
+      native_interpreter_chain_monitored: true,
+      execution_policy_not_sole_control: true,
+      beacon_periodicity_monitored: true,
+      session_lifecycle_tracked: true,
+      capability_categories_classified: true,
+      simulated_exfiltration_separated: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1115,6 +1126,8 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.deconfliction_ready
     assert result.infrastructure_ready
     assert result.execution_recon_ready
+    assert result.social_engineering_ready
+    assert result.delivery_chain_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1235,5 +1248,18 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :credential_exposure_unchecked in result.gaps
     assert :human_targeting_safeguards_missing in result.gaps
     refute result.execution_recon_ready
+    assert :social_engineering_mode_undeclared in result.gaps
+    assert :recipient_identity_exposed in result.gaps
+    assert :report_rate_unmeasured in result.gaps
+    assert :sophistication_tier_undeclared in result.gaps
+    assert :expected_indicators_undeclared in result.gaps
+    assert :native_interpreter_chain_unmonitored in result.gaps
+    assert :execution_policy_sole_control in result.gaps
+    assert :beacon_periodicity_unmonitored in result.gaps
+    assert :session_lifecycle_untracked in result.gaps
+    assert :capability_categories_unclassified in result.gaps
+    assert :simulated_exfiltration_mixed in result.gaps
+    refute result.social_engineering_ready
+    refute result.delivery_chain_ready
   end
 end
