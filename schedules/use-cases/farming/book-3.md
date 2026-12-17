@@ -1,5 +1,7 @@
 # First Event Use Case
 
+Wednesday, December 16, 2026 (Brasilia time)
+
 | Field | Detail |
 |---|---|
 | Run | Book-3 ran as 2 events, 20 pages each. |
