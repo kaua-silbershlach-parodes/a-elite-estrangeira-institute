@@ -104,7 +104,8 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :industrial_control,
     :malware_detonation,
     :application_allowlisting,
-    :endpoint_protection
+    :endpoint_protection,
+    :cash_terminal
   ]
   @ownership [:corporate, :personal]
   @patch_source [:upstream, :vendor_variant]
@@ -178,7 +179,19 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :data_loss_prevention,
     :suite_capability_validated,
     :dedicated_tradeoff_assessed,
-    :signature_only
+    :signature_only,
+    :components_inventoried,
+    :pin_encryption_verified,
+    :vault_tamper_monitored,
+    :housing_access_controlled,
+    :key_control_governed,
+    :removable_media_blocked,
+    :boot_integrity_verified,
+    :dispenser_limit_enforced,
+    :unauthorized_software_blocked,
+    :memory_disk_hunting,
+    :operator_authentication_strong,
+    :cash_reconciliation_monitored
   ]
   @max_records 64
   @max_patch_lag_days 30
@@ -236,6 +249,7 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
       |> detonation_reasons(record)
       |> allowlisting_reasons(record)
       |> endpoint_protection_reasons(record)
+      |> cash_terminal_reasons(record)
 
     %{
       kind: record.kind,
@@ -430,6 +444,35 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
 
   defp endpoint_protection_reasons(reasons, _record), do: reasons
 
+  defp cash_terminal_reasons(reasons, %{kind: :cash_terminal} = record) do
+    reasons
+    |> add_unless(flag(record, :components_inventoried), :terminal_components_uninventoried)
+    |> add_unless(flag(record, :pin_encryption_verified), :pin_encryption_unverified)
+    |> add_unless(flag(record, :vault_tamper_monitored), :vault_tamper_unmonitored)
+    |> add_unless(flag(record, :housing_access_controlled), :housing_access_uncontrolled)
+    |> add_unless(flag(record, :key_control_governed), :terminal_key_control_ungoverned)
+    |> add_unless(flag(record, :removable_media_blocked), :removable_media_unblocked)
+    |> add_unless(flag(record, :boot_integrity_verified), :boot_integrity_unverified)
+    |> add_unless(
+      flag(record, :application_allowlisting_defined),
+      :terminal_allowlisting_absent
+    )
+    |> add_unless(flag(record, :unauthorized_software_blocked), :unauthorized_software_allowed)
+    |> add_unless(flag(record, :antimalware_deployed), :terminal_antimalware_absent)
+    |> add_unless(flag(record, :definitions_current), :terminal_definitions_stale)
+    |> add_unless(flag(record, :heuristic_detection), :terminal_heuristics_absent)
+    |> add_unless(flag(record, :command_authorization), :dispenser_commands_unauthorized)
+    |> add_unless(flag(record, :dispenser_limit_enforced), :dispenser_limit_unenforced)
+    |> add_unless(flag(record, :memory_disk_hunting), :resident_code_unhunted)
+    |> add_unless(
+      flag(record, :operator_authentication_strong),
+      :operator_authentication_weak
+    )
+    |> add_unless(flag(record, :cash_reconciliation_monitored), :cash_reconciliation_unmonitored)
+  end
+
+  defp cash_terminal_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :data_not_central,
     :local_storage_excessive,
@@ -459,7 +502,12 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :detonation_after_delivery,
     :unknown_execution_allowed,
     :antimalware_absent,
-    :endpoint_definitions_stale
+    :endpoint_definitions_stale,
+    :pin_encryption_unverified,
+    :housing_access_uncontrolled,
+    :removable_media_unblocked,
+    :unauthorized_software_allowed,
+    :dispenser_commands_unauthorized
   ]
 
   defp decide(reasons) do

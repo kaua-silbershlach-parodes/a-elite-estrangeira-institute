@@ -394,4 +394,55 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurityTest do
     assert :suite_capability_unvalidated in reasons
     assert :dedicated_tradeoff_unassessed in reasons
   end
+
+  defp cash_terminal(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :cash_terminal,
+        components_inventoried: true,
+        pin_encryption_verified: true,
+        vault_tamper_monitored: true,
+        housing_access_controlled: true,
+        key_control_governed: true,
+        removable_media_blocked: true,
+        boot_integrity_verified: true,
+        application_allowlisting_defined: true,
+        unauthorized_software_blocked: true,
+        antimalware_deployed: true,
+        definitions_current: true,
+        heuristic_detection: true,
+        command_authorization: true,
+        dispenser_limit_enforced: true,
+        memory_disk_hunting: true,
+        operator_authentication_strong: true,
+        cash_reconciliation_monitored: true
+      },
+      overrides
+    )
+  end
+
+  test "governed cash terminal is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             evaluate([cash_terminal()])
+  end
+
+  test "uncontrolled housing and removable media deny cash terminal" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([
+               cash_terminal(%{
+                 housing_access_controlled: false,
+                 removable_media_blocked: false,
+                 command_authorization: false
+               })
+             ])
+
+    assert :housing_access_uncontrolled in reasons
+    assert :removable_media_unblocked in reasons
+    assert :dispenser_commands_unauthorized in reasons
+  end
+
+  test "unhunted resident code holds cash terminal" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: [:resident_code_unhunted]}]}} =
+             evaluate([cash_terminal(%{memory_disk_hunting: false})])
+  end
 end
