@@ -2,7 +2,7 @@
 // @name         acCoYwgTyWy9Ck8jnemg6yGfRfYKF1wZnmddcr1SB4VJsUsx5srVCIIrrkPzebOMMkEi9nYjOvuBR3oSPfpM2TWDmw
 // @namespace    a-elite-estrangeira
 // @version      6.6.6
-// @description  Universal checkpoint runner for any book with self-discovery, persistent state, safe-option auto-reply, resume at the correct step, dynamic Brasilia run date and schedule CSV. Version is always 6.6.6.
+// @description  The Foreign Elite. We know what we are, where we can go, and what we can achieve. Bringing the true light of knowledge to those capable of questioning enough to seek it.
 // @match        https://*/*
 // @grant        none
 // @run-at       document-idle
