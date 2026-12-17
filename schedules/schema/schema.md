@@ -9,7 +9,7 @@ Every block is a checkpoint, every 20 pages. Times are Brasilia time.
 | Location | 3 | A Elite Estrangeira Institute |
 | Project Officer | 4 | Kauã Silbershlach Parodes |
 | Press | 5 | Closed, Open only on the final checkpoint |
-| Budget | 6 | $0.00 |
+| Budget | 6 | value of the event: knowledge applied and specialist work, weighted by impact and proof |
 | Note | 7 | code commit subject, commit hyperlink in parentheses at the end |
 
 RON: A Elite Estrangeira Institute

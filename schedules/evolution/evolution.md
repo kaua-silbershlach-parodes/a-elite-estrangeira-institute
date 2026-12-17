@@ -41,3 +41,5 @@ in the schedules index. Each day opens with the exact title
 # SCHEDULE OF THE PRESIDENT and the date in full below it.
 Days are the only schedule files; no book file is written.
 Windows syncs after the schedule commit: 0 commits missing, home 200.
+
+Budget is the value of each event, never a fixed price: knowledge applied and specialist work, weighted by impact and proof, capped by the loss avoided. The census sums the budget of every day. A closed budget, when one exists, is a ceiling shared by event weight.
