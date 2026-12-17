@@ -36,7 +36,6 @@ Rows are inserted immediately after the last table row, with no blank
 lines inside the table and exactly one blank line before the closing.
 The run file follows the Brasilia date at completion and is indexed
 in the schedules index. Each day opens with the exact title
-# SCHEDULE OF THE PRESIDENT, the date in full below it, then
-Checkpoints every 20 pages. Times are Brasilia time.
+# SCHEDULE OF THE PRESIDENT and the date in full below it.
 Days are the only schedule files; no book file is written.
 Windows syncs after the schedule commit: 0 commits missing, home 200.
