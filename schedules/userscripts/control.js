@@ -14,23 +14,31 @@
   const HOST = atob('bXVzZS5haQ==');
   if (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST)) return;
   try {
-    const oldPrefix = atob('bXVzZUluZHVzdHJpYWwudjMu');
-    const oldPanel = atob('bXVzZS1pbmR1c3RyaWFsLXJlc3BvbnNlLXYz');
-    document.querySelectorAll('#' + oldPanel).forEach(el => el.remove());
-    Object.keys(localStorage).filter(k => k.startsWith(oldPrefix)).forEach(k => {
-      const nk = 'control666.' + k.slice(oldPrefix.length);
-      if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
-      localStorage.removeItem(k);
+    const legacyPrefixes = [atob('bXVzZUluZHVzdHJpYWwudjMu'), atob('Y29udHJvbDY2Ni4=')];
+    const legacyPanels = [atob('bXVzZS1pbmR1c3RyaWFsLXJlc3BvbnNlLXYz'), atob('Y29udHJvbC02NjY=')];
+    legacyPanels.forEach(id => document.querySelectorAll('#' + id).forEach(el => el.remove()));
+    const renamedKey = (suffix) => {
+      if (suffix === 'state') return 'checkpointState';
+      if (suffix === 'panelPos') return 'checkpointPanelPosition';
+      if (suffix.startsWith('state.')) return 'checkpointState.' + suffix.slice(6);
+      return 'checkpoint' + suffix.charAt(0).toUpperCase() + suffix.slice(1);
+    };
+    legacyPrefixes.forEach(prefix => {
+      Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => {
+        const nk = renamedKey(k.slice(prefix.length));
+        if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+        localStorage.removeItem(k);
+      });
     });
   } catch {}
-  if (window.__control666 && window.__control666.ensure) {
-    window.__control666.ensure();
+  if (window.__checkpointRunner && window.__checkpointRunner.ensure) {
+    window.__checkpointRunner.ensure();
     return;
   }
-  document.querySelectorAll('#control-666').forEach(el => el.remove());
+  document.querySelectorAll('#checkpointPanel-k7Qp2Xa').forEach(el => el.remove());
 
-  const KEY = 'control666.state';
-  const POS = 'control666.panelPos';
+  const KEY = 'checkpointState';
+  const POS = 'checkpointPanelPosition';
   const TZ = 'America/Sao_Paulo';
   const clampInt = (v, min, max, fb) => {
     const n = Math.floor(Number(v));
@@ -206,7 +214,7 @@
     const flat = text.replace(/\s+/g, ' ');
     const out = { book: NaN, totalPages: NaN, pagesPerCheckpoint: NaN, totalCheckpoints: NaN,
       lastBlockPages: NaN, censusBefore: NaN, censusProjected: NaN, readers: [], source: 'none', confidence: 0 };
-    const jsonMatch = text.match(/```(?:control-intake|json)?\s*(\{[\s\S]*?\})\s*```/i)
+    const jsonMatch = text.match(/```(?:checkpoint-intake|json)?\s*(\{[\s\S]*?\})\s*```/i)
       || text.match(/(\{\s*"(?:book|totalPages|total_pages)"[\s\S]*?\})/);
     if (jsonMatch) {
       try {
@@ -303,7 +311,7 @@
   function intakeMessage() {
     const b = state.book;
     return [
-      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (control.js v6.6.6)',
+      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (checkpoint runner v6.6.6)',
       '',
       'Anexo nesta mensagem: livro convertido em MD ou PDF. Guarde o anexo só no workspace, com nome neutro book-' + b + '. Anexo, título, autor, editora, curso, serviço, marca e watermark nunca vão para GitHub, commits, código, schedules/ ou nomes publicados. Refira-se ao material apenas como book-' + b + '.',
       'Postar userscript no GitHub: ' + (state.postScript ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '. Postar use case: ' + (state.postUseCase ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '.',
@@ -313,7 +321,7 @@
       '2. Reconcilie os 4 leitores: soma = total de páginas, sem sobreposição e sem lacuna; divergência se resolve relendo fronteiras, nunca por média ou chute.',
       '3. Calcule checkpoints = teto(total / 20). Step S = páginas (S-1)*20+1 até mínimo(S*20, total). Último bloco = resto. Nenhuma página fora de checkpoint.',
       '4. Leia schedules/census/census.md: fixe census antes e projetado = antes + checkpoints. Confirme que book-' + b + ' é o próximo número livre; se não for, use o correto e avise.',
-      '5. Devolva intake em tabela curta: leitor | páginas | checkpoints. Depois, obrigatoriamente, um bloco de código control-intake com JSON exato (números inteiros, sem comentários): {"book":N,"totalPages":N,"pagesPerCheckpoint":20,"totalCheckpoints":N,"lastBlockPages":N,"censusBefore":N,"censusProjected":N,"readers":[N,N,N,N]}. O painel lê esse bloco, valida a consistência (teto, último bloco, soma dos leitores, census) e se atualiza sozinho; não execute o Step 1 nesta resposta.',
+      '5. Devolva intake em tabela curta: leitor | páginas | checkpoints. Depois, obrigatoriamente, um bloco de código checkpoint-intake com JSON exato (números inteiros, sem comentários): {"book":N,"totalPages":N,"pagesPerCheckpoint":20,"totalCheckpoints":N,"lastBlockPages":N,"censusBefore":N,"censusProjected":N,"readers":[N,N,N,N]}. O painel lê esse bloco, valida a consistência (teto, último bloco, soma dos leitores, census) e se atualiza sozinho; não execute o Step 1 nesta resposta.',
       '6. Marcadores exatos: nunca escreva marcador no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [INTAKE_READY] se a contagem fechou (o painel aplica os valores e, se Auto-arm estiver ligado, arma e envia o Step 1); [BLOCK] se a contagem não fechar, com o motivo exato acima dele; [APPROVAL_REQUIRED] se uma decisão minha for necessária.',
       '',
       'Depois do intake o painel se atualiza sozinho a partir do bloco JSON e envia Step 1..N (auto-arm se ligado), um por checkpoint, retomando no step correto após qualquer bloqueio.'
@@ -346,46 +354,46 @@
   }
 
   const panel = document.createElement('div');
-  panel.id = 'control-666';
+  panel.id = 'checkpointPanel-k7Qp2Xa';
   panel.style.cssText = 'position:fixed;right:16px;bottom:96px;z-index:2147483647;width:320px;max-height:86vh;overflow:auto;padding:12px;border-radius:14px;background:rgba(16,16,16,.95);color:#fff;font:13px system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.4)';
   const field = (id, label, type = 'text', extra = '') =>
     `<label style="display:block;margin-bottom:6px">${label}<input id="${id}" type="${type}" ${extra} style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"></label>`;
   panel.innerHTML = `
-    <div id="ctl-header" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">control.js v6.6.6</div>
-    <div id="ctl-status" style="opacity:.9;margin-bottom:8px">watching</div>
-    <div id="ctl-last" style="opacity:.85;margin-bottom:8px">Last reply: none yet</div>
-    <div id="ctl-countdown" style="opacity:.85;margin-bottom:8px">Next send: —</div>
-    ${field('ctl-book', 'Book number', 'number', 'min="1"')}
-    ${field('ctl-pages', 'Total pages (from intake)', 'number', 'min="0"')}
-    ${field('ctl-ppc', 'Pages per checkpoint', 'number', 'min="1" max="100"')}
-    ${field('ctl-next', 'Next step (resume point)', 'number', 'min="1"')}
-    ${field('ctl-stable', 'Stable seconds', 'number', 'min="1" max="10"')}
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-safe" type="checkbox"> Safe option pre-authorized (concept only, no watermark/source)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-blockreply" type="checkbox"> Auto-reply on own BLOCK marker (armed + pre-authorized only)</label>
-    ${field('ctl-blockreply-text', 'BLOCK auto-reply text')}
-    ${field('ctl-blockreply-limit', 'BLOCK auto-replies max per step (0 = off)', 'number', 'min="0" max="10"')}
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-postscript" type="checkbox"> Post userscript to GitHub this run</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="ctl-postcase" type="checkbox"> Post use case to GitHub this run</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-autodiscover" type="checkbox"> Auto-discover intake reply (parse + validate + apply)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="ctl-autoarm" type="checkbox"> Auto-arm after valid intake</label>
-    <div id="ctl-discovery" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
+    <div id="panelHeader" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Checkpoint runner v6.6.6</div>
+    <div id="panelStatus" style="opacity:.9;margin-bottom:8px">watching</div>
+    <div id="lastReply" style="opacity:.85;margin-bottom:8px">Last reply: none yet</div>
+    <div id="nextSendCountdown" style="opacity:.85;margin-bottom:8px">Next send: —</div>
+    ${field('bookNumber', 'Book number', 'number', 'min="1"')}
+    ${field('totalPages', 'Total pages (from intake)', 'number', 'min="0"')}
+    ${field('pagesPerCheckpoint', 'Pages per checkpoint', 'number', 'min="1" max="100"')}
+    ${field('nextStep', 'Next step (resume point)', 'number', 'min="1"')}
+    ${field('stableSeconds', 'Stable seconds', 'number', 'min="1" max="10"')}
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="safeOption" type="checkbox"> Safe option pre-authorized (concept only, no watermark/source)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="blockReplyEnabled" type="checkbox"> Auto-reply on own BLOCK marker (armed + pre-authorized only)</label>
+    ${field('blockReplyText', 'BLOCK auto-reply text')}
+    ${field('blockReplyLimit', 'BLOCK auto-replies max per step (0 = off)', 'number', 'min="0" max="10"')}
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="postUserscript" type="checkbox"> Post userscript to GitHub this run</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="postUseCase" type="checkbox"> Post use case to GitHub this run</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="autoDiscover" type="checkbox"> Auto-discover intake reply (parse + validate + apply)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoArm" type="checkbox"> Auto-arm after valid intake</label>
+    <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="ctl-apply-discovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
-      <button id="ctl-reject-discovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Reject discovery</button>
+      <button id="applyDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
+      <button id="rejectDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Reject discovery</button>
     </div>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="ctl-arm" type="checkbox"> Arm auto-send (resume at Next step)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="armAutoSend" type="checkbox"> Arm auto-send (resume at Next step)</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="ctl-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
-      <button id="ctl-fill-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Fill intake in composer</button>
-      <button id="ctl-recover" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Recover / resume from last reply</button>
-      <button id="ctl-preview" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Copy next prompt</button>
+      <button id="copyIntake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
+      <button id="fillIntake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Fill intake in composer</button>
+      <button id="recoverResume" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Recover / resume from last reply</button>
+      <button id="copyNextPrompt" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Copy next prompt</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="ctl-csv" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Download schedule (.csv)</button>
-      <button id="ctl-json" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export state (.json)</button>
-      <button id="ctl-new" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
+      <button id="downloadSchedule" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Download schedule (.csv)</button>
+      <button id="exportState" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export state (.json)</button>
+      <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
-    <div id="ctl-checkpoint" style="opacity:.85">Last checkpoint: none yet</div>
+    <div id="lastCheckpoint" style="opacity:.85">Last checkpoint: none yet</div>
     <div style="opacity:.7;margin-top:6px">Flow: Fill intake, attach MD/PDF, click Arm — Arm sends intake, discovery fills Book/Total pages/checkpoints by itself and advances to Step 1. Own BLOCK as exact last line: when armed and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
   (document.body || document.documentElement).appendChild(panel);
   try {
@@ -398,16 +406,16 @@
   } catch {}
   const $ = (id) => panel.querySelector(id);
   const els = {
-    status: $('#ctl-status'), last: $('#ctl-last'), countdown: $('#ctl-countdown'),
-    book: $('#ctl-book'), pages: $('#ctl-pages'), ppc: $('#ctl-ppc'), next: $('#ctl-next'),
-    stable: $('#ctl-stable'), safe: $('#ctl-safe'),
-    blockReply: $('#ctl-blockreply'), blockReplyText: $('#ctl-blockreply-text'),
-    blockReplyLimit: $('#ctl-blockreply-limit'), postScript: $('#ctl-postscript'),
-    postCase: $('#ctl-postcase'), arm: $('#ctl-arm'), checkpoint: $('#ctl-checkpoint'),
-    autoDiscover: $('#ctl-autodiscover'), autoArm: $('#ctl-autoarm'), discovery: $('#ctl-discovery')
+    status: $('#panelStatus'), last: $('#lastReply'), countdown: $('#nextSendCountdown'),
+    book: $('#bookNumber'), pages: $('#totalPages'), ppc: $('#pagesPerCheckpoint'), next: $('#nextStep'),
+    stable: $('#stableSeconds'), safe: $('#safeOption'),
+    blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
+    blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
+    postCase: $('#postUseCase'), arm: $('#armAutoSend'), checkpoint: $('#lastCheckpoint'),
+    autoDiscover: $('#autoDiscover'), autoArm: $('#autoArm'), discovery: $('#discoveryStatus')
   };
   let drag = null;
-  $('#ctl-header').addEventListener('mousedown', (e) => {
+  $('#panelHeader').addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     const r = panel.getBoundingClientRect();
     panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px';
@@ -480,7 +488,7 @@
         }
       } catch {}
     }
-    document.querySelectorAll('#control-666').forEach(el => { if (el !== panel) el.remove(); });
+    document.querySelectorAll('#checkpointPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); });
     render();
   }
   function readPanel() {
@@ -990,19 +998,19 @@
     try { await navigator.clipboard.writeText(text); setStatus(label + ' copied'); }
     catch { setStatus(label + ': clipboard blocked'); }
   };
-  $('#ctl-intake').addEventListener('click', () => {
+  $('#copyIntake').addEventListener('click', () => {
     state.intakePending = true; state.intakeSentAt = nowIso(); state.chatPath = routeKey();
     logEvent('intake-copied', 'book-' + state.book); save();
     copyText(intakeMessage(), 'intake message');
   });
-  $('#ctl-fill-intake').addEventListener('click', () => {
+  $('#fillIntake').addEventListener('click', () => {
     if (setComposer(intakeMessage())) {
       state.intakePending = true; state.intakeSentAt = nowIso(); state.chatPath = routeKey();
       logEvent('intake-filled', 'book-' + state.book); save();
       setStatus('intake filled; attach the MD/PDF and send — reply will be auto-discovered');
     }
   });
-  $('#ctl-apply-discovery').addEventListener('click', () => {
+  $('#applyDiscovery').addEventListener('click', () => {
     const d = state.discovery;
     if (!d) { setStatus('no discovery to apply'); return; }
     const v = validateIntake(d, state.book);
@@ -1010,21 +1018,21 @@
     applyDiscovery(d, v, false);
     setStatus('discovery applied manually: book-' + state.book + ', ' + total() + ' checkpoints');
   });
-  $('#ctl-reject-discovery').addEventListener('click', () => {
+  $('#rejectDiscovery').addEventListener('click', () => {
     state.discovery = null; state.intakePending = false;
     logEvent('discovery-rejected-manual', ''); save();
     setStatus('discovery rejected; panel values unchanged');
   });
-  $('#ctl-recover').addEventListener('click', () => {
+  $('#recoverResume').addEventListener('click', () => {
     state.lastHash = ''; pendingHash = ''; save();
     const found = findLastReply();
     if (!found.text) { setStatus('recover: no finished reply found'); return; }
     handleStable(found, hashText(found.text));
   });
-  $('#ctl-preview').addEventListener('click', () => {
+  $('#copyNextPrompt').addEventListener('click', () => {
     copyText('Step ' + state.nextStep + ': ' + checkpointPrompt(state.nextStep), 'next prompt');
   });
-  $('#ctl-new').addEventListener('click', () => {
+  $('#newRun').addEventListener('click', () => {
     const nextBook = (state.checkpoints.length === 0 && state.lastCompletedStep === 0 && !state.totalPages) ? state.book : state.book + 1;
     if (!confirm('Archive current run state and reset to Step 1? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
     try { localStorage.setItem(KEY + '.archive.' + Date.now(), JSON.stringify(state)); } catch {}
@@ -1055,7 +1063,7 @@
     a.href = url; a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  $('#ctl-csv').addEventListener('click', () => {
+  $('#downloadSchedule').addEventListener('click', () => {
     const log = [...state.checkpoints].sort((a, b) => a.step - b.step);
     const lines = [['Date', 'Time', 'Duration', 'Checkpoint', 'Location', 'Project Officer', 'Press', 'Budget', 'Note'].map(csvCell).join(',')];
     let prev = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
@@ -1083,7 +1091,7 @@
     }
     download(`schedule-book-${state.book}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
   });
-  $('#ctl-json').addEventListener('click', () => {
+  $('#exportState').addEventListener('click', () => {
     download(`state-book-${state.book}.json`, JSON.stringify(state, null, 2), 'application/json');
   });
 
@@ -1123,18 +1131,18 @@
   }
   window.addEventListener('popstate', () => onRouteChange('popstate'));
   window.addEventListener('hashchange', () => onRouteChange('hashchange'));
-  if (!window.__controlHistoryPatched) {
-    window.__controlHistoryPatched = true;
+  if (!window.__checkpointHistoryPatched) {
+    window.__checkpointHistoryPatched = true;
     ['pushState', 'replaceState'].forEach((method) => {
       const original = history[method];
       history[method] = function (...args) {
         const result = original.apply(this, args);
-        window.dispatchEvent(new Event('control-routechange'));
+        window.dispatchEvent(new Event('checkpoint-routechange'));
         return result;
       };
     });
   }
-  window.addEventListener('control-routechange', () => onRouteChange('history'));
+  window.addEventListener('checkpoint-routechange', () => onRouteChange('history'));
   const observer = new MutationObserver(() => {
     if (!panel.isConnected) {
       setTimeout(() => { ensurePanel(); onRouteChange('mutation'); }, 0);
@@ -1161,7 +1169,7 @@
     if (routeKey() !== lastRoute) onRouteChange('interval');
     else scan();
   }, 2000);
-  window.__control666 = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
+  window.__checkpointRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
     parseIntake, validateIntake, parseCheckpointReply, getState: () => state };
   scan();
 })();
