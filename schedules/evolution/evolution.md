@@ -86,7 +86,7 @@ Cumulative session holds decay on verified completion; three holds
 with one cause open an incident. Every log entry attests script
 version and schema.
 
-Final panel: book, total pages and next step fields, mode, threat state, KPI and discovery status, Detonation auto-send, Concept only immediately below it, New run, and last event. Copy, fill, download, export, close-incident, add-lesson, recover, Windows-folder and final-step controls are removed; their gates and records stay in the backend. Detonation stays on while waiting for the one MD/PDF attachment and sends intake automatically when it appears, after backend self-validation. KPI outside thresholds is a warning in Farming, Mission and Recovery in normal state, and a hold only in Defense or elevated or lockdown state.
+Final panel: book, total pages and next step fields, mode, threat state, KPI and discovery status, Detonation auto-send, Concept only immediately below it, New run, and last event. New run archives the current state and clears the book, total pages and next step inputs; the backend keeps the next book and Step 1 for intake until discovery fills the fields. Copy, fill, download, export, close-incident, add-lesson, recover, Windows-folder and final-step controls are removed; their gates and records stay in the backend. Detonation stays on while waiting for the one MD/PDF attachment and sends intake automatically when it appears, after backend self-validation. KPI outside thresholds is a warning in Farming, Mission and Recovery in normal state, and a hold only in Defense or elevated or lockdown state.
 
 Verifier self-test and near-miss containment: the verifier proves
 itself with known-good and known-bad canaries (intake, marker,

@@ -65,7 +65,8 @@
     : (v && typeof v==='object') ? '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}'
     : JSON.stringify(v);
   const sealOfLegacy = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,lastCompletedStep:st.lastCompletedStep,mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
-  const sealOf = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,lastCompletedStep:st.lastCompletedStep,pendingStep:st.pendingStep||0,phase:st.phase||'',mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,threatState:st.threatState||'normal',detonationLatchedOff:st.detonationLatchedOff===true,privilegeExpiresAt:st.privilegeExpiresAt||0,exerciseContext:st.exerciseContext||'',holdReasons:st.holdReasons||{},completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
+  const sealOfPrevious = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,lastCompletedStep:st.lastCompletedStep,pendingStep:st.pendingStep||0,phase:st.phase||'',mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,threatState:st.threatState||'normal',detonationLatchedOff:st.detonationLatchedOff===true,privilegeExpiresAt:st.privilegeExpiresAt||0,exerciseContext:st.exerciseContext||'',holdReasons:st.holdReasons||{},completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
+  const sealOf = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,inputsCleared:st.inputsCleared===true,lastCompletedStep:st.lastCompletedStep,pendingStep:st.pendingStep||0,phase:st.phase||'',mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,threatState:st.threatState||'normal',detonationLatchedOff:st.detonationLatchedOff===true,privilegeExpiresAt:st.privilegeExpiresAt||0,exerciseContext:st.exerciseContext||'',holdReasons:st.holdReasons||{},completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
   const newRunId = () => { const b=new Uint8Array(12); (window.crypto||{}).getRandomValues?crypto.getRandomValues(b):b.forEach((_,i)=>b[i]=Math.floor(Math.random()*256)); return [...b].map(x=>x.toString(16).padStart(2,'0')).join(''); };
   const nowIso = () => new Date().toISOString();
   const brasiliaParts = (d = new Date()) => {
@@ -113,6 +114,7 @@
     pagesPerEvent: STANDARD.pagesPerEvent,
     totalEvents: 0,
     nextStep: 1,
+    inputsCleared: false,
     lastCompletedStep: 0,
     pendingStep: 0,
     phase: 'idle',
@@ -216,6 +218,7 @@
       s.sendAuthorization = null; s.lastSendAt = typeof s.lastSendAt === 'string' ? s.lastSendAt : ''; s.sendTimes = Array.isArray(s.sendTimes) ? s.sendTimes.filter(x => Number.isFinite(x)).slice(-20) : [];
       ['blockReplyEnabled','blockReplyText','blockReplyLimit','postScript','postUseCase','autoDiscover','autoDetonation','cashSound','finalStepConfirmedAt','localQueueCount','localQueueIndex','localFileFingerprint'].forEach(k => delete s[k]);
     s.exerciseMode = false; // transient backend self-validation only; never a panel mode
+    s.inputsCleared = s.inputsCleared === true;
     s.mode = enabledMode(s.mode);
     s.threatState = ['normal','elevated','lockdown'].includes(s.threatState) ? s.threatState : 'normal';
     s.privilegeExpiresAt = Number.isFinite(s.privilegeExpiresAt) ? s.privilegeExpiresAt : 0;
@@ -247,7 +250,7 @@
       s.exerciseContext = /^[0-9a-f]{16}$/.test(String(s.exerciseContext||'')) ? s.exerciseContext : '';
       s.sessionHolds = clampInt(s.sessionHolds, 0, 100000, 0);
       s.sealBroken = false;
-      if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfLegacy(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
+      if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfPrevious(s) && parsed.stateSeal !== sealOfLegacy(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       if (parsed && Number(parsed.version) > 3) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       return s;
     } catch (e) {
@@ -611,9 +614,12 @@
     els.status.textContent = `${t} · ${state.mode} · book-${state.book} step ${state.nextStep}/${total() || '?'} · ${state.phase}${state.detonation ? ' · detonating' : ''}`;
   }
   function render() {
-    if (document.activeElement !== els.book) els.book.value = state.book;
-    if (document.activeElement !== els.pages) els.pages.value = state.totalPages || '';
-    if (document.activeElement !== els.next) els.next.value = state.nextStep;
+    if (state.inputsCleared) { els.book.value = ''; els.pages.value = ''; els.next.value = ''; }
+    else {
+      if (document.activeElement !== els.book) els.book.value = state.book;
+      if (document.activeElement !== els.pages) els.pages.value = state.totalPages || '';
+      if (document.activeElement !== els.next) els.next.value = state.nextStep;
+    }
     els.conceptOnly.checked = !!state.safeOption;
     state.mode = enabledMode(state.mode); els.mode.value = state.mode;
     els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · interval ' + modeProfile().interval + 'ms' + (modeProfile().strictKpi ? ' · strict KPI' : '');
@@ -657,6 +663,7 @@
     render();
   }
   function readPanel() {
+    if ([els.book.value, els.pages.value, els.next.value].some(v => String(v).trim() !== '')) state.inputsCleared = false;
     state.book = clampInt(els.book.value, 1, 9999, state.book);
     state.totalPages = clampInt(els.pages.value, 0, 100000, 0);
     state.pagesPerEvent = STANDARD.pagesPerEvent;
@@ -1151,6 +1158,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   }
 
   function applyDiscovery(d, v, auto) {
+    state.inputsCleared = false;
     if (Number.isFinite(d.book) && d.book > 0) state.book = d.book;
     state.totalPages = d.totalPages;
     state.pagesPerEvent = v.ppc;
@@ -1484,17 +1492,17 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
 
   $('#newRun').addEventListener('click', () => {
     const nextBook = (state.completedEvents.length === 0 && state.lastCompletedStep === 0 && !state.totalPages) ? state.book : state.book + 1;
-    if (!confirm('Archive current run state and reset to Step 1? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
+    if (!confirm('Archive current run state, reset to Step 1 and clear Book, Total pages and Next step inputs? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
     try { localStorage.setItem(KEY + '.archive.' + Date.now(), JSON.stringify(state)); } catch {}
     const keep = {
-      book: nextBook, safeOption: state.safeOption, privilegeExpiresAt: state.privilegeExpiresAt||0,
+      book: nextBook, inputsCleared: true, safeOption: state.safeOption, privilegeExpiresAt: state.privilegeExpiresAt||0,
       detonationExpiresAt: state.detonationExpiresAt||0, holdReasons: state.holdReasons||{}
     };
     const archivedKpi = { at: nowIso(), book: state.book, kpi: kpi(), telemetry: { ...state.telemetry }, holdReasons: { ...state.holdReasons } };
     state = { ...defaults(), runId: newRunId(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
     logEvent('new-run', 'book-' + state.book);
     save();
-    setStatus('new run ready: attach book and detonate intake');
+    setStatus('new run ready: inputs cleared; attach book and detonate intake');
   });
 
   render();

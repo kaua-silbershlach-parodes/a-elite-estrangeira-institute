@@ -25,6 +25,9 @@ sound, backend self-validation and the bounded safe-option text;
 posting userscript or use case stays off without explicit order.
 The panel keeps only fields, mode, threat, KPI, discovery,
 detonation, Concept only below it, New run and last event.
+New run archives the current state and clears the book, total
+pages and next step inputs; the backend keeps the next book and
+Step 1 for intake until discovery fills the fields.
 Expiry never advances a step; the resume point is kept.
 
 ## Inventory and baseline
