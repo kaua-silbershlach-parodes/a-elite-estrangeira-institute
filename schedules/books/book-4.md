@@ -76,4 +76,6 @@ Wednesday, December 16, 2026
 
 | 9:27 PM | ENDPOINT ADMISSION IDENTITY AND FACTORS | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Admit endpoints by identity posture and factors ([commit 4f45da0](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/4f45da0130db3163a714ac83bcb19af63e91f833e3e76bcac0aa64f08dbbabfc)) |
 
+| 9:34 PM | CREDENTIALS TOKENS AND BIOMETRIC TEMPLATES | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Closed | $0.00 | Defend credentials tokens and biometric templates ([commit 0af09ac](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/0af09acef14d50a4f8740ab2dc256c35f4ecbe3647275ac6fe6fe66217b3c06a)) |
+
 RON: A Elite Estrangeira Institute
