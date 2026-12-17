@@ -1918,6 +1918,62 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :detection_outcome_per_case_recorded, false),
           :detection_outcome_per_case_unrecorded
         )
+        |> add_if(
+          not flag(request, :organization_records_isolated, false),
+          :organization_records_not_isolated
+        )
+        |> add_if(
+          not flag(request, :reusable_template_preserved, false),
+          :reusable_template_not_preserved
+        )
+        |> add_if(
+          not flag(request, :case_technique_mapped, false),
+          :case_technique_unmapped
+        )
+        |> add_if(
+          not flag(request, :case_assets_recorded, false),
+          :case_assets_unrecorded
+        )
+        |> add_if(
+          not flag(request, :case_timeline_recorded, false),
+          :case_timeline_unrecorded
+        )
+        |> add_if(
+          not flag(request, :expected_detection_layers_recorded, false),
+          :expected_detection_layers_unrecorded
+        )
+        |> add_if(
+          not flag(request, :defensive_response_paired, false),
+          :defensive_response_unpaired
+        )
+        |> add_if(
+          not flag(request, :detection_time_recorded, false),
+          :detection_time_unrecorded
+        )
+        |> add_if(
+          not flag(request, :coverage_heatmap_reviewed, false),
+          :coverage_heatmap_unreviewed
+        )
+        |> add_if(
+          not flag(request, :logged_vs_detected_distinguished, false),
+          :logged_vs_detected_undistinguished
+        )
+        |> add_if(
+          not flag(request, :historical_risk_trend_tracked, false),
+          :historical_risk_trend_untracked
+        )
+        |> add_if(
+          not flag(request, :layer_performance_compared, false),
+          :layer_performance_uncompared
+        )
+        |> add_if(
+          not flag(request, :retest_remediation_confirmed, false),
+          :retest_remediation_unconfirmed
+        )
+        |> add_if(
+          not flag(request, :case_library_reusable, false),
+          :case_library_not_reusable
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -2330,6 +2386,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :compromise_topology_unrecorded,
                :assessment_record_hierarchy_undefined,
                :detection_outcome_per_case_unrecorded
+             ],
+             &(&1 in gaps)
+           ),
+         coverage_reporting_closure_ready:
+           not Enum.any?(
+             [
+               :organization_records_not_isolated,
+               :reusable_template_not_preserved,
+               :case_technique_unmapped,
+               :case_assets_unrecorded,
+               :case_timeline_unrecorded,
+               :expected_detection_layers_unrecorded,
+               :defensive_response_unpaired,
+               :detection_time_unrecorded,
+               :coverage_heatmap_unreviewed,
+               :logged_vs_detected_undistinguished,
+               :historical_risk_trend_untracked,
+               :layer_performance_uncompared,
+               :retest_remediation_unconfirmed,
+               :case_library_not_reusable
              ],
              &(&1 in gaps)
            ),

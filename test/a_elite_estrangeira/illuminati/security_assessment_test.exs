@@ -1328,7 +1328,21 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       autostart_value_name_masquerade_checked: true,
       compromise_topology_recorded: true,
       assessment_record_hierarchy_defined: true,
-      detection_outcome_per_case_recorded: true
+      detection_outcome_per_case_recorded: true,
+      organization_records_isolated: true,
+      reusable_template_preserved: true,
+      case_technique_mapped: true,
+      case_assets_recorded: true,
+      case_timeline_recorded: true,
+      expected_detection_layers_recorded: true,
+      defensive_response_paired: true,
+      detection_time_recorded: true,
+      coverage_heatmap_reviewed: true,
+      logged_vs_detected_distinguished: true,
+      historical_risk_trend_tracked: true,
+      layer_performance_compared: true,
+      retest_remediation_confirmed: true,
+      case_library_reusable: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1354,6 +1368,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.callback_stager_detection_ready
     assert result.host_discovery_pivot_evidence_ready
     assert result.pivot_egress_record_closure_ready
+    assert result.coverage_reporting_closure_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1698,6 +1713,20 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :compromise_topology_unrecorded in result.gaps
     assert :assessment_record_hierarchy_undefined in result.gaps
     assert :detection_outcome_per_case_unrecorded in result.gaps
+    assert :organization_records_not_isolated in result.gaps
+    assert :reusable_template_not_preserved in result.gaps
+    assert :case_technique_unmapped in result.gaps
+    assert :case_assets_unrecorded in result.gaps
+    assert :case_timeline_unrecorded in result.gaps
+    assert :expected_detection_layers_unrecorded in result.gaps
+    assert :defensive_response_unpaired in result.gaps
+    assert :detection_time_unrecorded in result.gaps
+    assert :coverage_heatmap_unreviewed in result.gaps
+    assert :logged_vs_detected_undistinguished in result.gaps
+    assert :historical_risk_trend_untracked in result.gaps
+    assert :layer_performance_uncompared in result.gaps
+    assert :retest_remediation_unconfirmed in result.gaps
+    assert :case_library_not_reusable in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1713,5 +1742,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.callback_stager_detection_ready
     refute result.host_discovery_pivot_evidence_ready
     refute result.pivot_egress_record_closure_ready
+    refute result.coverage_reporting_closure_ready
   end
 end
