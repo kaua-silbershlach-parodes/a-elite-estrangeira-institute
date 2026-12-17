@@ -1094,7 +1094,18 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       infrastructure_single_use: true,
       provider_permission_verified: true,
       cloud_trust_not_inherited: true,
-      infrastructure_redundancy_planned: true
+      infrastructure_redundancy_planned: true,
+      domain_categories_checked: true,
+      tls_certificates_all_domains: true,
+      backend_isolated_behind_redirector: true,
+      admin_interfaces_restricted: true,
+      callback_cadence_declared: true,
+      callback_jitter_declared: true,
+      host_consistency_checked: true,
+      passive_recon_defined: true,
+      active_recon_authorized: true,
+      credential_exposure_checked_hash_only: true,
+      human_targeting_safeguards_defined: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1103,6 +1114,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.communication_ready
     assert result.deconfliction_ready
     assert result.infrastructure_ready
+    assert result.execution_recon_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1211,5 +1223,17 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :provider_permission_unverified in result.gaps
     assert :cloud_trust_inherited in result.gaps
     assert :infrastructure_redundancy_missing in result.gaps
+    assert :domain_categories_unchecked in result.gaps
+    assert :tls_coverage_incomplete in result.gaps
+    assert :backend_directly_exposed in result.gaps
+    assert :admin_interfaces_unrestricted in result.gaps
+    assert :callback_cadence_undeclared in result.gaps
+    assert :callback_jitter_undeclared in result.gaps
+    assert :host_consistency_unchecked in result.gaps
+    assert :passive_recon_undefined in result.gaps
+    assert :active_recon_unauthorized in result.gaps
+    assert :credential_exposure_unchecked in result.gaps
+    assert :human_targeting_safeguards_missing in result.gaps
+    refute result.execution_recon_ready
   end
 end

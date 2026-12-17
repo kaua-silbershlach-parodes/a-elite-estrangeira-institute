@@ -37,6 +37,15 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   an impartial coordinator, rules binding every party with
   communication limits, oversight, tested recovery and a
   hold on external notification for simulated events.
+  Execution infrastructure is governed, not improvised:
+  domains categorized before use, TLS on every domain,
+  backends isolated behind redirectors, administrative
+  interfaces restricted to exercise members, callback
+  cadence and jitter declared for deconfliction, and host
+  consistency checked. Reconnaissance separates passive
+  collection from authorized active probing, credential
+  exposure is checked by hash and count only, and
+  human-targeting safeguards are defined before execution.
 
   Only metadata enters this module: kinds, counts, flags,
   scores and hashes. No raw identifier, credential, payload or
@@ -957,6 +966,47 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :infrastructure_redundancy_planned, false),
           :infrastructure_redundancy_missing
         )
+        |> add_if(
+          not flag(request, :domain_categories_checked, false),
+          :domain_categories_unchecked
+        )
+        |> add_if(
+          not flag(request, :tls_certificates_all_domains, false),
+          :tls_coverage_incomplete
+        )
+        |> add_if(
+          not flag(request, :backend_isolated_behind_redirector, false),
+          :backend_directly_exposed
+        )
+        |> add_if(
+          not flag(request, :admin_interfaces_restricted, false),
+          :admin_interfaces_unrestricted
+        )
+        |> add_if(
+          not flag(request, :callback_cadence_declared, false),
+          :callback_cadence_undeclared
+        )
+        |> add_if(
+          not flag(request, :callback_jitter_declared, false),
+          :callback_jitter_undeclared
+        )
+        |> add_if(
+          not flag(request, :host_consistency_checked, false),
+          :host_consistency_unchecked
+        )
+        |> add_if(not flag(request, :passive_recon_defined, false), :passive_recon_undefined)
+        |> add_if(
+          not flag(request, :active_recon_authorized, false),
+          :active_recon_unauthorized
+        )
+        |> add_if(
+          not flag(request, :credential_exposure_checked_hash_only, false),
+          :credential_exposure_unchecked
+        )
+        |> add_if(
+          not flag(request, :human_targeting_safeguards_defined, false),
+          :human_targeting_safeguards_missing
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1032,7 +1082,24 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :infrastructure_reuse_risk,
                :provider_permission_unverified,
                :cloud_trust_inherited,
-               :infrastructure_redundancy_missing
+               :infrastructure_redundancy_missing,
+               :domain_categories_unchecked,
+               :tls_coverage_incomplete,
+               :backend_directly_exposed,
+               :admin_interfaces_unrestricted,
+               :callback_cadence_undeclared,
+               :callback_jitter_undeclared,
+               :host_consistency_unchecked
+             ],
+             &(&1 in gaps)
+           ),
+         execution_recon_ready:
+           not Enum.any?(
+             [
+               :passive_recon_undefined,
+               :active_recon_unauthorized,
+               :credential_exposure_unchecked,
+               :human_targeting_safeguards_missing
              ],
              &(&1 in gaps)
            ),
