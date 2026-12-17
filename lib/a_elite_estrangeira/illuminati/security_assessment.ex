@@ -12,6 +12,14 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   preserve uncertainty, especially for filtered hosts, silent
   UDP services, spoofed banners and backported fixes.
 
+  Key processes are measured by evidence, not by claim:
+  accounts reviewed, grants approved, privileged accounts
+  monitored and dormant accounts removed; backups proven
+  by restore; log sources reviewed inside cadence before
+  exfiltration; and awareness reaching every end user on
+  a regular cadence. A process assessed without that
+  evidence stays incomplete.
+
   Penetration engagements are business-first and narrower
   than a full assessment: compromise proves susceptibility,
   failure proves nothing. Reports exist to effect change,
@@ -1246,6 +1254,195 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   end
 
   def key_security_processes(_request), do: {:error, :invalid_request}
+
+  def key_process_evidence(%{} = request) do
+    with {:ok, assessed} <- atom_subset(request, :assessed_processes, @key_security_processes),
+         {:ok, counts} <- evidence_counts(request),
+         :ok <- valid_evidence?(request, assessed, counts) do
+      missing = @key_security_processes -- assessed
+
+      gaps =
+        []
+        |> add_if(missing != [], :key_processes_unassessed)
+        |> account_evidence_gaps(request, assessed, counts)
+        |> backup_evidence_gaps(request, assessed, counts)
+        |> log_evidence_gaps(request, assessed, counts)
+        |> training_evidence_gaps(request, assessed, counts)
+        |> add_if(
+          :disaster_recovery_business_continuity in assessed and
+            not flag(request, :continuity_exercised, false),
+          :continuity_unexercised
+        )
+
+      {:ok,
+       %{
+         complete: gaps == [],
+         assessed_processes: assessed,
+         missing_processes: missing,
+         coverage_percent: percent(length(assessed), length(@key_security_processes)),
+         evidence_coverage: %{
+           account_management: account_evidence_coverage(counts),
+           backup_recovery_verification:
+             evidence_percent(counts.restore_tested_backup_count, counts.backup_count),
+           log_review:
+             evidence_percent(counts.reviewed_log_source_count, counts.log_source_count),
+           security_training_awareness:
+             evidence_percent(counts.trained_end_user_count, counts.end_user_count)
+         },
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def key_process_evidence(_request), do: {:error, :invalid_request}
+
+  @evidence_count_fields [
+    :account_count,
+    :reviewed_account_count,
+    :grant_count,
+    :approved_grant_count,
+    :privileged_account_count,
+    :monitored_privileged_account_count,
+    :dormant_account_count,
+    :backup_count,
+    :restore_tested_backup_count,
+    :log_source_count,
+    :reviewed_log_source_count,
+    :end_user_count,
+    :trained_end_user_count,
+    :access_review_cadence_days,
+    :oldest_access_review_days,
+    :restore_cadence_days,
+    :last_restore_test_days,
+    :log_review_cadence_days,
+    :oldest_unreviewed_log_days,
+    :awareness_cadence_days,
+    :last_awareness_training_days
+  ]
+
+  defp evidence_counts(request) do
+    Enum.reduce_while(@evidence_count_fields, {:ok, %{}}, fn field, {:ok, counts} ->
+      case count(request, field) do
+        {:ok, value} -> {:cont, {:ok, Map.put(counts, field, value)}}
+        _other -> {:halt, {:error, :invalid_request}}
+      end
+    end)
+  end
+
+  defp valid_evidence?(_request, assessed, counts) do
+    consistent =
+      counts.reviewed_account_count <= counts.account_count and
+        counts.approved_grant_count <= counts.grant_count and
+        counts.monitored_privileged_account_count <= counts.privileged_account_count and
+        counts.dormant_account_count <= counts.account_count and
+        counts.restore_tested_backup_count <= counts.backup_count and
+        counts.reviewed_log_source_count <= counts.log_source_count and
+        counts.trained_end_user_count <= counts.end_user_count
+
+    cadences =
+      (:account_management not in assessed or counts.access_review_cadence_days > 0) and
+        (:backup_recovery_verification not in assessed or counts.restore_cadence_days > 0) and
+        (:log_review not in assessed or counts.log_review_cadence_days > 0) and
+        (:security_training_awareness not in assessed or counts.awareness_cadence_days > 0)
+
+    if consistent and cadences, do: :ok, else: {:error, :invalid_request}
+  end
+
+  defp account_evidence_gaps(gaps, _request, assessed, counts) do
+    if :account_management in assessed do
+      gaps
+      |> add_if(
+        counts.account_count == 0 or counts.reviewed_account_count < counts.account_count,
+        :accounts_unreviewed
+      )
+      |> add_if(
+        counts.approved_grant_count < counts.grant_count,
+        :grants_without_documented_approval
+      )
+      |> add_if(
+        counts.monitored_privileged_account_count < counts.privileged_account_count,
+        :privileged_accounts_unmonitored
+      )
+      |> add_if(counts.dormant_account_count > 0, :dormant_accounts_present)
+      |> add_if(
+        counts.oldest_access_review_days > counts.access_review_cadence_days,
+        :access_review_overdue
+      )
+    else
+      gaps
+    end
+  end
+
+  defp backup_evidence_gaps(gaps, _request, assessed, counts) do
+    if :backup_recovery_verification in assessed do
+      gaps
+      |> add_if(
+        counts.backup_count == 0 or
+          counts.restore_tested_backup_count < counts.backup_count,
+        :backups_restore_untested
+      )
+      |> add_if(
+        counts.last_restore_test_days > counts.restore_cadence_days,
+        :restore_test_overdue
+      )
+    else
+      gaps
+    end
+  end
+
+  defp log_evidence_gaps(gaps, _request, assessed, counts) do
+    if :log_review in assessed do
+      gaps
+      |> add_if(
+        counts.log_source_count == 0 or
+          counts.reviewed_log_source_count < counts.log_source_count,
+        :log_sources_unreviewed
+      )
+      |> add_if(
+        counts.oldest_unreviewed_log_days > counts.log_review_cadence_days,
+        :log_review_overdue
+      )
+    else
+      gaps
+    end
+  end
+
+  defp training_evidence_gaps(gaps, _request, assessed, counts) do
+    if :security_training_awareness in assessed do
+      gaps
+      |> add_if(
+        counts.end_user_count == 0 or counts.trained_end_user_count < counts.end_user_count,
+        :end_users_untrained
+      )
+      |> add_if(
+        counts.last_awareness_training_days > counts.awareness_cadence_days,
+        :awareness_training_overdue
+      )
+    else
+      gaps
+    end
+  end
+
+  defp account_evidence_coverage(counts) do
+    coverage =
+      [
+        evidence_percent(counts.reviewed_account_count, counts.account_count),
+        optional_percent(counts.approved_grant_count, counts.grant_count),
+        optional_percent(
+          counts.monitored_privileged_account_count,
+          counts.privileged_account_count
+        )
+      ]
+      |> Enum.min()
+
+    if counts.dormant_account_count > 0, do: min(coverage, 99), else: coverage
+  end
+
+  defp evidence_percent(_part, 0), do: 0
+  defp evidence_percent(part, whole), do: min(100, div(part * 100, whole))
+
+  defp optional_percent(_part, 0), do: 100
+  defp optional_percent(part, whole), do: evidence_percent(part, whole)
 
   defp prioritize(finding) do
     severity = finding.criticality * finding.likelihood * finding.impact

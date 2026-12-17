@@ -3,6 +3,37 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
 
   alias AEliteEstrangeira.Illuminati.SecurityAssessment
 
+  defp key_process_evidence(overrides \\ %{}) do
+    Map.merge(
+      %{
+        assessed_processes: SecurityAssessment.key_security_processes(),
+        account_count: 100,
+        reviewed_account_count: 100,
+        grant_count: 20,
+        approved_grant_count: 20,
+        privileged_account_count: 5,
+        monitored_privileged_account_count: 5,
+        dormant_account_count: 0,
+        access_review_cadence_days: 90,
+        oldest_access_review_days: 30,
+        backup_count: 10,
+        restore_tested_backup_count: 10,
+        restore_cadence_days: 30,
+        last_restore_test_days: 7,
+        log_source_count: 12,
+        reviewed_log_source_count: 12,
+        log_review_cadence_days: 1,
+        oldest_unreviewed_log_days: 0,
+        end_user_count: 80,
+        trained_end_user_count: 80,
+        awareness_cadence_days: 365,
+        last_awareness_training_days: 60,
+        continuity_exercised: true
+      },
+      overrides
+    )
+  end
+
   defp holistic(overrides \\ %{}) do
     Map.merge(
       %{
@@ -806,6 +837,125 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.complete
     assert result.coverage_percent == 100
     assert result.missing_processes == []
+  end
+
+  test "key process evidence complete for accounts backups logs and training" do
+    assert {:ok, result} = SecurityAssessment.key_process_evidence(key_process_evidence())
+    assert result.complete
+    assert result.coverage_percent == 100
+    assert result.gaps == []
+
+    assert result.evidence_coverage == %{
+             account_management: 100,
+             backup_recovery_verification: 100,
+             log_review: 100,
+             security_training_awareness: 100
+           }
+  end
+
+  test "account evidence gaps name review approval privilege dormant and overdue" do
+    request =
+      key_process_evidence(%{
+        reviewed_account_count: 90,
+        approved_grant_count: 15,
+        monitored_privileged_account_count: 3,
+        dormant_account_count: 2,
+        oldest_access_review_days: 120
+      })
+
+    assert {:ok, result} = SecurityAssessment.key_process_evidence(request)
+    refute result.complete
+    assert :accounts_unreviewed in result.gaps
+    assert :grants_without_documented_approval in result.gaps
+    assert :privileged_accounts_unmonitored in result.gaps
+    assert :dormant_accounts_present in result.gaps
+    assert :access_review_overdue in result.gaps
+    assert result.evidence_coverage.account_management == 60
+  end
+
+  test "partial restore testing and overdue restore test are gaps" do
+    request =
+      key_process_evidence(%{restore_tested_backup_count: 7, last_restore_test_days: 45})
+
+    assert {:ok, result} = SecurityAssessment.key_process_evidence(request)
+    assert :backups_restore_untested in result.gaps
+    assert :restore_test_overdue in result.gaps
+    assert result.evidence_coverage.backup_recovery_verification == 70
+  end
+
+  test "partial log review past cadence is a gap" do
+    request =
+      key_process_evidence(%{reviewed_log_source_count: 9, oldest_unreviewed_log_days: 3})
+
+    assert {:ok, result} = SecurityAssessment.key_process_evidence(request)
+    assert :log_sources_unreviewed in result.gaps
+    assert :log_review_overdue in result.gaps
+    assert result.evidence_coverage.log_review == 75
+  end
+
+  test "training missing end users and past cadence is a gap" do
+    request =
+      key_process_evidence(%{
+        trained_end_user_count: 60,
+        last_awareness_training_days: 400
+      })
+
+    assert {:ok, result} = SecurityAssessment.key_process_evidence(request)
+    assert :end_users_untrained in result.gaps
+    assert :awareness_training_overdue in result.gaps
+    assert result.evidence_coverage.security_training_awareness == 75
+  end
+
+  test "zero evidence populations stay incomplete" do
+    request =
+      key_process_evidence(%{
+        account_count: 0,
+        reviewed_account_count: 0,
+        backup_count: 0,
+        restore_tested_backup_count: 0,
+        log_source_count: 0,
+        reviewed_log_source_count: 0,
+        end_user_count: 0,
+        trained_end_user_count: 0
+      })
+
+    assert {:ok, result} = SecurityAssessment.key_process_evidence(request)
+    assert :accounts_unreviewed in result.gaps
+    assert :backups_restore_untested in result.gaps
+    assert :log_sources_unreviewed in result.gaps
+    assert :end_users_untrained in result.gaps
+    assert result.evidence_coverage.account_management == 0
+  end
+
+  test "unassessed processes report missing without evidence gaps" do
+    request = key_process_evidence(%{assessed_processes: [:log_review]})
+
+    assert {:ok, result} = SecurityAssessment.key_process_evidence(request)
+    assert :key_processes_unassessed in result.gaps
+    refute :accounts_unreviewed in result.gaps
+    assert result.coverage_percent == 20
+  end
+
+  test "invalid key process evidence is rejected" do
+    assert {:error, :invalid_request} =
+             SecurityAssessment.key_process_evidence(
+               key_process_evidence(%{reviewed_account_count: 101})
+             )
+
+    assert {:error, :invalid_request} =
+             SecurityAssessment.key_process_evidence(
+               key_process_evidence(%{log_review_cadence_days: 0})
+             )
+
+    assert {:error, :invalid_request} =
+             SecurityAssessment.key_process_evidence(
+               key_process_evidence(%{assessed_processes: [:unknown]})
+             )
+
+    assert {:error, :invalid_request} =
+             SecurityAssessment.key_process_evidence(
+               key_process_evidence(%{trained_end_user_count: -1})
+             )
   end
 
   test "new catalogs are closed" do

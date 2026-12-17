@@ -36,6 +36,20 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
   and the strongest simple mitigations come first:
   application allowlisting, application and operating
   system patching, and restricted administration.
+
+  Ownership follows every account, application, data set,
+  service and system through planning, provisioning,
+  operation and decommissioning. Planning makes risk and
+  usability decisions before exposure exists. A baseline
+  is consistent across the estate and shortens recovery.
+  Approval alone never proves a configuration stayed put:
+  technical monitoring watches users, services, ports,
+  applications and binaries, archives snapshots, diffs
+  them over time and alerts on security-relevant change,
+  approved or not. Operation is the longest phase, so
+  change, patching, vulnerability management, assessment,
+  prevention and detection stay current for routine and
+  abnormal change alike, holding the known good state.
   Identifiers are hashed only and counts stay integers.
   """
 
@@ -47,7 +61,11 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :security_metric,
     :continuous_monitoring,
     :standards_mapping,
-    :mitigation_priority
+    :mitigation_priority,
+    :lifecycle_ownership,
+    :configuration_change,
+    :baseline_monitoring,
+    :operational_maintenance
   ]
   @memory_types [:rom, :prom, :eprom, :eeprom, :flash, :programmable_logic]
   @media [:magnetic, :flash, :solid_state, :worm, :optical, :paper]
@@ -61,7 +79,7 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :destruction
   ]
   @destinations [:internal_same_class, :internal_lower_class, :external, :disposal]
-  @provisioning_targets [:user, :service, :system, :application]
+  @provisioning_targets [:user, :service, :system, :application, :data]
   @standard_kinds [:requirement, :guidance, :protocol]
   @boolean_fields [
     :boot_required,
@@ -104,7 +122,39 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :application_allowlisting,
     :application_patching,
     :operating_system_patching,
-    :admin_restricted
+    :admin_restricted,
+    :consistent_configuration,
+    :recovery_time_reduced,
+    :owner_assigned,
+    :planning_security,
+    :provisioning_security,
+    :operating_security,
+    :decommissioning_security,
+    :risk_decisions_documented,
+    :usability_balanced,
+    :change_approved,
+    :technical_monitoring,
+    :unauthorized_change_detected,
+    :change_reviewed,
+    :security_impact_assessed,
+    :rollback_ready,
+    :users_watched,
+    :services_watched,
+    :ports_watched,
+    :applications_watched,
+    :binaries_watched,
+    :snapshots_archived,
+    :diff_reviewed,
+    :alerting_enabled,
+    :change_managed,
+    :patching_current,
+    :vulnerability_managed,
+    :assessment_current,
+    :prevention_active,
+    :detection_active,
+    :routine_change_reviewed,
+    :abnormal_change_reviewed,
+    :known_good_state
   ]
   @max_records 64
   @max_days 36_500
@@ -166,6 +216,10 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
       |> monitoring_reasons(record)
       |> standards_reasons(record)
       |> mitigation_reasons(record)
+      |> lifecycle_reasons(record)
+      |> configuration_change_reasons(record)
+      |> baseline_monitoring_reasons(record)
+      |> operational_maintenance_reasons(record)
 
     %{
       kind: record.kind,
@@ -272,6 +326,11 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     |> add_unless(Map.get(record, :unrequired_removed, false), :unrequired_components_kept)
     |> add_unless(Map.get(record, :unknown_flaws_assumed, false), :patched_assumed_safe)
     |> add_unless(Map.get(record, :drift_monitored, false), :configuration_drift_unwatched)
+    |> add_unless(
+      Map.get(record, :consistent_configuration, false),
+      :baseline_inconsistent
+    )
+    |> add_unless(Map.get(record, :recovery_time_reduced, false), :recovery_not_shortened)
   end
 
   defp baseline_reasons(reasons, _record), do: reasons
@@ -344,6 +403,90 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
 
   defp mitigation_reasons(reasons, _record), do: reasons
 
+  defp lifecycle_reasons(reasons, %{kind: :lifecycle_ownership} = record) do
+    reasons
+    |> add_unless(Map.get(record, :owner_assigned, false), :lifecycle_owner_missing)
+    |> add_unless(Map.get(record, :planning_security, false), :planning_without_security)
+    |> add_unless(
+      Map.get(record, :provisioning_security, false),
+      :provisioning_without_security
+    )
+    |> add_unless(Map.get(record, :operating_security, false), :operation_without_security)
+    |> add_unless(
+      Map.get(record, :decommissioning_security, false),
+      :decommissioning_without_security
+    )
+    |> add_unless(
+      Map.get(record, :risk_decisions_documented, false),
+      :risk_decisions_undocumented
+    )
+    |> add_unless(Map.get(record, :usability_balanced, false), :usability_unbalanced)
+  end
+
+  defp lifecycle_reasons(reasons, _record), do: reasons
+
+  defp configuration_change_reasons(reasons, %{kind: :configuration_change} = record) do
+    reasons
+    |> add_unless(Map.get(record, :change_approved, false), :change_unapproved)
+    |> add_unless(Map.get(record, :technical_monitoring, false), :change_unmonitored)
+    |> add_if(
+      Map.get(record, :unauthorized_change_detected, false) and
+        not Map.get(record, :change_reviewed, false),
+      :unauthorized_change_unreviewed
+    )
+    |> add_unless(
+      Map.get(record, :security_impact_assessed, false),
+      :change_impact_unassessed
+    )
+    |> add_unless(Map.get(record, :rollback_ready, false), :change_rollback_unready)
+  end
+
+  defp configuration_change_reasons(reasons, _record), do: reasons
+
+  defp baseline_monitoring_reasons(reasons, %{kind: :baseline_monitoring} = record) do
+    interval = Map.get(record, :monitoring_interval_days, 0)
+
+    reasons
+    |> add_unless(Map.get(record, :users_watched, false), :baseline_users_unwatched)
+    |> add_unless(Map.get(record, :services_watched, false), :baseline_services_unwatched)
+    |> add_unless(Map.get(record, :ports_watched, false), :baseline_ports_unwatched)
+    |> add_unless(
+      Map.get(record, :applications_watched, false),
+      :baseline_applications_unwatched
+    )
+    |> add_unless(Map.get(record, :binaries_watched, false), :baseline_binaries_unwatched)
+    |> add_unless(Map.get(record, :snapshots_archived, false), :baseline_snapshots_unarchived)
+    |> add_unless(Map.get(record, :diff_reviewed, false), :baseline_diff_unreviewed)
+    |> add_unless(Map.get(record, :alerting_enabled, false), :baseline_change_unalerted)
+    |> add_if(interval == 0 or interval > 30, :baseline_report_stale)
+  end
+
+  defp baseline_monitoring_reasons(reasons, _record), do: reasons
+
+  defp operational_maintenance_reasons(reasons, %{kind: :operational_maintenance} = record) do
+    reasons
+    |> add_unless(Map.get(record, :change_managed, false), :operations_change_unmanaged)
+    |> add_unless(Map.get(record, :patching_current, false), :operations_patching_stale)
+    |> add_unless(
+      Map.get(record, :vulnerability_managed, false),
+      :operations_vulnerabilities_unmanaged
+    )
+    |> add_unless(Map.get(record, :assessment_current, false), :operations_assessment_stale)
+    |> add_unless(Map.get(record, :prevention_active, false), :operations_prevention_inactive)
+    |> add_unless(Map.get(record, :detection_active, false), :operations_detection_inactive)
+    |> add_unless(
+      Map.get(record, :routine_change_reviewed, false),
+      :routine_change_unreviewed
+    )
+    |> add_unless(
+      Map.get(record, :abnormal_change_reviewed, false),
+      :abnormal_change_unreviewed
+    )
+    |> add_unless(Map.get(record, :known_good_state, false), :known_good_state_lost)
+  end
+
+  defp operational_maintenance_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :immutable_firmware_update,
     :media_unsanitized,
@@ -354,7 +497,9 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :unencrypted_key_destruction,
     :external_flash_release,
     :security_not_baked_in,
-    :metric_replaces_risk
+    :metric_replaces_risk,
+    :lifecycle_owner_missing,
+    :unauthorized_change_unreviewed
   ]
 
   defp decide(reasons) do

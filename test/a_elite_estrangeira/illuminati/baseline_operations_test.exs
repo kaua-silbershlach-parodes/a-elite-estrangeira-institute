@@ -59,7 +59,9 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperationsTest do
         minimum_necessary: true,
         unrequired_removed: true,
         unknown_flaws_assumed: true,
-        drift_monitored: true
+        drift_monitored: true,
+        consistent_configuration: true,
+        recovery_time_reduced: true
       },
       overrides
     )
@@ -115,6 +117,74 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperationsTest do
         operating_system_patching: true,
         patch_days: 2,
         admin_restricted: true
+      },
+      overrides
+    )
+  end
+
+  defp lifecycle(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :lifecycle_ownership,
+        target: :data,
+        owner_assigned: true,
+        planning_security: true,
+        provisioning_security: true,
+        operating_security: true,
+        decommissioning_security: true,
+        risk_decisions_documented: true,
+        usability_balanced: true
+      },
+      overrides
+    )
+  end
+
+  defp configuration_change(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :configuration_change,
+        change_approved: true,
+        technical_monitoring: true,
+        unauthorized_change_detected: false,
+        change_reviewed: true,
+        security_impact_assessed: true,
+        rollback_ready: true
+      },
+      overrides
+    )
+  end
+
+  defp baseline_monitoring(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :baseline_monitoring,
+        users_watched: true,
+        services_watched: true,
+        ports_watched: true,
+        applications_watched: true,
+        binaries_watched: true,
+        snapshots_archived: true,
+        diff_reviewed: true,
+        alerting_enabled: true,
+        monitoring_interval_days: 1
+      },
+      overrides
+    )
+  end
+
+  defp maintenance(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :operational_maintenance,
+        change_managed: true,
+        patching_current: true,
+        vulnerability_managed: true,
+        assessment_current: true,
+        prevention_active: true,
+        detection_active: true,
+        routine_change_reviewed: true,
+        abnormal_change_reviewed: true,
+        known_good_state: true
       },
       overrides
     )
@@ -311,6 +381,116 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperationsTest do
 
     assert :extreme_risk_patch_late in reasons
     assert :admin_unrestricted in reasons
+  end
+
+  test "inconsistent baseline that does not shorten recovery is held" do
+    record = baseline(%{consistent_configuration: false, recovery_time_reduced: false})
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :baseline_inconsistent in reasons
+    assert :recovery_not_shortened in reasons
+  end
+
+  test "owned lifecycle from planning to decommissioning is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [lifecycle()]})
+  end
+
+  test "lifecycle without an owner is denied" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [lifecycle(%{owner_assigned: false})]})
+
+    assert :lifecycle_owner_missing in reasons
+  end
+
+  test "planning and decommissioning without security are held" do
+    record = lifecycle(%{planning_security: false, decommissioning_security: false})
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :planning_without_security in reasons
+    assert :decommissioning_without_security in reasons
+  end
+
+  test "approved monitored configuration change is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [configuration_change()]})
+  end
+
+  test "unreviewed unauthorized configuration change is denied" do
+    record =
+      configuration_change(%{
+        change_approved: false,
+        unauthorized_change_detected: true,
+        change_reviewed: false
+      })
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :change_unapproved in reasons
+    assert :unauthorized_change_unreviewed in reasons
+  end
+
+  test "approval without technical monitoring or rollback is held" do
+    record = configuration_change(%{technical_monitoring: false, rollback_ready: false})
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :change_unmonitored in reasons
+    assert :change_rollback_unready in reasons
+  end
+
+  test "daily baseline monitoring with archived diffs is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [baseline_monitoring()]})
+  end
+
+  test "baseline monitoring missing ports binaries archive and alerts is held" do
+    record =
+      baseline_monitoring(%{
+        ports_watched: false,
+        binaries_watched: false,
+        snapshots_archived: false,
+        alerting_enabled: false,
+        monitoring_interval_days: 90
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :baseline_ports_unwatched in reasons
+    assert :baseline_binaries_unwatched in reasons
+    assert :baseline_snapshots_unarchived in reasons
+    assert :baseline_change_unalerted in reasons
+    assert :baseline_report_stale in reasons
+  end
+
+  test "current operational maintenance holding known good state is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [maintenance()]})
+  end
+
+  test "stale patching assessment and abnormal change review are held" do
+    record =
+      maintenance(%{
+        patching_current: false,
+        assessment_current: false,
+        abnormal_change_reviewed: false,
+        known_good_state: false
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :operations_patching_stale in reasons
+    assert :operations_assessment_stale in reasons
+    assert :abnormal_change_unreviewed in reasons
+    assert :known_good_state_lost in reasons
   end
 
   test "summary counts decisions across kinds" do
