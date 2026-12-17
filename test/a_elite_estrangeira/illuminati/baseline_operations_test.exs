@@ -190,6 +190,76 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperationsTest do
     )
   end
 
+  defp asset_inventory(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :asset_inventory,
+        monitoring_interval_days: 7,
+        inventory_automated: true,
+        hardware_tracked: true,
+        software_tracked: true,
+        embedded_devices_tracked: true,
+        network_devices_tracked: true,
+        physical_security_devices_tracked: true,
+        patch_coverage_linked: true,
+        baseline_coverage_linked: true,
+        unknown_asset_alerting: true
+      },
+      overrides
+    )
+  end
+
+  defp discovery_coverage(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :discovery_coverage,
+        active_discovery: true,
+        passive_discovery: true,
+        multiple_stimuli: true,
+        unknown_ip_alerting: true,
+        unknown_mac_alerting: true,
+        application_fingerprinting: true,
+        scanning_authorized: true,
+        idle_hosts_covered: true,
+        locked_down_hosts_covered: true
+      },
+      overrides
+    )
+  end
+
+  defp software_inventory(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :software_inventory,
+        vulnerable_services_tracked: true,
+        versions_tracked: true,
+        patch_requirements_tracked: true,
+        authenticated_scans: true,
+        agent_coverage: true,
+        idle_software_covered: true,
+        admin_privilege_scoped: true
+      },
+      overrides
+    )
+  end
+
+  defp decommissioning(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :decommissioning,
+        target: :system,
+        data_wiped: true,
+        printer_included: true,
+        access_revoked: true,
+        data_transferred: true,
+        retention_expired_removed: true,
+        backups_purged: true,
+        disposal_verified: true
+      },
+      overrides
+    )
+  end
+
   test "verified flash firmware with infrequent updates is allowed" do
     assert {:ok, %{records: [%{decision: :allow, reasons: [], score: 100}]}} =
              BaselineOperations.evaluate(%{records: [firmware()]})
@@ -510,5 +580,103 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperationsTest do
 
     assert {:error, :invalid_request} =
              BaselineOperations.evaluate(%{records: [mitigation(%{patch_days: -1})]})
+  end
+
+  test "automated inventory covering embedded and physical devices is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [asset_inventory()]})
+  end
+
+  test "spreadsheet inventory missing embedded devices and patch link is held" do
+    record =
+      asset_inventory(%{
+        spreadsheet_only: true,
+        inventory_automated: false,
+        embedded_devices_tracked: false,
+        physical_security_devices_tracked: false,
+        patch_coverage_linked: false,
+        monitoring_interval_days: 90
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :inventory_spreadsheet_only in reasons
+    assert :embedded_devices_untracked in reasons
+    assert :physical_security_devices_untracked in reasons
+    assert :inventory_patch_unlinked in reasons
+    assert :inventory_stale in reasons
+  end
+
+  test "active and passive discovery covering locked down hosts is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [discovery_coverage()]})
+  end
+
+  test "unauthorized active discovery is denied" do
+    record = discovery_coverage(%{scanning_authorized: false, passive_discovery: false})
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :discovery_unauthorized in reasons
+    assert :passive_discovery_missing in reasons
+  end
+
+  test "authenticated software inventory with scoped agent is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [software_inventory()]})
+  end
+
+  test "unauthenticated software tracking missing idle software is held" do
+    record =
+      software_inventory(%{
+        authenticated_scans: false,
+        agent_coverage: false,
+        vulnerable_services_tracked: false,
+        idle_software_covered: false
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :software_tracking_unauthenticated in reasons
+    assert :vulnerable_services_untracked in reasons
+    assert :idle_software_uncovered in reasons
+  end
+
+  test "wiped decommissioning including printers and backups is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [decommissioning()]})
+  end
+
+  test "format only decommissioning is denied" do
+    record = decommissioning(%{format_only: true, data_wiped: false, backups_purged: false})
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :format_not_wipe in reasons
+    assert :decommissioning_data_unwiped in reasons
+    assert :decommissioning_backups_kept in reasons
+  end
+
+  test "user deprovisioning keeping access is denied" do
+    record = decommissioning(%{target: :user, access_revoked: false, data_transferred: false})
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :deprovisioning_access_kept in reasons
+    assert :deprovisioning_data_untransferred in reasons
+  end
+
+  test "expired data kept past retention is held" do
+    record = decommissioning(%{target: :data, retention_expired_removed: false})
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :retention_expired_data_kept in reasons
   end
 end

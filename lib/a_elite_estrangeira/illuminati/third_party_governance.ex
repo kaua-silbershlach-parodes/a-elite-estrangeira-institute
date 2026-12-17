@@ -16,11 +16,30 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
   total cost and integration are reviewed, and an exit path exists
   before adoption. Major change requires reassessment, and
   separation requires revocation before it can close.
+
+  A cloud service is governed by its model and tenancy.
+  Elastic capacity is provisioned only while needed and
+  deprovisioned after, and a preconfigured image repeats
+  its weaknesses at every provisioning until hardened
+  and scanned. Multi-tenant sharing puts other consumers
+  on the same host, and a hypervisor is not a firewall.
+  Data residency and jurisdiction are known before data
+  moves, because foreign law and foreign access follow
+  the data. Contract rights are settled before signing:
+  measurable service levels, audit and penetration test
+  rights, ownership of data and backups, and termination
+  return or destruction of every copy. A promised level
+  never exceeds the provider level beneath it, monitoring
+  has a named owner, loss of control is assessed with a
+  containment plan, and deprovisioning proves the wipe
+  and the deletion of backups rather than assuming them.
   """
 
   @stages [:rfi, :rfp, :rfq, :selection, :active]
   @complexities [:commodity, :complex]
   @changes [:none, :merger, :separation, :new_product, :new_technology]
+  @cloud_models [:none, :iaas, :paas, :saas]
+  @tenancies [:none, :single, :multi]
   @agreement_flags [
     partnership: :bpa,
     interconnection: :mou,
@@ -35,6 +54,10 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
          true <- Map.get(request, :procurement_stage) in @stages,
          true <- Map.get(request, :complexity) in @complexities,
          true <- Map.get(request, :major_change, :none) in @changes,
+         true <- Map.get(request, :cloud_service_model, :none) in @cloud_models,
+         true <- Map.get(request, :tenancy, :none) in @tenancies,
+         true <- valid_percent?(Map.get(request, :promised_availability_percent, 0)),
+         true <- valid_percent?(Map.get(request, :provider_availability_percent, 0)),
          true <- boolean_map?(Map.get(request, :agreements, %{})),
          true <- boolean_flags?(request) do
       required = required_agreements(request)
@@ -55,7 +78,9 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
          missing_agreements: missing_agreements,
          missing: missing,
          reassessment_required: Map.get(request, :major_change, :none) != :none,
-         separation_revocation_required: Map.get(request, :major_change, :none) == :separation
+         separation_revocation_required: Map.get(request, :major_change, :none) == :separation,
+         cloud_service_model: Map.get(request, :cloud_service_model, :none),
+         tenancy: Map.get(request, :tenancy, :none)
        }}
     else
       _ -> {:error, :invalid_request}
@@ -103,7 +128,29 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
       :interconnection,
       :service,
       :internal_dependency,
-      :licensed_software
+      :licensed_software,
+      :elastic_capacity,
+      :deprovision_after_use,
+      :preconfigured_image,
+      :image_hardened,
+      :image_scanned,
+      :data_residency_known,
+      :jurisdiction_reviewed,
+      :residency_guaranteed,
+      :audit_right,
+      :penetration_test_right,
+      :data_ownership,
+      :backup_ownership,
+      :termination_return,
+      :termination_destruction,
+      :sla_measurable,
+      :sla_monitoring_assigned,
+      :loss_of_control_assessed,
+      :containment_plan,
+      :deprovisioning_wipe_verified,
+      :backups_deleted_verified,
+      :contract_before_adoption,
+      :sensitive_data
     ]
 
     Enum.all?(flags, fn flag ->
@@ -145,8 +192,48 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
       separation_revocation_complete:
         Map.get(request, :major_change, :none) != :separation or
           Map.get(request, :separation_revocation_complete, false)
+    ] ++ cloud_checks(request)
+  end
+
+  defp valid_percent?(value), do: is_integer(value) and value >= 0 and value <= 100
+
+  defp cloud_checks(%{cloud_service_model: model} = request) when model != :none do
+    [
+      contract_before_adoption: Map.get(request, :contract_before_adoption, false),
+      data_residency_known: Map.get(request, :data_residency_known, false),
+      jurisdiction_reviewed: Map.get(request, :jurisdiction_reviewed, false),
+      residency_guaranteed:
+        not Map.get(request, :sensitive_data, false) or
+          Map.get(request, :residency_guaranteed, false),
+      audit_right: Map.get(request, :audit_right, false),
+      penetration_test_right: Map.get(request, :penetration_test_right, false),
+      data_ownership: Map.get(request, :data_ownership, false),
+      backup_ownership: Map.get(request, :backup_ownership, false),
+      termination_return: Map.get(request, :termination_return, false),
+      termination_destruction: Map.get(request, :termination_destruction, false),
+      sla_measurable: Map.get(request, :sla_measurable, false),
+      sla_monitoring_assigned: Map.get(request, :sla_monitoring_assigned, false),
+      promised_within_provider:
+        Map.get(request, :promised_availability_percent, 0) <=
+          Map.get(request, :provider_availability_percent, 0),
+      loss_of_control_assessed: Map.get(request, :loss_of_control_assessed, false),
+      containment_plan: Map.get(request, :containment_plan, false),
+      deprovisioning_wipe_verified: Map.get(request, :deprovisioning_wipe_verified, false),
+      backups_deleted_verified: Map.get(request, :backups_deleted_verified, false),
+      elastic_deprovisioned:
+        not Map.get(request, :elastic_capacity, false) or
+          Map.get(request, :deprovision_after_use, false),
+      image_hardened:
+        not Map.get(request, :preconfigured_image, false) or
+          Map.get(request, :image_hardened, false),
+      image_scanned:
+        not Map.get(request, :preconfigured_image, false) or
+          Map.get(request, :image_scanned, false),
+      tenancy_declared: Map.get(request, :tenancy, :none) != :none
     ]
   end
+
+  defp cloud_checks(_request), do: []
 
   defp decision(request, missing) do
     cond do

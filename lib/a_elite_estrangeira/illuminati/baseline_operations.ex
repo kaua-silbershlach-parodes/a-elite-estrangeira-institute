@@ -51,6 +51,26 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
   prevention and detection stay current for routine and
   abnormal change alike, holding the known good state.
   Identifiers are hashed only and counts stay integers.
+
+  An asset that is not known cannot be baselined, patched
+  or monitored, so hardware and software inventory comes
+  before maintenance. A manual spreadsheet breaks at
+  software scale and misses embedded, network, building
+  and physical security devices that speak on the network.
+  Active discovery stimulates endpoints, with more than
+  one stimulus for hardened hosts, and passive discovery
+  watches traffic for unknown addresses and applications
+  on locked down or idle hosts where scanning is not
+  authorized. Software tracking names the vulnerable
+  services and versions running, through authenticated
+  scans or a scoped agent, because passive observation
+  alone misses idle software. Monitoring and assessment
+  stay routine and continuous, never a stale snapshot.
+  Decommissioning removes a system, application, user or
+  data set from production: media is wiped rather than
+  merely formatted, printers count as systems, access
+  ends with employment, ownership transfers, and data
+  past retention is removed from every copy and backup.
   """
 
   @kinds [
@@ -65,7 +85,11 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :lifecycle_ownership,
     :configuration_change,
     :baseline_monitoring,
-    :operational_maintenance
+    :operational_maintenance,
+    :asset_inventory,
+    :discovery_coverage,
+    :software_inventory,
+    :decommissioning
   ]
   @memory_types [:rom, :prom, :eprom, :eeprom, :flash, :programmable_logic]
   @media [:magnetic, :flash, :solid_state, :worm, :optical, :paper]
@@ -154,7 +178,40 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :detection_active,
     :routine_change_reviewed,
     :abnormal_change_reviewed,
-    :known_good_state
+    :known_good_state,
+    :inventory_automated,
+    :hardware_tracked,
+    :software_tracked,
+    :embedded_devices_tracked,
+    :network_devices_tracked,
+    :physical_security_devices_tracked,
+    :patch_coverage_linked,
+    :baseline_coverage_linked,
+    :unknown_asset_alerting,
+    :spreadsheet_only,
+    :active_discovery,
+    :passive_discovery,
+    :multiple_stimuli,
+    :unknown_ip_alerting,
+    :unknown_mac_alerting,
+    :application_fingerprinting,
+    :scanning_authorized,
+    :idle_hosts_covered,
+    :locked_down_hosts_covered,
+    :authenticated_scans,
+    :agent_coverage,
+    :vulnerable_services_tracked,
+    :versions_tracked,
+    :patch_requirements_tracked,
+    :idle_software_covered,
+    :admin_privilege_scoped,
+    :data_wiped,
+    :format_only,
+    :printer_included,
+    :access_revoked,
+    :data_transferred,
+    :retention_expired_removed,
+    :backups_purged
   ]
   @max_records 64
   @max_days 36_500
@@ -220,6 +277,10 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
       |> configuration_change_reasons(record)
       |> baseline_monitoring_reasons(record)
       |> operational_maintenance_reasons(record)
+      |> asset_inventory_reasons(record)
+      |> discovery_coverage_reasons(record)
+      |> software_inventory_reasons(record)
+      |> decommissioning_reasons(record)
 
     %{
       kind: record.kind,
@@ -487,6 +548,116 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
 
   defp operational_maintenance_reasons(reasons, _record), do: reasons
 
+  defp asset_inventory_reasons(reasons, %{kind: :asset_inventory} = record) do
+    interval = Map.get(record, :monitoring_interval_days, 0)
+
+    reasons
+    |> add_if(Map.get(record, :spreadsheet_only, false), :inventory_spreadsheet_only)
+    |> add_unless(Map.get(record, :inventory_automated, false), :inventory_not_automated)
+    |> add_unless(Map.get(record, :hardware_tracked, false), :hardware_untracked)
+    |> add_unless(Map.get(record, :software_tracked, false), :software_untracked)
+    |> add_unless(
+      Map.get(record, :embedded_devices_tracked, false),
+      :embedded_devices_untracked
+    )
+    |> add_unless(Map.get(record, :network_devices_tracked, false), :network_devices_untracked)
+    |> add_unless(
+      Map.get(record, :physical_security_devices_tracked, false),
+      :physical_security_devices_untracked
+    )
+    |> add_unless(Map.get(record, :patch_coverage_linked, false), :inventory_patch_unlinked)
+    |> add_unless(
+      Map.get(record, :baseline_coverage_linked, false),
+      :inventory_baseline_unlinked
+    )
+    |> add_unless(Map.get(record, :unknown_asset_alerting, false), :unknown_asset_unalerted)
+    |> add_if(interval == 0 or interval > 30, :inventory_stale)
+  end
+
+  defp asset_inventory_reasons(reasons, _record), do: reasons
+
+  defp discovery_coverage_reasons(reasons, %{kind: :discovery_coverage} = record) do
+    reasons
+    |> add_unless(Map.get(record, :active_discovery, false), :active_discovery_missing)
+    |> add_unless(Map.get(record, :passive_discovery, false), :passive_discovery_missing)
+    |> add_unless(Map.get(record, :multiple_stimuli, false), :discovery_single_stimulus)
+    |> add_unless(Map.get(record, :unknown_ip_alerting, false), :unknown_ip_unalerted)
+    |> add_unless(Map.get(record, :unknown_mac_alerting, false), :unknown_mac_unalerted)
+    |> add_unless(
+      Map.get(record, :application_fingerprinting, false),
+      :application_fingerprint_missing
+    )
+    |> add_if(
+      Map.get(record, :active_discovery, false) and
+        not Map.get(record, :scanning_authorized, false),
+      :discovery_unauthorized
+    )
+    |> add_unless(Map.get(record, :idle_hosts_covered, false), :idle_hosts_uncovered)
+    |> add_unless(
+      Map.get(record, :locked_down_hosts_covered, false),
+      :locked_down_hosts_uncovered
+    )
+  end
+
+  defp discovery_coverage_reasons(reasons, _record), do: reasons
+
+  defp software_inventory_reasons(reasons, %{kind: :software_inventory} = record) do
+    reasons
+    |> add_unless(
+      Map.get(record, :vulnerable_services_tracked, false),
+      :vulnerable_services_untracked
+    )
+    |> add_unless(Map.get(record, :versions_tracked, false), :software_versions_untracked)
+    |> add_unless(
+      Map.get(record, :patch_requirements_tracked, false),
+      :patch_requirements_untracked
+    )
+    |> add_if(
+      not Map.get(record, :authenticated_scans, false) and
+        not Map.get(record, :agent_coverage, false),
+      :software_tracking_unauthenticated
+    )
+    |> add_unless(Map.get(record, :idle_software_covered, false), :idle_software_uncovered)
+    |> add_if(
+      Map.get(record, :agent_coverage, false) and
+        not Map.get(record, :admin_privilege_scoped, false),
+      :inventory_agent_unscoped
+    )
+  end
+
+  defp software_inventory_reasons(reasons, _record), do: reasons
+
+  defp decommissioning_reasons(reasons, %{kind: :decommissioning} = record) do
+    target = Map.get(record, :target, :system)
+
+    reasons
+    |> add_if(Map.get(record, :format_only, false), :format_not_wipe)
+    |> add_if(
+      target in [:system, :application, :data] and not Map.get(record, :data_wiped, false),
+      :decommissioning_data_unwiped
+    )
+    |> add_if(
+      target == :system and not Map.get(record, :printer_included, false),
+      :printer_decommissioning_missed
+    )
+    |> add_if(
+      target == :user and not Map.get(record, :access_revoked, false),
+      :deprovisioning_access_kept
+    )
+    |> add_if(
+      target == :user and not Map.get(record, :data_transferred, false),
+      :deprovisioning_data_untransferred
+    )
+    |> add_if(
+      target == :data and not Map.get(record, :retention_expired_removed, false),
+      :retention_expired_data_kept
+    )
+    |> add_unless(Map.get(record, :backups_purged, false), :decommissioning_backups_kept)
+    |> add_unless(Map.get(record, :disposal_verified, false), :decommissioning_unverified)
+  end
+
+  defp decommissioning_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :immutable_firmware_update,
     :media_unsanitized,
@@ -499,7 +670,10 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :security_not_baked_in,
     :metric_replaces_risk,
     :lifecycle_owner_missing,
-    :unauthorized_change_unreviewed
+    :unauthorized_change_unreviewed,
+    :discovery_unauthorized,
+    :format_not_wipe,
+    :deprovisioning_access_kept
   ]
 
   defp decide(reasons) do

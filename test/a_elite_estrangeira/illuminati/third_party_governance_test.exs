@@ -28,6 +28,40 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernanceTest do
     }
   end
 
+  defp cloud_request(overrides \\ %{}) do
+    Map.merge(
+      Map.merge(ready_request(), %{
+        cloud_service_model: :iaas,
+        tenancy: :multi,
+        sensitive_data: true,
+        elastic_capacity: true,
+        deprovision_after_use: true,
+        preconfigured_image: true,
+        image_hardened: true,
+        image_scanned: true,
+        data_residency_known: true,
+        jurisdiction_reviewed: true,
+        residency_guaranteed: true,
+        audit_right: true,
+        penetration_test_right: true,
+        data_ownership: true,
+        backup_ownership: true,
+        termination_return: true,
+        termination_destruction: true,
+        sla_measurable: true,
+        sla_monitoring_assigned: true,
+        promised_availability_percent: 99,
+        provider_availability_percent: 99,
+        loss_of_control_assessed: true,
+        containment_plan: true,
+        deprovisioning_wipe_verified: true,
+        backups_deleted_verified: true,
+        contract_before_adoption: true
+      }),
+      overrides
+    )
+  end
+
   test "approves a fully governed third-party adoption" do
     assert {:ok, result} = ThirdPartyGovernance.evaluate(ready_request())
     assert result.decision == :approve
@@ -85,5 +119,75 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernanceTest do
              })
 
     assert {:error, :invalid_request} = ThirdPartyGovernance.evaluate(%{})
+  end
+
+  test "governed cloud adoption with residency and contract rights is approved" do
+    assert {:ok, result} = ThirdPartyGovernance.evaluate(cloud_request())
+    assert result.decision == :approve
+    assert result.readiness_percent == 100
+    assert result.cloud_service_model == :iaas
+    assert result.tenancy == :multi
+    assert result.missing == []
+  end
+
+  test "cloud promise above provider level is held" do
+    request = cloud_request(%{promised_availability_percent: 100})
+
+    assert {:ok, result} = ThirdPartyGovernance.evaluate(request)
+    assert result.decision == :hold
+    assert :promised_within_provider in result.missing
+  end
+
+  test "unknown residency and missing audit rights are held" do
+    request =
+      cloud_request(%{
+        data_residency_known: false,
+        jurisdiction_reviewed: false,
+        residency_guaranteed: false,
+        audit_right: false,
+        penetration_test_right: false
+      })
+
+    assert {:ok, result} = ThirdPartyGovernance.evaluate(request)
+    assert result.decision == :hold
+    assert :data_residency_known in result.missing
+    assert :residency_guaranteed in result.missing
+    assert :audit_right in result.missing
+    assert :penetration_test_right in result.missing
+  end
+
+  test "unhardened preconfigured image and undeleted backups are held" do
+    request =
+      cloud_request(%{
+        image_hardened: false,
+        image_scanned: false,
+        deprovisioning_wipe_verified: false,
+        backups_deleted_verified: false,
+        termination_destruction: false
+      })
+
+    assert {:ok, result} = ThirdPartyGovernance.evaluate(request)
+    assert result.decision == :hold
+    assert :image_hardened in result.missing
+    assert :image_scanned in result.missing
+    assert :backups_deleted_verified in result.missing
+    assert :termination_destruction in result.missing
+  end
+
+  test "elastic capacity kept after use and undeclared tenancy are held" do
+    request = cloud_request(%{deprovision_after_use: false, tenancy: :none})
+
+    assert {:ok, result} = ThirdPartyGovernance.evaluate(request)
+    assert result.decision == :hold
+    assert :elastic_deprovisioned in result.missing
+    assert :tenancy_declared in result.missing
+  end
+
+  test "invalid cloud model and percent are rejected" do
+    assert {:error, :invalid_request} =
+             ThirdPartyGovernance.evaluate(cloud_request(%{cloud_service_model: :unknown}))
+
+    assert {:error, :invalid_request} =
+             ThirdPartyGovernance.evaluate(cloud_request(%{promised_availability_percent: 101}))
   end
 end
