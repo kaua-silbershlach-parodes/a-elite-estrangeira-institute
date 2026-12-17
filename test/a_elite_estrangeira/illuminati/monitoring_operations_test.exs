@@ -600,7 +600,9 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
         raid_level: :raid6,
         fault_tolerance_claimed: true,
         backup_separate_from_array: true,
-        array_monitored: true
+        array_monitored: true,
+        distributed_parity_present: true,
+        double_parity_present: true
       })
 
     assert ready.decision == :allow
@@ -610,6 +612,152 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
 
     assert :fault_tolerance_without_redundancy in striped.reasons
     assert :array_treated_as_backup in striped.reasons
+  end
+
+  test "raid levels name mechanism parity and failures" do
+    assert MonitoringOperations.raid_profile(:raid0).redundant == false
+    assert MonitoringOperations.raid_profile(:raid2).obsolete == true
+    assert MonitoringOperations.raid_profile(:raid3).unit == :byte
+    assert MonitoringOperations.raid_profile(:raid4).parity == :dedicated
+    assert MonitoringOperations.raid_profile(:raid5).parity == :distributed
+    assert MonitoringOperations.raid_profile(:raid6).tolerated_failures == 2
+    assert MonitoringOperations.raid_profile(:none) == nil
+
+    legacy = ok!(%{kind: :raid_fault_tolerance, raid_level: :raid2})
+    assert :obsolete_array_unjustified in legacy.reasons
+
+    ready =
+      ok!(%{
+        kind: :raid_fault_tolerance,
+        raid_level: :raid5,
+        fault_tolerance_claimed: true,
+        backup_separate_from_array: true,
+        array_monitored: true,
+        distributed_parity_present: true
+      })
+
+    assert ready.decision == :allow
+  end
+
+  test "clustering shares load and tolerates node failure" do
+    ready =
+      ok!(%{
+        kind: :server_clustering,
+        cluster_mode: :load_sharing,
+        node_count: 3,
+        single_system_presentation: true,
+        load_balanced: true,
+        node_failure_tolerated: true,
+        degraded_operation_planned: true,
+        scalability_planned: true
+      })
+
+    assert ready.decision == :allow
+
+    standby = ok!(%{kind: :server_clustering, cluster_mode: :active_passive, node_count: 1})
+    assert :standby_presented_as_cluster in standby.reasons
+    assert :cluster_too_small in standby.reasons
+  end
+
+  test "data redundancy modes keep their own shape" do
+    journaling =
+      ok!(%{
+        kind: :data_redundancy,
+        redundancy_mode: :remote_journaling,
+        remote_target: true,
+        near_real_time: true
+      })
+
+    assert journaling.decision == :allow
+
+    duplexing = ok!(%{kind: :data_redundancy, redundancy_mode: :disk_duplexing})
+    assert :controller_not_duplicated in duplexing.reasons
+
+    shadowing =
+      ok!(%{kind: :data_redundancy, redundancy_mode: :database_shadowing, remote_target: true})
+
+    assert :shadowing_single_store in shadowing.reasons
+  end
+
+  test "backup types count restore media and archive bits" do
+    assert MonitoringOperations.backup_restore_media(:full, 6) == 1
+    assert MonitoringOperations.backup_restore_media(:incremental, 6) == 7
+    assert MonitoringOperations.backup_restore_media(:differential, 6) == 2
+    assert MonitoringOperations.backup_restore_media(:none, 6) == nil
+
+    base = %{
+      kind: :backup_strategy,
+      backup_frequency_defined: true,
+      offsite_stored: true,
+      delivery_guaranteed: true,
+      restore_owner_named: true,
+      vital_records_covered: true,
+      physical_copies_duplicated: true,
+      within_maximum_downtime: true
+    }
+
+    incremental =
+      ok!(
+        Map.merge(base, %{
+          backup_type: :incremental,
+          archive_bits_cleared: true,
+          restore_chain_complete: true
+        })
+      )
+
+    assert incremental.decision == :allow
+
+    differential =
+      ok!(Map.merge(base, %{backup_type: :differential, archive_bits_preserved: true}))
+
+    assert differential.decision == :allow
+
+    none = ok!(%{kind: :backup_strategy, backup_type: :none})
+    assert none.decision == :deny
+    assert :no_backup_no_recovery in none.reasons
+    assert :backup_not_offsite in none.reasons
+  end
+
+  test "continuity plans sustain critical functions" do
+    coop =
+      ok!(%{
+        kind: :continuity_plan,
+        plan_type: :continuity_of_operations,
+        mission_critical_identified: true,
+        risk_analysis_feeds_plan: true,
+        business_as_usual_defined: true,
+        alternate_site_ready: true,
+        sustained_operation_planned: true,
+        sustained_days: 30
+      })
+
+    assert coop.decision == :allow
+
+    short =
+      ok!(%{kind: :continuity_plan, plan_type: :continuity_of_operations, sustained_days: 7})
+
+    assert :sustained_operation_short in short.reasons
+    assert :alternate_site_unready in short.reasons
+  end
+
+  test "continuity risk is treated at an acceptable level" do
+    ready =
+      ok!(%{
+        kind: :continuity_risk,
+        risk_treatment: :reduce,
+        threat_assessed: true,
+        vulnerability_assessed: true,
+        impact_assessed: true,
+        people_processes_technology_covered: true,
+        acceptable_level_defined: true,
+        treatment_owner_named: true
+      })
+
+    assert ready.decision == :allow
+
+    open = ok!(%{kind: :continuity_risk})
+    assert :risk_treatment_undecided in open.reasons
+    assert :acceptable_risk_undefined in open.reasons
   end
 
   test "invalid records are rejected" do
@@ -622,6 +770,9 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
              kind: :incident_containment,
              isolation_decision: :guess
            }) == {:error, :invalid_request}
+
+    assert MonitoringOperations.evaluate(%{kind: :backup_strategy, backup_type: :guess}) ==
+             {:error, :invalid_request}
 
     assert MonitoringOperations.evaluate("nope") == {:error, :invalid_request}
   end

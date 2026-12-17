@@ -253,7 +253,53 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
   timestamps under custody. Disk fault tolerance is
   named by level: mirroring and parity survive disk
   failure, striping alone does not, and no array
-  replaces backup against other failures.
+  replaces backup against other failures. Striping
+  spreads data for performance with no redundancy.
+  Mirroring duplicates every disk one to one at double
+  capacity cost. Bit interleaving with error correction
+  is obsolete and needs justification. Dedicated parity
+  serves byte level and block level striping, while
+  distributed parity stripes parity with the data, and
+  double distributed parity survives two disk failures.
+
+  Server clustering presents many servers as one
+  system, balances load across nodes and keeps serving
+  at reduced performance when a node fails. Redundant
+  servers standing passive are not a cluster. Data
+  redundancy is named by mode: batch vaulting to a
+  remote server, near real time remote journaling,
+  shadowing onto multiple remote stores, and duplexing
+  that duplicates the controller rather than the disk.
+
+  Backup strategy is named by type. A full backup
+  copies everything, clears archive bits and restores
+  from one medium. An incremental backup copies what
+  changed since the last full or incremental backup,
+  clears archive bits and restores through the whole
+  chain. A differential backup copies what changed
+  since the last full backup, leaves archive bits set,
+  grows through the week and restores from two media.
+  Mirroring is the real time extreme. Without backup
+  there is no recovery: frequency, off site location
+  and delivery availability decide whether recovery
+  fits the maximum allowable downtime, and a named
+  owner performs the restore.
+
+  Continuity planning keeps the business viable, not
+  only its systems. Disaster recovery is the short term
+  response restoring critical systems and data at an
+  alternate site; business continuity is the long term
+  recovery back to business as usual, and recovery is
+  complete only when normal processes resume. Plans are
+  named by purpose: business continuity, business
+  resumption, continuity of operations sustaining
+  essential functions at an alternate site, information
+  technology contingency, crisis communications, cyber
+  incident response, disaster recovery and occupant
+  emergency. Continuity risk is assessed across people,
+  processes and technology through threat, vulnerability
+  and impact, then avoided, accepted, transferred or
+  reduced at an acceptable level.
   """
 
   @kinds [
@@ -281,7 +327,12 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :discovery,
     :retention_ownership,
     :evidence_handling,
-    :raid_fault_tolerance
+    :raid_fault_tolerance,
+    :server_clustering,
+    :data_redundancy,
+    :backup_strategy,
+    :continuity_plan,
+    :continuity_risk
   ]
   @investigation_goals [:root_cause, :prosecution, :civil, :regulatory, :internal]
   @evidence_types [
@@ -296,7 +347,28 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :disk_image
   ]
   @seizure_bases [:consent, :arrest_plain_sight, :employment_policy, :subpoena, :warrant, :none]
-  @raid_levels [:raid0, :raid1, :raid5, :raid6, :raid10, :none]
+  @raid_levels [:raid0, :raid1, :raid2, :raid3, :raid4, :raid5, :raid6, :raid10, :none]
+  @cluster_modes [:load_sharing, :active_passive, :none]
+  @redundancy_modes [
+    :electronic_vaulting,
+    :remote_journaling,
+    :database_shadowing,
+    :disk_duplexing,
+    :none
+  ]
+  @backup_types [:full, :incremental, :differential, :mirroring, :none]
+  @plan_types [
+    :business_continuity,
+    :business_resumption,
+    :continuity_of_operations,
+    :it_contingency,
+    :crisis_communications,
+    :cyber_incident_response,
+    :disaster_recovery,
+    :occupant_emergency,
+    :none
+  ]
+  @risk_treatments [:avoid, :accept, :transfer, :reduce, :none]
   @placements [:public, :internal]
   @incident_types [:criminal, :privacy, :termination, :operational]
   @origins [:external, :internal, :pivoted, :unknown]
@@ -500,7 +572,44 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :unnecessary_change_avoided,
     :volatility_order_followed,
     :warrant_names_role,
-    :warrant_names_system
+    :warrant_names_system,
+    :legacy_justified,
+    :mirror_synchronized,
+    :dedicated_parity_present,
+    :distributed_parity_present,
+    :double_parity_present,
+    :single_system_presentation,
+    :load_balanced,
+    :node_failure_tolerated,
+    :degraded_operation_planned,
+    :scalability_planned,
+    :remote_target,
+    :batch_schedule_defined,
+    :near_real_time,
+    :multiple_remote_stores,
+    :controller_duplicated,
+    :archive_bits_cleared,
+    :archive_bits_preserved,
+    :restore_chain_complete,
+    :offsite_stored,
+    :delivery_guaranteed,
+    :restore_owner_named,
+    :vital_records_covered,
+    :physical_copies_duplicated,
+    :within_maximum_downtime,
+    :backup_frequency_defined,
+    :mission_critical_identified,
+    :alternate_site_ready,
+    :sustained_operation_planned,
+    :business_as_usual_defined,
+    :critical_processes_only,
+    :risk_analysis_feeds_plan,
+    :threat_assessed,
+    :vulnerability_assessed,
+    :impact_assessed,
+    :acceptable_level_defined,
+    :people_processes_technology_covered,
+    :treatment_owner_named
   ]
 
   def evaluate(%{} = request) do
@@ -537,6 +646,91 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     }
   end
 
+  def raid_profile(:raid0),
+    do: %{
+      mechanism: :striping,
+      unit: :block,
+      parity: :none,
+      redundant: false,
+      tolerated_failures: 0
+    }
+
+  def raid_profile(:raid1),
+    do: %{
+      mechanism: :mirroring,
+      unit: :block,
+      parity: :mirror,
+      redundant: true,
+      tolerated_failures: 1
+    }
+
+  def raid_profile(:raid2),
+    do: %{
+      mechanism: :bit_interleaving,
+      unit: :bit,
+      parity: :error_correction,
+      redundant: true,
+      tolerated_failures: 1,
+      obsolete: true
+    }
+
+  def raid_profile(:raid3),
+    do: %{
+      mechanism: :striping,
+      unit: :byte,
+      parity: :dedicated,
+      redundant: true,
+      tolerated_failures: 1
+    }
+
+  def raid_profile(:raid4),
+    do: %{
+      mechanism: :striping,
+      unit: :block,
+      parity: :dedicated,
+      redundant: true,
+      tolerated_failures: 1
+    }
+
+  def raid_profile(:raid5),
+    do: %{
+      mechanism: :striping,
+      unit: :block,
+      parity: :distributed,
+      redundant: true,
+      tolerated_failures: 1
+    }
+
+  def raid_profile(:raid6),
+    do: %{
+      mechanism: :striping,
+      unit: :block,
+      parity: :double_distributed,
+      redundant: true,
+      tolerated_failures: 2
+    }
+
+  def raid_profile(:raid10),
+    do: %{
+      mechanism: :mirrored_striping,
+      unit: :block,
+      parity: :mirror,
+      redundant: true,
+      tolerated_failures: 1
+    }
+
+  def raid_profile(_level), do: nil
+
+  def backup_restore_media(:full, _days_since_full), do: 1
+  def backup_restore_media(:differential, _days_since_full), do: 2
+
+  def backup_restore_media(:incremental, days_since_full)
+      when is_integer(days_since_full) and days_since_full >= 0,
+      do: 1 + days_since_full
+
+  def backup_restore_media(:mirroring, _days_since_full), do: 0
+  def backup_restore_media(_type, _days_since_full), do: nil
+
   defp percent(_numerator, 0), do: nil
   defp percent(numerator, denominator), do: div(numerator * 100, denominator)
 
@@ -554,9 +748,17 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       Map.get(record, :evidence_type, :documentary) in @evidence_types and
       Map.get(record, :seizure_basis, :none) in @seizure_bases and
       Map.get(record, :raid_level, :none) in @raid_levels and
+      Map.get(record, :cluster_mode, :none) in @cluster_modes and
+      Map.get(record, :redundancy_mode, :none) in @redundancy_modes and
+      Map.get(record, :backup_type, :none) in @backup_types and
+      Map.get(record, :plan_type, :none) in @plan_types and
+      Map.get(record, :risk_treatment, :none) in @risk_treatments and
       level?(Map.get(record, :review_age_days, 0), 3650) and
       level?(Map.get(record, :replicas, 1), 100) and
-      level?(Map.get(record, :clock_skew_seconds, 0), 86_400)
+      level?(Map.get(record, :clock_skew_seconds, 0), 86_400) and
+      level?(Map.get(record, :node_count, 0), 10_000) and
+      level?(Map.get(record, :days_since_full, 0), 3650) and
+      level?(Map.get(record, :sustained_days, 0), 3650)
   end
 
   defp valid_record?(_record), do: false
@@ -591,6 +793,11 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       |> retention_ownership_reasons(record)
       |> evidence_handling_reasons(record)
       |> raid_reasons(record)
+      |> clustering_reasons(record)
+      |> redundancy_reasons(record)
+      |> backup_reasons(record)
+      |> continuity_reasons(record)
+      |> continuity_risk_reasons(record)
 
     %{
       kind: record.kind,
@@ -1049,9 +1256,143 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       flag(record, :fault_tolerance_claimed) and level in [:raid0, :none],
       :fault_tolerance_without_redundancy
     )
+    |> add_if(
+      level == :raid2 and not flag(record, :legacy_justified),
+      :obsolete_array_unjustified
+    )
+    |> add_if(
+      level in [:raid1, :raid10] and not flag(record, :mirror_synchronized),
+      :mirror_unsynchronized
+    )
+    |> add_if(
+      level in [:raid3, :raid4] and not flag(record, :dedicated_parity_present),
+      :dedicated_parity_absent
+    )
+    |> add_if(
+      level in [:raid5, :raid6] and not flag(record, :distributed_parity_present),
+      :distributed_parity_absent
+    )
+    |> add_if(level == :raid6 and not flag(record, :double_parity_present), :double_parity_absent)
   end
 
   defp raid_reasons(reasons, _record), do: reasons
+
+  defp clustering_reasons(reasons, %{kind: :server_clustering} = record) do
+    reasons
+    |> add_unless(flag(record, :single_system_presentation), :cluster_not_single_system)
+    |> add_unless(flag(record, :load_balanced), :cluster_load_unbalanced)
+    |> add_unless(flag(record, :node_failure_tolerated), :node_failure_not_tolerated)
+    |> add_unless(flag(record, :degraded_operation_planned), :degraded_operation_unplanned)
+    |> add_unless(flag(record, :scalability_planned), :cluster_scalability_unplanned)
+    |> add_if(Map.get(record, :node_count, 0) < 2, :cluster_too_small)
+    |> add_if(
+      Map.get(record, :cluster_mode, :none) != :load_sharing,
+      :standby_presented_as_cluster
+    )
+  end
+
+  defp clustering_reasons(reasons, _record), do: reasons
+
+  defp redundancy_reasons(reasons, %{kind: :data_redundancy} = record) do
+    mode = Map.get(record, :redundancy_mode, :none)
+
+    reasons
+    |> add_if(mode == :none, :redundancy_mode_undefined)
+    |> add_if(
+      mode in [:electronic_vaulting, :remote_journaling, :database_shadowing] and
+        not flag(record, :remote_target),
+      :redundancy_not_remote
+    )
+    |> add_if(
+      mode == :electronic_vaulting and not flag(record, :batch_schedule_defined),
+      :vaulting_schedule_undefined
+    )
+    |> add_if(
+      mode == :remote_journaling and not flag(record, :near_real_time),
+      :journaling_not_near_real_time
+    )
+    |> add_if(
+      mode == :database_shadowing and not flag(record, :multiple_remote_stores),
+      :shadowing_single_store
+    )
+    |> add_if(
+      mode == :disk_duplexing and not flag(record, :controller_duplicated),
+      :controller_not_duplicated
+    )
+  end
+
+  defp redundancy_reasons(reasons, _record), do: reasons
+
+  defp backup_reasons(reasons, %{kind: :backup_strategy} = record) do
+    type = Map.get(record, :backup_type, :none)
+
+    reasons
+    |> add_if(type == :none, :no_backup_no_recovery)
+    |> add_unless(flag(record, :backup_frequency_defined), :backup_frequency_undefined)
+    |> add_unless(flag(record, :offsite_stored), :backup_not_offsite)
+    |> add_unless(flag(record, :delivery_guaranteed), :backup_delivery_unguaranteed)
+    |> add_unless(flag(record, :restore_owner_named), :restore_owner_unnamed)
+    |> add_unless(flag(record, :vital_records_covered), :vital_records_uncovered)
+    |> add_unless(flag(record, :physical_copies_duplicated), :physical_copies_not_duplicated)
+    |> add_unless(flag(record, :within_maximum_downtime), :recovery_exceeds_maximum_downtime)
+    |> add_if(
+      type in [:full, :incremental] and not flag(record, :archive_bits_cleared),
+      :archive_bits_not_cleared
+    )
+    |> add_if(
+      type == :differential and not flag(record, :archive_bits_preserved),
+      :archive_bits_cleared_by_differential
+    )
+    |> add_if(
+      type == :incremental and not flag(record, :restore_chain_complete),
+      :restore_chain_incomplete
+    )
+  end
+
+  defp backup_reasons(reasons, _record), do: reasons
+
+  defp continuity_reasons(reasons, %{kind: :continuity_plan} = record) do
+    plan = Map.get(record, :plan_type, :none)
+
+    reasons
+    |> add_if(plan == :none, :continuity_plan_undefined)
+    |> add_unless(flag(record, :mission_critical_identified), :mission_critical_unidentified)
+    |> add_unless(flag(record, :risk_analysis_feeds_plan), :plan_without_risk_analysis)
+    |> add_unless(flag(record, :business_as_usual_defined), :business_as_usual_undefined)
+    |> add_if(
+      plan in [:continuity_of_operations, :disaster_recovery] and
+        not flag(record, :alternate_site_ready),
+      :alternate_site_unready
+    )
+    |> add_if(
+      plan == :continuity_of_operations and
+        (not flag(record, :sustained_operation_planned) or
+           Map.get(record, :sustained_days, 0) < 30),
+      :sustained_operation_short
+    )
+    |> add_if(
+      plan == :disaster_recovery and not flag(record, :critical_processes_only),
+      :disaster_scope_unbounded
+    )
+  end
+
+  defp continuity_reasons(reasons, _record), do: reasons
+
+  defp continuity_risk_reasons(reasons, %{kind: :continuity_risk} = record) do
+    reasons
+    |> add_unless(flag(record, :threat_assessed), :threat_unassessed)
+    |> add_unless(flag(record, :vulnerability_assessed), :vulnerability_unassessed)
+    |> add_unless(flag(record, :impact_assessed), :impact_unassessed)
+    |> add_unless(
+      flag(record, :people_processes_technology_covered),
+      :risk_scope_incomplete
+    )
+    |> add_unless(flag(record, :acceptable_level_defined), :acceptable_risk_undefined)
+    |> add_unless(flag(record, :treatment_owner_named), :treatment_owner_unnamed)
+    |> add_if(Map.get(record, :risk_treatment, :none) == :none, :risk_treatment_undecided)
+  end
+
+  defp continuity_risk_reasons(reasons, _record), do: reasons
 
   @deny_reasons [
     :attack_missed,
@@ -1066,7 +1407,8 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :return_without_owner_approval,
     :reimage_before_collection,
     :seizure_without_basis,
-    :legal_hold_data_destroyed
+    :legal_hold_data_destroyed,
+    :no_backup_no_recovery
   ]
 
   defp decide(reasons) do
