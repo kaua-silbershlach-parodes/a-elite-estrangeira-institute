@@ -24,6 +24,7 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   alias AEliteEstrangeira.Illuminati.RightsPrivacy
   alias AEliteEstrangeira.Illuminati.RiskAssessment
   alias AEliteEstrangeira.Illuminati.SecurityModels
+  alias AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity
   alias AEliteEstrangeira.Illuminati.ThirdPartyGovernance
   alias AEliteEstrangeira.Illuminati.ThreatModel
   alias AEliteEstrangeira.Illuminati.TrustedEvaluation
@@ -94,6 +95,10 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def data_lifecycle(request), do: DataLifecycle.evaluate(request)
   def baseline_operations(request), do: BaselineOperations.evaluate(request)
   def security_models(request), do: SecurityModels.evaluate(request)
+
+  def software_development_security(request),
+    do: SoftwareDevelopmentSecurity.evaluate(request)
+
   def trusted_evaluation(request), do: TrustedEvaluation.evaluate(request)
   def platform_database(request), do: PlatformDatabase.evaluate(request)
   def web_application_security(request), do: WebApplicationSecurity.evaluate(request)

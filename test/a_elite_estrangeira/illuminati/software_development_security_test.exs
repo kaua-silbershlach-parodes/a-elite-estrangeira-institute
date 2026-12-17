@@ -166,4 +166,274 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurityTest do
     assert SoftwareDevelopmentSecurity.evaluate("nope") == {:error, :invalid_request}
     assert SoftwareDevelopmentSecurity.prototype_decision("nope") == {:error, :invalid_request}
   end
+
+  test "agile xp and scrum profiles are distinct" do
+    assert :pair_programming in SoftwareDevelopmentSecurity.methodology_profile(:agile).practices
+
+    assert :user_stories in SoftwareDevelopmentSecurity.methodology_profile(:extreme_programming).practices
+
+    assert SoftwareDevelopmentSecurity.methodology_profile(:scrum).ownership == :holistic
+    assert :business_owner in SoftwareDevelopmentSecurity.methodology_profile(:scrum).roles
+  end
+
+  test "agile delivery allows gated deployment and denies ungated deployment" do
+    base = %{
+      kind: :agile_delivery,
+      pair_review: true,
+      frequent_integration: true,
+      customer_collaboration: true,
+      working_increments: true,
+      responds_to_change: true,
+      continuous_deployment: true
+    }
+
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(Map.put(base, :gated_deployment, true))
+
+    assert {:ok, %{decision: :deny, reasons: [:deployment_ungated]}} =
+             SoftwareDevelopmentSecurity.evaluate(base)
+  end
+
+  test "extreme programming needs stories pairing pace customer and tests" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :extreme_programming,
+               user_stories: true,
+               pair_spec_verification: true,
+               pair_role_rotation: true,
+               sustainable_pace: true,
+               customer_available: true,
+               detailed_unit_tests: true
+             })
+
+    assert {:ok, %{decision: :hold, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :extreme_programming})
+
+    assert :pace_unsustainable in reasons
+  end
+
+  test "scrum team needs coach owner and holistic ownership" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :scrum_team,
+               small_team: true,
+               coach_assigned: true,
+               business_owner_assigned: true,
+               holistic_ownership: true,
+               relay_handoffs_absent: true
+             })
+  end
+
+  test "programming tools separate case support from ide workspace" do
+    assert SoftwareDevelopmentSecurity.programming_tool_profile(:ide).supports ==
+             [:editing, :debugging, :building]
+
+    assert {:ok, %{decision: :allow, profile: %{language_scope: :specific}}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :programming_tool,
+               tool: :ide,
+               language_fit: true,
+               defect_avoidance_features: true,
+               editor_support: true,
+               debugger_support: true,
+               builder_support: true
+             })
+
+    assert {:error, :invalid_request} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :programming_tool, tool: :guess})
+  end
+
+  test "devops treats deployed product and environment as the product" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :devops_delivery,
+               shared_ownership: true,
+               consistent_environments: true,
+               environment_parity_verified: true,
+               deployed_product_monitored: true,
+               update_path_efficient: true,
+               security_integrated: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :devops_delivery})
+
+    assert :security_not_integrated in reasons
+  end
+
+  test "security lifecycle catalog has sixteen phase mapped practices" do
+    assert length(SoftwareDevelopmentSecurity.sdl_practices()) == 16
+
+    assert SoftwareDevelopmentSecurity.practice_phase(:core_security_training) ==
+             :initiation_and_planning
+
+    assert SoftwareDevelopmentSecurity.practice_phase(:final_security_review) == :release
+    assert SoftwareDevelopmentSecurity.practice_phase(:guess) == nil
+  end
+
+  test "security lifecycle allows only complete practice coverage" do
+    request =
+      SoftwareDevelopmentSecurity.sdl_practices()
+      |> Map.new(&{&1, true})
+      |> Map.put(:kind, :secure_development_lifecycle)
+
+    assert {:ok, %{decision: :allow, reasons: []}} =
+             SoftwareDevelopmentSecurity.evaluate(request)
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :secure_development_lifecycle})
+
+    assert :quality_gates_bug_bars_absent in reasons
+    assert :unsafe_functions_deprecated_absent in reasons
+  end
+
+  test "secure defaults deny unused services and risky changes" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :secure_by_default,
+               least_privilege_default: true,
+               defense_in_depth: true,
+               conservative_defaults: true,
+               unused_services_off: true,
+               risky_default_changes_absent: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :secure_by_default})
+
+    assert :unused_services_enabled in reasons
+    assert :risky_default_change_present in reasons
+    assert :least_privilege in SoftwareDevelopmentSecurity.secure_pillar_profile(:default).focus
+  end
+
+  test "secure deployment and release gate are separate decisions" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :secure_deployment,
+               deployment_guide: true,
+               management_tools: true,
+               analysis_tools: true,
+               patch_tooling: true,
+               communications_ready: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :release_gate})
+
+    assert :final_security_review_absent in reasons
+    assert :release_data_archive_absent in reasons
+  end
+
+  test "architecture and source profiles separate trust price and freedom" do
+    assert SoftwareDevelopmentSecurity.architecture_profile(:peer_to_peer).central_authority ==
+             false
+
+    assert SoftwareDevelopmentSecurity.source_model_profile(:gratis).price == :free_of_charge
+    assert SoftwareDevelopmentSecurity.source_model_profile(:libre).may_modify
+
+    assert SoftwareDevelopmentSecurity.source_model_profile(:closed_source).source_visible ==
+             false
+  end
+
+  test "software environment gates remote calls and peer integrity" do
+    base = %{
+      kind: :software_environment,
+      architecture: :peer_to_peer,
+      source_model: :open_source,
+      authorized_personnel: true,
+      environment_known: true,
+      access_controls_defined: true,
+      remote_procedure_calls: true,
+      rpc_authenticated: true,
+      rpc_authorized: true,
+      rpc_input_validated: true,
+      peer_identity_verified: true,
+      peer_integrity_verified: true
+    }
+
+    assert {:ok, %{decision: :allow, architecture: %{resilience: :high}}} =
+             SoftwareDevelopmentSecurity.evaluate(base)
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               base
+               | rpc_authenticated: false,
+                 peer_integrity_verified: false
+             })
+
+    assert :rpc_unauthenticated in reasons
+    assert :peer_integrity_unverified in reasons
+  end
+
+  test "responsible disclosure protects researcher and public" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :disclosure,
+               channel: :private,
+               private_notice: true,
+               reasonable_fix_window: true,
+               legal_threat_absent: true,
+               bounty_offered: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :disclosure,
+               channel: :public,
+               public_exploit_released: true
+             })
+
+    assert :patch_unavailable_at_disclosure in reasons
+    assert :public_exploit_before_patch in reasons
+  end
+
+  test "development principles keep qa and production boundaries" do
+    request = %{
+      kind: :development_principles,
+      authorized_personnel: true,
+      code_review: true,
+      qa_before_production: true,
+      known_good_release_library: true,
+      formal_change_control: true,
+      no_direct_production_data_access: true,
+      production_access_logged: true,
+      least_privilege: true,
+      layered_defense: true,
+      security_team_owns_security: true,
+      developers_support_operations: true
+    }
+
+    assert {:ok, %{decision: :allow}} = SoftwareDevelopmentSecurity.evaluate(request)
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :development_principles})
+
+    assert :qa_bypassed in reasons
+    assert :direct_production_data_access in reasons
+  end
+
+  test "memory safety bounds input arithmetic privilege and execution" do
+    assert SoftwareDevelopmentSecurity.vulnerability_profile(:buffer_overflow).cause ==
+             :missing_bounds_checking
+
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :memory_safety,
+               bounds_checked: true,
+               safe_functions_only: true,
+               checked_arithmetic: true,
+               least_privilege_process: true,
+               privileged_helpers_reviewed: true,
+               dep_enabled: true,
+               aslr_enabled: true,
+               stack_canaries: true,
+               input_length_validated: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :memory_safety})
+
+    assert :bounds_unchecked in reasons
+    assert :unsafe_functions_retained in reasons
+  end
 end

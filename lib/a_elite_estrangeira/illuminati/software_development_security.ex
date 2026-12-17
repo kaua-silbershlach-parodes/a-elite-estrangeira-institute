@@ -31,6 +31,50 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
   concept through frequent feedback; when cost or
   viability fails, abandoning it is a correct outcome,
   and only validated behavior is promoted.
+
+  Iterative delivery values people, working increments,
+  customer collaboration and response to change, with
+  pair review, frequent integration and gated deployment
+  keeping feedback close to the code. Paired work checks
+  the specification while it is written, sustainable pace
+  exposes flawed estimates, and a small holistic team with
+  a coach and a business owner avoids relay handoffs.
+  Development tools support editing, debugging, building
+  and defect avoidance, while operations is part of the
+  product: consistent environments and shared ownership
+  prevent environment faults from masquerading as code
+  faults.
+
+  A security lifecycle treats flaws as defects. Sixteen
+  practices run from training and requirements through
+  quality gates, risk assessment, design requirements,
+  attack-surface analysis, threat modeling, approved
+  toolchains, unsafe-function removal, static and dynamic
+  analysis, fuzz testing, surface review, incident
+  response planning, final review and release archiving.
+  Secure design, conservative defaults, secure deployment
+  and clear communications hold across the lifecycle;
+  least privilege, defense in depth and unused services
+  off by default are posture, not decoration.
+
+  The software environment shapes what an exploit can
+  reach. Client-server, three-tier and peer-to-peer
+  architectures distribute trust differently: remote calls
+  need authentication, authorization and validated input,
+  and peers without central authority must still prove
+  identity and integrity. Open and closed source describe
+  visibility, while gratis and libre describe price and
+  freedom to change; the axes are not interchangeable.
+  Responsible disclosure is private, timely and free of
+  legal threat; public exploit release before a patch is
+  collateral damage. Authorization, code review, quality
+  assurance before production, known-good releases, formal
+  change control, logged production access, least
+  privilege and layered defense remain in force when
+  development and operations draw closer. Bounds checking,
+  safe functions, checked arithmetic, reviewed privileged
+  helpers and memory protections close the classic
+  privilege-escalation and overflow paths.
   """
 
   @phases [
@@ -51,6 +95,39 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
     :scrum
   ]
 
+  @sdl_practices [
+    {:core_security_training, :initiation_and_planning},
+    {:security_requirements, :requirements_definition},
+    {:quality_gates_bug_bars, :requirements_definition},
+    {:security_privacy_risk_assessment, :requirements_definition},
+    {:security_design_requirements, :design_specification},
+    {:attack_surface_analysis, :design_specification},
+    {:threat_modeling, :design_specification},
+    {:approved_toolchain, :development_and_documentation},
+    {:unsafe_functions_deprecated, :development_and_documentation},
+    {:static_analysis, :development_and_documentation},
+    {:dynamic_analysis, :testing_evaluation_acceptance},
+    {:fuzz_testing, :testing_evaluation_acceptance},
+    {:attack_surface_review, :testing_evaluation_acceptance},
+    {:incident_response_plan, :release},
+    {:final_security_review, :release},
+    {:release_data_archive, :release}
+  ]
+
+  @architectures [:single_device, :client_server, :three_tier, :peer_to_peer]
+
+  @source_models [
+    :open_source,
+    :closed_source,
+    :gratis,
+    :libre,
+    :gratis_and_libre,
+    :trial,
+    :feature_limited
+  ]
+
+  @vulnerability_classes [:privilege_escalation, :buffer_overflow, :integer_overflow]
+
   @boolean_fields [
     :security_from_initiation,
     :confidentiality_goal,
@@ -65,11 +142,113 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
     :mitigation_planned,
     :feedback_collected,
     :concept_proven,
-    :viable_cost
+    :viable_cost,
+    :pair_review,
+    :frequent_integration,
+    :continuous_deployment,
+    :gated_deployment,
+    :customer_collaboration,
+    :working_increments,
+    :responds_to_change,
+    :user_stories,
+    :pair_spec_verification,
+    :pair_role_rotation,
+    :sustainable_pace,
+    :customer_available,
+    :detailed_unit_tests,
+    :small_team,
+    :coach_assigned,
+    :business_owner_assigned,
+    :holistic_ownership,
+    :relay_handoffs_absent,
+    :language_fit,
+    :defect_avoidance_features,
+    :editor_support,
+    :debugger_support,
+    :builder_support,
+    :activity_support,
+    :shared_ownership,
+    :consistent_environments,
+    :environment_parity_verified,
+    :deployed_product_monitored,
+    :update_path_efficient,
+    :security_integrated,
+    :core_security_training,
+    :security_requirements,
+    :quality_gates_bug_bars,
+    :security_privacy_risk_assessment,
+    :security_design_requirements,
+    :attack_surface_analysis,
+    :threat_modeling,
+    :approved_toolchain,
+    :unsafe_functions_deprecated,
+    :static_analysis,
+    :dynamic_analysis,
+    :fuzz_testing,
+    :attack_surface_review,
+    :incident_response_plan,
+    :final_security_review,
+    :release_data_archive,
+    :least_privilege_default,
+    :defense_in_depth,
+    :conservative_defaults,
+    :unused_services_off,
+    :risky_default_changes_absent,
+    :deployment_guide,
+    :management_tools,
+    :analysis_tools,
+    :patch_tooling,
+    :communications_ready,
+    :environment_known,
+    :access_controls_defined,
+    :remote_procedure_calls,
+    :rpc_authenticated,
+    :rpc_authorized,
+    :rpc_input_validated,
+    :peer_identity_verified,
+    :peer_integrity_verified,
+    :third_party_access_controlled,
+    :private_notice,
+    :reasonable_fix_window,
+    :legal_threat_absent,
+    :patch_available,
+    :public_exploit_released,
+    :bounty_offered,
+    :authorized_personnel,
+    :code_review,
+    :qa_before_production,
+    :known_good_release_library,
+    :formal_change_control,
+    :no_direct_production_data_access,
+    :production_access_logged,
+    :least_privilege,
+    :layered_defense,
+    :security_team_owns_security,
+    :developers_support_operations,
+    :bounds_checked,
+    :safe_functions_only,
+    :checked_arithmetic,
+    :least_privilege_process,
+    :privileged_helpers_reviewed,
+    :dep_enabled,
+    :aslr_enabled,
+    :stack_canaries,
+    :input_length_validated
   ]
 
   def lifecycle_phases, do: @phases
   def methodologies, do: @methodologies
+  def sdl_practices, do: Enum.map(@sdl_practices, &elem(&1, 0))
+  def architectures, do: @architectures
+  def source_models, do: @source_models
+  def vulnerability_classes, do: @vulnerability_classes
+
+  def practice_phase(practice) do
+    case List.keyfind(@sdl_practices, practice, 0) do
+      {^practice, phase} -> phase
+      nil -> nil
+    end
+  end
 
   def maturity_profile(1),
     do: %{name: :initial, process: :ad_hoc, depends_on_heroics: true, predictable: false}
@@ -138,10 +317,147 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
   def methodology_profile(:rapid_application_development),
     do: %{sequence: :phase_bound_prototyping, scope_flexibility: :low, design_risk: :poor_design}
 
-  def methodology_profile(methodology) when methodology in [:agile, :extreme_programming, :scrum],
-    do: %{sequence: :iterative, customer_involvement: :frequent, scope_flexibility: :high}
+  def methodology_profile(:agile),
+    do: %{
+      sequence: :iterative,
+      customer_involvement: :frequent,
+      scope_flexibility: :high,
+      values: [
+        :people_and_interaction,
+        :working_software,
+        :customer_collaboration,
+        :responding_to_change
+      ],
+      practices: [:pair_programming, :continuous_integration, :continuous_deployment]
+    }
+
+  def methodology_profile(:extreme_programming),
+    do: %{
+      sequence: :iterative,
+      customer_involvement: :continuous,
+      scope_flexibility: :high,
+      practices: [
+        :user_stories,
+        :paired_programming,
+        :sustainable_pace,
+        :customer_involvement,
+        :detailed_unit_tests
+      ]
+    }
+
+  def methodology_profile(:scrum),
+    do: %{
+      sequence: :iterative,
+      customer_involvement: :frequent,
+      scope_flexibility: :high,
+      team: :small,
+      ownership: :holistic,
+      roles: [:scrum_team, :coach, :business_owner]
+    }
 
   def methodology_profile(_methodology), do: nil
+
+  def programming_tool_profile(:case),
+    do: %{supports: [:development_activity], purpose: [:productivity, :defect_avoidance]}
+
+  def programming_tool_profile(:ide),
+    do: %{
+      supports: [:editing, :debugging, :building],
+      purpose: [:efficiency, :defect_avoidance],
+      language_scope: :specific
+    }
+
+  def programming_tool_profile(_tool), do: nil
+
+  def architecture_profile(:single_device),
+    do: %{distribution: :none, central_authority: true, trust_boundary: :device}
+
+  def architecture_profile(:client_server),
+    do: %{distribution: :client_and_server, central_authority: true, trust_boundary: :server}
+
+  def architecture_profile(:three_tier),
+    do: %{
+      distribution: :presentation_logic_data,
+      central_authority: true,
+      trust_boundary: :each_tier
+    }
+
+  def architecture_profile(:peer_to_peer),
+    do: %{
+      distribution: :equal_peers,
+      central_authority: false,
+      resilience: :high,
+      integrity_challenge: :high
+    }
+
+  def architecture_profile(_architecture), do: nil
+
+  def source_model_profile(:open_source),
+    do: %{source_visible: true, public_scrutiny: true, price: :varies, may_modify: :license_bound}
+
+  def source_model_profile(:closed_source),
+    do: %{source_visible: false, public_scrutiny: false, price: :varies, may_modify: false}
+
+  def source_model_profile(:gratis),
+    do: %{source_visible: :varies, price: :free_of_charge, may_modify: :license_bound}
+
+  def source_model_profile(:libre),
+    do: %{source_visible: :varies, price: :varies, may_modify: true}
+
+  def source_model_profile(:gratis_and_libre),
+    do: %{source_visible: :varies, price: :free_of_charge, may_modify: true}
+
+  def source_model_profile(:trial),
+    do: %{source_visible: :varies, price: :payment_after_period, may_modify: :license_bound}
+
+  def source_model_profile(:feature_limited),
+    do: %{source_visible: :varies, price: :payment_for_full_function, may_modify: :license_bound}
+
+  def source_model_profile(_model), do: nil
+
+  def vulnerability_profile(:privilege_escalation),
+    do: %{
+      effect: :privilege_gain,
+      typical_access: :local,
+      defenses: [:least_privilege, :privileged_helper_review]
+    }
+
+  def vulnerability_profile(:buffer_overflow),
+    do: %{
+      effect: :memory_corruption,
+      cause: :missing_bounds_checking,
+      defenses: [:bounds_checking, :safe_functions, :dep, :aslr, :stack_canaries]
+    }
+
+  def vulnerability_profile(:integer_overflow),
+    do: %{
+      effect: :wrapped_arithmetic,
+      cause: :unchecked_arithmetic,
+      defenses: [:checked_arithmetic]
+    }
+
+  def vulnerability_profile(_class), do: nil
+
+  def secure_pillar_profile(:design),
+    do: %{focus: [:architecture, :threat_modeling, :vulnerability_elimination]}
+
+  def secure_pillar_profile(:default),
+    do: %{
+      focus: [
+        :least_privilege,
+        :defense_in_depth,
+        :conservative_defaults,
+        :unused_services_off
+      ]
+    }
+
+  def secure_pillar_profile(:deployment),
+    do: %{focus: [:deployment_guide, :management_tools, :analysis_tools, :patch_tooling]}
+
+  def secure_pillar_profile(:communications),
+    do: %{focus: [:clear_guidance, :timely_notice, :accountable_ownership]}
+
+  def secure_pillar_profile(_pillar), do: nil
 
   def waterfall_transition_allowed?(from, to)
       when from in @phases and to in @phases do
@@ -269,8 +585,299 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
     end
   end
 
+  def evaluate(%{kind: :agile_delivery} = request) do
+    gated_decision(
+      request,
+      [
+        {:pair_review, :pair_review_absent},
+        {:frequent_integration, :integration_not_frequent},
+        {:customer_collaboration, :customer_collaboration_absent},
+        {:working_increments, :working_increment_absent},
+        {:responds_to_change, :change_response_absent}
+      ],
+      [],
+      []
+    )
+    |> add_ungated_deployment(request)
+  end
+
+  def evaluate(%{kind: :extreme_programming} = request) do
+    gated_decision(
+      request,
+      [
+        {:user_stories, :user_story_absent},
+        {:pair_spec_verification, :pair_verification_absent},
+        {:pair_role_rotation, :pair_rotation_absent},
+        {:sustainable_pace, :pace_unsustainable},
+        {:customer_available, :customer_unavailable},
+        {:detailed_unit_tests, :unit_tests_not_detailed}
+      ],
+      [],
+      []
+    )
+  end
+
+  def evaluate(%{kind: :scrum_team} = request) do
+    gated_decision(
+      request,
+      [
+        {:small_team, :team_not_small},
+        {:coach_assigned, :coach_absent},
+        {:business_owner_assigned, :business_owner_absent},
+        {:holistic_ownership, :ownership_fragmented},
+        {:relay_handoffs_absent, :relay_handoffs_present}
+      ],
+      [],
+      []
+    )
+  end
+
+  def evaluate(%{kind: :programming_tool, tool: tool} = request)
+      when tool in [:case, :ide] do
+    required =
+      [
+        {:language_fit, :language_misfit},
+        {:defect_avoidance_features, :defect_avoidance_absent}
+      ] ++
+        if tool == :ide do
+          [
+            {:editor_support, :editor_absent},
+            {:debugger_support, :debugger_absent},
+            {:builder_support, :builder_absent}
+          ]
+        else
+          [{:activity_support, :activity_support_absent}]
+        end
+
+    case gated_decision(request, required, [], []) do
+      {:ok, result} -> {:ok, Map.put(result, :profile, programming_tool_profile(tool))}
+      error -> error
+    end
+  end
+
+  def evaluate(%{kind: :devops_delivery} = request) do
+    gated_decision(
+      request,
+      [
+        {:shared_ownership, :ownership_siloed},
+        {:consistent_environments, :environments_inconsistent},
+        {:environment_parity_verified, :environment_parity_unverified},
+        {:deployed_product_monitored, :deployed_product_unmonitored},
+        {:update_path_efficient, :update_path_inefficient},
+        {:security_integrated, :security_not_integrated}
+      ],
+      [],
+      [:security_not_integrated]
+    )
+  end
+
+  def evaluate(%{kind: :secure_development_lifecycle} = request) do
+    required =
+      Enum.map(sdl_practices(), fn practice ->
+        {practice, String.to_atom("#{practice}_absent")}
+      end)
+
+    gated_decision(
+      request,
+      required,
+      [],
+      [
+        :quality_gates_bug_bars_absent,
+        :unsafe_functions_deprecated_absent,
+        :final_security_review_absent
+      ]
+    )
+  end
+
+  def evaluate(%{kind: :secure_by_default} = request) do
+    gated_decision(
+      request,
+      [
+        {:least_privilege_default, :default_privilege_excessive},
+        {:defense_in_depth, :defense_not_layered},
+        {:conservative_defaults, :defaults_not_conservative},
+        {:unused_services_off, :unused_services_enabled},
+        {:risky_default_changes_absent, :risky_default_change_present}
+      ],
+      [],
+      [:unused_services_enabled, :risky_default_change_present]
+    )
+  end
+
+  def evaluate(%{kind: :secure_deployment} = request) do
+    gated_decision(
+      request,
+      [
+        {:deployment_guide, :deployment_guide_absent},
+        {:management_tools, :management_tools_absent},
+        {:analysis_tools, :analysis_tools_absent},
+        {:patch_tooling, :patch_tooling_absent},
+        {:communications_ready, :communications_unready}
+      ],
+      [],
+      []
+    )
+  end
+
+  def evaluate(%{kind: :release_gate} = request) do
+    gated_decision(
+      request,
+      [
+        {:attack_surface_review, :attack_surface_review_absent},
+        {:incident_response_plan, :incident_response_plan_absent},
+        {:final_security_review, :final_security_review_absent},
+        {:release_data_archive, :release_data_archive_absent}
+      ],
+      [],
+      [:final_security_review_absent, :release_data_archive_absent]
+    )
+  end
+
+  def evaluate(
+        %{kind: :software_environment, architecture: architecture, source_model: source_model} =
+          request
+      )
+      when architecture in @architectures and source_model in @source_models do
+    required = [
+      {:authorized_personnel, :personnel_unauthorized},
+      {:environment_known, :environment_unknown},
+      {:access_controls_defined, :access_controls_undefined}
+    ]
+
+    required =
+      if flag(request, :remote_procedure_calls) do
+        required ++
+          [
+            {:rpc_authenticated, :rpc_unauthenticated},
+            {:rpc_authorized, :rpc_unauthorized},
+            {:rpc_input_validated, :rpc_input_unvalidated}
+          ]
+      else
+        required
+      end
+
+    required =
+      if architecture == :peer_to_peer do
+        required ++
+          [
+            {:peer_identity_verified, :peer_identity_unverified},
+            {:peer_integrity_verified, :peer_integrity_unverified}
+          ]
+      else
+        required
+      end
+
+    required =
+      if source_model == :closed_source do
+        required ++ [{:third_party_access_controlled, :third_party_access_uncontrolled}]
+      else
+        required
+      end
+
+    case gated_decision(request, required, [], [:rpc_unauthenticated, :peer_integrity_unverified]) do
+      {:ok, result} ->
+        {:ok,
+         result
+         |> Map.put(:architecture, architecture_profile(architecture))
+         |> Map.put(:source_model, source_model_profile(source_model))}
+
+      error ->
+        error
+    end
+  end
+
+  def evaluate(%{kind: :disclosure, channel: channel} = request)
+      when channel in [:private, :public] do
+    required =
+      if channel == :private do
+        [
+          {:private_notice, :private_notice_absent},
+          {:reasonable_fix_window, :fix_window_unreasonable},
+          {:legal_threat_absent, :legal_threat_present}
+        ]
+      else
+        [{:patch_available, :patch_unavailable_at_disclosure}]
+      end
+
+    gated_decision(
+      request,
+      required,
+      [{:public_exploit_released, :public_exploit_before_patch}],
+      [:legal_threat_present, :public_exploit_before_patch]
+    )
+  end
+
+  def evaluate(%{kind: :development_principles} = request) do
+    gated_decision(
+      request,
+      [
+        {:authorized_personnel, :personnel_unauthorized},
+        {:code_review, :code_review_absent},
+        {:qa_before_production, :qa_bypassed},
+        {:known_good_release_library, :release_library_untrusted},
+        {:formal_change_control, :change_control_informal},
+        {:no_direct_production_data_access, :direct_production_data_access},
+        {:production_access_logged, :production_access_unlogged},
+        {:least_privilege, :privilege_excessive},
+        {:layered_defense, :defense_not_layered},
+        {:security_team_owns_security, :security_ownership_blurred},
+        {:developers_support_operations, :operations_support_absent}
+      ],
+      [],
+      [:qa_bypassed, :direct_production_data_access]
+    )
+  end
+
+  def evaluate(%{kind: :memory_safety} = request) do
+    gated_decision(
+      request,
+      [
+        {:bounds_checked, :bounds_unchecked},
+        {:safe_functions_only, :unsafe_functions_retained},
+        {:checked_arithmetic, :arithmetic_unchecked},
+        {:least_privilege_process, :process_privilege_excessive},
+        {:privileged_helpers_reviewed, :privileged_helpers_unreviewed},
+        {:dep_enabled, :dep_disabled},
+        {:aslr_enabled, :aslr_disabled},
+        {:stack_canaries, :stack_canaries_absent},
+        {:input_length_validated, :input_length_unvalidated}
+      ],
+      [],
+      [:bounds_unchecked, :unsafe_functions_retained]
+    )
+  end
+
   def evaluate(%{kind: :prototype} = request), do: prototype_decision(request)
   def evaluate(_request), do: {:error, :invalid_request}
+
+  defp gated_decision(request, required, forbidden, deny_reasons) do
+    if valid_booleans?(request) do
+      reasons =
+        Enum.reduce(required, [], fn {field, reason}, acc ->
+          add_unless(acc, flag(request, field), reason)
+        end)
+
+      reasons =
+        Enum.reduce(forbidden, reasons, fn {field, reason}, acc ->
+          add_if(acc, flag(request, field), reason)
+        end)
+
+      {:ok, %{decision: decide(reasons, deny_reasons), reasons: reasons}}
+    else
+      {:error, :invalid_request}
+    end
+  end
+
+  defp add_ungated_deployment({:ok, result}, request) do
+    if flag(request, :continuous_deployment) and not flag(request, :gated_deployment) do
+      reasons = result.reasons ++ [:deployment_ungated]
+      {:ok, %{result | decision: :deny, reasons: reasons}}
+    else
+      {:ok, result}
+    end
+  end
+
+  defp add_ungated_deployment(error, _request), do: error
 
   defp valid_booleans?(record) do
     Enum.all?(@boolean_fields, fn field ->
