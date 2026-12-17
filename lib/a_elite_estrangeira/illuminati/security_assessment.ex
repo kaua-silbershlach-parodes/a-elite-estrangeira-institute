@@ -1290,6 +1290,66 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :endpoint_telemetry_collected, false),
           :endpoint_telemetry_missing
         )
+        |> add_if(
+          not flag(request, :alternate_execution_paths_monitored, false),
+          :alternate_execution_paths_unmonitored
+        )
+        |> add_if(
+          not flag(request, :compiled_binary_provenance_verified, false),
+          :compiled_binary_provenance_unverified
+        )
+        |> add_if(
+          not flag(request, :environment_keyed_execution_detected, false),
+          :environment_keyed_execution_undetected
+        )
+        |> add_if(
+          not flag(request, :endpoint_protection_coverage_verified, false),
+          :endpoint_protection_coverage_unverified
+        )
+        |> add_if(
+          not flag(request, :internal_mfa_enforced, false),
+          :internal_mfa_unenforced
+        )
+        |> add_if(
+          not flag(request, :cleartext_credential_files_scanned, false),
+          :cleartext_credential_files_unscanned
+        )
+        |> add_if(
+          not flag(request, :unattended_install_residue_removed, false),
+          :unattended_install_residue_present
+        )
+        |> add_if(
+          not flag(request, :input_capture_indicators_monitored, false),
+          :input_capture_indicators_unmonitored
+        )
+        |> add_if(
+          not flag(request, :password_vault_access_governed, false),
+          :password_vault_access_ungoverned
+        )
+        |> add_if(
+          not flag(request, :privileged_credential_rotation_enforced, false),
+          :privileged_credential_rotation_unenforced
+        )
+        |> add_if(
+          not flag(request, :credential_memory_protection_enabled, false),
+          :credential_memory_protection_disabled
+        )
+        |> add_if(
+          not flag(request, :directory_replication_monitored, false),
+          :directory_replication_unmonitored
+        )
+        |> add_if(
+          not flag(request, :service_account_credentials_hardened, false),
+          :service_account_credentials_weak
+        )
+        |> add_if(
+          not flag(request, :cleartext_network_authentication_eliminated, false),
+          :cleartext_network_authentication_present
+        )
+        |> add_if(
+          not flag(request, :password_hash_storage_hardened, false),
+          :password_hash_storage_weak
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1491,6 +1551,27 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :script_host_execution_unmonitored,
                :application_allowlist_unenforced,
                :endpoint_telemetry_missing
+             ],
+             &(&1 in gaps)
+           ),
+         credential_exposure_ready:
+           not Enum.any?(
+             [
+               :alternate_execution_paths_unmonitored,
+               :compiled_binary_provenance_unverified,
+               :environment_keyed_execution_undetected,
+               :endpoint_protection_coverage_unverified,
+               :internal_mfa_unenforced,
+               :cleartext_credential_files_unscanned,
+               :unattended_install_residue_present,
+               :input_capture_indicators_unmonitored,
+               :password_vault_access_ungoverned,
+               :privileged_credential_rotation_unenforced,
+               :credential_memory_protection_disabled,
+               :directory_replication_unmonitored,
+               :service_account_credentials_weak,
+               :cleartext_network_authentication_present,
+               :password_hash_storage_weak
              ],
              &(&1 in gaps)
            ),

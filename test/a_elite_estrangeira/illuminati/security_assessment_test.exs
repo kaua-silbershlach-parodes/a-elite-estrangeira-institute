@@ -1171,7 +1171,22 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       trusted_binary_execution_monitored: true,
       script_host_execution_monitored: true,
       application_allowlist_enforced: true,
-      endpoint_telemetry_collected: true
+      endpoint_telemetry_collected: true,
+      alternate_execution_paths_monitored: true,
+      compiled_binary_provenance_verified: true,
+      environment_keyed_execution_detected: true,
+      endpoint_protection_coverage_verified: true,
+      internal_mfa_enforced: true,
+      cleartext_credential_files_scanned: true,
+      unattended_install_residue_removed: true,
+      input_capture_indicators_monitored: true,
+      password_vault_access_governed: true,
+      privileged_credential_rotation_enforced: true,
+      credential_memory_protection_enabled: true,
+      directory_replication_monitored: true,
+      service_account_credentials_hardened: true,
+      cleartext_network_authentication_eliminated: true,
+      password_hash_storage_hardened: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1188,6 +1203,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.propagation_discovery_ready
     assert result.privilege_escalation_ready
     assert result.persistence_trusted_binary_ready
+    assert result.credential_exposure_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1375,11 +1391,27 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :script_host_execution_unmonitored in result.gaps
     assert :application_allowlist_unenforced in result.gaps
     assert :endpoint_telemetry_missing in result.gaps
+    assert :alternate_execution_paths_unmonitored in result.gaps
+    assert :compiled_binary_provenance_unverified in result.gaps
+    assert :environment_keyed_execution_undetected in result.gaps
+    assert :endpoint_protection_coverage_unverified in result.gaps
+    assert :internal_mfa_unenforced in result.gaps
+    assert :cleartext_credential_files_unscanned in result.gaps
+    assert :unattended_install_residue_present in result.gaps
+    assert :input_capture_indicators_unmonitored in result.gaps
+    assert :password_vault_access_ungoverned in result.gaps
+    assert :privileged_credential_rotation_unenforced in result.gaps
+    assert :credential_memory_protection_disabled in result.gaps
+    assert :directory_replication_unmonitored in result.gaps
+    assert :service_account_credentials_weak in result.gaps
+    assert :cleartext_network_authentication_present in result.gaps
+    assert :password_hash_storage_weak in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
     refute result.propagation_discovery_ready
     refute result.privilege_escalation_ready
     refute result.persistence_trusted_binary_ready
+    refute result.credential_exposure_ready
   end
 end
