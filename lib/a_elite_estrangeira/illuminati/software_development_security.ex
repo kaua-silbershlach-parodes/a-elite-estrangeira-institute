@@ -109,6 +109,18 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
   flaws that live in source patterns, while dynamic
   testing, quality assurance and user acceptance cover
   the behavior source alone cannot prove.
+
+  Dynamic testing probes the running application as a
+  black box, because fielded behavior hides flaws that
+  source patterns never show. Quality assurance and
+  user acceptance prove functionality and usability,
+  and their predictable cases carry security checks
+  for authentication, authorization, input, session,
+  headers and error disclosure into every acceptance
+  run. A concept index is a coverage checklist: every
+  lettered cluster names an owning module, gaps are
+  recorded instead of forgotten, and regression counts
+  each checkpoint once, none collapsed.
   """
 
   @phases [
@@ -318,13 +330,63 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
     :user_acceptance_testing,
     :static_findings_triaged,
     :authentication_tested_dynamically,
-    :session_management_tested
+    :session_management_tested,
+    :running_application_probed,
+    :black_box_scope,
+    :fielded_behavior_observed,
+    :dynamic_findings_triaged,
+    :source_only_testing,
+    :functionality_tested,
+    :usability_tested,
+    :security_cases_in_qa,
+    :predictable_security_cases,
+    :acceptance_findings_triaged,
+    :index_coverage_checked,
+    :concept_owners_assigned,
+    :concept_gaps_recorded,
+    :regression_counted
   ]
+
+  @dynamic_test_cases [
+    :authentication,
+    :authorization,
+    :input_validation,
+    :session_management,
+    :security_headers,
+    :error_disclosure
+  ]
+
+  @concept_index %{
+    a: [:risk_assessment, :access_control, :attack_exposure],
+    b: [:security_models, :facility_security, :credential_authentication],
+    c: [:compliance_policy, :certificate_lifecycle, :cipher_systems, :data_lifecycle],
+    d: [:detection_lifecycle, :network_cryptography_defense, :monitoring_operations],
+    e: [:endpoint_device_security, :endpoint_ir, :federated_identity],
+    f: [:facility_security, :federated_identity, :network_forensics],
+    g: [:compliance_policy, :credential_authentication],
+    h: [:facility_security, :monitoring_operations, :attack_exposure],
+    i: [:endpoint_ir, :access_control, :platform_database],
+    j: [:software_development_security, :web_application_security],
+    k: [:credential_authentication, :certificate_lifecycle],
+    l: [:security_models, :access_control, :compliance_policy, :data_lifecycle]
+  }
 
   @control_stages [:input, :processing, :output]
   @canary_kinds [:terminator, :null, :random, :heap]
 
   def lifecycle_phases, do: @phases
+  def dynamic_test_cases, do: @dynamic_test_cases
+  def concept_index, do: @concept_index
+  def concept_owners(letter), do: Map.get(@concept_index, letter, [])
+
+  def dynamic_case_coverage(covered) when is_list(covered) do
+    case Enum.reject(@dynamic_test_cases, &(&1 in covered)) do
+      [] -> {:ok, :complete}
+      missing -> {:error, missing: missing}
+    end
+  end
+
+  def dynamic_case_coverage(_covered), do: {:error, :invalid_request}
   def methodologies, do: @methodologies
   def sdl_practices, do: Enum.map(@sdl_practices, &elem(&1, 0))
   def architectures, do: @architectures
@@ -1135,6 +1197,53 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
       ],
       [],
       [:static_analysis_absent, :dynamic_analysis_absent]
+    )
+  end
+
+  def evaluate(%{kind: :dynamic_application_testing} = request) do
+    gated_decision(
+      request,
+      [
+        {:running_application_probed, :running_application_not_probed},
+        {:black_box_scope, :black_box_scope_absent},
+        {:fielded_behavior_observed, :fielded_behavior_unobserved},
+        {:dynamic_findings_triaged, :dynamic_findings_untriaged},
+        {:authentication_tested_dynamically, :authentication_not_tested_dynamically},
+        {:session_management_tested, :session_management_untested}
+      ],
+      [{:source_only_testing, :source_only_testing}],
+      [:running_application_not_probed, :source_only_testing]
+    )
+  end
+
+  def evaluate(%{kind: :acceptance_security_testing} = request) do
+    gated_decision(
+      request,
+      [
+        {:qa_acceptance_testing, :qa_acceptance_absent},
+        {:user_acceptance_testing, :user_acceptance_absent},
+        {:functionality_tested, :functionality_untested},
+        {:usability_tested, :usability_untested},
+        {:security_cases_in_qa, :security_cases_absent_from_qa},
+        {:predictable_security_cases, :security_cases_unpredictable},
+        {:acceptance_findings_triaged, :acceptance_findings_untriaged}
+      ],
+      [],
+      [:security_cases_absent_from_qa]
+    )
+  end
+
+  def evaluate(%{kind: :concept_coverage} = request) do
+    gated_decision(
+      request,
+      [
+        {:index_coverage_checked, :index_coverage_unchecked},
+        {:concept_owners_assigned, :concept_owners_unassigned},
+        {:concept_gaps_recorded, :concept_gaps_unrecorded},
+        {:regression_counted, :regression_uncounted}
+      ],
+      [],
+      [:concept_gaps_unrecorded]
     )
   end
 

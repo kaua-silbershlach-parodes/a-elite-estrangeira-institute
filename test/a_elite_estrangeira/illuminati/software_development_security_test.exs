@@ -581,4 +581,79 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurityTest do
     assert :static_analysis_absent in reasons
     assert :dynamic_analysis_absent in reasons
   end
+
+  test "dynamic testing probes the running application as a black box" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :dynamic_application_testing,
+               running_application_probed: true,
+               black_box_scope: true,
+               fielded_behavior_observed: true,
+               dynamic_findings_triaged: true,
+               authentication_tested_dynamically: true,
+               session_management_tested: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :dynamic_application_testing,
+               source_only_testing: true
+             })
+
+    assert :running_application_not_probed in reasons
+    assert :source_only_testing in reasons
+  end
+
+  test "acceptance testing carries predictable security cases" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :acceptance_security_testing,
+               qa_acceptance_testing: true,
+               user_acceptance_testing: true,
+               functionality_tested: true,
+               usability_tested: true,
+               security_cases_in_qa: true,
+               predictable_security_cases: true,
+               acceptance_findings_triaged: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :acceptance_security_testing})
+
+    assert :security_cases_absent_from_qa in reasons
+  end
+
+  test "dynamic case coverage names every missing case" do
+    assert {:ok, :complete} =
+             SoftwareDevelopmentSecurity.dynamic_case_coverage(
+               SoftwareDevelopmentSecurity.dynamic_test_cases()
+             )
+
+    assert {:error, missing: missing} =
+             SoftwareDevelopmentSecurity.dynamic_case_coverage([:authentication])
+
+    assert :session_management in missing
+    assert :error_disclosure in missing
+    assert {:error, :invalid_request} = SoftwareDevelopmentSecurity.dynamic_case_coverage(:all)
+  end
+
+  test "concept index assigns owners and records gaps" do
+    assert SoftwareDevelopmentSecurity.concept_owners(:a) != []
+    assert SoftwareDevelopmentSecurity.concept_owners(:l) != []
+    assert SoftwareDevelopmentSecurity.concept_owners(:z) == []
+
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :concept_coverage,
+               index_coverage_checked: true,
+               concept_owners_assigned: true,
+               concept_gaps_recorded: true,
+               regression_counted: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :concept_coverage})
+
+    assert :concept_gaps_unrecorded in reasons
+  end
 end
