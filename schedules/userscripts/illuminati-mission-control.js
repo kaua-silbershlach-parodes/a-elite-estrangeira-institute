@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Muse Industrial Response
 // @namespace    a-elite-estrangeira
-// @version      4.2.1
+// @version      4.4.0
 // @description  Universal industrial checkpoint runner for any book with self-discovery: parses the intake reply (structured JSON block or natural language), validates pages/checkpoints/book/census consistency, updates panel and state by itself, optional auto-arm, recovery from backup, local telemetry; intake message for MD/PDF attachment, persistent state machine, recognizes its own last-line BLOCK marker and auto-replies one short self-contained safe-option authorization (no explanation) when pre-authorized (bounded per step, no infinite loop), resume after BLOCK at the correct step (never Step 1), dynamic Brasilia run date, strict last-line markers, idempotent checkpoint prompt, schedule CSV. Arm means resume; reset only via New run with archive. SPA-safe: matches the whole muse.ai site, detects fake navigation (Navigation API, history, popstate, MutationObserver), reattaches the same panel without duplicates and restores persisted state.
 // @match        https://muse.ai/*
 // @match        https://*.muse.ai/*
@@ -286,7 +286,7 @@
   function intakeMessage() {
     const b = state.book;
     return [
-      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (Muse Industrial Response v4.2.1)',
+      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (Muse Industrial Response v4.4.0)',
       '',
       'Anexo nesta mensagem: livro convertido em MD ou PDF. Guarde o anexo só no workspace, com nome neutro book-' + b + '. Anexo, título, autor, editora, curso, serviço, marca e watermark nunca vão para GitHub, commits, código, schedules/ ou nomes publicados. Refira-se ao material apenas como book-' + b + '.',
       'Postar userscript no GitHub: ' + (state.postScript ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '. Postar use case: ' + (state.postUseCase ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '.',
@@ -334,7 +334,7 @@
   const field = (id, label, type = 'text', extra = '') =>
     `<label style="display:block;margin-bottom:6px">${label}<input id="${id}" type="${type}" ${extra} style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"></label>`;
   panel.innerHTML = `
-    <div id="mir-header" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Muse Industrial Response v4.2.1</div>
+    <div id="mir-header" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Muse Industrial Response v4.4.0</div>
     <div id="mir-status" style="opacity:.9;margin-bottom:8px">watching</div>
     <div id="mir-last" style="opacity:.85;margin-bottom:8px">Last response: none yet</div>
     <div id="mir-countdown" style="opacity:.85;margin-bottom:8px">Next send: —</div>
@@ -360,6 +360,7 @@
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="mir-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
       <button id="mir-fill-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Fill intake in composer</button>
+      <button id="mir-recover" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Recover / resume from last response</button>
       <button id="mir-preview" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Copy next prompt</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
@@ -449,7 +450,7 @@
     }
     return false;
   }
-  const onRunRoute = () => (!state.armed && (state.phase === 'idle' || state.phase === 'done')) || !state.chatPath || state.chatPath === routeKey() || (!isChatRoute(state.chatPath) && isChatRoute(routeKey()));
+  const onRunRoute = () => state.intakePending || (!state.armed && (state.phase === 'idle' || state.phase === 'done')) || !state.chatPath || state.chatPath === routeKey() || (!isChatRoute(state.chatPath) && isChatRoute(routeKey()));
   function ensurePanel() {
     if (!panel.isConnected) {
       (document.body || document.documentElement).appendChild(panel);
@@ -570,7 +571,6 @@
   }
 
   function sendIntake() {
-    readPanel();
     const composer = findComposer();
     const current = (composer?.value || '').trim();
     const isIntake = current && (current === (state.lastPrepared || '').trim() || current.includes('NOVO LIVRO — INTAKE'));
@@ -600,7 +600,6 @@
     });
   }
   function sendStep() {
-    readPanel();
     if (!total()) { sendIntake(); return; }
     if (state.phase === 'done' || state.nextStep > total()) {
       state.phase = 'done'; state.armed = false; save();
@@ -633,7 +632,7 @@
         save();
         setStatus('sent step ' + step);
       } else {
-        state.phase = 'blocked';
+        state.phase = 'blocked'; state.armed = false;
         bump('sendFailures');
         logEvent('send-failed', 'step ' + step);
         save();
@@ -656,7 +655,9 @@
   function findLastResponse() {
     const finished = [...document.querySelectorAll('.prose[data-hatch-markdown-streaming="false"]')];
     if (finished.length) {
-      const raw = finished[finished.length - 1].textContent || '';
+      const el0 = finished[finished.length - 1];
+      const links = [...el0.querySelectorAll('a[href]')].map(a => a.href).join('\n');
+      const raw = (el0.innerText || el0.textContent || '') + (links ? '\n' + links : '');
       const text = normalize(raw);
       if (text) return { raw, text, count: finished.length };
     }
@@ -666,7 +667,8 @@
     for (let i = candidates.length - 1; i >= 0; i--) {
       const el = candidates[i].querySelector('[data-hatch-markdown-streaming="false"]');
       if (!el) continue;
-      const raw = el.textContent || '';
+      const links = [...el.querySelectorAll('a[href]')].map(a => a.href).join('\n');
+      const raw = (el.innerText || el.textContent || '') + (links ? '\n' + links : '');
       const text = normalize(raw);
       if (text) return { raw, text, count: candidates.length };
     }
@@ -675,11 +677,16 @@
   function lastLineMarker(raw) {
     const lines = (raw || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const last = lines[lines.length - 1] || '';
-    if (last === '[CONTINUE]') return 'continue';
-    if (last === '[BLOCK]') return 'block';
-    if (last === '[APPROVAL_REQUIRED]') return 'approval';
-    if (last === '[INTAKE_READY]') return 'intake';
-    return '';
+    const tail = normalize(raw).slice(-600);
+    const candidates = [['[CONTINUE]','continue'],['[BLOCK]','block'],['[APPROVAL_REQUIRED]','approval'],['[INTAKE_READY]','intake']]
+      .map(([m,name]) => ({ name, at: Math.max(last === m ? 1e9 : -1, tail.lastIndexOf(m)) }))
+      .filter(x => x.at >= 0).sort((a,b) => b.at - a.at);
+    return candidates.length ? candidates[0].name : '';
+  }
+  function looksCompletedStep(text, step) {
+    return new RegExp('step\\s*' + step + '\\b', 'i').test(text)
+      && /(completo|conclu[ií]do|complete|completed|verificado)/i.test(text)
+      && /(github\.com\/[^\s)]+\/commit\/[0-9a-f]{7,}|commit\s+[0-9a-f]{7,})/i.test(text);
   }
   function extractCommit(text) {
     const m = text.match(/https:\/\/github\.com\/[^\s)]+\/commit\/([0-9a-f]{7,64})/i);
@@ -798,6 +805,27 @@
     const marker = lastLineMarker(found.raw);
     bump('responses');
     if (!marker) {
+      if (state.phase === 'awaiting' && state.pendingStep > 0 && looksCompletedStep(found.text, state.pendingStep)) {
+        logEvent('recovered-completion', 'step ' + state.pendingStep + ': marker missing in DOM text, completion+commit recognized');
+        // fall through as continue below by re-entering with synthetic handling
+        state.lastHash = identity; state.lastResponseCount = found.count;
+        const step = state.pendingStep;
+        bump('completions');
+        const commit = extractCommit(found.text);
+        const entry = { step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha,
+          press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: found.text.slice(0, 500) };
+        const idx = state.checkpoints.findIndex(c => c.step === step);
+        if (idx >= 0) state.checkpoints[idx] = entry; else state.checkpoints.push(entry);
+        state.checkpoints.sort((a, b) => a.step - b.step);
+        state.lastCompletedStep = Math.max(state.lastCompletedStep, step);
+        state.pendingStep = 0; state.nextStep = step + 1;
+        logEvent('completed', 'step ' + step + ' ' + commit.sha + ' (recovered)');
+        if (step >= total()) { save(); sendEnd(); return; }
+        state.phase = state.armed ? 'armed' : 'idle'; save();
+        setStatus('recovered step ' + step + ' completion; advancing');
+        if (state.armed) sendStep();
+        return;
+      }
       if (state.intakePending && state.autoDiscover) {
         state.lastHash = identity; state.lastResponseCount = found.count; save();
         handleIntake(found);
@@ -912,7 +940,6 @@
   els.autoDiscover.addEventListener('change', () => { pendingHash = ''; if (els.autoDiscover.checked) setTimeout(scan, 50); });
   els.arm.addEventListener('change', () => {
     const wanted = els.arm.checked;
-    readPanel();
     state.armed = wanted;
     els.arm.checked = wanted;
     if (!state.armed) {
@@ -927,14 +954,11 @@
       setStatus('book already complete; use New run');
       return;
     }
-    if (state.phase === 'awaiting') {
+    if (state.phase === 'awaiting' || state.phase === 'intake') {
       save();
-      setStatus('armed; awaiting step ' + state.pendingStep + ' response');
-      return;
-    }
-    if (state.phase === 'intake') {
-      save();
-      setStatus('armed; awaiting intake discovery reply');
+      setStatus('armed; checking last response to resume');
+      state.lastHash = ''; pendingHash = ''; save();
+      setTimeout(() => { const f = findLastResponse(); if (f.text) handleStable(f, hashText(f.text)); }, 100);
       return;
     }
     if (!total()) { sendIntake(); return; }
@@ -950,13 +974,11 @@
     catch { setStatus(label + ': clipboard blocked'); }
   };
   $('#mir-intake').addEventListener('click', () => {
-    readPanel();
     state.intakePending = true; state.intakeSentAt = nowIso(); state.chatPath = routeKey();
     logEvent('intake-copied', 'book-' + state.book); save();
     copyText(intakeMessage(), 'intake message');
   });
   $('#mir-fill-intake').addEventListener('click', () => {
-    readPanel();
     if (setComposer(intakeMessage())) {
       state.intakePending = true; state.intakeSentAt = nowIso(); state.chatPath = routeKey();
       logEvent('intake-filled', 'book-' + state.book); save();
@@ -976,8 +998,13 @@
     logEvent('discovery-rejected-manual', ''); save();
     setStatus('discovery rejected; panel values unchanged');
   });
+  $('#mir-recover').addEventListener('click', () => {
+    state.lastHash = ''; pendingHash = ''; save();
+    const found = findLastResponse();
+    if (!found.text) { setStatus('recover: no finished response found'); return; }
+    handleStable(found, hashText(found.text));
+  });
   $('#mir-preview').addEventListener('click', () => {
-    readPanel();
     copyText('Step ' + state.nextStep + ': ' + checkpointPrompt(state.nextStep), 'next prompt');
   });
   $('#mir-new').addEventListener('click', () => {
