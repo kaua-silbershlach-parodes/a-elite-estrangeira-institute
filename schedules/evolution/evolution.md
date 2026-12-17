@@ -16,7 +16,7 @@ Detonation sends the intake; the reply returns the four-reader count as
 structured JSON, the panel validates pages, events, last block
 and census, fills itself, and advances from Step 1.
 Markers count only as the exact last line of a reply: intake ready,
-continue, block, or approval required, and only in the phase that expects them. A continue reply advances only on an allow verdict: new reply, step, page range and census matching, commit URL present; divergence is a hold, never an advance. Turning detonation off latches the kill switch for the run: no auto-detonation until a manual detonation.
+continue, block, or approval required, and only in the phase that expects them. A continue reply advances only on an allow verdict: new reply, step, page range and census matching, commit URL present; divergence is a hold, never an advance. Turning detonation off latches the kill switch for the run: no auto-detonation until a manual detonation. One tab leads, the adopted chat route is strict, intake auto-detonates only from validated JSON with its attachment present, and a block auto-replies only when classified allow; unknown or denied blocks hold for a manual decision.
 State persists across reloads and closed tabs. Detonation resumes at the
 correct step, never Step 1. Reset only by a new run, with archive.
 A block reply, when pre-authorized, sends one short safe-option
