@@ -41,14 +41,24 @@ range, never as a false exact number.
 
 ## Totals
 
-| Date | Events | Budget |
-|---|---|---|
-| [2026-12-07](../runs/2026/12/07.md) | 24 | $1,174.39 |
-| [2026-12-09](../runs/2026/12/09.md) | 28 | $3,511.30 |
-| [2026-12-16](../runs/2026/12/16.md) | 56 | $29,216.99 |
-| [2026-12-17](../runs/2026/12/17.md) | 21 | $9,392.53 |
-| **Total** | **129** | **$43,295.21** |
+| Date | Events | Budget | Cumulative |
+|---|---:|---:|---:|
+| [2026-12-07](../runs/2026/12/07.md) | 24 | $1,174.39 | $1,174.39 |
+| [2026-12-09](../runs/2026/12/09.md) | 28 | $3,511.30 | $4,685.69 |
+| [2026-12-16](../runs/2026/12/16.md) | 56 | $29,216.99 | $33,902.68 |
+| [2026-12-17](../runs/2026/12/17.md) | 21 | $9,392.53 | **$43,295.21** |
+| **Total** | **129** | **$43,295.21** | |
+
+```mermaid
+xychart-beta
+    title "Budget by day and cumulative"
+    x-axis ["2026-12-07", "2026-12-09", "2026-12-16", "2026-12-17"]
+    y-axis "Budget ($)" 0 --> 45000
+    bar [1174.39, 3511.30, 29216.99, 9392.53]
+    line [1174.39, 4685.69, 33902.68, 43295.21]
+```
 
 Each event updates its day row, the census and this registry
-together: the day total and the general total move by exactly the
-value of the event.
+together: the day total, the cumulative total and the general
+total move by exactly the value of the event, and the chart
+below the table carries the same day and cumulative numbers.
