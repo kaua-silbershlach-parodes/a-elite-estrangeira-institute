@@ -473,6 +473,103 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   total cost are reviewed rather than assumed,
   because encryption hides content from the very
   inspection quality mechanisms relied on.
+
+  Remote access takes two shapes. Client to site
+  joins one travelling or home device, running
+  client software, to a gateway at the corporate
+  border. Site to site joins whole networks with a
+  gateway at each side: the local gateway encrypts
+  and forwards, the remote gateway decrypts and
+  delivers inside, and the inner packet sees the
+  tunnel as one hop. A tunnel never earns blind
+  trust in the other end. Unrestricted site to site
+  access fits only one organisation under one
+  policy; a partner tunnel is filtered at the
+  gateway to the minimum the business need
+  requires. Encryption that stops eavesdropping
+  also blinds firewalls, intrusion detection,
+  antivirus and web filters, so decrypted traffic
+  is inspected after termination. The trusted
+  client is the weak end: home machines are loosely
+  configured, and a compromised one pivots through
+  its own tunnel, so personal firewall and
+  antivirus posture are enforced before admission.
+
+  Network layer security is an open, interoperable
+  standard, transparent to the infrastructure and
+  scaled from small to very large networks. It
+  gives confidentiality, integrity and origin
+  authentication, and it defeats replay, where a
+  captured message is resent to repeat its effect
+  without being read. Two headers divide the work.
+  The authentication header keyed-hashes every
+  field that does not change in transit, source
+  address included, so spoofed sources fail the
+  integrity check value, while fields that change,
+  such as time to live, stay outside the hash. It
+  authenticates and detects tampering and replay
+  by sequence number, rekeying before the thirty
+  two bit sequence wraps, but it encrypts nothing.
+  The encapsulating payload concentrates on the
+  message contents, encrypting everything above
+  the network level and hashing only what sits
+  inside its own message, so addresses stay
+  outside its check. Either service can be nulled,
+  cleartext payload or empty authentication field,
+  never both, because both null disables the
+  protection entirely. Algorithms stay negotiable
+  so the standard outlives any one cipher.
+  Transport mode protects host to host with the
+  header after the network header; tunnel mode
+  wraps a whole packet inside a new one addressed
+  to the far gateway, which unwraps and routes it
+  onward.
+
+  Securing mobile remote access layers several
+  technologies: encrypted transmission over public
+  networks, central authentication services that
+  decide who connects and what they may reach,
+  remote control protocols once connected, and
+  user and endpoint authentication at the port.
+  Centralised control replaces per service
+  credential checks. One family runs over a
+  reliable transport with start, continue and reply
+  authentication, attribute value pair
+  authorisation, and accounting start, stop, more
+  and watchdog records; its successor variant
+  encrypts everything and carries full accounting
+  separation. Another family runs over datagrams
+  with access request, accept, reject and
+  challenge, accounting request and response, and
+  status probes. Its successor overcomes the
+  datagram limits with reliable transport, richer
+  attribute pairs and error notification, without
+  direct backward compatibility, so applications
+  migrate rather than interoperate unchanged.
+
+  Link authentication decides what crosses the
+  wire. Sending the actual password, even hashed
+  first, lets a sniffer replay the captured value
+  and authenticate as the user. Challenge response
+  never sends the password: the server issues an
+  unpredictable challenge, the client answers from
+  challenge and password together, the server
+  computes the expected answer from its stored
+  secret, identical answers grant access, and
+  reconfirmation repeats with a fresh challenge,
+  so a replayed handshake fails. Serial line
+  framing carried datagrams without error
+  detection and was replaced by a point to point
+  protocol that adds login, password, error
+  correction and both authentication methods at
+  the data link layer. Tunnelling that protocol
+  over a network uses generic routing encapsulation
+  with a separate control channel; the layer two
+  successor merges two earlier tunnelling designs,
+  focuses on authentication, provides no
+  confidentiality by itself, pairs with network
+  layer encryption for secrecy, and also runs over
+  non network layer media.
   """
 
   @kinds [
@@ -579,7 +676,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :software_defined_network,
     :content_distribution_network,
     :remote_access_channel,
-    :virtual_private_network
+    :virtual_private_network,
+    :remote_access_mode,
+    :vpn_trust_boundary,
+    :ipsec_service,
+    :authentication_header,
+    :encapsulating_security_payload,
+    :ipsec_mode,
+    :remote_access_management,
+    :centralized_authentication,
+    :tacacs_service,
+    :radius_service,
+    :diameter_service,
+    :link_authentication,
+    :serial_link_protocol,
+    :tunneling_protocol
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -671,6 +782,25 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @sdn_message [:packet_received, :send_packet_out, :modify_forwarding_table, :get_stats]
   @remote_access_basis [:restricted_address, :authenticated_user]
   @vpn_topology [:site_to_site, :remote_access, :host_to_host]
+  @vpn_access_mode [:client_to_site, :site_to_site]
+  @ipsec_header [:authentication_header, :encapsulating_security_payload]
+  @ipsec_service [:confidentiality, :integrity, :origin_authentication, :anti_replay]
+  @aaa_protocol [:tacacs, :tacacs_plus, :radius, :diameter]
+  @aaa_function [:authentication, :authorization, :accounting]
+  @tacacs_message [:start, :continue, :reply, :request, :response, :stop, :more, :watchdog]
+  @radius_message [
+    :access_request,
+    :access_accept,
+    :access_reject,
+    :accounting_request,
+    :accounting_response,
+    :access_challenge,
+    :status_server,
+    :status_client
+  ]
+  @link_auth_method [:pap, :chap]
+  @serial_protocol [:slip, :ppp]
+  @tunnel_protocol_name [:pptp, :l2tp, :l2f]
   @transmission_scheme [:baseband, :broadband]
   @edge_role [:dte, :dce]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
@@ -1085,7 +1215,56 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :quality_of_service_defined,
     :flexibility_reviewed,
     :public_network_risk_reviewed,
-    :performance_guarantee_reviewed
+    :performance_guarantee_reviewed,
+    :client_software_installed,
+    :border_gateway_defined,
+    :local_gateway_defined,
+    :remote_gateway_defined,
+    :peer_same_organization,
+    :gateway_traffic_restricted,
+    :minimum_necessary_defined,
+    :post_decryption_inspected,
+    :personal_firewall_enabled,
+    :antivirus_current,
+    :client_posture_enforced,
+    :open_standard_used,
+    :interoperability_verified,
+    :transparent_to_infrastructure,
+    :scale_reviewed,
+    :sequence_tracked,
+    :rekey_before_sequence_wrap,
+    :immutable_fields_hashed,
+    :mutable_fields_excluded,
+    :source_address_authenticated,
+    :payload_encrypted,
+    :null_encryption_used,
+    :null_authentication_used,
+    :algorithm_negotiable,
+    :inner_packet_wrapped,
+    :outer_destination_is_gateway,
+    :host_pair_defined,
+    :layered_controls_defined,
+    :central_aaa_defined,
+    :remote_control_scoped,
+    :endpoint_authenticated,
+    :per_service_credentials_removed,
+    :attribute_pairs_defined,
+    :accounting_defined,
+    :watchdog_defined,
+    :challenge_handled,
+    :status_probes_defined,
+    :reliable_transport_used,
+    :error_notification_defined,
+    :migration_path_defined,
+    :password_sent_cleartext,
+    :challenge_unpredictable,
+    :response_computed_from_secret,
+    :reconfirmation_defined,
+    :error_detection_defined,
+    :login_defined,
+    :control_channel_defined,
+    :encapsulation_defined,
+    :paired_with_encryption
   ]
   @max_records 64
 
@@ -1423,6 +1602,77 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec vpn_topologies() :: [atom()]
   def vpn_topologies, do: @vpn_topology
 
+  @spec vpn_access_modes() :: [atom()]
+  def vpn_access_modes, do: @vpn_access_mode
+
+  @spec ipsec_headers() :: [atom()]
+  def ipsec_headers, do: @ipsec_header
+
+  @spec ipsec_services() :: [atom()]
+  def ipsec_services, do: @ipsec_service
+
+  @spec ipsec_header_services(atom()) :: [atom()]
+  def ipsec_header_services(:authentication_header),
+    do: [:integrity, :origin_authentication, :anti_replay]
+
+  def ipsec_header_services(:encapsulating_security_payload),
+    do: [:confidentiality, :integrity, :origin_authentication, :anti_replay]
+
+  def ipsec_header_services(_header), do: []
+
+  @spec ipsec_header_confidentiality(atom()) :: boolean() | nil
+  def ipsec_header_confidentiality(:authentication_header), do: false
+  def ipsec_header_confidentiality(:encapsulating_security_payload), do: true
+  def ipsec_header_confidentiality(_header), do: nil
+
+  @spec ipsec_modes() :: [atom()]
+  def ipsec_modes, do: @mode
+
+  @spec aaa_protocols() :: [atom()]
+  def aaa_protocols, do: @aaa_protocol
+
+  @spec aaa_functions() :: [atom()]
+  def aaa_functions, do: @aaa_function
+
+  @spec aaa_transport(atom()) :: atom() | nil
+  def aaa_transport(:radius), do: :udp
+  def aaa_transport(protocol) when protocol in [:tacacs, :tacacs_plus, :diameter], do: :tcp
+  def aaa_transport(_protocol), do: nil
+
+  @spec tacacs_messages() :: [atom()]
+  def tacacs_messages, do: @tacacs_message
+
+  @spec radius_messages() :: [atom()]
+  def radius_messages, do: @radius_message
+
+  @spec link_auth_methods() :: [atom()]
+  def link_auth_methods, do: @link_auth_method
+
+  @spec chap_steps() :: [atom()]
+  def chap_steps do
+    [
+      :client_initiates,
+      :server_challenges,
+      :user_enters_password,
+      :client_computes_response,
+      :client_sends_response,
+      :server_computes_expected,
+      :identical_answers_grant,
+      :reconfirmation_challenge
+    ]
+  end
+
+  @spec serial_protocols() :: [atom()]
+  def serial_protocols, do: @serial_protocol
+
+  @spec tunnel_protocol_names() :: [atom()]
+  def tunnel_protocol_names, do: @tunnel_protocol_name
+
+  @spec tunnel_confidentiality(atom()) :: boolean() | nil
+  def tunnel_confidentiality(:l2tp), do: false
+  def tunnel_confidentiality(:pptp), do: false
+  def tunnel_confidentiality(_protocol), do: nil
+
   @spec device_layer(atom()) :: atom() | nil
   def device_layer(device) when device in [:repeater, :hub, :modem, :csu_dsu], do: :physical
   def device_layer(device) when device in [:bridge, :switch], do: :data_link
@@ -1611,6 +1861,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :sdn_message, :get_stats) in @sdn_message and
       Map.get(record, :remote_access_basis, :authenticated_user) in @remote_access_basis and
       Map.get(record, :vpn_topology, :site_to_site) in @vpn_topology and
+      Map.get(record, :vpn_access_mode, :client_to_site) in @vpn_access_mode and
+      Map.get(record, :ipsec_header, :encapsulating_security_payload) in @ipsec_header and
+      Map.get(record, :aaa_protocol, :radius) in @aaa_protocol and
+      Map.get(record, :aaa_function, :authentication) in @aaa_function and
+      Map.get(record, :tacacs_message, :start) in @tacacs_message and
+      Map.get(record, :radius_message, :access_request) in @radius_message and
+      Map.get(record, :link_auth_method, :chap) in @link_auth_method and
+      Map.get(record, :serial_protocol, :ppp) in @serial_protocol and
+      Map.get(record, :tunnel_protocol_name, :l2tp) in @tunnel_protocol_name and
       is_integer(Map.get(record, :hop_count, 0)) and
       Map.get(record, :hop_count, 0) >= 0 and
       Map.get(record, :hop_count, 0) <= 255 and
@@ -1729,6 +1988,20 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> content_distribution_network_reasons(record)
       |> remote_access_channel_reasons(record)
       |> virtual_private_network_reasons(record)
+      |> remote_access_mode_reasons(record)
+      |> vpn_trust_boundary_reasons(record)
+      |> ipsec_service_reasons(record)
+      |> authentication_header_reasons(record)
+      |> encapsulating_security_payload_reasons(record)
+      |> ipsec_mode_reasons(record)
+      |> remote_access_management_reasons(record)
+      |> centralized_authentication_reasons(record)
+      |> tacacs_service_reasons(record)
+      |> radius_service_reasons(record)
+      |> diameter_service_reasons(record)
+      |> link_authentication_reasons(record)
+      |> serial_link_protocol_reasons(record)
+      |> tunneling_protocol_reasons(record)
 
     %{
       kind: record.kind,
@@ -1855,6 +2128,22 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
          flag(record, :tunnel_endpoints_authenticated),
        do: :preferred,
        else: :standard
+  end
+
+  defp status(%{kind: :link_authentication, link_auth_method: :chap}), do: :preferred
+  defp status(%{kind: :link_authentication, link_auth_method: :pap}), do: :legacy
+  defp status(%{kind: :serial_link_protocol, serial_protocol: :slip}), do: :legacy
+  defp status(%{kind: :serial_link_protocol, serial_protocol: :ppp}), do: :preferred
+  defp status(%{kind: :tunneling_protocol, tunnel_protocol_name: :pptp}), do: :legacy
+
+  defp status(%{kind: :centralized_authentication, aaa_protocol: protocol})
+       when protocol in [:diameter, :tacacs_plus],
+       do: :preferred
+
+  defp status(%{kind: :authentication_header}), do: :standard
+
+  defp status(%{kind: :encapsulating_security_payload} = record) do
+    if flag(record, :payload_encrypted), do: :preferred, else: :standard
   end
 
   defp status(_record), do: :standard
@@ -3265,6 +3554,225 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp virtual_private_network_reasons(reasons, _record), do: reasons
 
+  defp remote_access_mode_reasons(reasons, %{kind: :remote_access_mode} = record) do
+    case Map.get(record, :vpn_access_mode, :client_to_site) do
+      :client_to_site ->
+        reasons
+        |> add_unless(flag(record, :client_software_installed), :vpn_client_software_absent)
+        |> add_unless(flag(record, :border_gateway_defined), :vpn_border_gateway_undefined)
+        |> add_unless(flag(record, :personal_firewall_enabled), :client_firewall_absent)
+        |> add_unless(flag(record, :antivirus_current), :client_antivirus_stale)
+        |> add_unless(flag(record, :client_posture_enforced), :client_posture_unenforced)
+
+      :site_to_site ->
+        reasons
+        |> add_unless(flag(record, :local_gateway_defined), :local_gateway_undefined)
+        |> add_unless(flag(record, :remote_gateway_defined), :remote_gateway_undefined)
+        |> add_unless(flag(record, :tunnel_encryption_enabled), :vpn_traffic_unencrypted)
+        |> add_unless(
+          flag(record, :tunnel_endpoints_authenticated),
+          :vpn_endpoint_unauthenticated
+        )
+    end
+  end
+
+  defp remote_access_mode_reasons(reasons, _record), do: reasons
+
+  defp vpn_trust_boundary_reasons(reasons, %{kind: :vpn_trust_boundary} = record) do
+    reasons
+    |> add_if(
+      not flag(record, :peer_same_organization) and
+        not flag(record, :gateway_traffic_restricted),
+      :partner_tunnel_unrestricted
+    )
+    |> add_unless(flag(record, :minimum_necessary_defined), :tunnel_minimum_undefined)
+    |> add_unless(flag(record, :post_decryption_inspected), :tunnel_bypasses_inspection)
+    |> add_unless(flag(record, :client_posture_enforced), :client_posture_unenforced)
+  end
+
+  defp vpn_trust_boundary_reasons(reasons, _record), do: reasons
+
+  defp ipsec_service_reasons(reasons, %{kind: :ipsec_service} = record) do
+    reasons
+    |> add_unless(flag(record, :open_standard_used), :proprietary_tunnel_standard)
+    |> add_unless(flag(record, :interoperability_verified), :interoperability_unverified)
+    |> add_unless(flag(record, :confidentiality_protected), :remote_confidentiality_unprotected)
+    |> add_unless(flag(record, :integrity_protected), :integrity_unprotected)
+    |> add_unless(flag(record, :peer_authenticated), :peer_unauthenticated)
+    |> add_unless(flag(record, :replay_protected), :replay_unprotected)
+    |> add_unless(flag(record, :transparent_to_infrastructure), :tunnel_not_transparent)
+    |> add_unless(flag(record, :scale_reviewed), :tunnel_scale_unreviewed)
+  end
+
+  defp ipsec_service_reasons(reasons, _record), do: reasons
+
+  defp authentication_header_reasons(reasons, %{kind: :authentication_header} = record) do
+    reasons
+    |> add_unless(flag(record, :immutable_fields_hashed), :immutable_fields_unhashed)
+    |> add_unless(flag(record, :mutable_fields_excluded), :mutable_fields_hashed)
+    |> add_unless(flag(record, :source_address_authenticated), :packet_source_unauthenticated)
+    |> add_unless(flag(record, :integrity_protected), :integrity_unprotected)
+    |> add_unless(flag(record, :sequence_tracked), :packet_sequence_untracked)
+    |> add_unless(flag(record, :replay_protected), :replay_unprotected)
+    |> add_unless(flag(record, :rekey_before_sequence_wrap), :sequence_wrap_unhandled)
+    |> add_unless(flag(record, :algorithm_negotiable), :hash_algorithm_fixed)
+  end
+
+  defp authentication_header_reasons(reasons, _record), do: reasons
+
+  defp encapsulating_security_payload_reasons(
+         reasons,
+         %{kind: :encapsulating_security_payload} = record
+       ) do
+    reasons
+    |> add_if(
+      flag(record, :null_encryption_used) and flag(record, :null_authentication_used),
+      :esp_protection_disabled
+    )
+    |> add_unless(
+      flag(record, :payload_encrypted) or flag(record, :null_encryption_used),
+      :payload_unencrypted
+    )
+    |> add_unless(flag(record, :integrity_protected), :integrity_unprotected)
+    |> add_unless(flag(record, :peer_authenticated), :peer_unauthenticated)
+    |> add_unless(flag(record, :sequence_tracked), :packet_sequence_untracked)
+    |> add_unless(flag(record, :replay_protected), :replay_unprotected)
+    |> add_unless(flag(record, :algorithm_negotiable), :cipher_algorithm_fixed)
+  end
+
+  defp encapsulating_security_payload_reasons(reasons, _record), do: reasons
+
+  defp ipsec_mode_reasons(reasons, %{kind: :ipsec_mode} = record) do
+    case Map.get(record, :mode, :tunnel) do
+      :tunnel ->
+        reasons
+        |> add_unless(flag(record, :inner_packet_wrapped), :inner_packet_unwrapped)
+        |> add_unless(flag(record, :outer_destination_is_gateway), :outer_destination_not_gateway)
+        |> add_unless(flag(record, :remote_gateway_defined), :remote_gateway_undefined)
+
+      :transport ->
+        reasons
+        |> add_unless(flag(record, :host_pair_defined), :host_pair_undefined)
+        |> add_unless(flag(record, :peer_authenticated), :peer_unauthenticated)
+    end
+  end
+
+  defp ipsec_mode_reasons(reasons, _record), do: reasons
+
+  defp remote_access_management_reasons(reasons, %{kind: :remote_access_management} = record) do
+    reasons
+    |> add_unless(flag(record, :layered_controls_defined), :remote_access_single_layer)
+    |> add_unless(flag(record, :tunnel_encryption_enabled), :vpn_traffic_unencrypted)
+    |> add_unless(flag(record, :central_aaa_defined), :central_aaa_undefined)
+    |> add_unless(flag(record, :remote_control_scoped), :remote_control_unscoped)
+    |> add_unless(flag(record, :endpoint_authenticated), :endpoint_unauthenticated)
+    |> add_unless(flag(record, :remote_user_authenticated), :remote_user_unauthenticated)
+  end
+
+  defp remote_access_management_reasons(reasons, _record), do: reasons
+
+  defp centralized_authentication_reasons(
+         reasons,
+         %{kind: :centralized_authentication} = record
+       ) do
+    reasons
+    |> add_unless(flag(record, :central_aaa_defined), :central_aaa_undefined)
+    |> add_unless(flag(record, :per_service_credentials_removed), :per_service_credentials_kept)
+    |> add_unless(flag(record, :attribute_pairs_defined), :attribute_pairs_undefined)
+    |> add_unless(flag(record, :accounting_defined), :aaa_accounting_undefined)
+  end
+
+  defp centralized_authentication_reasons(reasons, _record), do: reasons
+
+  defp tacacs_service_reasons(reasons, %{kind: :tacacs_service} = record) do
+    reasons
+    |> add_unless(flag(record, :reliable_transport_used), :aaa_transport_unreliable)
+    |> add_unless(flag(record, :attribute_pairs_defined), :attribute_pairs_undefined)
+    |> add_unless(flag(record, :accounting_defined), :aaa_accounting_undefined)
+    |> add_unless(flag(record, :watchdog_defined), :aaa_watchdog_undefined)
+    |> add_if(
+      Map.get(record, :aaa_protocol, :radius) == :tacacs and
+        not flag(record, :tunnel_encryption_enabled),
+      :aaa_traffic_unencrypted
+    )
+  end
+
+  defp tacacs_service_reasons(reasons, _record), do: reasons
+
+  defp radius_service_reasons(reasons, %{kind: :radius_service} = record) do
+    reasons
+    |> add_unless(flag(record, :challenge_handled), :aaa_challenge_unhandled)
+    |> add_unless(flag(record, :accounting_defined), :aaa_accounting_undefined)
+    |> add_unless(flag(record, :status_probes_defined), :aaa_status_unprobed)
+    |> add_unless(flag(record, :attribute_pairs_defined), :attribute_pairs_undefined)
+  end
+
+  defp radius_service_reasons(reasons, _record), do: reasons
+
+  defp diameter_service_reasons(reasons, %{kind: :diameter_service} = record) do
+    reasons
+    |> add_unless(flag(record, :reliable_transport_used), :aaa_transport_unreliable)
+    |> add_unless(flag(record, :attribute_pairs_defined), :attribute_pairs_undefined)
+    |> add_unless(flag(record, :error_notification_defined), :aaa_errors_unnotified)
+    |> add_unless(flag(record, :accounting_defined), :aaa_accounting_undefined)
+    |> add_unless(flag(record, :migration_path_defined), :aaa_migration_undefined)
+  end
+
+  defp diameter_service_reasons(reasons, _record), do: reasons
+
+  defp link_authentication_reasons(reasons, %{kind: :link_authentication} = record) do
+    case Map.get(record, :link_auth_method, :chap) do
+      :pap ->
+        reasons
+        |> add_if(true, :password_replayable)
+        |> add_if(flag(record, :password_sent_cleartext), :cleartext_credentials_exposed)
+
+      :chap ->
+        reasons
+        |> add_if(flag(record, :password_sent_cleartext), :cleartext_credentials_exposed)
+        |> add_unless(flag(record, :challenge_unpredictable), :challenge_predictable)
+        |> add_unless(flag(record, :response_computed_from_secret), :response_not_secret_bound)
+        |> add_unless(flag(record, :reconfirmation_defined), :reconfirmation_undefined)
+        |> add_unless(flag(record, :replay_protected), :replay_unprotected)
+    end
+  end
+
+  defp link_authentication_reasons(reasons, _record), do: reasons
+
+  defp serial_link_protocol_reasons(reasons, %{kind: :serial_link_protocol} = record) do
+    case Map.get(record, :serial_protocol, :ppp) do
+      :slip ->
+        reasons
+        |> add_if(true, :serial_link_legacy)
+        |> add_unless(flag(record, :error_detection_defined), :link_errors_undetected)
+
+      :ppp ->
+        reasons
+        |> add_unless(flag(record, :error_detection_defined), :link_errors_undetected)
+        |> add_unless(flag(record, :login_defined), :link_login_undefined)
+        |> add_if(
+          Map.get(record, :link_auth_method, :chap) == :pap,
+          :password_replayable
+        )
+    end
+  end
+
+  defp serial_link_protocol_reasons(reasons, _record), do: reasons
+
+  defp tunneling_protocol_reasons(reasons, %{kind: :tunneling_protocol} = record) do
+    reasons
+    |> add_unless(flag(record, :encapsulation_defined), :tunnel_encapsulation_undefined)
+    |> add_unless(flag(record, :control_channel_defined), :tunnel_control_undefined)
+    |> add_unless(flag(record, :peer_authenticated), :peer_unauthenticated)
+    |> add_unless(flag(record, :paired_with_encryption), :tunnel_without_confidentiality)
+    |> add_if(
+      Map.get(record, :tunnel_protocol_name, :l2tp) == :pptp,
+      :legacy_tunnel_protocol
+    )
+  end
+
+  defp tunneling_protocol_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -3380,7 +3888,19 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :remote_access_node_only,
     :remote_user_unauthenticated,
     :vpn_traffic_unencrypted,
-    :vpn_endpoint_unauthenticated
+    :vpn_endpoint_unauthenticated,
+    :partner_tunnel_unrestricted,
+    :tunnel_bypasses_inspection,
+    :client_posture_unenforced,
+    :packet_source_unauthenticated,
+    :esp_protection_disabled,
+    :payload_unencrypted,
+    :endpoint_unauthenticated,
+    :aaa_traffic_unencrypted,
+    :password_replayable,
+    :challenge_predictable,
+    :serial_link_legacy,
+    :tunnel_without_confidentiality
   ]
 
   defp decide(reasons) do

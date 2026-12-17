@@ -1870,4 +1870,371 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :virtual_private_network, vpn_topology: :unknown}])
   end
+
+  test "client to site with enforced posture allows and bare client denies" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :remote_access_mode,
+                 vpn_access_mode: :client_to_site,
+                 client_software_installed: true,
+                 border_gateway_defined: true,
+                 personal_firewall_enabled: true,
+                 antivirus_current: true,
+                 client_posture_enforced: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :remote_access_mode, vpn_access_mode: :client_to_site}])
+
+    assert :client_posture_unenforced in reasons
+    assert NetworkCryptographyDefense.vpn_access_modes() == [:client_to_site, :site_to_site]
+  end
+
+  test "site to site needs both gateways" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :remote_access_mode,
+                 vpn_access_mode: :site_to_site,
+                 local_gateway_defined: true,
+                 remote_gateway_defined: true,
+                 tunnel_encryption_enabled: true,
+                 tunnel_endpoints_authenticated: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :remote_access_mode,
+                 vpn_access_mode: :site_to_site,
+                 local_gateway_defined: true,
+                 tunnel_encryption_enabled: true,
+                 tunnel_endpoints_authenticated: true
+               }
+             ])
+
+    assert :remote_gateway_undefined in reasons
+  end
+
+  test "partner tunnel unrestricted and uninspected denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :vpn_trust_boundary}])
+
+    assert :partner_tunnel_unrestricted in reasons
+    assert :tunnel_bypasses_inspection in reasons
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :vpn_trust_boundary,
+                 gateway_traffic_restricted: true,
+                 minimum_necessary_defined: true,
+                 post_decryption_inspected: true,
+                 client_posture_enforced: true
+               }
+             ])
+  end
+
+  test "ipsec service with replay protection allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :ipsec_service,
+                 open_standard_used: true,
+                 interoperability_verified: true,
+                 confidentiality_protected: true,
+                 integrity_protected: true,
+                 peer_authenticated: true,
+                 replay_protected: true,
+                 transparent_to_infrastructure: true,
+                 scale_reviewed: true
+               }
+             ])
+
+    assert :anti_replay in NetworkCryptographyDefense.ipsec_services()
+  end
+
+  test "authentication header hashes immutable fields and never encrypts" do
+    assert NetworkCryptographyDefense.ipsec_header_confidentiality(:authentication_header) ==
+             false
+
+    assert :confidentiality not in NetworkCryptographyDefense.ipsec_header_services(
+             :authentication_header
+           )
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :authentication_header,
+                 immutable_fields_hashed: true,
+                 mutable_fields_excluded: true,
+                 source_address_authenticated: true,
+                 integrity_protected: true,
+                 sequence_tracked: true,
+                 replay_protected: true,
+                 rekey_before_sequence_wrap: true,
+                 algorithm_negotiable: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :authentication_header}])
+
+    assert :packet_source_unauthenticated in reasons
+  end
+
+  test "encapsulating payload encrypts and both null algorithms deny" do
+    assert NetworkCryptographyDefense.ipsec_header_confidentiality(
+             :encapsulating_security_payload
+           ) == true
+
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :encapsulating_security_payload,
+                 payload_encrypted: true,
+                 integrity_protected: true,
+                 peer_authenticated: true,
+                 sequence_tracked: true,
+                 replay_protected: true,
+                 algorithm_negotiable: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :encapsulating_security_payload,
+                 null_encryption_used: true,
+                 null_authentication_used: true,
+                 integrity_protected: true,
+                 peer_authenticated: true,
+                 sequence_tracked: true,
+                 replay_protected: true,
+                 algorithm_negotiable: true
+               }
+             ])
+
+    assert :esp_protection_disabled in reasons
+  end
+
+  test "tunnel mode wraps inner packet to far gateway and transport pairs hosts" do
+    assert NetworkCryptographyDefense.ipsec_modes() == [:tunnel, :transport]
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :ipsec_mode,
+                 mode: :tunnel,
+                 inner_packet_wrapped: true,
+                 outer_destination_is_gateway: true,
+                 remote_gateway_defined: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :ipsec_mode,
+                 mode: :transport,
+                 host_pair_defined: true,
+                 peer_authenticated: true
+               }
+             ])
+  end
+
+  test "layered remote access management allows and single layer holds" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :remote_access_management,
+                 layered_controls_defined: true,
+                 tunnel_encryption_enabled: true,
+                 central_aaa_defined: true,
+                 remote_control_scoped: true,
+                 endpoint_authenticated: true,
+                 remote_user_authenticated: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :remote_access_management}])
+
+    assert :endpoint_unauthenticated in reasons
+  end
+
+  test "centralized authentication replaces per service credentials" do
+    assert NetworkCryptographyDefense.aaa_functions() == [
+             :authentication,
+             :authorization,
+             :accounting
+           ]
+
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :centralized_authentication,
+                 aaa_protocol: :diameter,
+                 central_aaa_defined: true,
+                 per_service_credentials_removed: true,
+                 attribute_pairs_defined: true,
+                 accounting_defined: true
+               }
+             ])
+  end
+
+  test "aaa transports and message catalogs" do
+    assert NetworkCryptographyDefense.aaa_transport(:radius) == :udp
+    assert NetworkCryptographyDefense.aaa_transport(:tacacs) == :tcp
+    assert NetworkCryptographyDefense.aaa_transport(:diameter) == :tcp
+    assert :watchdog in NetworkCryptographyDefense.tacacs_messages()
+    assert :access_challenge in NetworkCryptographyDefense.radius_messages()
+    assert :diameter in NetworkCryptographyDefense.aaa_protocols()
+  end
+
+  test "tacacs radius and diameter services allow when complete" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :tacacs_service,
+                 aaa_protocol: :tacacs_plus,
+                 reliable_transport_used: true,
+                 attribute_pairs_defined: true,
+                 accounting_defined: true,
+                 watchdog_defined: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :radius_service,
+                 challenge_handled: true,
+                 accounting_defined: true,
+                 status_probes_defined: true,
+                 attribute_pairs_defined: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :diameter_service,
+                 reliable_transport_used: true,
+                 attribute_pairs_defined: true,
+                 error_notification_defined: true,
+                 accounting_defined: true,
+                 migration_path_defined: true
+               }
+             ])
+  end
+
+  test "plain tacacs without encryption denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :tacacs_service,
+                 aaa_protocol: :tacacs,
+                 reliable_transport_used: true,
+                 attribute_pairs_defined: true,
+                 accounting_defined: true,
+                 watchdog_defined: true
+               }
+             ])
+
+    assert :aaa_traffic_unencrypted in reasons
+  end
+
+  test "challenge response allows and password sending denies as legacy" do
+    assert length(NetworkCryptographyDefense.chap_steps()) == 8
+
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :link_authentication,
+                 link_auth_method: :chap,
+                 challenge_unpredictable: true,
+                 response_computed_from_secret: true,
+                 reconfirmation_defined: true,
+                 replay_protected: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :link_authentication,
+                 link_auth_method: :pap,
+                 password_sent_cleartext: true
+               }
+             ])
+
+    assert :password_replayable in reasons
+  end
+
+  test "point to point allows and serial legacy denies" do
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :serial_link_protocol,
+                 serial_protocol: :ppp,
+                 link_auth_method: :chap,
+                 error_detection_defined: true,
+                 login_defined: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: reasons}]}} =
+             evaluate([%{kind: :serial_link_protocol, serial_protocol: :slip}])
+
+    assert :serial_link_legacy in reasons
+  end
+
+  test "layer two tunnel paired with encryption allows and legacy tunnel denies" do
+    assert NetworkCryptographyDefense.tunnel_confidentiality(:l2tp) == false
+
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :tunneling_protocol,
+                 tunnel_protocol_name: :l2tp,
+                 encapsulation_defined: true,
+                 control_channel_defined: true,
+                 peer_authenticated: true,
+                 paired_with_encryption: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: reasons}]}} =
+             evaluate([%{kind: :tunneling_protocol, tunnel_protocol_name: :pptp}])
+
+    assert :legacy_tunnel_protocol in reasons
+    assert :tunnel_without_confidentiality in reasons
+  end
+
+  test "invalid vpn ipsec aaa link and tunnel values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :remote_access_mode, vpn_access_mode: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :ipsec_service, ipsec_header: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :centralized_authentication, aaa_protocol: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :radius_service, radius_message: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :link_authentication, link_auth_method: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :serial_link_protocol, serial_protocol: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :tunneling_protocol, tunnel_protocol_name: :unknown}])
+  end
 end
