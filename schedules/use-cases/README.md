@@ -1,4 +1,22 @@
-# Modes
+# Use Cases Index
+
+Single entry point for the Institute operating modes. Each folder
+holds the use cases for its mode.
+
+## Modes
+
+- [training/](training/) - Illuminati Mission Control executable only.
+- [power_training/](power_training/) - Illuminati Mission Control executable only.
+- [farming/](farming/) - verified value and Budget exactness.
+- [boss_raid/](boss_raid/) - Illuminati Mission Control executable only.
+- [arena/](arena/) - Illuminati Mission Control executable only.
+- [guild/](guild/) - Illuminati Mission Control executable only.
+- [party/](party/) - Illuminati Mission Control executable only.
+- [defense/](defense/) - hardening first, strict KPI.
+- [recovery/](recovery/) - repair and resume only, no new scope.
+- [mission/](mission/) - balanced default.
+
+## Registry
 
 | Mode | Session cap | Interval | Behavior |
 |---|---:|---:|---|
