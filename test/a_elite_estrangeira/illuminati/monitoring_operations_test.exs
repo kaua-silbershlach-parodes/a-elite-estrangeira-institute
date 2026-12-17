@@ -219,14 +219,199 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
         authority_decided: true,
         root_cause_decided: true,
         persistence_decided: true,
-        templates_ready: true
+        templates_ready: true,
+        policy_defined: true,
+        interorganization_path_defined: true,
+        management_support: true,
+        team_selected: true,
+        external_contacts_defined: true,
+        notification_decided: true,
+        containment_strategy_decided: true,
+        disaster_recovery_includes_incident_handling: true,
+        checklist_current: true,
+        emergency_communications_ready: true,
+        credentials_escrowed: true,
+        escrow_current: true,
+        jump_bag_ready: true,
+        training_current: true,
+        rest_rotation_planned: true,
+        privileged_use_planned: true,
+        privileged_use_qualified: true
       })
 
     assert ready.decision == :allow
 
     unready = ok!(%{kind: :incident_preparation})
-    assert length(unready.reasons) == 5
-    assert unready.score == 50
+    assert length(unready.reasons) == 20
+    assert unready.score == 0
+
+    unqualified =
+      ok!(%{kind: :incident_preparation, privileged_use_planned: true})
+
+    assert unqualified.decision == :deny
+    assert :unqualified_privileged_use in unqualified.reasons
+  end
+
+  test "incident log scope follows pivot and exfiltration" do
+    ready =
+      ok!(%{
+        kind: :incident_log_scope,
+        origin: :pivoted,
+        pivot_suspected: true,
+        translation_present: true,
+        perimeter_logs_collected: true,
+        address_translation_correlated: true,
+        connected_systems_enumerated: true,
+        exfiltration_destinations_included: true,
+        provider_log_package_ready: true,
+        historical_lookback_done: true,
+        internal_logs_checked: true,
+        internal_log_retention_defined: true,
+        internal_logs_tuned: true
+      })
+
+    assert ready.decision == :allow
+
+    blind = ok!(%{kind: :incident_log_scope, origin: :internal, pivot_suspected: true})
+    assert :internal_logs_unchecked in blind.reasons
+    assert :connected_systems_not_enumerated in blind.reasons
+    assert :historical_lookback_absent in blind.reasons
+  end
+
+  test "incident detection triages before changes" do
+    ready =
+      ok!(%{
+        kind: :incident_detection,
+        alerted_early: true,
+        facts_reviewed: true,
+        correct_people_notified: true,
+        ticket_tracked: true,
+        primary_handler_assigned: true,
+        event_classified: true,
+        smart_assignment: true,
+        witnesses_identified: true,
+        statements_captured: true,
+        evidence_identified: true,
+        reliable_method_applied: true,
+        law_enforcement_decided_by_management: true,
+        response_mode_decided: true,
+        stand_down_qualified: true,
+        changes_planned: true,
+        clean_backup_before_change: true
+      })
+
+    assert ready.decision == :allow
+
+    rushed =
+      ok!(%{
+        kind: :incident_detection,
+        premature_verdict: true,
+        changes_planned: true
+      })
+
+    assert rushed.decision == :deny
+    assert :premature_verdict in rushed.reasons
+    assert :primary_handler_absent in rushed.reasons
+    assert :modification_before_clean_backup in rushed.reasons
+  end
+
+  test "incident containment closes cause and vector" do
+    ready =
+      ok!(%{
+        kind: :incident_containment,
+        scope_defined: true,
+        area_secured: true,
+        forensic_backup_sealed: true,
+        evidence_copy_separate: true,
+        volatile_capture_decided: true,
+        isolation_decision: :host_off_network,
+        credential_rotation_done: true,
+        legal_privacy_reviewed: true,
+        cause_identified: true,
+        vector_closed: true,
+        neighbor_scan_completed: true,
+        vulnerability_scan_completed: true,
+        defenses_improved: true,
+        return_to_production_planned: true
+      })
+
+    assert ready.decision == :allow
+
+    early =
+      ok!(%{kind: :incident_containment, return_to_production_planned: true})
+
+    assert early.decision == :deny
+    assert :isolation_undecided in early.reasons
+    assert :neighbors_unscanned in early.reasons
+    assert :return_before_vector_closed in early.reasons
+  end
+
+  test "incident reporting runs technical and management tracks" do
+    ready =
+      ok!(%{
+        kind: :incident_reporting,
+        technical_report_current: true,
+        management_report_current: true,
+        reporting_capacity_reserved: true,
+        recovery_imminent: true,
+        formal_report_ready: true
+      })
+
+    assert ready.decision == :allow
+
+    silent = ok!(%{kind: :incident_reporting, recovery_imminent: true})
+    assert :management_report_stale in silent.reasons
+    assert :formal_report_absent in silent.reasons
+  end
+
+  test "incident recovery proves clean return and remediates" do
+    ready =
+      ok!(%{
+        kind: :incident_recovery,
+        eradication_complete: true,
+        restore_source_known_good: true,
+        integrity_diff_clean: true,
+        functionality_validated: true,
+        owner_approved_return: true,
+        return_decided: true,
+        recurrence_monitoring: true,
+        short_term_remediation_done: true,
+        long_term_remediation_planned: true,
+        root_cause_addressed: true,
+        credential_theft_involved: true,
+        second_factor_enforced: true,
+        patching_process_improved: true
+      })
+
+    assert ready.decision == :allow
+
+    unapproved = ok!(%{kind: :incident_recovery, return_decided: true})
+    assert unapproved.decision == :deny
+    assert :return_without_owner_approval in unapproved.reasons
+    assert :recurrence_unmonitored in unapproved.reasons
+  end
+
+  test "incident lessons feed preparation" do
+    ready =
+      ok!(%{
+        kind: :incident_lessons,
+        report_reviewed: true,
+        dissent_recorded: true,
+        blame_free_review: true,
+        recommendations_sent_to_management: true,
+        follow_up_scheduled: true,
+        preparation_updates_defined: true,
+        detect_faster_defined: true,
+        prevent_defined: true,
+        respond_faster_defined: true
+      })
+
+    assert ready.decision == :allow
+
+    open = ok!(%{kind: :incident_lessons})
+    assert :consensus_and_dissent_absent in open.reasons
+    assert :follow_up_unscheduled in open.reasons
+    assert :preparation_updates_absent in open.reasons
   end
 
   test "criminal privacy and termination incidents preserve evidence" do
@@ -256,6 +441,11 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
 
     assert MonitoringOperations.evaluate(%{kind: :siem, review_current: "yes"}) ==
              {:error, :invalid_request}
+
+    assert MonitoringOperations.evaluate(%{
+             kind: :incident_containment,
+             isolation_decision: :guess
+           }) == {:error, :invalid_request}
 
     assert MonitoringOperations.evaluate("nope") == {:error, :invalid_request}
   end

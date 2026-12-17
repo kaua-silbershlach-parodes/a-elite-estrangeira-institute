@@ -113,6 +113,96 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
   data beyond what was anticipated or as individual abuse
   of customer confidential data, and both are incidents
   with owners, not footnotes. Counts stay integers.
+
+  Incident handling runs eight stages in order:
+  preparation, identification, containment,
+  eradication, reporting, recovery, remediation and
+  lessons. Skipping a stage weakens the whole
+  handling, and each stage is adapted to the
+  organization before an incident, never improvised
+  during one. Preparation also settles policy inside
+  the organization and toward other organizations,
+  management support, team selection for work under
+  pressure, external legal and authority contacts,
+  notification, and whether to contain and clean or
+  observe and collect. Disaster recovery planning
+  includes incident handling. Checklists, emergency
+  communications, training, rest rotation for worn
+  responders and a ready response kit are operational
+  readiness, not paperwork. Emergency privileged
+  credentials sit in controlled escrow, kept current,
+  and only a qualified person may use them, with the
+  changes communicated.
+
+  An external actor is hard to attribute, and weak
+  attribution does not make perimeter logs useless:
+  they still support a provider package. Scope covers
+  every system that may have connected to every
+  offending address and every destination where data
+  may have been deposited, with address translation
+  correlated where the architecture uses it. History
+  for those addresses is reviewed to learn whether
+  earlier detection was possible. An external actor
+  who compromises an internal system then operates as
+  an insider, and an insider is handled the same way,
+  so suspected pivot makes internal host and network
+  logs mandatory. Internal logs are retained and
+  tuned for internal to internal traffic, which
+  perimeter-only designs leave weakly detected.
+
+  Detection alerts early without a premature verdict.
+  Repeated false alarms destroy credibility, so facts
+  are reviewed, the correct people are notified, the
+  case is tracked in the existing ticket path and a
+  primary handler owns it. An event is a measurable
+  occurrence; an incident is a malicious event, and
+  the classification is explicit. Assignments are
+  specific, measurable, achievable, realistic and
+  timed, with evidence and documentation duties.
+  Witnesses and evidence are identified while memory
+  is fresh, method is reliable and applied reliably,
+  authority involvement is decided by management
+  under policy, and the response mode is chosen
+  before changes. Changing a system before a clean
+  binary backup exists is denied.
+
+  Containment stabilizes without making things worse,
+  inside law and privacy limits. The area is secured,
+  a forensic copy is sealed before alteration, the
+  evidence copy stays separate from the analysis copy
+  and volatile capture is decided explicitly. The
+  isolation choice is named: host off network,
+  network off internet, power off or monitored, and
+  compromised credentials are rotated. Eradication
+  closes the cause and the vector, not only the
+  symptom, scans neighbors because one compromise
+  suggests more, scans for vulnerabilities and
+  improves defenses on a now known target. Returning
+  to production before the vector is closed is
+  denied. Reporting runs from detection through
+  every stage on two tracks, technical and
+  management, with capacity reserved for both, and
+  formalizes before recovery.
+
+  Recovery proves the restore did not bring the
+  compromise back: eradication complete, a known good
+  restore source, a clean integrity difference,
+  validated function and the system owner approving
+  the return, with responders advising. Recurrence
+  is actively monitored, because incomplete
+  eradication or an open vector reinfects.
+  Remediation starts during the incident with short
+  term fixes and continues after it under root cause:
+  stolen credentials lead to a second factor on
+  sensitive access and a better patching process, not
+  only a repaired host. Lessons are written, reviewed
+  by those involved, and closed by consensus or by
+  recorded dissent attached to the record, without
+  personal blame. Recommendations reach management,
+  a follow-up is scheduled, and the answers to
+  detecting faster, preventing the attack elements
+  and responding faster and more completely feed
+  preparation for the next incident.
   """
 
   @kinds [
@@ -126,10 +216,25 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :user_monitoring,
     :audit_trail,
     :incident_preparation,
-    :incident_type
+    :incident_type,
+    :incident_log_scope,
+    :incident_detection,
+    :incident_containment,
+    :incident_reporting,
+    :incident_recovery,
+    :incident_lessons
   ]
   @placements [:public, :internal]
   @incident_types [:criminal, :privacy, :termination, :operational]
+  @origins [:external, :internal, :pivoted, :unknown]
+  @isolation_decisions [
+    :host_off_network,
+    :network_off_internet,
+    :power_off,
+    :monitored,
+    :undecided
+  ]
+  @severities [:low, :medium, :high, :critical]
   @boolean_fields [
     :alerted,
     :malicious,
@@ -180,7 +285,93 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :persistence_decided,
     :templates_ready,
     :evidence_preserved,
-    :custody_intact
+    :custody_intact,
+    :policy_defined,
+    :interorganization_path_defined,
+    :management_support,
+    :team_selected,
+    :external_contacts_defined,
+    :notification_decided,
+    :containment_strategy_decided,
+    :disaster_recovery_includes_incident_handling,
+    :checklist_current,
+    :emergency_communications_ready,
+    :credentials_escrowed,
+    :escrow_current,
+    :jump_bag_ready,
+    :training_current,
+    :rest_rotation_planned,
+    :privileged_use_planned,
+    :privileged_use_qualified,
+    :pivot_suspected,
+    :translation_present,
+    :perimeter_logs_collected,
+    :address_translation_correlated,
+    :connected_systems_enumerated,
+    :exfiltration_destinations_included,
+    :provider_log_package_ready,
+    :historical_lookback_done,
+    :internal_logs_checked,
+    :internal_log_retention_defined,
+    :internal_logs_tuned,
+    :alerted_early,
+    :facts_reviewed,
+    :premature_verdict,
+    :correct_people_notified,
+    :ticket_tracked,
+    :primary_handler_assigned,
+    :event_classified,
+    :smart_assignment,
+    :witnesses_identified,
+    :statements_captured,
+    :evidence_identified,
+    :reliable_method_applied,
+    :law_enforcement_decided_by_management,
+    :response_mode_decided,
+    :changes_planned,
+    :clean_backup_before_change,
+    :stand_down_qualified,
+    :area_secured,
+    :forensic_backup_sealed,
+    :evidence_copy_separate,
+    :volatile_capture_decided,
+    :credential_rotation_done,
+    :cause_identified,
+    :vector_closed,
+    :neighbor_scan_completed,
+    :vulnerability_scan_completed,
+    :defenses_improved,
+    :return_to_production_planned,
+    :legal_privacy_reviewed,
+    :scope_defined,
+    :technical_report_current,
+    :management_report_current,
+    :reporting_capacity_reserved,
+    :formal_report_ready,
+    :recovery_imminent,
+    :eradication_complete,
+    :restore_source_known_good,
+    :integrity_diff_clean,
+    :owner_approved_return,
+    :recurrence_monitoring,
+    :functionality_validated,
+    :return_decided,
+    :short_term_remediation_done,
+    :long_term_remediation_planned,
+    :root_cause_addressed,
+    :credential_theft_involved,
+    :second_factor_enforced,
+    :patching_process_improved,
+    :report_reviewed,
+    :consensus_reached,
+    :dissent_recorded,
+    :recommendations_sent_to_management,
+    :follow_up_scheduled,
+    :preparation_updates_defined,
+    :detect_faster_defined,
+    :prevent_defined,
+    :respond_faster_defined,
+    :blame_free_review
   ]
 
   def evaluate(%{} = request) do
@@ -227,6 +418,9 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     end) and
       Map.get(record, :placement, :internal) in @placements and
       Map.get(record, :incident_type, :operational) in @incident_types and
+      Map.get(record, :origin, :unknown) in @origins and
+      Map.get(record, :isolation_decision, :undecided) in @isolation_decisions and
+      Map.get(record, :severity, :medium) in @severities and
       level?(Map.get(record, :review_age_days, 0), 3650) and
       level?(Map.get(record, :replicas, 1), 100) and
       level?(Map.get(record, :clock_skew_seconds, 0), 86_400)
@@ -250,6 +444,12 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       |> audit_reasons(record)
       |> preparation_reasons(record)
       |> incident_type_reasons(record)
+      |> log_scope_reasons(record)
+      |> detection_reasons(record)
+      |> containment_reasons(record)
+      |> reporting_reasons(record)
+      |> recovery_reasons(record)
+      |> lessons_reasons(record)
 
     %{
       kind: record.kind,
@@ -387,9 +587,174 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     |> add_unless(flag(record, :root_cause_decided), :root_cause_undecided)
     |> add_unless(flag(record, :persistence_decided), :persistence_undecided)
     |> add_unless(flag(record, :templates_ready), :templates_absent)
+    |> add_unless(flag(record, :policy_defined), :policy_absent)
+    |> add_unless(flag(record, :interorganization_path_defined), :interorganization_path_absent)
+    |> add_unless(flag(record, :management_support), :management_support_absent)
+    |> add_unless(flag(record, :team_selected), :team_not_selected)
+    |> add_unless(flag(record, :external_contacts_defined), :external_contacts_absent)
+    |> add_unless(flag(record, :notification_decided), :notification_undecided)
+    |> add_unless(flag(record, :containment_strategy_decided), :containment_strategy_undecided)
+    |> add_unless(
+      flag(record, :disaster_recovery_includes_incident_handling),
+      :disaster_recovery_excludes_incidents
+    )
+    |> add_unless(flag(record, :checklist_current), :checklist_stale)
+    |> add_unless(flag(record, :emergency_communications_ready), :emergency_communications_absent)
+    |> add_unless(flag(record, :credentials_escrowed), :credentials_not_escrowed)
+    |> add_unless(flag(record, :escrow_current), :escrow_stale)
+    |> add_unless(flag(record, :jump_bag_ready), :jump_bag_absent)
+    |> add_unless(flag(record, :training_current), :training_stale)
+    |> add_unless(flag(record, :rest_rotation_planned), :rest_rotation_unplanned)
+    |> add_if(
+      flag(record, :privileged_use_planned) and not flag(record, :privileged_use_qualified),
+      :unqualified_privileged_use
+    )
   end
 
   defp preparation_reasons(reasons, _record), do: reasons
+
+  defp log_scope_reasons(reasons, %{kind: :incident_log_scope} = record) do
+    origin = Map.get(record, :origin, :unknown)
+
+    reasons
+    |> add_unless(flag(record, :perimeter_logs_collected), :perimeter_logs_absent)
+    |> add_if(
+      flag(record, :translation_present) and not flag(record, :address_translation_correlated),
+      :address_translation_uncorrelated
+    )
+    |> add_unless(flag(record, :connected_systems_enumerated), :connected_systems_not_enumerated)
+    |> add_unless(
+      flag(record, :exfiltration_destinations_included),
+      :exfiltration_destinations_excluded
+    )
+    |> add_unless(flag(record, :provider_log_package_ready), :provider_log_package_absent)
+    |> add_unless(flag(record, :historical_lookback_done), :historical_lookback_absent)
+    |> add_if(
+      (flag(record, :pivot_suspected) or origin in [:internal, :pivoted]) and
+        not flag(record, :internal_logs_checked),
+      :internal_logs_unchecked
+    )
+    |> add_unless(
+      flag(record, :internal_log_retention_defined),
+      :internal_log_retention_undefined
+    )
+    |> add_unless(flag(record, :internal_logs_tuned), :internal_logs_untuned)
+  end
+
+  defp log_scope_reasons(reasons, _record), do: reasons
+
+  defp detection_reasons(reasons, %{kind: :incident_detection} = record) do
+    reasons
+    |> add_unless(flag(record, :alerted_early), :alert_not_early)
+    |> add_unless(flag(record, :facts_reviewed), :facts_unreviewed)
+    |> add_if(flag(record, :premature_verdict), :premature_verdict)
+    |> add_unless(flag(record, :correct_people_notified), :correct_people_not_notified)
+    |> add_unless(flag(record, :ticket_tracked), :ticket_untracked)
+    |> add_unless(flag(record, :primary_handler_assigned), :primary_handler_absent)
+    |> add_unless(flag(record, :event_classified), :event_unclassified)
+    |> add_unless(flag(record, :smart_assignment), :assignment_not_smart)
+    |> add_unless(flag(record, :witnesses_identified), :witnesses_unidentified)
+    |> add_unless(flag(record, :statements_captured), :statements_not_captured)
+    |> add_unless(flag(record, :evidence_identified), :evidence_unidentified)
+    |> add_unless(flag(record, :reliable_method_applied), :method_unreliable)
+    |> add_unless(
+      flag(record, :law_enforcement_decided_by_management),
+      :law_enforcement_undecided
+    )
+    |> add_unless(flag(record, :response_mode_decided), :response_mode_undecided)
+    |> add_unless(flag(record, :stand_down_qualified), :stand_down_unqualified)
+    |> add_if(
+      flag(record, :changes_planned) and not flag(record, :clean_backup_before_change),
+      :modification_before_clean_backup
+    )
+  end
+
+  defp detection_reasons(reasons, _record), do: reasons
+
+  defp containment_reasons(reasons, %{kind: :incident_containment} = record) do
+    reasons
+    |> add_unless(flag(record, :scope_defined), :containment_scope_absent)
+    |> add_unless(flag(record, :area_secured), :area_unsecured)
+    |> add_unless(flag(record, :forensic_backup_sealed), :forensic_backup_unsealed)
+    |> add_unless(flag(record, :evidence_copy_separate), :evidence_copy_not_separate)
+    |> add_unless(flag(record, :volatile_capture_decided), :volatile_capture_undecided)
+    |> add_if(
+      Map.get(record, :isolation_decision, :undecided) == :undecided,
+      :isolation_undecided
+    )
+    |> add_unless(flag(record, :credential_rotation_done), :credentials_not_rotated)
+    |> add_unless(flag(record, :legal_privacy_reviewed), :legal_privacy_unreviewed)
+    |> add_unless(flag(record, :cause_identified), :cause_unidentified)
+    |> add_unless(flag(record, :vector_closed), :vector_open)
+    |> add_unless(flag(record, :neighbor_scan_completed), :neighbors_unscanned)
+    |> add_unless(flag(record, :vulnerability_scan_completed), :vulnerabilities_unscanned)
+    |> add_unless(flag(record, :defenses_improved), :defenses_not_improved)
+    |> add_if(
+      flag(record, :return_to_production_planned) and
+        not (flag(record, :cause_identified) and flag(record, :vector_closed)),
+      :return_before_vector_closed
+    )
+  end
+
+  defp containment_reasons(reasons, _record), do: reasons
+
+  defp reporting_reasons(reasons, %{kind: :incident_reporting} = record) do
+    reasons
+    |> add_unless(flag(record, :technical_report_current), :technical_report_stale)
+    |> add_unless(flag(record, :management_report_current), :management_report_stale)
+    |> add_unless(flag(record, :reporting_capacity_reserved), :reporting_capacity_unreserved)
+    |> add_if(
+      flag(record, :recovery_imminent) and not flag(record, :formal_report_ready),
+      :formal_report_absent
+    )
+  end
+
+  defp reporting_reasons(reasons, _record), do: reasons
+
+  defp recovery_reasons(reasons, %{kind: :incident_recovery} = record) do
+    reasons
+    |> add_unless(flag(record, :eradication_complete), :eradication_incomplete)
+    |> add_unless(flag(record, :restore_source_known_good), :restore_source_untrusted)
+    |> add_unless(flag(record, :integrity_diff_clean), :integrity_diff_dirty)
+    |> add_unless(flag(record, :functionality_validated), :functionality_unvalidated)
+    |> add_unless(flag(record, :owner_approved_return), :owner_approval_absent)
+    |> add_if(
+      flag(record, :return_decided) and not flag(record, :owner_approved_return),
+      :return_without_owner_approval
+    )
+    |> add_unless(flag(record, :recurrence_monitoring), :recurrence_unmonitored)
+    |> add_unless(flag(record, :short_term_remediation_done), :short_term_remediation_absent)
+    |> add_unless(flag(record, :long_term_remediation_planned), :long_term_remediation_unplanned)
+    |> add_unless(flag(record, :root_cause_addressed), :root_cause_unaddressed)
+    |> add_if(
+      flag(record, :credential_theft_involved) and not flag(record, :second_factor_enforced),
+      :second_factor_absent
+    )
+    |> add_unless(flag(record, :patching_process_improved), :patching_process_not_improved)
+  end
+
+  defp recovery_reasons(reasons, _record), do: reasons
+
+  defp lessons_reasons(reasons, %{kind: :incident_lessons} = record) do
+    reasons
+    |> add_unless(flag(record, :report_reviewed), :report_unreviewed)
+    |> add_if(
+      not (flag(record, :consensus_reached) or flag(record, :dissent_recorded)),
+      :consensus_and_dissent_absent
+    )
+    |> add_unless(flag(record, :blame_free_review), :review_not_blame_free)
+    |> add_unless(
+      flag(record, :recommendations_sent_to_management),
+      :recommendations_not_sent
+    )
+    |> add_unless(flag(record, :follow_up_scheduled), :follow_up_unscheduled)
+    |> add_unless(flag(record, :preparation_updates_defined), :preparation_updates_absent)
+    |> add_unless(flag(record, :detect_faster_defined), :detect_faster_undefined)
+    |> add_unless(flag(record, :prevent_defined), :prevent_undefined)
+    |> add_unless(flag(record, :respond_faster_defined), :respond_faster_undefined)
+  end
+
+  defp lessons_reasons(reasons, _record), do: reasons
 
   defp incident_type_reasons(reasons, %{kind: :incident_type} = record) do
     type = Map.get(record, :incident_type, :operational)
@@ -415,7 +780,11 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :monitoring_not_lawful,
     :notice_absent,
     :evidence_not_preserved,
-    :custody_broken
+    :custody_broken,
+    :unqualified_privileged_use,
+    :modification_before_clean_backup,
+    :return_before_vector_closed,
+    :return_without_owner_approval
   ]
 
   defp decide(reasons) do

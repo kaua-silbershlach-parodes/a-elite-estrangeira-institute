@@ -65,6 +65,77 @@ defmodule AEliteEstrangeira.Illuminati.CourseTechniquesTest do
     assert Hunt.evaluate(%{min_evidence: 2}, 2) == :supported
     assert HostScore.score(%{valid_logon_abuse: 3}).tag == :green
     assert Incident.transition(%{scope: %{}, stage: :identification}, :containment) == {:error, :no_scope}
+
+    assert Incident.stages() == [
+             :preparation,
+             :identification,
+             :containment,
+             :eradication,
+             :reporting,
+             :recovery,
+             :remediation,
+             :lessons
+           ]
+
+    assert Incident.transition(%{scope: %{host: "h"}, stage: :preparation}, :recovery) ==
+             {:error, {:stage_skipped, :identification}}
+
+    contained = %{
+      scope: %{host: "h"},
+      stage: :identification,
+      severity: :high,
+      area_secured: true,
+      forensic_backup_sealed: true,
+      evidence_copy_separate: true,
+      volatile_capture_decided: true,
+      isolation_decision: :host_off_network,
+      credential_rotation_planned: true,
+      technical_report_current: true,
+      management_notified: true
+    }
+
+    assert {:ok, %{stage: :containment}} = Incident.transition(contained, :containment)
+
+    assert {:error, {:gate_blocked, :containment, gaps}} =
+             Incident.transition(%{contained | forensic_backup_sealed: false}, :containment)
+
+    assert :forensic_backup_sealed in gaps
+
+    recovering = %{
+      scope: %{host: "h"},
+      stage: :reporting,
+      eradication_complete: true,
+      restore_source_known_good: true,
+      integrity_diff_clean: true,
+      owner_approved_return: true,
+      recurrence_monitoring: true,
+      functionality_validated: true,
+      formal_report_ready: true
+    }
+
+    assert {:ok, %{stage: :recovery}} = Incident.transition(recovering, :recovery)
+
+    assert {:error, {:gate_blocked, :recovery, recovery_gaps}} =
+             Incident.transition(%{recovering | owner_approved_return: false}, :recovery)
+
+    assert :owner_approved_return in recovery_gaps
+
+    closing = %{
+      scope: %{host: "h"},
+      stage: :remediation,
+      report_reviewed: true,
+      dissent_recorded: true,
+      recommendations_sent: true,
+      follow_up_scheduled: true,
+      preparation_updates: [:detect_faster]
+    }
+
+    assert {:ok, %{stage: :lessons}} = Incident.transition(closing, :lessons)
+
+    assert {:error, {:gate_blocked, :lessons, lesson_gaps}} =
+             Incident.transition(%{closing | preparation_updates: []}, :lessons)
+
+    assert :preparation_updates_absent in lesson_gaps
     assert Evidence.verify("x", Evidence.seal("x"))
     assert LogIntegrity.scan([%{record_id: 1, event_id: 1, ts: 1}, %{record_id: 4, event_id: 1102, ts: 2}]).cleared
     assert Whitelist.check("SCM Event Consumer", ["SCM Event Log Consumer"]) == :similar
