@@ -398,6 +398,81 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   capacity and reach, crossover wiring joins exactly
   two devices, and sampled digital signals resist
   the noise and distortion that degrade analog ones.
+
+  Asynchronous communication sends sequential level
+  changes without a shared clock, so both ends agree
+  the data rate and start and stop bits frame each
+  unit and expose clock drift. Synchronous
+  communication shares electronic clock timing, needs
+  no start or stop bits per byte, carries less
+  overhead at higher rates, and pays for that
+  efficiency in synchronisation hardware.
+
+  Every interface carries two addresses for two
+  layers. The hardware address is usually forty eight
+  bits, sixty four in extended form, with a twenty
+  four bit organisational prefix and a vendor assigned
+  remainder designed globally unique and fixed to the
+  interface. The network address is thirty two or one
+  hundred twenty eight bits, splits network from host
+  only together with its mask, is configured, and
+  changes when the host changes location. Neither
+  address derives from the other: resolution asks the
+  local segment, by broadcast frame that routers do
+  not forward, which hardware address owns a network
+  address, and the reverse question is legacy.
+  Unvalidated replies are spoofing, so caches are
+  monitored and replies checked against inventory.
+
+  Routers exchange path information by protocol.
+  Distance vector routers know only neighbours, share
+  tables, choose by simple metrics such as hop count,
+  update periodically whether anything changed or
+  not, and converge slowly, which lets inconsistent
+  entries form loops until a maximum hop count, split
+  horizon, poison reverse and hold down timers bound
+  them. The basic distance vector protocol caps hops
+  at fifteen, calls sixteen unreachable, updates
+  neighbours every thirty seconds, load balances equal
+  metrics, and ignores bandwidth, so fewer hops can
+  mean a far slower path. Link state routers hold the
+  whole topology, calculate shortest paths weighing
+  bandwidth and congestion, update on events, and
+  converge fast from a consistent shared picture, at
+  the cost of complexity. Between autonomous systems
+  under single administration, exterior routing peers
+  across systems on a shared network, within one
+  system to choose exit points, or through a transit
+  system that is neither origin nor destination, and
+  every peer authenticates and keeps a consistent
+  topology view.
+
+  Software defined networking separates the control
+  plane, which decides routes, from the data plane,
+  which forwards packets, and moves decisions to a
+  remote controller. That controller is a critical
+  asset: its channel authenticates and encrypts, its
+  forwarding table changes are audited, its access is
+  scoped by plane, and its failure is redundant, or
+  one compromise rewrites every path. Distributed
+  caching brings content closer to users, selects the
+  nearest healthy cache, cuts latency and raises
+  availability, and still protects the origin and
+  invalidates stale copies, because a fast wrong
+  answer is still wrong.
+
+  Remote access protects confidentiality, integrity
+  and availability for users outside. Restricting by
+  source address authenticates the node, never the
+  user, so an approved address list alone denies as
+  identity. A virtual private network encrypts at one
+  end, crosses the public network as ciphertext and
+  decrypts at the other, trading private circuit cost
+  and lead time for rapid flexible setup, while
+  quality of service, performance guarantees and
+  total cost are reviewed rather than assumed,
+  because encryption hides content from the very
+  inspection quality mechanisms relied on.
   """
 
   @kinds [
@@ -491,7 +566,20 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :fiber_optic_cable,
     :crossover_cable,
     :cable_category,
-    :signal
+    :signal,
+    :communication_timing,
+    :interface_addressing,
+    :address_resolution,
+    :routing_protocol,
+    :distance_vector_routing,
+    :rip_routing,
+    :link_state_routing,
+    :border_gateway_routing,
+    :routing_comparison,
+    :software_defined_network,
+    :content_distribution_network,
+    :remote_access_channel,
+    :virtual_private_network
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -573,6 +661,16 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :category_6
   ]
   @signal_type [:analog, :digital]
+  @timing_mode [:asynchronous, :synchronous]
+  @mac_format [:eui48, :eui64]
+  @resolution_protocol [:arp, :rarp]
+  @routing_family [:distance_vector, :link_state, :exterior_gateway]
+  @routing_protocol_name [:rip, :ospf, :bgp]
+  @bgp_routing_type [:inter_autonomous, :intra_autonomous, :pass_through]
+  @network_plane [:control, :data]
+  @sdn_message [:packet_received, :send_packet_out, :modify_forwarding_table, :get_stats]
+  @remote_access_basis [:restricted_address, :authenticated_user]
+  @vpn_topology [:site_to_site, :remote_access, :host_to_host]
   @transmission_scheme [:baseband, :broadband]
   @edge_role [:dte, :dce]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
@@ -926,7 +1024,68 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :capacity_fit_defined,
     :sampling_defined,
     :noise_immunity_defined,
-    :conversion_validated
+    :conversion_validated,
+    :data_rate_agreed,
+    :start_bits_defined,
+    :stop_bits_defined,
+    :clock_synchronized,
+    :overhead_reviewed,
+    :hardware_cost_reviewed,
+    :mac_unique,
+    :oui_validated,
+    :interface_inventory_defined,
+    :ip_location_updated,
+    :subnet_mask_defined,
+    :address_roles_separated,
+    :resolution_broadcast_scoped,
+    :resolution_reply_validated,
+    :resolution_cache_monitored,
+    :router_boundary_respected,
+    :reverse_resolution_justified,
+    :neighbors_identified,
+    :metrics_defined,
+    :routing_table_protected,
+    :convergence_monitored,
+    :loop_prevention_defined,
+    :split_horizon_defined,
+    :poison_reverse_defined,
+    :hold_down_timers_defined,
+    :maximum_hop_defined,
+    :bandwidth_considered,
+    :load_balance_defined,
+    :topology_database_complete,
+    :shortest_path_calculated,
+    :topology_view_consistent,
+    :event_updates_defined,
+    :autonomous_system_defined,
+    :peer_same_network,
+    :exit_point_defined,
+    :transit_policy_defined,
+    :topology_consistency_monitored,
+    :control_data_separated,
+    :controller_authenticated,
+    :controller_tls_enabled,
+    :forwarding_table_audited,
+    :controller_redundant,
+    :plane_access_scoped,
+    :cache_distribution_defined,
+    :closest_server_selected,
+    :origin_protected,
+    :cache_invalidation_defined,
+    :latency_monitored,
+    :availability_monitored,
+    :remote_user_authenticated,
+    :remote_node_authenticated,
+    :approved_address_list_defined,
+    :source_address_only,
+    :confidentiality_protected,
+    :availability_protected,
+    :tunnel_encryption_enabled,
+    :tunnel_endpoints_authenticated,
+    :quality_of_service_defined,
+    :flexibility_reviewed,
+    :public_network_risk_reviewed,
+    :performance_guarantee_reviewed
   ]
   @max_records 64
 
@@ -1191,6 +1350,79 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec signal_types() :: [atom()]
   def signal_types, do: @signal_type
 
+  @spec communication_timing_modes() :: [atom()]
+  def communication_timing_modes, do: @timing_mode
+
+  @spec mac_formats() :: [atom()]
+  def mac_formats, do: @mac_format
+
+  @spec mac_address_bits(atom()) :: pos_integer() | nil
+  def mac_address_bits(:eui48), do: 48
+  def mac_address_bits(:eui64), do: 64
+  def mac_address_bits(_format), do: nil
+
+  @spec oui_bits() :: pos_integer()
+  def oui_bits, do: 24
+
+  @spec resolution_protocols() :: [atom()]
+  def resolution_protocols, do: @resolution_protocol
+
+  @spec address_resolution_direction(atom()) :: atom() | nil
+  def address_resolution_direction(:arp), do: :network_to_hardware
+  def address_resolution_direction(:rarp), do: :hardware_to_network
+  def address_resolution_direction(_protocol), do: nil
+
+  @spec routing_families() :: [atom()]
+  def routing_families, do: @routing_family
+
+  @spec routing_protocol_names() :: [atom()]
+  def routing_protocol_names, do: @routing_protocol_name
+
+  @spec routing_family_of(atom()) :: atom() | nil
+  def routing_family_of(:rip), do: :distance_vector
+  def routing_family_of(:ospf), do: :link_state
+  def routing_family_of(:bgp), do: :exterior_gateway
+  def routing_family_of(_protocol), do: nil
+
+  @spec rip_max_hops() :: pos_integer()
+  def rip_max_hops, do: 15
+
+  @spec rip_unreachable_hops() :: pos_integer()
+  def rip_unreachable_hops, do: 16
+
+  @spec rip_update_seconds() :: pos_integer()
+  def rip_update_seconds, do: 30
+
+  @spec rip_metric() :: atom()
+  def rip_metric, do: :hop_count
+
+  @spec routing_convergence(atom()) :: atom() | nil
+  def routing_convergence(:distance_vector), do: :slow
+  def routing_convergence(:link_state), do: :fast
+  def routing_convergence(:exterior_gateway), do: :policy_bound
+  def routing_convergence(_family), do: nil
+
+  @spec routing_topology_scope(atom()) :: atom() | nil
+  def routing_topology_scope(:distance_vector), do: :neighbors_only
+  def routing_topology_scope(:link_state), do: :whole_network
+  def routing_topology_scope(:exterior_gateway), do: :between_autonomous_systems
+  def routing_topology_scope(_family), do: nil
+
+  @spec bgp_routing_types() :: [atom()]
+  def bgp_routing_types, do: @bgp_routing_type
+
+  @spec network_planes() :: [atom()]
+  def network_planes, do: @network_plane
+
+  @spec sdn_messages() :: [atom()]
+  def sdn_messages, do: @sdn_message
+
+  @spec remote_access_bases() :: [atom()]
+  def remote_access_bases, do: @remote_access_basis
+
+  @spec vpn_topologies() :: [atom()]
+  def vpn_topologies, do: @vpn_topology
+
   @spec device_layer(atom()) :: atom() | nil
   def device_layer(device) when device in [:repeater, :hub, :modem, :csu_dsu], do: :physical
   def device_layer(device) when device in [:bridge, :switch], do: :data_link
@@ -1369,6 +1601,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :signal_type, :digital) in @signal_type and
       Map.get(record, :transmission_scheme, :baseband) in @transmission_scheme and
       Map.get(record, :edge_role, :dte) in @edge_role and
+      Map.get(record, :timing_mode, :synchronous) in @timing_mode and
+      Map.get(record, :mac_format, :eui48) in @mac_format and
+      Map.get(record, :resolution_protocol, :arp) in @resolution_protocol and
+      Map.get(record, :routing_family, :link_state) in @routing_family and
+      Map.get(record, :routing_protocol_name, :ospf) in @routing_protocol_name and
+      Map.get(record, :bgp_routing_type, :inter_autonomous) in @bgp_routing_type and
+      Map.get(record, :network_plane, :control) in @network_plane and
+      Map.get(record, :sdn_message, :get_stats) in @sdn_message and
+      Map.get(record, :remote_access_basis, :authenticated_user) in @remote_access_basis and
+      Map.get(record, :vpn_topology, :site_to_site) in @vpn_topology and
+      is_integer(Map.get(record, :hop_count, 0)) and
+      Map.get(record, :hop_count, 0) >= 0 and
+      Map.get(record, :hop_count, 0) <= 255 and
+      is_integer(Map.get(record, :update_interval_seconds, 30)) and
+      Map.get(record, :update_interval_seconds, 30) > 0 and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -1469,6 +1716,19 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> crossover_cable_reasons(record)
       |> cable_category_reasons(record)
       |> signal_reasons(record)
+      |> communication_timing_reasons(record)
+      |> interface_addressing_reasons(record)
+      |> address_resolution_reasons(record)
+      |> routing_protocol_reasons(record)
+      |> distance_vector_routing_reasons(record)
+      |> rip_routing_reasons(record)
+      |> link_state_routing_reasons(record)
+      |> border_gateway_routing_reasons(record)
+      |> routing_comparison_reasons(record)
+      |> software_defined_network_reasons(record)
+      |> content_distribution_network_reasons(record)
+      |> remote_access_channel_reasons(record)
+      |> virtual_private_network_reasons(record)
 
     %{
       kind: record.kind,
@@ -1578,6 +1838,24 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   defp status(%{kind: :cable_category, cable_category: category})
        when category in [:category_1, :category_2],
        do: :legacy
+
+  defp status(%{kind: :communication_timing, timing_mode: :synchronous}), do: :preferred
+  defp status(%{kind: :communication_timing, timing_mode: :asynchronous}), do: :legacy
+  defp status(%{kind: :address_resolution, resolution_protocol: :rarp}), do: :legacy
+  defp status(%{kind: :routing_protocol, routing_family: :link_state}), do: :preferred
+  defp status(%{kind: :routing_protocol, routing_family: :distance_vector}), do: :legacy
+  defp status(%{kind: :rip_routing}), do: :legacy
+  defp status(%{kind: :link_state_routing}), do: :preferred
+
+  defp status(%{kind: :remote_access_channel, remote_access_basis: :restricted_address}),
+    do: :legacy
+
+  defp status(%{kind: :virtual_private_network} = record) do
+    if flag(record, :tunnel_encryption_enabled) and
+         flag(record, :tunnel_endpoints_authenticated),
+       do: :preferred,
+       else: :standard
+  end
 
   defp status(_record), do: :standard
 
@@ -2775,6 +3053,218 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp signal_reasons(reasons, _record), do: reasons
 
+  defp communication_timing_reasons(reasons, %{kind: :communication_timing} = record) do
+    case Map.get(record, :timing_mode, :synchronous) do
+      :asynchronous ->
+        reasons
+        |> add_unless(flag(record, :data_rate_agreed), :data_rate_unagreed)
+        |> add_unless(flag(record, :start_bits_defined), :start_bits_undefined)
+        |> add_unless(flag(record, :stop_bits_defined), :stop_bits_undefined)
+        |> add_unless(flag(record, :overhead_reviewed), :timing_overhead_unreviewed)
+
+      :synchronous ->
+        reasons
+        |> add_unless(flag(record, :clock_synchronized), :clock_unsynchronized)
+        |> add_unless(flag(record, :overhead_reviewed), :timing_overhead_unreviewed)
+        |> add_unless(flag(record, :hardware_cost_reviewed), :synchronisation_cost_unreviewed)
+    end
+  end
+
+  defp communication_timing_reasons(reasons, _record), do: reasons
+
+  defp interface_addressing_reasons(reasons, %{kind: :interface_addressing} = record) do
+    reasons
+    |> add_unless(flag(record, :mac_unique), :mac_address_not_unique)
+    |> add_unless(flag(record, :oui_validated), :oui_unvalidated)
+    |> add_unless(flag(record, :interface_inventory_defined), :interface_inventory_undefined)
+    |> add_unless(flag(record, :ip_location_updated), :ip_location_stale)
+    |> add_unless(flag(record, :subnet_mask_defined), :subnet_mask_undefined)
+    |> add_unless(flag(record, :address_roles_separated), :address_roles_conflated)
+  end
+
+  defp interface_addressing_reasons(reasons, _record), do: reasons
+
+  defp address_resolution_reasons(reasons, %{kind: :address_resolution} = record) do
+    reasons =
+      reasons
+      |> add_unless(flag(record, :resolution_broadcast_scoped), :resolution_broadcast_unscoped)
+      |> add_unless(flag(record, :resolution_reply_validated), :resolution_reply_unvalidated)
+      |> add_unless(flag(record, :resolution_cache_monitored), :resolution_cache_unmonitored)
+      |> add_unless(flag(record, :router_boundary_respected), :resolution_router_boundary_ignored)
+
+    if Map.get(record, :resolution_protocol, :arp) == :rarp do
+      add_unless(
+        reasons,
+        flag(record, :reverse_resolution_justified),
+        :reverse_resolution_unjustified
+      )
+    else
+      reasons
+    end
+  end
+
+  defp address_resolution_reasons(reasons, _record), do: reasons
+
+  defp routing_protocol_reasons(reasons, %{kind: :routing_protocol} = record) do
+    reasons =
+      reasons
+      |> add_unless(flag(record, :neighbors_identified), :routing_neighbors_unidentified)
+      |> add_unless(flag(record, :metrics_defined), :routing_metrics_undefined)
+      |> add_unless(flag(record, :routing_table_protected), :routing_table_unprotected)
+      |> add_unless(flag(record, :convergence_monitored), :routing_convergence_unmonitored)
+
+    case Map.get(record, :routing_family, :link_state) do
+      :distance_vector ->
+        add_unless(reasons, flag(record, :loop_prevention_defined), :routing_loop_unprevented)
+
+      :link_state ->
+        reasons
+        |> add_unless(flag(record, :topology_database_complete), :topology_database_incomplete)
+        |> add_unless(flag(record, :shortest_path_calculated), :shortest_path_uncalculated)
+
+      :exterior_gateway ->
+        reasons
+        |> add_unless(flag(record, :autonomous_system_defined), :autonomous_system_undefined)
+        |> add_unless(flag(record, :peer_authenticated), :routing_peer_unauthenticated)
+    end
+  end
+
+  defp routing_protocol_reasons(reasons, _record), do: reasons
+
+  defp distance_vector_routing_reasons(reasons, %{kind: :distance_vector_routing} = record) do
+    reasons
+    |> add_unless(flag(record, :neighbors_identified), :routing_neighbors_unidentified)
+    |> add_unless(flag(record, :metrics_defined), :routing_metrics_undefined)
+    |> add_unless(flag(record, :routing_table_protected), :routing_table_unprotected)
+    |> add_unless(flag(record, :convergence_monitored), :routing_convergence_unmonitored)
+    |> add_unless(flag(record, :loop_prevention_defined), :routing_loop_unprevented)
+    |> add_unless(flag(record, :split_horizon_defined), :split_horizon_undefined)
+    |> add_unless(flag(record, :poison_reverse_defined), :poison_reverse_undefined)
+    |> add_unless(flag(record, :hold_down_timers_defined), :hold_down_timers_undefined)
+    |> add_unless(flag(record, :maximum_hop_defined), :maximum_hop_undefined)
+  end
+
+  defp distance_vector_routing_reasons(reasons, _record), do: reasons
+
+  defp rip_routing_reasons(reasons, %{kind: :rip_routing} = record) do
+    reasons
+    |> add_if(Map.get(record, :hop_count, 0) > 15, :rip_destination_unreachable)
+    |> add_unless(flag(record, :bandwidth_considered), :rip_bandwidth_ignored)
+    |> add_unless(flag(record, :load_balance_defined), :rip_load_balance_undefined)
+    |> add_unless(flag(record, :maximum_hop_defined), :maximum_hop_undefined)
+    |> add_unless(flag(record, :loop_prevention_defined), :routing_loop_unprevented)
+    |> add_if(
+      Map.get(record, :update_interval_seconds, 30) != 30,
+      :rip_update_interval_unexpected
+    )
+  end
+
+  defp rip_routing_reasons(reasons, _record), do: reasons
+
+  defp link_state_routing_reasons(reasons, %{kind: :link_state_routing} = record) do
+    reasons
+    |> add_unless(flag(record, :topology_database_complete), :topology_database_incomplete)
+    |> add_unless(flag(record, :shortest_path_calculated), :shortest_path_uncalculated)
+    |> add_unless(flag(record, :topology_view_consistent), :topology_view_inconsistent)
+    |> add_unless(flag(record, :event_updates_defined), :event_updates_undefined)
+    |> add_unless(flag(record, :bandwidth_considered), :link_state_bandwidth_ignored)
+    |> add_unless(flag(record, :convergence_monitored), :routing_convergence_unmonitored)
+  end
+
+  defp link_state_routing_reasons(reasons, _record), do: reasons
+
+  defp border_gateway_routing_reasons(reasons, %{kind: :border_gateway_routing} = record) do
+    reasons =
+      reasons
+      |> add_unless(flag(record, :autonomous_system_defined), :autonomous_system_undefined)
+      |> add_unless(flag(record, :peer_authenticated), :routing_peer_unauthenticated)
+      |> add_unless(
+        flag(record, :topology_consistency_monitored),
+        :bgp_topology_consistency_unmonitored
+      )
+
+    case Map.get(record, :bgp_routing_type, :inter_autonomous) do
+      :inter_autonomous ->
+        add_unless(reasons, flag(record, :peer_same_network), :bgp_peer_network_unshared)
+
+      :intra_autonomous ->
+        add_unless(reasons, flag(record, :exit_point_defined), :bgp_exit_point_undefined)
+
+      :pass_through ->
+        add_unless(reasons, flag(record, :transit_policy_defined), :bgp_transit_policy_undefined)
+    end
+  end
+
+  defp border_gateway_routing_reasons(reasons, _record), do: reasons
+
+  defp routing_comparison_reasons(reasons, %{kind: :routing_comparison} = record) do
+    reasons
+    |> add_unless(flag(record, :metrics_defined), :routing_metrics_undefined)
+    |> add_unless(flag(record, :bandwidth_considered), :routing_bandwidth_unconsidered)
+    |> add_unless(flag(record, :convergence_monitored), :routing_convergence_unmonitored)
+    |> add_unless(flag(record, :topology_view_consistent), :topology_view_inconsistent)
+    |> add_unless(flag(record, :expansion_cost_reviewed), :routing_scale_unreviewed)
+  end
+
+  defp routing_comparison_reasons(reasons, _record), do: reasons
+
+  defp software_defined_network_reasons(reasons, %{kind: :software_defined_network} = record) do
+    reasons
+    |> add_unless(flag(record, :control_data_separated), :control_data_planes_conflated)
+    |> add_unless(flag(record, :controller_authenticated), :sdn_controller_unauthenticated)
+    |> add_unless(flag(record, :controller_tls_enabled), :sdn_controller_unencrypted)
+    |> add_unless(flag(record, :forwarding_table_audited), :forwarding_table_unaudited)
+    |> add_unless(flag(record, :controller_redundant), :sdn_controller_single_point)
+    |> add_unless(flag(record, :plane_access_scoped), :network_plane_access_unscoped)
+  end
+
+  defp software_defined_network_reasons(reasons, _record), do: reasons
+
+  defp content_distribution_network_reasons(
+         reasons,
+         %{kind: :content_distribution_network} = record
+       ) do
+    reasons
+    |> add_unless(flag(record, :cache_distribution_defined), :cache_distribution_undefined)
+    |> add_unless(flag(record, :closest_server_selected), :closest_cache_unselected)
+    |> add_unless(flag(record, :origin_protected), :cdn_origin_unprotected)
+    |> add_unless(flag(record, :cache_invalidation_defined), :cache_invalidation_undefined)
+    |> add_unless(flag(record, :latency_monitored), :cdn_latency_unmonitored)
+    |> add_unless(flag(record, :availability_monitored), :cdn_availability_unmonitored)
+  end
+
+  defp content_distribution_network_reasons(reasons, _record), do: reasons
+
+  defp remote_access_channel_reasons(reasons, %{kind: :remote_access_channel} = record) do
+    reasons
+    |> add_if(flag(record, :source_address_only), :remote_access_node_only)
+    |> add_unless(flag(record, :remote_user_authenticated), :remote_user_unauthenticated)
+    |> add_unless(flag(record, :remote_node_authenticated), :remote_node_unauthenticated)
+    |> add_unless(flag(record, :approved_address_list_defined), :approved_addresses_undefined)
+    |> add_unless(flag(record, :confidentiality_protected), :remote_confidentiality_unprotected)
+    |> add_unless(flag(record, :integrity_protected), :integrity_unprotected)
+    |> add_unless(flag(record, :availability_protected), :remote_availability_unprotected)
+  end
+
+  defp remote_access_channel_reasons(reasons, _record), do: reasons
+
+  defp virtual_private_network_reasons(reasons, %{kind: :virtual_private_network} = record) do
+    reasons
+    |> add_unless(flag(record, :tunnel_encryption_enabled), :vpn_traffic_unencrypted)
+    |> add_unless(flag(record, :tunnel_endpoints_authenticated), :vpn_endpoint_unauthenticated)
+    |> add_unless(flag(record, :integrity_protected), :integrity_unprotected)
+    |> add_unless(flag(record, :quality_of_service_defined), :vpn_quality_undefined)
+    |> add_unless(flag(record, :cost_reviewed), :vpn_cost_unreviewed)
+    |> add_unless(flag(record, :flexibility_reviewed), :vpn_flexibility_unreviewed)
+    |> add_unless(flag(record, :public_network_risk_reviewed), :vpn_public_risk_unreviewed)
+    |> add_unless(
+      flag(record, :performance_guarantee_reviewed),
+      :vpn_performance_guarantee_unreviewed
+    )
+  end
+
+  defp virtual_private_network_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -2876,7 +3366,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :firewall_default_allow,
     :firewall_spoofed_source_allowed,
     :crossover_device_count_unscoped,
-    :cable_category_legacy_data
+    :cable_category_legacy_data,
+    :mac_address_not_unique,
+    :resolution_reply_unvalidated,
+    :routing_table_unprotected,
+    :routing_loop_unprevented,
+    :routing_peer_unauthenticated,
+    :rip_destination_unreachable,
+    :control_data_planes_conflated,
+    :sdn_controller_unauthenticated,
+    :sdn_controller_unencrypted,
+    :cdn_origin_unprotected,
+    :remote_access_node_only,
+    :remote_user_unauthenticated,
+    :vpn_traffic_unencrypted,
+    :vpn_endpoint_unauthenticated
   ]
 
   defp decide(reasons) do

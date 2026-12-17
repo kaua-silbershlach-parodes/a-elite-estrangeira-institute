@@ -1551,4 +1551,323 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
 
     assert {:error, :invalid_request} = evaluate([%{kind: :signal, signal_type: :unknown}])
   end
+
+  test "timing modes address formats and resolution directions are catalogued" do
+    assert NetworkCryptographyDefense.communication_timing_modes() == [
+             :asynchronous,
+             :synchronous
+           ]
+
+    assert NetworkCryptographyDefense.mac_address_bits(:eui48) == 48
+    assert NetworkCryptographyDefense.mac_address_bits(:eui64) == 64
+    assert NetworkCryptographyDefense.mac_address_bits(:unknown) == nil
+    assert NetworkCryptographyDefense.oui_bits() == 24
+    assert NetworkCryptographyDefense.address_resolution_direction(:arp) == :network_to_hardware
+    assert NetworkCryptographyDefense.address_resolution_direction(:rarp) == :hardware_to_network
+  end
+
+  test "framed asynchronous and synchronized synchronous timing allow" do
+    assert {:ok, %{records: records}} =
+             evaluate([
+               %{
+                 kind: :communication_timing,
+                 timing_mode: :asynchronous,
+                 data_rate_agreed: true,
+                 start_bits_defined: true,
+                 stop_bits_defined: true,
+                 overhead_reviewed: true
+               },
+               %{
+                 kind: :communication_timing,
+                 timing_mode: :synchronous,
+                 clock_synchronized: true,
+                 overhead_reviewed: true,
+                 hardware_cost_reviewed: true
+               }
+             ])
+
+    assert Enum.map(records, & &1.status) == [:legacy, :preferred]
+    assert Enum.all?(records, &(&1.decision == :allow))
+  end
+
+  test "unique interface addressing and validated resolution allow" do
+    assert {:ok, %{records: records}} =
+             evaluate([
+               %{
+                 kind: :interface_addressing,
+                 mac_format: :eui64,
+                 mac_unique: true,
+                 oui_validated: true,
+                 interface_inventory_defined: true,
+                 ip_location_updated: true,
+                 subnet_mask_defined: true,
+                 address_roles_separated: true
+               },
+               %{
+                 kind: :address_resolution,
+                 resolution_protocol: :arp,
+                 resolution_broadcast_scoped: true,
+                 resolution_reply_validated: true,
+                 resolution_cache_monitored: true,
+                 router_boundary_respected: true
+               }
+             ])
+
+    assert Enum.all?(records, &(&1.decision == :allow))
+  end
+
+  test "duplicate hardware address and unvalidated resolution reply deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: addressing}]}} =
+             evaluate([%{kind: :interface_addressing}])
+
+    assert :mac_address_not_unique in addressing
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: resolution}]}} =
+             evaluate([%{kind: :address_resolution, resolution_protocol: :rarp}])
+
+    assert :resolution_reply_unvalidated in resolution
+    assert :reverse_resolution_unjustified in resolution
+  end
+
+  test "routing families protocols convergence and scopes are catalogued" do
+    assert NetworkCryptographyDefense.routing_family_of(:rip) == :distance_vector
+    assert NetworkCryptographyDefense.routing_family_of(:ospf) == :link_state
+    assert NetworkCryptographyDefense.routing_family_of(:bgp) == :exterior_gateway
+    assert NetworkCryptographyDefense.routing_convergence(:distance_vector) == :slow
+    assert NetworkCryptographyDefense.routing_convergence(:link_state) == :fast
+    assert NetworkCryptographyDefense.routing_topology_scope(:distance_vector) == :neighbors_only
+    assert NetworkCryptographyDefense.routing_topology_scope(:link_state) == :whole_network
+    assert NetworkCryptographyDefense.rip_max_hops() == 15
+    assert NetworkCryptographyDefense.rip_unreachable_hops() == 16
+    assert NetworkCryptographyDefense.rip_update_seconds() == 30
+    assert NetworkCryptographyDefense.rip_metric() == :hop_count
+  end
+
+  test "complete distance vector loop controls allow" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :distance_vector_routing,
+                 neighbors_identified: true,
+                 metrics_defined: true,
+                 routing_table_protected: true,
+                 convergence_monitored: true,
+                 loop_prevention_defined: true,
+                 split_horizon_defined: true,
+                 poison_reverse_defined: true,
+                 hold_down_timers_defined: true,
+                 maximum_hop_defined: true
+               }
+             ])
+  end
+
+  test "unprevented routing loop and unprotected table deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :distance_vector_routing}])
+
+    assert :routing_loop_unprevented in reasons
+    assert :routing_table_unprotected in reasons
+  end
+
+  test "bounded rip path allows and unreachable hop count denies" do
+    assert {:ok, %{records: [%{decision: :allow, status: :legacy}]}} =
+             evaluate([
+               %{
+                 kind: :rip_routing,
+                 hop_count: 15,
+                 update_interval_seconds: 30,
+                 bandwidth_considered: true,
+                 load_balance_defined: true,
+                 maximum_hop_defined: true,
+                 loop_prevention_defined: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :rip_routing, hop_count: 16}])
+
+    assert :rip_destination_unreachable in reasons
+    assert :rip_bandwidth_ignored in reasons
+  end
+
+  test "complete link state topology allows and is preferred" do
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :link_state_routing,
+                 topology_database_complete: true,
+                 shortest_path_calculated: true,
+                 topology_view_consistent: true,
+                 event_updates_defined: true,
+                 bandwidth_considered: true,
+                 convergence_monitored: true
+               }
+             ])
+  end
+
+  test "authenticated exterior routing types allow" do
+    base = %{
+      kind: :border_gateway_routing,
+      autonomous_system_defined: true,
+      peer_authenticated: true,
+      topology_consistency_monitored: true
+    }
+
+    assert {:ok, %{records: records}} =
+             evaluate([
+               Map.merge(base, %{bgp_routing_type: :inter_autonomous, peer_same_network: true}),
+               Map.merge(base, %{bgp_routing_type: :intra_autonomous, exit_point_defined: true}),
+               Map.merge(base, %{bgp_routing_type: :pass_through, transit_policy_defined: true})
+             ])
+
+    assert Enum.all?(records, &(&1.decision == :allow))
+
+    assert NetworkCryptographyDefense.bgp_routing_types() == [
+             :inter_autonomous,
+             :intra_autonomous,
+             :pass_through
+           ]
+  end
+
+  test "unauthenticated exterior peer denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :border_gateway_routing}])
+
+    assert :routing_peer_unauthenticated in reasons
+  end
+
+  test "separated authenticated software defined control allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :software_defined_network,
+                 network_plane: :control,
+                 sdn_message: :modify_forwarding_table,
+                 control_data_separated: true,
+                 controller_authenticated: true,
+                 controller_tls_enabled: true,
+                 forwarding_table_audited: true,
+                 controller_redundant: true,
+                 plane_access_scoped: true
+               }
+             ])
+
+    assert NetworkCryptographyDefense.network_planes() == [:control, :data]
+    assert :modify_forwarding_table in NetworkCryptographyDefense.sdn_messages()
+  end
+
+  test "conflated planes and unencrypted controller deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :software_defined_network}])
+
+    assert :control_data_planes_conflated in reasons
+    assert :sdn_controller_unauthenticated in reasons
+    assert :sdn_controller_unencrypted in reasons
+  end
+
+  test "distributed cache with protected origin allows" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :content_distribution_network,
+                 cache_distribution_defined: true,
+                 closest_server_selected: true,
+                 origin_protected: true,
+                 cache_invalidation_defined: true,
+                 latency_monitored: true,
+                 availability_monitored: true
+               }
+             ])
+  end
+
+  test "unprotected cache origin denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :content_distribution_network}])
+
+    assert :cdn_origin_unprotected in reasons
+  end
+
+  test "authenticated remote user allows and address only access denies" do
+    assert {:ok, %{records: [%{decision: :allow}]}} =
+             evaluate([
+               %{
+                 kind: :remote_access_channel,
+                 remote_access_basis: :authenticated_user,
+                 remote_user_authenticated: true,
+                 remote_node_authenticated: true,
+                 approved_address_list_defined: true,
+                 confidentiality_protected: true,
+                 integrity_protected: true,
+                 availability_protected: true
+               }
+             ])
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :remote_access_channel,
+                 remote_access_basis: :restricted_address,
+                 source_address_only: true
+               }
+             ])
+
+    assert :remote_access_node_only in reasons
+    assert :remote_user_unauthenticated in reasons
+  end
+
+  test "encrypted authenticated virtual private network allows and is preferred" do
+    assert {:ok, %{records: [%{decision: :allow, status: :preferred}]}} =
+             evaluate([
+               %{
+                 kind: :virtual_private_network,
+                 vpn_topology: :remote_access,
+                 tunnel_encryption_enabled: true,
+                 tunnel_endpoints_authenticated: true,
+                 integrity_protected: true,
+                 quality_of_service_defined: true,
+                 cost_reviewed: true,
+                 flexibility_reviewed: true,
+                 public_network_risk_reviewed: true,
+                 performance_guarantee_reviewed: true
+               }
+             ])
+
+    assert :site_to_site in NetworkCryptographyDefense.vpn_topologies()
+  end
+
+  test "cleartext virtual private network denies" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :virtual_private_network}])
+
+    assert :vpn_traffic_unencrypted in reasons
+    assert :vpn_endpoint_unauthenticated in reasons
+  end
+
+  test "invalid timing routing sdn remote and vpn values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :communication_timing, timing_mode: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :interface_addressing, mac_format: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :address_resolution, resolution_protocol: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :routing_protocol, routing_family: :unknown}])
+
+    assert {:error, :invalid_request} = evaluate([%{kind: :rip_routing, hop_count: -1}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :border_gateway_routing, bgp_routing_type: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :software_defined_network, sdn_message: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :remote_access_channel, remote_access_basis: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :virtual_private_network, vpn_topology: :unknown}])
+  end
 end
