@@ -27,7 +27,6 @@ External actions outside a book. Times are Brasilia time.
 | 2026-12-17 | 1:58 PM | CONTROL STRUCTURAL HEARTBEAT AND EXERCISE CONTEXT GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Bind exercise context and heartbeat structural gates ([commit b1c6f81](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/b1c6f81ae03c588b64ea7df08f1e8ef23f42e30ecd4d8a83a2cbb3b89d2369eb)) |
 | 2026-12-17 | 2:32 PM | CONTROL VERIFIER SELF-TEST AND NEAR-MISS GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Add verifier self-test and near-miss containment gate ([commit 7b427e8](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/7b427e833ed660c4bce5ee9b8a50fd70df7815c2198b48289538ffd2ae90d9db)) |
 | 2026-12-17 | 2:34 PM | CONTROL SCHEDULE DATE FORMAT GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Remove Brasilia time suffix from schedule dates ([commit d12c299](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/d12c299703fd349432e78a90609ea34bbf3531e1eaf56e1f7cdf17afd8ebaa12)) |
-
 | 2026-12-17 | 2:41 PM | CONTROL CLEAN PANEL STANDARD GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Clean control panel standard gates ([commit 37d2b42](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/37d2b42bb759ab4239efbf6a82125a4bbeb38d68c8d822daba97659aadcb8a57)) |
 
 RON: A Elite Estrangeira Institute
