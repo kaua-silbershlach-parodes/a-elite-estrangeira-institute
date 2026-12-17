@@ -9,6 +9,7 @@ Intelligence Cycle. Times are Brasilia time.
 - [budget/budget.md](budget/budget.md) - value formula, factors, day and general totals.
 - [matrix/matrix.md](matrix/matrix.md) - external actions outside a book.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
+- [policy/policy.md](policy/policy.md) - authority, targets, KPI, risk, baseline, exercise.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
 - [userscripts/control.js](userscripts/control.js) - event userscript.
 - [use-cases/book-3.md](use-cases/book-3.md) - first event use case.

@@ -88,13 +88,26 @@
     autoDiscover: true,
     autoDetonation: false,
     cashSound: true,
+    exerciseMode: false,
+    threatState: 'normal',
+    privilegeExpiresAt: 0,
+    detonationExpiresAt: 0,
+    kpiHistory: [],
+    incidents: [],
+    lessons: [],
+    riskRegister: [],
+    logSeq: 0,
+    logHead: '',
+    logTruncated: 0,
+    holdReasons: {},
+    eventStartedAt: '',
     intakePending: false,
     intakeSentAt: '',
     awaitingSince: '',
     censusBefore: 0,
     censusProjected: 0,
     discovery: null,
-    telemetry: { replies: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoDetonations: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0 },
+    telemetry: { replies: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoDetonations: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0, verdictAllow: 0, verdictHold: 0, holds: 0, independentOk: 0, independentFail: 0, exerciseBlocked: 0, incidentsOpened: 0, durationMsTotal: 0, durationCount: 0 },
     location: 'A Elite Estrangeira Institute',
     officer: 'Kauã Silbershlach Parodes',
     stableSeconds: 2,
@@ -174,6 +187,19 @@
       s.autoDiscover = s.autoDiscover === true;
       s.autoDetonation = s.autoDetonation === true;
     s.cashSound = s.cashSound !== false;
+    s.exerciseMode = s.exerciseMode === true;
+    s.threatState = ['normal','elevated','lockdown'].includes(s.threatState) ? s.threatState : 'normal';
+    s.privilegeExpiresAt = Number.isFinite(s.privilegeExpiresAt) ? s.privilegeExpiresAt : 0;
+    s.detonationExpiresAt = Number.isFinite(s.detonationExpiresAt) ? s.detonationExpiresAt : 0;
+    if (s.privilegeExpiresAt && s.privilegeExpiresAt < Date.now()) { s.safeOption=false; s.blockReplyEnabled=false; s.postScript=false; s.postUseCase=false; s.autoDetonation=false; s.privilegeExpiresAt=0; }
+    if (s.detonationExpiresAt && s.detonationExpiresAt < Date.now()) { s.detonation=false; s.detonationExpiresAt=0; }
+    if (!Array.isArray(s.kpiHistory)) s.kpiHistory=[]; s.kpiHistory=s.kpiHistory.slice(-50);
+    if (!Array.isArray(s.incidents)) s.incidents=[]; s.incidents=s.incidents.slice(-50);
+    if (!Array.isArray(s.lessons)) s.lessons=[]; s.lessons=s.lessons.slice(-100);
+    if (!Array.isArray(s.riskRegister)) s.riskRegister=[]; s.riskRegister=s.riskRegister.slice(-50);
+    s.logSeq=clampInt(s.logSeq,0,1000000000,0); s.logHead=typeof s.logHead==='string'?s.logHead.slice(0,80):''; s.logTruncated=clampInt(s.logTruncated,0,1000000000,0);
+    if (!s.holdReasons || typeof s.holdReasons!=='object' || Array.isArray(s.holdReasons)) s.holdReasons={};
+    s.eventStartedAt = typeof s.eventStartedAt==='string' ? s.eventStartedAt : '';
       s.intakePending = !!s.intakePending;
       s.censusBefore = clampInt(s.censusBefore, 0, 1000000, 0);
       s.censusProjected = clampInt(s.censusProjected, 0, 1000000, 0);
@@ -230,9 +256,53 @@
     render();
   }
   const bump = (k, n = 1) => { state.telemetry[k] = (state.telemetry[k] || 0) + n; };
-  function logEvent(type, detail) {
-    state.events.push({ at: nowIso(), type, step: state.nextStep, detail: String(detail || '').slice(0, 300) });
-    state.events = state.events.slice(-500);
+  function logEvent(type, detail, severity) {
+    const cleanDetail = String(detail || '').replace(/(token|password|secret|credential)\s*[:=]\s*\S+/gi, '$1=[redacted]').slice(0, 300);
+    state.logSeq = (state.logSeq || 0) + 1;
+    const entry = { seq: state.logSeq, at: nowIso(), type, step: state.nextStep, severity: severity || (/hold|block|fail|incident|lockdown/i.test(type) ? 'high' : 'info'), detail: cleanDetail, prevHash: state.logHead || '' };
+    entry.hash = hashText(JSON.stringify(entry));
+    state.logHead = entry.hash;
+    state.events.push(entry);
+    if (state.events.length > 500) { state.logTruncated = (state.logTruncated || 0) + (state.events.length - 500); state.events = state.events.slice(-500); }
+    return entry;
+  }
+  function verifyLogChain() {
+    let prev = null;
+    for (const e of state.events) {
+      if (!e.hash) continue;
+      if (prev !== null && e.prevHash !== prev) return false;
+      const copy = { ...e }; const h = copy.hash; delete copy.hash;
+      if (hashText(JSON.stringify(copy)) !== h) return false;
+      prev = h;
+    }
+    return true;
+  }
+  function kpi() {
+    const t = state.telemetry;
+    const parseRate = t.parseAttempts ? Math.round(100 * t.parseOk / t.parseAttempts) : 100;
+    const verdicts = t.verdictAllow + t.verdictHold;
+    const holdRate = verdicts ? Math.round(100 * t.verdictHold / verdicts) : 0;
+    const blockRate = t.sends ? Math.round(100 * t.blocks / t.sends) : 0;
+    const sendFailureRate = t.sends ? Math.round(100 * t.sendFailures / t.sends) : 0;
+    const avgMinutes = t.durationCount ? Math.round(t.durationMsTotal / t.durationCount / 6000) / 10 : 0;
+    const within = parseRate >= 95 && holdRate <= 20 && sendFailureRate <= 5;
+    return { parseRate, holdRate, blockRate, sendFailureRate, avgMinutes, within, completions: t.completions, holds: t.holds, independentOk: t.independentOk, independentFail: t.independentFail };
+  }
+  function recordHold(reason) {
+    bump('holds');
+    const key = String(reason || 'unknown').split(':')[0].slice(0, 80);
+    state.holdReasons[key] = (state.holdReasons[key] || 0) + 1;
+    if (state.holdReasons[key] >= 3 && !state.incidents.some(i => i.status === 'open' && i.cause === key)) {
+      state.incidents.push({ id: 'incident-' + Date.now(), at: nowIso(), cause: key, status: 'open', action: 'review cause, fix, re-measure before next long run' });
+      bump('incidentsOpened');
+      logEvent('incident-opened', key, 'high');
+    }
+  }
+  function grantPrivilege() { state.privilegeExpiresAt = Date.now() + 12 * 60 * 60 * 1000; }
+  function privilegesExpired() { return !!(state.privilegeExpiresAt && state.privilegeExpiresAt < Date.now()); }
+  function expirePrivileges() {
+    if (privilegesExpired()) { state.safeOption=false; state.blockReplyEnabled=false; state.postScript=false; state.postUseCase=false; state.autoDetonation=false; state.privilegeExpiresAt=0; logEvent('privilege-expired', 'safe/post/auto privileges expired after 12h', 'high'); }
+    if (state.detonationExpiresAt && state.detonationExpiresAt < Date.now()) { state.detonation=false; state.detonationExpiresAt=0; logEvent('detonation-expired', 'detonation privilege expired after 12h', 'high'); }
   }
   const total = () => state.totalEvents;
   const lastBlockPages = () => state.totalPages > 0
@@ -442,6 +512,9 @@
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="autoDiscover" type="checkbox"> Auto-discover intake reply (parse + validate + apply)</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoDetonation" type="checkbox"> Auto-detonation after valid intake</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="cashSound" type="checkbox"> Cash sound on completed event (verdict allow)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="exerciseMode" type="checkbox"> Exercise mode (never sends)</label>
+    <label style="display:block;margin-bottom:8px">Threat state<select id="threatState" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"><option value="normal">normal</option><option value="elevated">elevated</option><option value="lockdown">lockdown</option></select></label>
+    <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">KPI: —</div>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="applyDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
@@ -457,6 +530,9 @@
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="downloadSchedule" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Download schedule (.csv)</button>
       <button id="exportState" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export state (.json)</button>
+      <button id="exportEvidence" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export evidence (.json)</button>
+      <button id="closeIncident" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Close incident</button>
+      <button id="addLesson" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Add lesson</button>
       <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
     <div id="lastEvent" style="opacity:.85">Last event: none yet</div>
@@ -478,7 +554,7 @@
     blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
     blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
     postCase: $('#postUseCase'), detonation: $('#detonationAutoSend'), event: $('#lastEvent'),
-    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus')
+    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus'), exerciseMode: $('#exerciseMode'), threatState: $('#threatState'), kpi: $('#kpiStatus')
   };
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
@@ -516,6 +592,10 @@
     els.autoDiscover.checked = !!state.autoDiscover;
     els.autoDetonation.checked = !!state.autoDetonation;
     els.cashSound.checked = state.cashSound !== false;
+    els.exerciseMode.checked = !!state.exerciseMode;
+    els.threatState.value = state.threatState || 'normal';
+    { const k = kpi(); const open = state.incidents.filter(i => i.status === 'open').length;
+      els.kpi.textContent = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${k.within ? 'within thresholds' : 'OUTSIDE THRESHOLDS'}`; }
     const disc = state.discovery;
     els.discovery.textContent = disc
       ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
@@ -568,10 +648,14 @@
     state.cashSound = els.cashSound.checked;
     state.postScript = els.postScript.checked;
     state.postUseCase = els.postCase.checked;
+    state.exerciseMode = els.exerciseMode.checked;
+    state.threatState = ['normal','elevated','lockdown'].includes(els.threatState.value) ? els.threatState.value : 'normal';
+    if (state.safeOption || state.blockReplyEnabled || state.postScript || state.postUseCase || state.autoDetonation) grantPrivilege();
+    if (state.threatState === 'lockdown') state.detonation = false;
     save();
   }
   [els.book, els.pages, els.ppc, els.next, els.stable, els.safe, els.blockReply,
-   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation, els.cashSound]
+   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation, els.cashSound, els.exerciseMode, els.threatState]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
 
   const CASH_SOUND_URL = 'https://dropmotion.io/sound-effects/cash-register/cash-register-sound-effect.mp3';
@@ -605,6 +689,7 @@
     const now = Date.now();
     if (now - lastCashSoundAt < 800) return;
     lastCashSoundAt = now;
+    playCashFallback();
     try {
       cashAudio = cashAudio || new Audio(CASH_SOUND_URL);
       cashAudio.preload = 'auto';
@@ -690,6 +775,27 @@
     setTimeout(() => dot.remove(), 650);
     return precise;
   }
+  const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-k7Qp2Xa', audio: 'fallback-first', pagesPerEvent: 20, sessionCap: 60, elevatedCap: 20 };
+  function baselineCheck() {
+    const drift = [];
+    if (location.hostname !== BASELINE.host && !location.hostname.endsWith('.' + BASELINE.host)) drift.push('host drift');
+    if (state.chatPath && !isChatRoute(state.chatPath)) drift.push('route drift');
+    if (!panelIntegrity()) drift.push('panel drift');
+    const composer = findComposer();
+    if (composer && composer.tagName !== 'TEXTAREA') drift.push('composer drift');
+    if (state.pagesPerEvent !== BASELINE.pagesPerEvent) drift.push('pagesPerEvent drift');
+    return drift;
+  }
+  function preflight(kind) {
+    expirePrivileges();
+    const reasons = [...baselineCheck()];
+    if (!isLeader()) reasons.push('another tab is leader');
+    if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
+    if (state.exerciseMode) reasons.push('exercise mode: send simulated only');
+    if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
+    if (!kpi().within && state.threatState !== 'normal') reasons.push('KPI outside thresholds in elevated state');
+    return reasons;
+  }
   function authorizeSend(kind, step) {
     const composer = findComposer();
     const reasons = [];
@@ -704,7 +810,12 @@
     if (recentSends.length >= 6) reasons.push('send anomaly hold: rate limit');
     if (recentSends.length && Date.now() - recentSends[recentSends.length - 1] < 1200) reasons.push('send anomaly hold: interval too short');
     if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
-    if (reasons.length) return { ok: false, reasons };
+    reasons.push(...baselineCheck());
+    expirePrivileges();
+    if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
+    if (state.exerciseMode) { bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
+    if (state.threatState === 'elevated' && state.sessionEvents >= BASELINE.elevatedCap) reasons.push('elevated session cap 20; manual reconfirmation required');
+    if (reasons.length) { recordHold(reasons[0]); return { ok: false, reasons }; }
     const authorization = { kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), nonce: Math.random().toString(36).slice(2), expiresAt: Date.now() + 15000 };
     state.sendAuthorization = authorization;
     return { ok: true, authorization };
@@ -723,8 +834,8 @@
   const tabId=(()=>{try{let v=sessionStorage.getItem('eventTabId'); if(!v){v=Math.random().toString(36).slice(2);sessionStorage.setItem('eventTabId',v);} return v;}catch{return 'tab';}})();
   function isLeader(){
     try{const now=Date.now(); const cur=JSON.parse(localStorage.getItem('eventLeader')||'null');
-      if(!cur||cur.tab===tabId||cur.expires<now){const epoch=cur&&cur.tab===tabId?(cur.epoch||1):((cur&&cur.epoch)||0)+1; localStorage.setItem('eventLeader',JSON.stringify({tab:tabId,epoch,expires:now+7000})); return true;}
-      return false;}catch{return true;}
+      if(!cur||cur.tab===tabId||cur.expires<now){const epoch=cur&&cur.tab===tabId?(cur.epoch||1):((cur&&cur.epoch)||0)+1; const lease={tab:tabId,epoch,expires:now+7000}; localStorage.setItem('eventLeader',JSON.stringify(lease)); const back=JSON.parse(localStorage.getItem('eventLeader')||'null'); return !!back&&back.tab===tabId&&back.epoch===epoch;}
+      return false;}catch{return false;}
   }
   function clickSend(done, authorization) {
     let attempt = 0;
@@ -809,7 +920,7 @@
     }
     state.pendingStep = step;
     state.phase = 'awaiting';
-    state.awaitingSince = nowIso();
+    state.awaitingSince = nowIso(); state.eventStartedAt = nowIso();
     bump('sends');
     if (!state.runStartedAt) state.runStartedAt = nowIso();
     logEvent('send-intent', 'step ' + step);
@@ -982,6 +1093,66 @@
     }
   }
 
+  async function verifyIndependent(commitUrl, step, parsedReply) {
+    const m = String(commitUrl || '').match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/commit\/([0-9a-f]{7,40})$/i);
+    if (!m) return { ok: false, reasons: ['independent verification: commit URL shape'] };
+    const [, owner, repo, sha] = m;
+    try {
+      const commitRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits/${sha}`, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!commitRes.ok) return { ok: false, reasons: ['independent verification: commit not found (' + commitRes.status + ')'] };
+      const commitJson = await commitRes.json();
+      if (!String(commitJson.sha || '').startsWith(sha.slice(0, 7))) return { ok: false, reasons: ['independent verification: SHA mismatch'] };
+      const raw = async (path) => {
+        const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/main/${path}`);
+        if (!r.ok) throw new Error(path + ' ' + r.status);
+        return r.text();
+      };
+      const [runbook, census, budget] = await Promise.all([raw(runPath()), raw('schedules/census/census.md'), raw('schedules/budget/budget.md')]);
+      const reasons = [];
+      if (!runbook.includes('/commit/' + sha.slice(0, 7)) && !runbook.includes(sha)) reasons.push('independent verification: runbook row link missing');
+      const censusTotal = census.match(/\*\*Total\*\*\s*\|\s*\*\*(\d+)\*\*/);
+      if (state.censusBefore > 0 && (!censusTotal || Number(censusTotal[1]) < state.censusBefore + step)) reasons.push('independent verification: census total below expected');
+      if (parsedReply && parsedReply.budget && !budget.includes('$')) reasons.push('independent verification: budget registry unreadable');
+      return { ok: reasons.length === 0, reasons };
+    } catch (e) {
+      return { ok: false, reasons: ['independent verification unavailable: ' + String(e && e.message || e)] };
+    }
+  }
+  async function completeStep(found, identity, step, recovered) {
+    const commit = extractCommit(found.text);
+    const parsedReply = parseEventReply(found.text);
+    const verdict = verdictContinue(parsedReply, commit.url, step, pageRange(step), state.censusBefore, step === total());
+    if (commit.sha && state.completedEvents.some(c => c.step !== step && c.commitSha === commit.sha)) { verdict.reasons.push('duplicate commit hold'); verdict.verdict = 'hold'; }
+    if (verdict.verdict === 'allow') {
+      const independent = await verifyIndependent(commit.url, step, parsedReply);
+      if (!independent.ok) { verdict.reasons.push(...independent.reasons); verdict.verdict = 'hold'; bump('independentFail'); }
+      else bump('independentOk');
+    }
+    if (verdict.verdict !== 'allow') {
+      bump('verdictHold'); recordHold(verdict.reasons[0] || 'verdict hold');
+      state.phase = 'blocked'; state.detonation = false; state.nextStep = step; state.pendingStep = 0;
+      logEvent('verdict-hold', 'step ' + step + (recovered ? ' recovered' : '') + ': ' + verdict.reasons.join('; '), 'high');
+      save();
+      setStatus('hold at step ' + step + ': ' + verdict.reasons.join('; ') + '; nothing advanced, Recover after fixing');
+      return false;
+    }
+    bump('verdictAllow');
+    playCashSound();
+    bump('completions'); state.sessionEvents = (state.sessionEvents || 0) + 1;
+    if (state.eventStartedAt) { const ms = Date.now() - new Date(state.eventStartedAt).getTime(); if (ms > 0 && ms < 86400000) { state.telemetry.durationMsTotal += ms; state.telemetry.durationCount += 1; } state.eventStartedAt = ''; }
+    const entry = { step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha, press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: '', budget: parsedReply.budget || '', recovered: !!recovered, independent: true };
+    const idx = state.completedEvents.findIndex(c => c.step === step);
+    if (idx >= 0) state.completedEvents[idx] = entry; else state.completedEvents.push(entry);
+    state.completedEvents.sort((a, b) => a.step - b.step);
+    state.lastCompletedStep = Math.max(state.lastCompletedStep, step);
+    state.pendingStep = 0; state.nextStep = step + 1;
+    logEvent('completed', 'step ' + step + ' ' + commit.sha + (recovered ? ' (recovered, verdict allow)' : ''));
+    if (step >= total()) { save(); sendEnd(); return true; }
+    state.phase = state.detonation ? 'detonating' : 'idle'; save();
+    setStatus('step ' + step + ' completed (verdict allow, independent verified)');
+    if (state.detonation) sendStep();
+    return true;
+  }
   function handleStable(found, hash) {
     stopCountdown();
     const identity = found.count + ':' + hash;
@@ -991,24 +1162,9 @@
     bump('replies');
     if (!marker) {
       if (state.phase === 'awaiting' && state.pendingStep > 0 && looksCompletedStep(found.text, state.pendingStep)) {
-        logEvent('recovered-completion', 'step ' + state.pendingStep + ': marker missing in DOM text, completion+commit recognized');
-        // fall through as continue below by re-entering with synthetic handling
-        state.lastHash = identity; state.lastReplyCount = found.count;
-        const step = state.pendingStep;
-        bump('completions'); state.sessionEvents=(state.sessionEvents||0)+1;
-        const commit = extractCommit(found.text);
-        const entry = { step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha,
-          press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: '' };
-        const idx = state.completedEvents.findIndex(c => c.step === step);
-        if (idx >= 0) state.completedEvents[idx] = entry; else state.completedEvents.push(entry);
-        state.completedEvents.sort((a, b) => a.step - b.step);
-        state.lastCompletedStep = Math.max(state.lastCompletedStep, step);
-        state.pendingStep = 0; state.nextStep = step + 1;
-        logEvent('completed', 'step ' + step + ' ' + commit.sha + ' (recovered)');
-        if (step >= total()) { save(); sendEnd(); return; }
-        state.phase = state.detonation ? 'detonating' : 'idle'; save();
-        setStatus('recovered step ' + step + ' completion; advancing');
-        if (state.detonation) sendStep();
+        logEvent('recovered-completion', 'step ' + state.pendingStep + ': marker missing, routed through full verdict + independent verification');
+        state.lastHash = identity; state.lastReplyCount = found.count; save();
+        completeStep(found, identity, state.pendingStep, true);
         return;
       }
       if (state.intakePending && state.autoDiscover) {
@@ -1073,47 +1229,7 @@
         : 'approval required at step ' + step + '; re-detonate resumes step ' + step);
       return;
     }
-    const commit = extractCommit(found.text);
-    const parsedReply = parseEventReply(found.text);
-    const expectRange = pageRange(step);
-    const verdict = verdictContinue(parsedReply, commit.url, step, expectRange, state.censusBefore, step===total()); if (commit.sha && state.completedEvents.some(c => c.step !== step && c.commitSha === commit.sha)) verdict.reasons.push('duplicate commit hold'), verdict.verdict = 'hold';
-    if (verdict.verdict !== 'allow') {
-      state.phase = 'blocked'; state.detonation = false;
-      state.nextStep = step; state.pendingStep = 0;
-      logEvent('verdict-hold', 'step ' + step + ': ' + verdict.reasons.join('; '));
-      save();
-      setStatus('hold at step ' + step + ': ' + verdict.reasons.join('; ') + '; nothing advanced, Recover after fixing');
-      return;
-    }
-    playCashSound();
-    bump('completions'); state.sessionEvents=(state.sessionEvents||0)+1;
-    const entry = {
-      step,
-      savedAt: nowIso(),
-      hash: identity,
-      commitUrl: commit.url,
-      commitSha: commit.sha,
-      press: step === total() ? 'Open' : 'Closed',
-      location: state.location,
-      officer: state.officer,
-      excerpt: '', budget: parsedReply.budget || ''
-    };
-    const idx = state.completedEvents.findIndex(c => c.step === step);
-    if (idx >= 0) state.completedEvents[idx] = entry; else state.completedEvents.push(entry);
-    state.completedEvents.sort((a, b) => a.step - b.step);
-    state.lastCompletedStep = Math.max(state.lastCompletedStep, step);
-    state.pendingStep = 0;
-    state.nextStep = step + 1;
-    logEvent('completed', 'step ' + step + ' ' + commit.sha);
-    if (step >= total()) {
-      save();
-      sendEnd();
-      return;
-    }
-    state.phase = state.detonation ? 'detonating' : 'idle';
-    save();
-    setStatus('step ' + step + ' completed');
-    if (state.detonation) sendStep();
+    completeStep(found, identity, step, false);
   }
 
   let lastShown = '';
@@ -1162,6 +1278,10 @@
       return;
     }
     state.detonationLatchedOff = false; state.detonationLatchScope = '';
+    state.detonationExpiresAt = Date.now() + 12 * 60 * 60 * 1000;
+    { const pf = preflight(total() ? 'step' : 'intake').filter(r => !r.startsWith('exercise mode'));
+      if (pf.length && state.threatState === 'lockdown') { state.detonation=false; save(); setStatus('hold: ' + pf.join('; ')); return; }
+      if (pf.length) logEvent('preflight-warning', pf.join('; '), 'high'); }
     if (state.phase === 'done') {
       state.detonation = false; save();
       setStatus('book already complete; use New run');
@@ -1229,7 +1349,8 @@
       blockReplyEnabled: state.blockReplyEnabled, blockReplyText: state.blockReplyText,
       blockReplyLimit: state.blockReplyLimit, autoDiscover: state.autoDiscover, autoDetonation: state.autoDetonation
     };
-    state = { ...defaults(), ...keep };
+    const archivedKpi = { at: nowIso(), book: state.book, kpi: kpi(), telemetry: { ...state.telemetry }, holdReasons: { ...state.holdReasons } };
+    state = { ...defaults(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
     logEvent('new-run', 'book-' + state.book);
     save();
     setStatus('new run ready: copy intake, attach book, fill total pages');
@@ -1279,6 +1400,22 @@
     download(`state-book-${state.book}.json`, JSON.stringify(state, null, 2), 'application/json');
   });
 
+  $('#exportEvidence').addEventListener('click', () => {
+    const evidence = { exportedAt: nowIso(), book: state.book, kpi: kpi(), kpiHistory: state.kpiHistory, telemetry: state.telemetry, holdReasons: state.holdReasons, incidents: state.incidents, lessons: state.lessons, riskRegister: state.riskRegister, baseline: BASELINE, logChainOk: verifyLogChain(), logTruncated: state.logTruncated, events: state.events, completedEvents: state.completedEvents.map(e => ({ ...e, excerpt: '' })) };
+    download(`evidence-book-${state.book}.json`, JSON.stringify(evidence, null, 2), 'application/json');
+  });
+  $('#closeIncident').addEventListener('click', () => {
+    const open = state.incidents.find(i => i.status === 'open');
+    if (!open) { setStatus('no open incident'); return; }
+    open.status = 'closed'; open.closedAt = nowIso(); open.action = 'closed by operator after review; re-measure KPI on next run';
+    logEvent('incident-closed', open.cause); save(); setStatus('incident closed: ' + open.cause);
+  });
+  $('#addLesson').addEventListener('click', () => {
+    const text = prompt('Lesson (what changes, then re-measure):');
+    if (!text) return;
+    state.lessons.push({ at: nowIso(), book: state.book, text: String(text).slice(0, 500), status: 'open' });
+    logEvent('lesson-added', String(text).slice(0, 120)); save(); setStatus('lesson recorded; close it only after change + re-measurement');
+  });
   render();
   setStatus(state.phase === 'blocked'
     ? 'blocked at step ' + state.nextStep + '; detonate to resume same step'
@@ -1363,6 +1500,6 @@
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();
