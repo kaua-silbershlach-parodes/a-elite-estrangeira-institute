@@ -1122,6 +1122,62 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :external_exposure_inventoried, false),
           :external_exposure_uninventoried
         )
+        |> add_if(
+          not flag(request, :web_upload_execution_blocked, false),
+          :web_upload_execution_allowed
+        )
+        |> add_if(
+          not flag(request, :web_root_integrity_monitored, false),
+          :web_root_integrity_unmonitored
+        )
+        |> add_if(
+          not flag(request, :authentication_throttling_defined, false),
+          :authentication_throttling_undefined
+        )
+        |> add_if(
+          not flag(request, :common_passwords_blocked, false),
+          :common_passwords_allowed
+        )
+        |> add_if(
+          not flag(request, :distributed_auth_failures_detected, false),
+          :distributed_auth_failures_undetected
+        )
+        |> add_if(
+          not flag(request, :discovery_categories_mapped, false),
+          :discovery_categories_unmapped
+        )
+        |> add_if(
+          not flag(request, :native_tool_context_monitored, false),
+          :native_tool_context_unmonitored
+        )
+        |> add_if(
+          not flag(request, :deception_assets_isolated, false),
+          :deception_assets_unisolated
+        )
+        |> add_if(
+          not flag(request, :account_discovery_monitored, false),
+          :account_discovery_unmonitored
+        )
+        |> add_if(
+          not flag(request, :process_service_baseline_defined, false),
+          :process_service_baseline_undefined
+        )
+        |> add_if(
+          not flag(request, :security_controls_inventory_current, false),
+          :security_controls_inventory_stale
+        )
+        |> add_if(
+          not flag(request, :network_enumeration_monitored, false),
+          :network_enumeration_unmonitored
+        )
+        |> add_if(
+          not flag(request, :directory_privilege_queries_monitored, false),
+          :directory_privilege_queries_unmonitored
+        )
+        |> add_if(
+          not flag(request, :legacy_remote_management_restricted, false),
+          :legacy_remote_management_unrestricted
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1263,6 +1319,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :crash_risk_unassessed,
                :instability_monitoring_undefined,
                :external_exposure_uninventoried
+             ],
+             &(&1 in gaps)
+           ),
+         propagation_discovery_ready:
+           not Enum.any?(
+             [
+               :web_upload_execution_allowed,
+               :web_root_integrity_unmonitored,
+               :authentication_throttling_undefined,
+               :common_passwords_allowed,
+               :distributed_auth_failures_undetected,
+               :discovery_categories_unmapped,
+               :native_tool_context_unmonitored,
+               :deception_assets_unisolated,
+               :account_discovery_unmonitored,
+               :process_service_baseline_undefined,
+               :security_controls_inventory_stale,
+               :network_enumeration_unmonitored,
+               :directory_privilege_queries_unmonitored,
+               :legacy_remote_management_unrestricted
              ],
              &(&1 in gaps)
            ),

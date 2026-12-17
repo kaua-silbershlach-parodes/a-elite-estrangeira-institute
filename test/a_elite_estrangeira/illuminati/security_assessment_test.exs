@@ -1129,7 +1129,21 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       exploitation_justified_as_means: true,
       crash_risk_assessed: true,
       instability_monitoring_defined: true,
-      external_exposure_inventoried: true
+      external_exposure_inventoried: true,
+      web_upload_execution_blocked: true,
+      web_root_integrity_monitored: true,
+      authentication_throttling_defined: true,
+      common_passwords_blocked: true,
+      distributed_auth_failures_detected: true,
+      discovery_categories_mapped: true,
+      native_tool_context_monitored: true,
+      deception_assets_isolated: true,
+      account_discovery_monitored: true,
+      process_service_baseline_defined: true,
+      security_controls_inventory_current: true,
+      network_enumeration_monitored: true,
+      directory_privilege_queries_monitored: true,
+      legacy_remote_management_restricted: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1143,6 +1157,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.delivery_chain_ready
     assert result.delivery_vector_ready
     assert result.initial_access_ready
+    assert result.propagation_discovery_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1288,8 +1303,23 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :crash_risk_unassessed in result.gaps
     assert :instability_monitoring_undefined in result.gaps
     assert :external_exposure_uninventoried in result.gaps
+    assert :web_upload_execution_allowed in result.gaps
+    assert :web_root_integrity_unmonitored in result.gaps
+    assert :authentication_throttling_undefined in result.gaps
+    assert :common_passwords_allowed in result.gaps
+    assert :distributed_auth_failures_undetected in result.gaps
+    assert :discovery_categories_unmapped in result.gaps
+    assert :native_tool_context_unmonitored in result.gaps
+    assert :deception_assets_unisolated in result.gaps
+    assert :account_discovery_unmonitored in result.gaps
+    assert :process_service_baseline_undefined in result.gaps
+    assert :security_controls_inventory_stale in result.gaps
+    assert :network_enumeration_unmonitored in result.gaps
+    assert :directory_privilege_queries_unmonitored in result.gaps
+    assert :legacy_remote_management_unrestricted in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
+    refute result.propagation_discovery_ready
   end
 end
