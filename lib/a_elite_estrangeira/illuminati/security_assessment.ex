@@ -1350,6 +1350,70 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :password_hash_storage_hardened, false),
           :password_hash_storage_weak
         )
+        |> add_if(
+          not flag(request, :reusable_credential_reuse_monitored, false),
+          :reusable_credential_reuse_unmonitored
+        )
+        |> add_if(
+          not flag(request, :local_admin_passwords_unique, false),
+          :local_admin_passwords_shared
+        )
+        |> add_if(
+          not flag(request, :admin_tiering_enforced, false),
+          :admin_tiering_unenforced
+        )
+        |> add_if(
+          not flag(request, :lateral_movement_paths_mapped, false),
+          :lateral_movement_paths_unmapped
+        )
+        |> add_if(
+          not flag(request, :workstation_admin_hops_blocked, false),
+          :workstation_admin_hops_allowed
+        )
+        |> add_if(
+          not flag(request, :admin_protocol_baseline_defined, false),
+          :admin_protocol_baseline_undefined
+        )
+        |> add_if(
+          not flag(request, :remote_service_creation_monitored, false),
+          :remote_service_creation_unmonitored
+        )
+        |> add_if(
+          not flag(request, :smb_signing_required, false),
+          :smb_signing_not_required
+        )
+        |> add_if(
+          not flag(request, :legacy_name_resolution_disabled, false),
+          :legacy_name_resolution_enabled
+        )
+        |> add_if(
+          not flag(request, :rogue_authentication_servers_detected, false),
+          :rogue_authentication_servers_undetected
+        )
+        |> add_if(
+          not flag(request, :directory_fanout_alerted, false),
+          :directory_fanout_silent
+        )
+        |> add_if(
+          not flag(request, :collection_access_monitored, false),
+          :collection_access_unmonitored
+        )
+        |> add_if(
+          not flag(request, :screen_capture_monitored, false),
+          :screen_capture_unmonitored
+        )
+        |> add_if(
+          not flag(request, :staging_and_archiving_monitored, false),
+          :staging_and_archiving_unmonitored
+        )
+        |> add_if(
+          not flag(request, :egress_baseline_enforced, false),
+          :egress_baseline_unenforced
+        )
+        |> add_if(
+          not flag(request, :objective_impact_simulated_only, false),
+          :objective_impact_not_simulated_only
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1572,6 +1636,28 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :service_account_credentials_weak,
                :cleartext_network_authentication_present,
                :password_hash_storage_weak
+             ],
+             &(&1 in gaps)
+           ),
+         lateral_movement_objective_ready:
+           not Enum.any?(
+             [
+               :reusable_credential_reuse_unmonitored,
+               :local_admin_passwords_shared,
+               :admin_tiering_unenforced,
+               :lateral_movement_paths_unmapped,
+               :workstation_admin_hops_allowed,
+               :admin_protocol_baseline_undefined,
+               :remote_service_creation_unmonitored,
+               :smb_signing_not_required,
+               :legacy_name_resolution_enabled,
+               :rogue_authentication_servers_undetected,
+               :directory_fanout_silent,
+               :collection_access_unmonitored,
+               :screen_capture_unmonitored,
+               :staging_and_archiving_unmonitored,
+               :egress_baseline_unenforced,
+               :objective_impact_not_simulated_only
              ],
              &(&1 in gaps)
            ),

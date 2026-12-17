@@ -1186,7 +1186,23 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       directory_replication_monitored: true,
       service_account_credentials_hardened: true,
       cleartext_network_authentication_eliminated: true,
-      password_hash_storage_hardened: true
+      password_hash_storage_hardened: true,
+      reusable_credential_reuse_monitored: true,
+      local_admin_passwords_unique: true,
+      admin_tiering_enforced: true,
+      lateral_movement_paths_mapped: true,
+      workstation_admin_hops_blocked: true,
+      admin_protocol_baseline_defined: true,
+      remote_service_creation_monitored: true,
+      smb_signing_required: true,
+      legacy_name_resolution_disabled: true,
+      rogue_authentication_servers_detected: true,
+      directory_fanout_alerted: true,
+      collection_access_monitored: true,
+      screen_capture_monitored: true,
+      staging_and_archiving_monitored: true,
+      egress_baseline_enforced: true,
+      objective_impact_simulated_only: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1204,6 +1220,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.privilege_escalation_ready
     assert result.persistence_trusted_binary_ready
     assert result.credential_exposure_ready
+    assert result.lateral_movement_objective_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1406,6 +1423,22 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :service_account_credentials_weak in result.gaps
     assert :cleartext_network_authentication_present in result.gaps
     assert :password_hash_storage_weak in result.gaps
+    assert :reusable_credential_reuse_unmonitored in result.gaps
+    assert :local_admin_passwords_shared in result.gaps
+    assert :admin_tiering_unenforced in result.gaps
+    assert :lateral_movement_paths_unmapped in result.gaps
+    assert :workstation_admin_hops_allowed in result.gaps
+    assert :admin_protocol_baseline_undefined in result.gaps
+    assert :remote_service_creation_unmonitored in result.gaps
+    assert :smb_signing_not_required in result.gaps
+    assert :legacy_name_resolution_enabled in result.gaps
+    assert :rogue_authentication_servers_undetected in result.gaps
+    assert :directory_fanout_silent in result.gaps
+    assert :collection_access_unmonitored in result.gaps
+    assert :screen_capture_unmonitored in result.gaps
+    assert :staging_and_archiving_unmonitored in result.gaps
+    assert :egress_baseline_unenforced in result.gaps
+    assert :objective_impact_not_simulated_only in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1413,5 +1446,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.privilege_escalation_ready
     refute result.persistence_trusted_binary_ready
     refute result.credential_exposure_ready
+    refute result.lateral_movement_objective_ready
   end
 end
