@@ -640,7 +640,10 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurityTest do
   test "concept index assigns owners and records gaps" do
     assert SoftwareDevelopmentSecurity.concept_owners(:a) != []
     assert SoftwareDevelopmentSecurity.concept_owners(:l) != []
-    assert SoftwareDevelopmentSecurity.concept_owners(:z) == []
+    assert SoftwareDevelopmentSecurity.concept_owners(:m) != []
+    assert SoftwareDevelopmentSecurity.concept_owners(:z) != []
+    assert SoftwareDevelopmentSecurity.concept_index_closed?()
+    assert length(SoftwareDevelopmentSecurity.concept_letters()) == 26
 
     assert {:ok, %{decision: :allow}} =
              SoftwareDevelopmentSecurity.evaluate(%{
@@ -655,5 +658,24 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurityTest do
              SoftwareDevelopmentSecurity.evaluate(%{kind: :concept_coverage})
 
     assert :concept_gaps_unrecorded in reasons
+  end
+
+  test "concept index closure requires final letters and recorded closure" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :concept_index_closure,
+               index_coverage_checked: true,
+               final_letters_covered: true,
+               concept_owners_assigned: true,
+               concept_gaps_recorded: true,
+               regression_counted: true,
+               closure_recorded: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :concept_index_closure})
+
+    assert :final_letters_uncovered in reasons
+    assert :closure_unrecorded in reasons
   end
 end

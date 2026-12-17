@@ -120,7 +120,12 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
   run. A concept index is a coverage checklist: every
   lettered cluster names an owning module, gaps are
   recorded instead of forgotten, and regression counts
-  each checkpoint once, none collapsed.
+  each checkpoint once, none collapsed. The closing
+  clusters complete the alphabet: access, session,
+  privacy, risk, recovery, defensive operation, network,
+  secure engineering and governance each keep a named
+  owner, so the index closes with no letter unassigned
+  and no family left to memory alone.
   """
 
   @phases [
@@ -344,7 +349,9 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
     :index_coverage_checked,
     :concept_owners_assigned,
     :concept_gaps_recorded,
-    :regression_counted
+    :regression_counted,
+    :final_letters_covered,
+    :closure_recorded
   ]
 
   @dynamic_test_cases [
@@ -368,8 +375,27 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
     i: [:endpoint_ir, :access_control, :platform_database],
     j: [:software_development_security, :web_application_security],
     k: [:credential_authentication, :certificate_lifecycle],
-    l: [:security_models, :access_control, :compliance_policy, :data_lifecycle]
+    l: [:security_models, :access_control, :compliance_policy, :data_lifecycle],
+    m: [:monitoring_operations, :credential_authentication, :risk_assessment],
+    n: [:network_cryptography_defense, :network_forensics, :detection_lifecycle],
+    o: [:baseline_operations, :monitoring_operations],
+    p: [:personnel_security, :platform_database, :public_key_cryptography, :rights_privacy],
+    q: [:security_assessment, :risk_assessment],
+    r: [:risk_assessment, :data_lifecycle, :endpoint_ir],
+    s: [:sessionizer, :security_models, :siem_dispatcher, :software_development_security],
+    t: [:threat_model, :trusted_evaluation, :third_party_governance, :timeline],
+    u: [:access_control, :software_development_security],
+    v: [:endpoint_device_security, :security_assessment, :web_application_security],
+    w: [:web_application_security, :win_event],
+    x: [:attack_exposure, :cipher_systems],
+    y: [:siem_analytics, :analytics],
+    z: [:zeek_log, :network_forensics]
   }
+
+  @concept_letters [
+    :a, :b, :c, :d, :e, :f, :g, :h, :i, :j, :k, :l, :m,
+    :n, :o, :p, :q, :r, :s, :t, :u, :v, :w, :x, :y, :z
+  ]
 
   @control_stages [:input, :processing, :output]
   @canary_kinds [:terminator, :null, :random, :heap]
@@ -378,6 +404,11 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
   def dynamic_test_cases, do: @dynamic_test_cases
   def concept_index, do: @concept_index
   def concept_owners(letter), do: Map.get(@concept_index, letter, [])
+  def concept_letters, do: @concept_letters
+
+  def concept_index_closed? do
+    Enum.all?(@concept_letters, fn letter -> concept_owners(letter) != [] end)
+  end
 
   def dynamic_case_coverage(covered) when is_list(covered) do
     case Enum.reject(@dynamic_test_cases, &(&1 in covered)) do
@@ -1244,6 +1275,22 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
       ],
       [],
       [:concept_gaps_unrecorded]
+    )
+  end
+
+  def evaluate(%{kind: :concept_index_closure} = request) do
+    gated_decision(
+      request,
+      [
+        {:index_coverage_checked, :index_coverage_unchecked},
+        {:final_letters_covered, :final_letters_uncovered},
+        {:concept_owners_assigned, :concept_owners_unassigned},
+        {:concept_gaps_recorded, :concept_gaps_unrecorded},
+        {:regression_counted, :regression_uncounted},
+        {:closure_recorded, :closure_unrecorded}
+      ],
+      [],
+      [:final_letters_uncovered, :closure_unrecorded]
     )
   end
 
