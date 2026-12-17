@@ -45,7 +45,10 @@ no host name is written in the code; the first gate enforces it.
 | Privilege left on | 12 hours | expiry, kill switch latch |
 | DOM drift | hold | baseline check, laser point, fail-closed |
 | Third-party audio | fallback first | synthesized tone, sound never gates |
-| Log tampering or loss | detect | sequence, hash chain, truncation counter |
+| Log tampering or loss | detect | sequence, SHA-256 chain, truncation counter |
+| State tampering or orphan lineage | lockdown | SHA-256 state seal, run lineage, authoritative check |
+| Long run without acceptance | hold | exercise pass within 7 days over 20 events |
+| Final step without step-up | hold | panel confirmation valid 15 minutes |
 
 ## Log and evidence
 
@@ -61,4 +64,4 @@ Leader tab only, adopted route, panel integrity, attachment
 present for intake, baseline without drift, privileges inside
 their 12 hours, threat state set, KPI inside thresholds or the
 deviation accepted by the owner, no open incident without a
-recorded decision.
+recorded decision, exercise acceptance passed within 7 days for runs over 20 events, state seal intact.

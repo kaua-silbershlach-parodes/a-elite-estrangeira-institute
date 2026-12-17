@@ -59,3 +59,14 @@ hold, three holds with one cause open an incident, and the log
 carries sequence and hash chain with counted truncation.
 
 Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, Recovery, and Mission enabled; disabled falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.
+
+State integrity: every run carries a lineage id; authoritative fields
+(step, pages per event, census projection, completed lineage) are
+checked apart from reference values before any send, with declared
+tolerances and no silent correction. The persisted state and the log
+chain carry SHA-256 seals; a broken seal or unknown schema locks
+down. DOM inventory cardinality is exact (one panel, one composer,
+one send target, one attachment), selectors live behind one adapter,
+and a silent mutation sensor holds the run. Runs over 20 events
+require a passed exercise acceptance within 7 days; the final step
+requires a step-up confirmation valid for 15 minutes.

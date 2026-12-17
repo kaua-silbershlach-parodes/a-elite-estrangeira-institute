@@ -38,12 +38,34 @@
   document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => el.remove());
 
   const KEY = 'eventState';
+  const DOM_ADAPTER = { panelId: 'eventPanel-k7Qp2Xa', composer: 'textarea[data-hatch-composer-prehydration-input="true"],textarea[aria-label="Message"],[data-hatch-composer-input-row="true"] textarea', fileInput: 'input[type="file"]' };
   const POS = 'eventPanelPosition';
   const TZ = 'America/Sao_Paulo';
   const clampInt = (v, min, max, fb) => {
     const n = (typeof v==='number'||(typeof v==='string'&&/^-?\d+$/.test(v.trim()))) ? Math.floor(Number(v)) : NaN;
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fb;
   };
+
+  const sha256Hex = (input) => {
+    const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const bytes=new TextEncoder().encode(String(input)); const bitLen=bytes.length*8;
+    const padded=new Uint8Array(((bytes.length+9+63)>>6)<<6); padded.set(bytes); padded[bytes.length]=0x80;
+    const dv=new DataView(padded.buffer); dv.setUint32(padded.length-4,bitLen>>>0); dv.setUint32(padded.length-8,Math.floor(bitLen/4294967296));
+    let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+    for(let off=0;off<padded.length;off+=64){ const w=new Uint32Array(64);
+      for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);
+      for(let i=16;i<64;i++){const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}
+      let [a,b,c,d,e,f,g,hh]=h;
+      for(let i=0;i<64;i++){const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);const ch=(e&f)^(~e&g);const t1=(hh+S1+ch+K[i]+w[i])>>>0;const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);const mj=(a&b)^(a&c)^(b&c);const t2=(S0+mj)>>>0;hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+      h=[(h[0]+a)>>>0,(h[1]+b)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,(h[4]+e)>>>0,(h[5]+f)>>>0,(h[6]+g)>>>0,(h[7]+hh)>>>0]; }
+    return h.map(x=>x.toString(16).padStart(8,'0')).join('');
+  };
+  const canonical = (v) => Array.isArray(v) ? '['+v.map(canonical).join(',')+']'
+    : (v && typeof v==='object') ? '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}'
+    : JSON.stringify(v);
+  const sealOf = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,lastCompletedStep:st.lastCompletedStep,mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
+  const newRunId = () => { const b=new Uint8Array(12); (window.crypto||{}).getRandomValues?crypto.getRandomValues(b):b.forEach((_,i)=>b[i]=Math.floor(Math.random()*256)); return [...b].map(x=>x.toString(16).padStart(2,'0')).join(''); };
   const nowIso = () => new Date().toISOString();
   const brasiliaParts = (d = new Date()) => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
@@ -85,6 +107,11 @@
 
   const defaults = () => ({
     version: 3,
+    runId: '',
+    stateSeal: '',
+    sealBroken: false,
+    exercisePassedAt: '',
+    finalStepConfirmedAt: '',
     book: 6,
     totalPages: 0,
     pagesPerEvent: 20,
@@ -232,6 +259,12 @@
       if (!Array.isArray(s.completedEvents)) s.completedEvents = [];
       if (!Array.isArray(s.events)) s.events = []; s.events=s.events.slice(-500); {const seen=new Set(); s.completedEvents=s.completedEvents.filter(e=>e&&Number.isInteger(e.step)&&!seen.has(e.step)&&seen.add(e.step)).map(e=>({...e,excerpt:''}));} if(s.discovery&&typeof s.discovery==='object'){const keep={}; ['book','totalPages','pagesPerEvent','totalEvents','lastBlockPages','censusBefore','censusProjected','confidence','applied'].forEach(k=>{if(s.discovery[k]!==undefined)keep[k]=s.discovery[k]}); keep.readers=Array.isArray(s.discovery.readers)?s.discovery.readers.slice(0,4):[]; keep.source=s.discovery.source==='json'?'json':'natural'; keep.errors=Array.isArray(s.discovery.errors)?s.discovery.errors.slice(0,10):[]; keep.warnings=Array.isArray(s.discovery.warnings)?s.discovery.warnings.slice(0,10):[]; s.discovery=keep;}
       if (!['idle', 'detonating', 'awaiting', 'blocked', 'done', 'intake'].includes(s.phase)) s.phase = 'idle';
+      s.runId = /^[0-9a-f]{24}$/.test(String(s.runId||'')) ? s.runId : newRunId();
+      s.exercisePassedAt = typeof s.exercisePassedAt==='string' ? s.exercisePassedAt : '';
+      s.finalStepConfirmedAt = typeof s.finalStepConfirmedAt==='string' ? s.finalStepConfirmedAt : '';
+      s.sealBroken = false;
+      if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
+      if (parsed && Number(parsed.version) > 3) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       return s;
     } catch (e) {
       try {
@@ -260,7 +293,8 @@
   let lastBackupAt = 0;
   function save() {
     try{const cur=JSON.parse(localStorage.getItem(KEY)||'null'); if(cur&&Number(cur.revision)>Number(state.revision||0)){state.phase='blocked'; state.detonation=false; setTimeout(()=>setStatus('hold: newer state from another tab; reload before detonating'),0); return false;}}catch{}
-    state.revision=Number(state.revision||0)+1; state.updatedAt = nowIso();
+    if (!state.runId) state.runId = newRunId();
+    state.revision=Number(state.revision||0)+1; state.updatedAt = nowIso(); state.stateSeal = sealOf(state);
     try {
       const storedState = localStorage.getItem(KEY);
       if (storedState && Date.now() - lastBackupAt > 5000) {
@@ -279,8 +313,8 @@
   function logEvent(type, detail, severity) {
     const cleanDetail = String(detail || '').replace(/(token|password|secret|credential)\s*[:=]\s*\S+/gi, '$1=[redacted]').slice(0, 300);
     state.logSeq = (state.logSeq || 0) + 1;
-    const entry = { seq: state.logSeq, at: nowIso(), type, step: state.nextStep, severity: severity || (/hold|block|fail|incident|lockdown/i.test(type) ? 'high' : 'info'), detail: cleanDetail, prevHash: state.logHead || '' };
-    entry.hash = hashText(JSON.stringify(entry));
+    const entry = { seq: state.logSeq, at: nowIso(), runId: state.runId || '', type, step: state.nextStep, severity: severity || (/hold|block|fail|incident|lockdown/i.test(type) ? 'high' : 'info'), detail: cleanDetail, prevHash: state.logHead || '' };
+    entry.hash = sha256Hex(canonical(entry));
     state.logHead = entry.hash;
     state.events.push(entry);
     if (state.events.length > 500) { state.logTruncated = (state.logTruncated || 0) + (state.events.length - 500); state.events = state.events.slice(-500); }
@@ -292,7 +326,7 @@
       if (!e.hash) continue;
       if (prev !== null && e.prevHash !== prev) return false;
       const copy = { ...e }; const h = copy.hash; delete copy.hash;
-      if (hashText(JSON.stringify(copy)) !== h) return false;
+      if (sha256Hex(canonical(copy)) !== h && hashText(JSON.stringify(copy)) !== h) return false;
       prev = h;
     }
     return true;
@@ -534,6 +568,7 @@
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoDetonation" type="checkbox"> Auto-detonation after valid intake</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="cashSound" type="checkbox"> Cash sound on completed event (verdict allow)</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="exerciseMode" type="checkbox"> Exercise mode (never sends)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="finalStepConfirmed" type="checkbox"> Final step confirmed (step-up, valid 15 min)</label>
     <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}"${DISABLED_MODES.includes(m) ? ' disabled' : ''}>${m}${DISABLED_MODES.includes(m) ? ' (disabled)' : ''}</option>`).join('')}</select></label>
     <div style="opacity:.85;margin-bottom:8px">Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, Recovery, and Mission enabled; disabled falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.</div>
     <div id="modeStatus" style="opacity:.85;margin-bottom:8px">Mode: Mission Mode</div>
@@ -578,7 +613,7 @@
     blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
     blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
     postCase: $('#postUseCase'), detonation: $('#detonationAutoSend'), event: $('#lastEvent'),
-    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus'), exerciseMode: $('#exerciseMode'), mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus')
+    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus'), exerciseMode: $('#exerciseMode'), finalStepConfirmed: $('#finalStepConfirmed'), mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus')
   };
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
@@ -617,11 +652,12 @@
     els.autoDetonation.checked = !!state.autoDetonation;
     els.cashSound.checked = state.cashSound !== false;
     els.exerciseMode.checked = !!state.exerciseMode;
+    els.finalStepConfirmed.checked = !!(state.finalStepConfirmedAt && Date.now()-new Date(state.finalStepConfirmedAt).getTime() < 15*60*1000);
     state.mode = enabledMode(state.mode); els.mode.value = state.mode;
     els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · interval ' + modeProfile().interval + 'ms' + (modeProfile().strictKpi ? ' · strict KPI' : '');
     els.threatState.value = state.threatState || 'normal';
     { const k = kpi(); const open = state.incidents.filter(i => i.status === 'open').length;
-      els.kpi.textContent = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${k.within ? 'within thresholds' : 'OUTSIDE THRESHOLDS'}`; }
+      els.kpi.textContent = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · seal ${state.sealBroken ? 'BROKEN' : 'ok'} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${k.within ? 'within thresholds' : 'OUTSIDE THRESHOLDS'}`; }
     const disc = state.discovery;
     els.discovery.textContent = disc
       ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
@@ -661,7 +697,7 @@
   function readPanel() {
     state.book = clampInt(els.book.value, 1, 9999, state.book);
     state.totalPages = clampInt(els.pages.value, 0, 100000, 0);
-    state.pagesPerEvent = clampInt(els.ppc.value, 1, 100, 20);
+    state.pagesPerEvent = 20;
     state.totalEvents = state.totalPages > 0 ? Math.ceil(state.totalPages / state.pagesPerEvent) : 0;
     state.nextStep = clampInt(els.next.value, 1, 5001, state.nextStep);
     state.stableSeconds = clampInt(els.stable.value, 1, 10, 2);
@@ -675,6 +711,8 @@
     state.postScript = els.postScript.checked;
     state.postUseCase = els.postCase.checked;
     state.exerciseMode = els.exerciseMode.checked;
+    if (els.finalStepConfirmed.checked && !state.finalStepConfirmedAt) state.finalStepConfirmedAt = nowIso();
+    if (!els.finalStepConfirmed.checked) state.finalStepConfirmedAt = '';
     state.mode = enabledMode(els.mode.value);
     state.threatState = ['normal','elevated','lockdown'].includes(els.threatState.value) ? els.threatState.value : 'normal';
     if (state.safeOption || state.blockReplyEnabled || state.postScript || state.postUseCase || state.autoDetonation) grantPrivilege();
@@ -682,7 +720,7 @@
     save();
   }
   [els.book, els.pages, els.ppc, els.next, els.stable, els.safe, els.blockReply,
-   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation, els.cashSound, els.exerciseMode, els.mode, els.threatState]
+   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation, els.cashSound, els.exerciseMode, els.finalStepConfirmed, els.mode, els.threatState]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
 
   const CASH_SOUND_URL = 'https://dropmotion.io/sound-effects/cash-register/cash-register-sound-effect.mp3';
@@ -763,7 +801,7 @@
     save();
     return true;
   }
-  function composerCandidates(){return [...document.querySelectorAll('textarea[data-hatch-composer-prehydration-input="true"],textarea[aria-label="Message"],[data-hatch-composer-input-row="true"] textarea')].filter((el,i,a)=>a.indexOf(el)===i&&el.isConnected);}
+  function composerCandidates(){return [...document.querySelectorAll(DOM_ADAPTER.composer)].filter((el,i,a)=>a.indexOf(el)===i&&el.isConnected);}
   function sendButtonCandidates(){const composer=findComposer(); if(!composer)return[]; let root=composer; for(let i=0;i<6&&root.parentElement;i++)root=root.parentElement; return [...root.querySelectorAll('button,[role="button"]')].filter(el=>!panel.contains(el)&&el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&/send/i.test((el.getAttribute('data-testid')||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')));}
   function targetFingerprint(el){if(!el)return''; const r=el.getBoundingClientRect(); return hashText([el.tagName,el.getAttribute('data-testid')||'',el.getAttribute('aria-label')||'',Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join('|'));}
   function findSendButton(){const c=sendButtonCandidates(); return c.length===1?c[0]:null;}
@@ -778,7 +816,7 @@
     let root = composer;
     for (let i = 0; i < 4 && root.parentElement; i++) root = root.parentElement;
     const labels = [...root.querySelectorAll('div,span,li,a')].filter(el => !panel.contains(el) && el.offsetParent !== null && (el.textContent || '').length < 300).map(el => (el.textContent || '').trim());
-    const fileObjs = [...root.querySelectorAll('input[type="file"]')].flatMap(el => [...(el.files || [])]); const files = fileObjs.map(f => f.name || '');
+    const fileObjs = [...root.querySelectorAll(DOM_ADAPTER.fileInput)].flatMap(el => [...(el.files || [])]); if (fileObjs.length > 1) return { ok: false, fingerprint: '', reason: 'attachment cardinality hold: exactly one MD/PDF' }; const files = fileObjs.map(f => f.name || '');
     const names = [...files, ...labels.filter(t => /\.[a-z0-9]{2,5}\b/i.test(t))];
     if (names.some(t => /\.(exe|dll|bat|cmd|ps1|sh|js|jar|msi|scr|com)\b/i.test(t))) return { ok: false, reason: 'executable attachment blocked; attach MD/PDF only' };
     const ok = files.some(t => /\.(md|pdf)$/i.test(t)) || labels.some(t => /\.(md|pdf)\b/i.test(t));
@@ -800,6 +838,32 @@
     setTimeout(() => dot.remove(), 650);
     return precise;
   }
+
+  const TOLERANCES = { money: 0.01, share: 0.15, exerciseGateEvents: 20, exerciseValidDays: 7, finalConfirmMinutes: 15 };
+  function domInventory() { return { panels: document.querySelectorAll('#'+DOM_ADAPTER.panelId).length, composers: composerCandidates().length, sendButtons: sendButtonCandidates().length }; }
+  function authoritativeCheck(kind, step) {
+    const reasons = [];
+    if (state.sealBroken) reasons.push('state seal broken: lockdown, export evidence and start a new run');
+    if (Number(state.version) > 3) reasons.push('unknown state schema version hold');
+    if (!state.runId) reasons.push('run lineage missing hold');
+    if (state.pagesPerEvent !== 20) reasons.push('authoritative pagesPerEvent mismatch');
+    if (state.totalPages > 0 && state.totalEvents !== Math.ceil(state.totalPages / 20)) reasons.push('authoritative totalEvents mismatch');
+    if (state.censusBefore > 0 && state.totalEvents > 0 && state.censusProjected !== state.censusBefore + state.totalEvents) reasons.push('authoritative census projection mismatch');
+    const steps = (state.completedEvents || []).map(e => e.step);
+    if (new Set(steps).size !== steps.length) reasons.push('completed lineage duplicate step');
+    if (steps.some((v, i) => i && v <= steps[i-1])) reasons.push('completed lineage out of order');
+    if ((state.completedEvents || []).some(e => e.runId && e.runId !== state.runId)) reasons.push('completed event from another run');
+    const maxDone = steps.length ? Math.max(...steps) : 0;
+    if (state.lastCompletedStep !== maxDone) reasons.push('authoritative lastCompletedStep mismatch');
+    if (state.phase !== 'done' && state.totalEvents > 0 && state.nextStep !== maxDone + 1 && state.pendingStep !== state.nextStep) reasons.push('authoritative nextStep lineage mismatch');
+    if (kind === 'step' && step && step !== state.nextStep) reasons.push('authoritative step mismatch');
+    return reasons;
+  }
+  function exerciseGateCheck() {
+    if (state.totalEvents <= TOLERANCES.exerciseGateEvents) return [];
+    const at = state.exercisePassedAt ? new Date(state.exercisePassedAt).getTime() : 0;
+    return (at && Date.now() - at < TOLERANCES.exerciseValidDays * 86400000) ? [] : ['exercise acceptance required before long run: enable Exercise mode and detonate once (never sends)'];
+  }
   const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-k7Qp2Xa', audio: 'fallback-first', pagesPerEvent: 20, sessionCap: 60, elevatedCap: 20 };
   function baselineCheck() {
     const drift = [];
@@ -818,6 +882,8 @@
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
     if (state.exerciseMode) reasons.push('exercise mode: send simulated only');
     if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
+    reasons.push(...authoritativeCheck(kind, state.nextStep));
+    if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
     if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
     return reasons;
   }
@@ -836,13 +902,17 @@
     if (recentSends.length && Date.now() - recentSends[recentSends.length - 1] < modeProfile().interval) reasons.push('send anomaly hold: interval too short for ' + state.mode);
     let attachmentFingerprint=''; if (kind === 'intake') { const gate = attachmentGate(); attachmentFingerprint=gate.fingerprint||''; if (!gate.ok) reasons.push(gate.reason); }
     reasons.push(...baselineCheck());
+    reasons.push(...authoritativeCheck(kind, step));
+    { const inv = domInventory(); if (inv.panels !== 1 || inv.composers !== 1 || inv.sendButtons !== 1) reasons.push('DOM inventory cardinality hold ' + JSON.stringify(inv)); }
+    if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
+    if (kind === 'step' && total() > 0 && step === total()) { const at = state.finalStepConfirmedAt ? new Date(state.finalStepConfirmedAt).getTime() : 0; if (!at || Date.now() - at > TOLERANCES.finalConfirmMinutes * 60000) reasons.push('final step step-up confirmation required (panel, valid 15 min)'); }
     expirePrivileges();
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
-    if (state.exerciseMode) { bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
+    if (state.exerciseMode) { if (!reasons.length) { state.exercisePassedAt = nowIso(); logEvent('exercise-acceptance-passed', kind + ' step ' + (step || 0)); } bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
     const sessionCap = Math.min(modeProfile().cap, state.threatState === 'elevated' ? BASELINE.elevatedCap : modeProfile().cap);
     if (state.sessionEvents >= sessionCap) reasons.push(state.mode + ' session cap ' + sessionCap + '; manual reconfirmation required');
     if (reasons.length) { recordHold(reasons[0]); return { ok: false, reasons }; }
-    const nonceBytes=new Uint8Array(16); (window.crypto||{}).getRandomValues?crypto.getRandomValues(nonceBytes):nonceBytes.forEach((_,i)=>nonceBytes[i]=Math.floor(Math.random()*256)); const authorization = { kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), target: targetFingerprint(findSendButton()), attachmentFingerprint, nonce: [...nonceBytes].map(b=>b.toString(16).padStart(2,'0')).join(''), expiresAt: Date.now() + 15000, monotonicExpiresAt: performance.now() + 15000 }; logEvent('send-authorized', kind+' step '+(step||0)+' hash '+state.lastPreparedHash+' route '+routeKey());
+    const nonceBytes=new Uint8Array(16); (window.crypto||{}).getRandomValues?crypto.getRandomValues(nonceBytes):nonceBytes.forEach((_,i)=>nonceBytes[i]=Math.floor(Math.random()*256)); const authorization = { runId: state.runId, kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), target: targetFingerprint(findSendButton()), attachmentFingerprint, nonce: [...nonceBytes].map(b=>b.toString(16).padStart(2,'0')).join(''), expiresAt: Date.now() + 15000, monotonicExpiresAt: performance.now() + 15000 }; logEvent('send-authorized', kind+' step '+(step||0)+' hash '+state.lastPreparedHash+' route '+routeKey());
     state.sendAuthorization = authorization;
     return { ok: true, authorization };
   }
@@ -850,7 +920,7 @@
     const current = state.sendAuthorization;
     state.sendAuthorization = null;
     const attachmentOk = !current || current.kind!=='intake' || attachmentGate().fingerprint===current.attachmentFingerprint;
-    return !!authorization && !!current && current.nonce === authorization.nonce && current.kind===authorization.kind && current.step===authorization.step && current.hash === state.lastPreparedHash && current.route === routeKey() && current.expiresAt >= Date.now() && current.monotonicExpiresAt >= performance.now() && current.target===targetFingerprint(btn) && attachmentOk && composerCandidates().length===1 && sendButtonCandidates().length===1;
+    return !!authorization && !!current && current.nonce === authorization.nonce && current.runId === state.runId && authorization.runId === state.runId && current.kind===authorization.kind && current.step===authorization.step && current.hash === state.lastPreparedHash && current.route === routeKey() && current.expiresAt >= Date.now() && current.monotonicExpiresAt >= performance.now() && current.target===targetFingerprint(btn) && attachmentOk && composerCandidates().length===1 && sendButtonCandidates().length===1;
   }
   function classifyBlock(text){
     const t=String(text||'').toLowerCase();
@@ -1153,7 +1223,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     else {
       if (state.censusBefore > 0 && moneyOf(cenTotal[1]) !== state.censusBefore + step) reasons.push('census total != expected ' + (state.censusBefore + step));
       if (cenDays.reduce((a, c) => a + moneyOf(c[1]), 0) !== moneyOf(cenTotal[1])) reasons.push('census events sum mismatch');
-      if (Math.abs(cenDays.reduce((a, c) => a + moneyOf(c[4]), 0) - moneyOf(cenTotal[4])) > 0.01) reasons.push('census budget sum mismatch');
+      if (Math.abs(cenDays.reduce((a, c) => a + moneyOf(c[4]), 0) - moneyOf(cenTotal[4])) > TOLERANCES.money) reasons.push('census budget sum mismatch');
     }
     const bud = tableRows(budget); reasons.push(...bud.reasons);
     const budData = bud.rows.slice(2).map(cellsOf);
@@ -1164,17 +1234,17 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       let cumE = 0, cumB = 0;
       budDays.forEach(c => { cumE += moneyOf(c[1]); cumB += moneyOf(c[3]);
         if (moneyOf(c[2]) !== cumE) reasons.push('budget cumulative events mismatch');
-        if (Math.abs(moneyOf(c[4]) - cumB) > 0.01) reasons.push('budget cumulative mismatch');
-        if (Math.abs(moneyOf(c[5]) - moneyOf(c[3]) / moneyOf(c[1])) > 0.01) reasons.push('budget average mismatch');
-        if (Math.abs(moneyOf(c[6]) - 100 * moneyOf(c[3]) / moneyOf(budTotal[3])) > 0.15) reasons.push('budget share mismatch'); });
+        if (Math.abs(moneyOf(c[4]) - cumB) > TOLERANCES.money) reasons.push('budget cumulative mismatch');
+        if (Math.abs(moneyOf(c[5]) - moneyOf(c[3]) / moneyOf(c[1])) > TOLERANCES.money) reasons.push('budget average mismatch');
+        if (Math.abs(moneyOf(c[6]) - 100 * moneyOf(c[3]) / moneyOf(budTotal[3])) > TOLERANCES.share) reasons.push('budget share mismatch'); });
       if (moneyOf(budTotal[1]) !== cumE) reasons.push('budget total events mismatch');
-      if (Math.abs(moneyOf(budTotal[3]) - cumB) > 0.01) reasons.push('budget total mismatch');
-      if (cenTotal && Math.abs(moneyOf(budTotal[3]) - moneyOf(cenTotal[4])) > 0.01) reasons.push('budget total != census total');
+      if (Math.abs(moneyOf(budTotal[3]) - cumB) > TOLERANCES.money) reasons.push('budget total mismatch');
+      if (cenTotal && Math.abs(moneyOf(budTotal[3]) - moneyOf(cenTotal[4])) > TOLERANCES.money) reasons.push('budget total != census total');
       const bar = budget.match(/bar \[([^\]]+)\]/), line = budget.match(/line \[([^\]]+)\]/);
       if (!bar || !line) reasons.push('budget chart missing');
       else {
         const bars = bar[1].split(',').map(Number), lines2 = line[1].split(',').map(Number);
-        budDays.forEach((c, i) => { if (Math.abs(bars[i] - moneyOf(c[3])) > 0.01) reasons.push('budget chart bar mismatch'); if (Math.abs(lines2[i] - moneyOf(c[4])) > 0.01) reasons.push('budget chart line mismatch'); });
+        budDays.forEach((c, i) => { if (Math.abs(bars[i] - moneyOf(c[3])) > TOLERANCES.money) reasons.push('budget chart bar mismatch'); if (Math.abs(lines2[i] - moneyOf(c[4])) > TOLERANCES.money) reasons.push('budget chart line mismatch'); });
       }
     }
     const dayMatch = runPath().match(/(\d{4})\/(\d{2})\/(\d{2})\.md/);
@@ -1182,7 +1252,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       const day = cenDays.find(c => c[0].includes(dayMatch[1] + '-' + dayMatch[2] + '-' + dayMatch[3]));
       const runSum = data.reduce((a, c) => a + moneyOf(c[5]), 0);
       if (!day) reasons.push('census day row missing');
-      else if (Math.abs(runSum - moneyOf(day[4])) > 0.01) reasons.push('runbook day budget sum != census day budget');
+      else if (Math.abs(runSum - moneyOf(day[4])) > TOLERANCES.money) reasons.push('runbook day budget sum != census day budget');
       if (day && data.length !== moneyOf(day[1])) reasons.push('runbook rows != census day events');
     }
     return reasons;
@@ -1231,7 +1301,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     playCashSound();
     bump('completions'); state.sessionEvents = (state.sessionEvents || 0) + 1;
     if (state.eventStartedAt) { const ms = Date.now() - new Date(state.eventStartedAt).getTime(); if (ms > 0 && ms < 86400000) { state.telemetry.durationMsTotal += ms; state.telemetry.durationCount += 1; } state.eventStartedAt = ''; }
-    const entry = { step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha, press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: '', budget: parsedReply.budget || '', mode: state.mode, recovered: !!recovered, independent: true };
+    const entry = { runId: state.runId, step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha, press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: '', budget: parsedReply.budget || '', mode: state.mode, recovered: !!recovered, independent: true };
     const idx = state.completedEvents.findIndex(c => c.step === step);
     if (idx >= 0) state.completedEvents[idx] = entry; else state.completedEvents.push(entry);
     state.completedEvents.sort((a, b) => a.step - b.step);
@@ -1446,7 +1516,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       blockReplyLimit: state.blockReplyLimit, autoDiscover: state.autoDiscover, autoDetonation: state.autoDetonation, privilegeExpiresAt: state.privilegeExpiresAt||0, detonationExpiresAt: state.detonationExpiresAt||0, holdReasons: state.holdReasons||{}
     };
     const archivedKpi = { at: nowIso(), book: state.book, kpi: kpi(), telemetry: { ...state.telemetry }, holdReasons: { ...state.holdReasons } };
-    state = { ...defaults(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
+    state = { ...defaults(), runId: newRunId(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
     logEvent('new-run', 'book-' + state.book);
     save();
     setStatus('new run ready: copy intake, attach book, fill total pages');
@@ -1569,7 +1639,8 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     }
   });
   window.addEventListener('offline', () => { if (state.detonation) setStatus('hold: offline; run state kept at step ' + state.nextStep); });
-  const observer = new MutationObserver(() => {
+  let sensorHeartbeatAt = Date.now();
+  const observer = new MutationObserver(() => { sensorHeartbeatAt = Date.now();
     if (!panel.isConnected) {
       setTimeout(() => { ensurePanel(); onRouteChange('mutation'); }, 0);
     }
@@ -1591,11 +1662,12 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
         setStatus('watchdog: awaiting step ' + state.pendingStep + ' ' + Math.round(ageMin) + 'min; check chat, resume is safe (idempotent prompt)');
       }
     }
+    if (Date.now() - sensorHeartbeatAt > 120000 && state.detonation) { state.detonation=false; state.phase='blocked'; logEvent('sensor-health-hold','mutation sensor silent >120s','high'); save(); setStatus('hold: sensor health; reload before detonating'); }
     if (!panel.isConnected) ensurePanel();
     if (routeKey() !== lastRoute) onRouteChange('interval');
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, domInventory, sha256Hex, sealOf, TOLERANCES, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();
