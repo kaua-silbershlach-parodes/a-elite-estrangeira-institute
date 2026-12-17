@@ -1008,7 +1008,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
              SecurityAssessment.penetration_engagement(%{scopes: [:unknown]})
   end
 
-  test "adversary emulation plan requires intelligence, rules and white cell" do
+  test "emulation plan blocks incomplete intelligence profile" do
     request = %{
       mode: :adversary_emulation,
       authorization_hash: "auth-hash",
@@ -1029,9 +1029,47 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
+    refute result.ready_to_run
+    refute result.intelligence_profile_complete
+    assert :target_context_missing in result.gaps
+    assert :adversary_unidentified in result.gaps
+    assert :evidence_basis_missing in result.gaps
+    assert :ttps_not_extracted in result.gaps
+    assert :techniques_unmapped in result.gaps
+    assert :profile_not_disseminated in result.gaps
+  end
+
+  test "adversary emulation plan requires intelligence, rules and white cell" do
+    request = %{
+      mode: :adversary_emulation,
+      authorization_hash: "auth-hash",
+      adversary_profile_hash: "profile-hash",
+      technique_count: 10,
+      planned_technique_count: 10,
+      objective_count: 2,
+      intelligence_led: true,
+      target_organization_understood: true,
+      adversary_identified: true,
+      evidence_based: true,
+      ttps_extracted: true,
+      techniques_mapped: true,
+      profile_disseminated: true,
+      objectives_measurable: true,
+      scope_defined: true,
+      rules_of_engagement_defined: true,
+      white_cell_defined: true,
+      stop_conditions_defined: true,
+      escalation_defined: true,
+      real_incident_handling_defined: true,
+      infrastructure_validated: true,
+      closeout_defined: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
     assert result.ready_to_run
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
+    assert result.intelligence_profile_complete
     assert :purple_team in SecurityAssessment.assessment_modes()
     assert :closeout in SecurityAssessment.emulation_phases()
 

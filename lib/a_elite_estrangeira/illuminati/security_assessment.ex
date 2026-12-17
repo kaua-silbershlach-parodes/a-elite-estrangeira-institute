@@ -792,6 +792,15 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
       gaps =
         []
         |> add_if(not flag(request, :intelligence_led, false), :intelligence_basis_missing)
+        |> add_if(
+          not flag(request, :target_organization_understood, false),
+          :target_context_missing
+        )
+        |> add_if(not flag(request, :adversary_identified, false), :adversary_unidentified)
+        |> add_if(not flag(request, :evidence_based, false), :evidence_basis_missing)
+        |> add_if(not flag(request, :ttps_extracted, false), :ttps_not_extracted)
+        |> add_if(not flag(request, :techniques_mapped, false), :techniques_unmapped)
+        |> add_if(not flag(request, :profile_disseminated, false), :profile_not_disseminated)
         |> add_if(objectives == 0, :objectives_missing)
         |> add_if(not flag(request, :objectives_measurable, false), :objectives_unmeasurable)
         |> add_if(not flag(request, :scope_defined, false), :scope_undefined)
@@ -828,6 +837,13 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
          objective_count: objectives,
          technique_coverage_percent: percent(planned, techniques),
          intelligence_led: flag(request, :intelligence_led, false),
+         intelligence_profile_complete:
+           flag(request, :target_organization_understood, false) and
+             flag(request, :adversary_identified, false) and
+             flag(request, :evidence_based, false) and
+             flag(request, :ttps_extracted, false) and
+             flag(request, :techniques_mapped, false) and
+             flag(request, :profile_disseminated, false),
          defender_awareness:
            if(mode == :purple_team, do: :aware_and_collaborating, else: :blinded),
          gaps: Enum.reverse(gaps)
