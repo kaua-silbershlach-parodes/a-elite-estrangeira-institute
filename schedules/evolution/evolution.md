@@ -83,3 +83,17 @@ Cumulative session holds decay on verified completion and, at six,
 elevated threat or an open incident, any step requires the same
 15-minute step-up as the final step. Every log entry attests script
 version and schema.
+
+Windows folder intake: the panel selects a Windows folder or file through the browser picker, queues PDF, MD, DOCX and XLSX files locally in sorted order, and attaches the next file to the composer; file names stay local and never enter GitHub. Detonation stays on while waiting for the attachment and sends intake automatically when the file appears. Exercise order is explicit in the panel: select, attach, detonate; on a long run the exercise acceptance simulation runs first and never sends, then the real send continues. KPI outside thresholds is a warning in Farming, Mission and Recovery in normal state, and a hold only in Defense or elevated or lockdown state.
+
+Verifier self-test and near-miss containment: the verifier proves
+itself with known-good and known-bad canaries (intake, marker,
+SHA-256, verdict) before any send authorization; a failed canary
+holds. Wall and monotonic clocks are cross-checked, and skew
+re-anchors authorization, never extends it. A contained near-miss
+(target ambiguity, authorization rejected at click, clock skew)
+is recorded as a nonconformity with lifecycle open, contained,
+corrected, reverified, closed, counted in absolute values beside
+the KPI percentages. Evidence export carries a planned-versus-real
+debrief and a protection inventory read back from the page, so
+intended state is never confused with real state.

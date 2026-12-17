@@ -52,6 +52,11 @@ no host name is written in the code; the first gate enforces it.
 | Exercise accepted for another run | hold | acceptance bound to run context |
 | Invariant drift during run | hold | heartbeat revalidation, broken chain lockdown |
 | Cumulative drift | step-up | session holds decay on completion, six require confirmation |
+| Verifier blind or drifted | hold | known-good/known-bad canary self-test before authorization |
+| Clock skew extends authorization | hold | wall/monotonic cross-check, re-anchor never extends |
+| Near-miss unrecorded | record | nonconformity lifecycle, absolute counts beside KPI |
+| Windows folder intake | picker only | local queue, names never published, one attachment |
+| KPI outside thresholds | warning or hold | warning in Farming/Mission/Recovery normal; hold in Defense or elevated/lockdown |
 
 ## Log and evidence
 

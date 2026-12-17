@@ -143,6 +143,7 @@
     detonationExpiresAt: 0,
     kpiHistory: [],
     incidents: [],
+    nonconformities: [],
     lessons: [],
     riskRegister: [],
     logSeq: 0,
@@ -152,11 +153,14 @@
     eventStartedAt: '',
     intakePending: false,
     intakeSentAt: '',
+    localQueueCount: 0,
+    localQueueIndex: 0,
+    localFileFingerprint: '',
     awaitingSince: '',
     censusBefore: 0,
     censusProjected: 0,
     discovery: null,
-    telemetry: { replies: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoDetonations: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0, verdictAllow: 0, verdictHold: 0, holds: 0, independentOk: 0, independentFail: 0, exerciseBlocked: 0, incidentsOpened: 0, durationMsTotal: 0, durationCount: 0 },
+    telemetry: { replies: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoDetonations: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0, verdictAllow: 0, verdictHold: 0, holds: 0, independentOk: 0, independentFail: 0, exerciseBlocked: 0, incidentsOpened: 0, durationMsTotal: 0, durationCount: 0, nearMisses: 0, selfTests: 0, selfTestFailures: 0 },
     location: 'A Elite Estrangeira Institute',
     officer: 'Kauã Silbershlach Parodes',
     stableSeconds: 2,
@@ -245,6 +249,7 @@
     if (s.detonationExpiresAt && s.detonationExpiresAt < Date.now()) { s.detonation=false; s.detonationExpiresAt=0; }
     if (!Array.isArray(s.kpiHistory)) s.kpiHistory=[]; s.kpiHistory=s.kpiHistory.slice(-50);
     if (!Array.isArray(s.incidents)) s.incidents=[]; s.incidents=s.incidents.slice(-50);
+    if (!Array.isArray(s.nonconformities)) s.nonconformities=[]; s.nonconformities=s.nonconformities.filter(x=>x&&typeof x.cause==='string').slice(-50);
     if (!Array.isArray(s.lessons)) s.lessons=[]; s.lessons=s.lessons.slice(-100);
     if (!Array.isArray(s.riskRegister)) s.riskRegister=[]; s.riskRegister=s.riskRegister.slice(-50);
     s.logSeq=clampInt(s.logSeq,0,1000000000,0); s.logHead=typeof s.logHead==='string'?s.logHead.slice(0,80):''; s.logTruncated=clampInt(s.logTruncated,0,1000000000,0);
@@ -347,8 +352,27 @@
     const within = parseRate >= 95 && holdRate <= 20 && sendFailureRate <= 5;
     return { parseRate, holdRate, blockRate, sendFailureRate, avgMinutes, within, completions: t.completions, holds: t.holds, independentOk: t.independentOk, independentFail: t.independentFail };
   }
+  function upsertNonconformity(cause, status) {
+    if (!Array.isArray(state.nonconformities)) state.nonconformities = [];
+    let nc = state.nonconformities.find(x => x.cause === cause && x.status !== 'closed');
+    if (!nc) { nc = { cause, status: status || 'open', count: 0, firstAt: nowIso(), lastAt: nowIso(), owner: state.officer }; state.nonconformities.push(nc); }
+    nc.count += 1; nc.lastAt = nowIso();
+    if (status) nc.status = status;
+    state.nonconformities = state.nonconformities.slice(-50);
+    return nc;
+  }
+  let lastNearMissKey = '';
+  function recordNearMiss(reason) {
+    const key = String(reason || 'unknown').slice(0, 80) + '@' + state.nextStep;
+    if (key === lastNearMissKey) return;
+    lastNearMissKey = key;
+    bump('nearMisses');
+    upsertNonconformity(String(reason || 'unknown').split(':')[0].slice(0, 80), 'contained');
+    logEvent('near-miss', String(reason || 'unknown').slice(0, 160), 'high');
+  }
   function recordHold(reason) {
     bump('holds');
+    upsertNonconformity(String(reason || 'unknown').split(':')[0].slice(0, 80), 'open');
     state.sessionHolds = (state.sessionHolds || 0) + 1;
     const key = String(reason || 'unknown').split(':')[0].slice(0, 80);
     state.holdReasons[key] = (state.holdReasons[key] || 0) + 1;
@@ -585,6 +609,18 @@
       <button id="applyDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
       <button id="rejectDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Reject discovery</button>
     </div>
+    <div style="border:1px solid #444;border-radius:10px;padding:8px;margin-bottom:8px">
+      <div style="font-weight:700;margin-bottom:6px">Windows folder / file</div>
+      <div style="opacity:.85;margin-bottom:6px">Order: 1) Select folder or file on Windows. 2) Attach next file. 3) Detonation auto-send. Long run: exercise acceptance runs first (never sends), then the real send continues. KPI is a warning in Farming/Mission/Recovery normal state; it holds only in Defense or elevated/lockdown.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+        <button id="selectWindowsFolder" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Select Windows folder</button>
+        <button id="selectWindowsFile" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Select file</button>
+        <button id="attachNextFile" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Attach next file</button>
+      </div>
+      <input id="windowsFolderInput" type="file" webkitdirectory directory multiple accept=".pdf,.md,.docx,.xlsx" style="display:none">
+      <input id="windowsFileInput" type="file" accept=".pdf,.md,.docx,.xlsx" style="display:none">
+      <div id="localFileStatus" style="opacity:.9">Windows files: none selected. Browser security requires this picker; a typed C:\ path cannot be read directly.</div>
+    </div>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="detonationAutoSend" type="checkbox"> Detonation auto-send (resume at Next step)</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="copyIntake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
@@ -601,7 +637,7 @@
       <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
     <div id="lastEvent" style="opacity:.85">Last event: none yet</div>
-    <div style="opacity:.7;margin-top:6px">Flow: Fill intake, attach MD/PDF, click Detonate — Detonation sends intake, discovery fills Book/Total pages/events by itself and advances to Step 1. Own BLOCK as exact last line: when detonating and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
+    <div style="opacity:.7;margin-top:6px">Flow: Select Windows folder/file, Attach next file, Detonation auto-send — Detonation sends intake, discovery fills Book/Total pages/events by itself and advances to Step 1. Own BLOCK as exact last line: when detonating and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
   (document.body || document.documentElement).appendChild(panel);
   try {
     const pos = JSON.parse(localStorage.getItem(POS) || 'null');
@@ -619,7 +655,7 @@
     blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
     blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
     postCase: $('#postUseCase'), detonation: $('#detonationAutoSend'), event: $('#lastEvent'),
-    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus'), exerciseMode: $('#exerciseMode'), finalStepConfirmed: $('#finalStepConfirmed'), mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus')
+    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus'), exerciseMode: $('#exerciseMode'), finalStepConfirmed: $('#finalStepConfirmed'), mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus'), localFileStatus: $('#localFileStatus'), windowsFolderInput: $('#windowsFolderInput'), windowsFileInput: $('#windowsFileInput')
   };
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
@@ -663,14 +699,17 @@
     els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · interval ' + modeProfile().interval + 'ms' + (modeProfile().strictKpi ? ' · strict KPI' : '');
     els.threatState.value = state.threatState || 'normal';
     { const k = kpi(); const open = state.incidents.filter(i => i.status === 'open').length;
-      els.kpi.textContent = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · seal ${state.sealBroken ? 'BROKEN' : 'ok ' + String(state.stateSeal || '').slice(0, 8)} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${k.within ? 'within thresholds' : 'OUTSIDE THRESHOLDS'}`; }
+      const kpiGate = k.within ? 'within thresholds' : (modeProfile().strictKpi || state.threatState !== 'normal' ? 'OUTSIDE THRESHOLDS (hold in this mode/state)' : 'OUTSIDE THRESHOLDS (warning only; detonation can start)');
+      const kpiText = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · near-miss ${state.telemetry.nearMisses || 0} · NC open ${(state.nonconformities || []).filter(x => x.status !== 'closed').length} · selftest ${verifierSelfTest().length ? 'FAILED' : 'ok'} · seal ${state.sealBroken ? 'BROKEN' : 'ok ' + String(state.stateSeal || '').slice(0, 8)} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${kpiGate}`;
+      if (els.kpi.textContent !== kpiText) els.kpi.textContent = kpiText; }
     const disc = state.discovery;
     els.discovery.textContent = disc
       ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
       : 'Discovery: none yet';
     els.postScript.checked = !!state.postScript;
     els.postCase.checked = !!state.postUseCase;
-    els.detonation.checked = !!state.detonation;
+    renderLocalFiles();
+    if (els.detonation.checked !== !!state.detonation) els.detonation.checked = !!state.detonation;
     const last = state.completedEvents[state.completedEvents.length - 1];
     els.event.textContent = last
       ? `Last event: step ${last.step} · ${brasiliaDate(last.savedAt)} ${brasiliaClock(last.savedAt)} Brasilia`
@@ -822,11 +861,53 @@
     let root = composer;
     for (let i = 0; i < 4 && root.parentElement; i++) root = root.parentElement;
     const labels = [...root.querySelectorAll('div,span,li,a')].filter(el => !panel.contains(el) && el.offsetParent !== null && (el.textContent || '').length < 300).map(el => (el.textContent || '').trim());
-    const fileObjs = [...root.querySelectorAll(DOM_ADAPTER.fileInput)].flatMap(el => [...(el.files || [])]); if (fileObjs.length > 1) return { ok: false, fingerprint: '', reason: 'attachment cardinality hold: exactly one MD/PDF' }; const files = fileObjs.map(f => f.name || '');
+    const fileObjs = [...root.querySelectorAll(DOM_ADAPTER.fileInput)].flatMap(el => [...(el.files || [])]); if (fileObjs.length > 1) return { ok: false, fingerprint: '', reason: 'attachment cardinality hold: exactly one MD/PDF/DOCX/XLSX' }; const files = fileObjs.map(f => f.name || '');
     const names = [...files, ...labels.filter(t => /\.[a-z0-9]{2,5}\b/i.test(t))];
-    if (names.some(t => /\.(exe|dll|bat|cmd|ps1|sh|js|jar|msi|scr|com)\b/i.test(t))) return { ok: false, reason: 'executable attachment blocked; attach MD/PDF only' };
-    const ok = files.some(t => /\.(md|pdf)$/i.test(t)) || labels.some(t => /\.(md|pdf)\b/i.test(t));
-    const fingerprint = hashText([...fileObjs.map(f=>[f.name,f.size,f.type].join(':')),...labels.filter(t=>/\.(md|pdf)\b/i.test(t))].sort().join('|')); return { ok, fingerprint, reason: ok ? '' : 'attach the MD/PDF before detonating intake' };
+    if (names.some(t => /\.(exe|dll|bat|cmd|ps1|sh|js|jar|msi|scr|com)\b/i.test(t))) return { ok: false, reason: 'executable attachment blocked; attach MD/PDF/DOCX/XLSX only' };
+    const ok = files.some(t => /\.(md|pdf|docx|xlsx)$/i.test(t)) || labels.some(t => /\.(md|pdf|docx|xlsx)\b/i.test(t));
+    const fingerprint = hashText([...fileObjs.map(f=>[f.name,f.size,f.type].join(':')),...labels.filter(t=>/\.(md|pdf|docx|xlsx)\b/i.test(t))].sort().join('|')); return { ok, fingerprint, reason: ok ? '' : 'attach the file before detonating intake' };
+  }
+  let localFiles = [];
+  const localFileFingerprintOf = (f) => f ? hashText([f.name, f.size, f.type, f.lastModified || 0].join(':')) : '';
+  function renderLocalFiles() {
+    if (!els.localFileStatus) return;
+    if (!localFiles.length) { els.localFileStatus.textContent = state.localQueueCount ? `Windows files: ${state.localQueueCount} were selected before reload; select the folder again to restore file access. Next index ${state.localQueueIndex + 1}.` : 'Windows files: none selected. Browser security requires this picker; a typed C:\\ path cannot be read directly.'; return; }
+    const next = localFiles[state.localQueueIndex];
+    const counts = {};
+    localFiles.forEach(f => { const ext = (f.name.split('.').pop() || '').toLowerCase(); counts[ext] = (counts[ext] || 0) + 1; });
+    els.localFileStatus.textContent = `Windows files: ${localFiles.length} queued (${Object.entries(counts).map(([k,v]) => v + ' ' + k.toUpperCase()).join(', ')}). Next ${Math.min(state.localQueueIndex + 1, localFiles.length)}/${localFiles.length}: ${next ? next.name : 'queue complete'}. Attach next file, then Detonation.`;
+  }
+  function acceptLocalFiles(fileList) {
+    const accepted = [...(fileList || [])].filter(f => /\.(pdf|md|docx|xlsx)$/i.test(f.name)).sort((a,b) => String(a.webkitRelativePath || a.name).localeCompare(String(b.webkitRelativePath || b.name), undefined, { numeric: true, sensitivity: 'base' }));
+    localFiles = accepted;
+    state.localQueueCount = accepted.length;
+    state.localQueueIndex = 0;
+    state.localFileFingerprint = localFileFingerprintOf(accepted[0]);
+    logEvent('windows-files-selected', accepted.length + ' files queued; names kept local only');
+    save(); renderLocalFiles();
+    setStatus(accepted.length ? `Windows folder ready: ${accepted.length} files queued; Attach next file, then Detonation` : 'no PDF/MD/DOCX/XLSX found in the selected Windows folder');
+  }
+  function attachNextLocalFile() {
+    const file = localFiles[state.localQueueIndex];
+    if (!file) { setStatus(localFiles.length ? 'Windows queue complete; select another folder/file' : 'select a Windows folder or file first'); renderLocalFiles(); return false; }
+    const inputs = [...document.querySelectorAll(DOM_ADAPTER.fileInput)].filter(el => !panel.contains(el));
+    if (!inputs.length) { setStatus('composer file input not found; attach the next Windows file manually, detonation stays ready'); return false; }
+    let assigned = false;
+    for (const input of inputs) {
+      try {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        assigned = true;
+        break;
+      } catch {}
+    }
+    state.localFileFingerprint = localFileFingerprintOf(file);
+    save(); renderLocalFiles();
+    setStatus(assigned ? 'next Windows file attached; Detonation auto-send starts intake' : 'browser blocked programmatic attach; attach the same next file manually, detonation stays ready');
+    return assigned;
   }
   function laserPoint(element) {
     if (!element || !element.isConnected) return false;
@@ -847,6 +928,44 @@
 
   const TOLERANCES = { money: 0.01, share: 0.15, exerciseGateEvents: 20, exerciseValidDays: 7, finalConfirmMinutes: 15 };
   function domInventory() { return { panels: document.querySelectorAll('#'+DOM_ADAPTER.panelId).length, composers: composerCandidates().length, sendButtons: sendButtonCandidates().length }; }
+  let selfTestCache = null;
+  function verifierSelfTest() {
+    if (selfTestCache) return selfTestCache;
+    const failures = [];
+    try {
+      const good = parseIntake('```event-intake\n{"book":6,"totalPages":40,"pagesPerEvent":20,"totalEvents":2,"lastBlockPages":20,"censusBefore":129,"censusProjected":131,"readers":[10,10,10,10]}\n```\n[INTAKE_READY]');
+      if (!validateIntake(good, 6).ok) failures.push('intake canary good rejected');
+      const bad = parseIntake('```event-intake\n{"book":6,"totalPages":41,"pagesPerEvent":20,"totalEvents":2,"lastBlockPages":20,"censusBefore":129,"censusProjected":131,"readers":[10,10,10,10]}\n```');
+      if (validateIntake(bad, 6).ok) failures.push('intake canary bad accepted');
+      if (markerOf('done\n[CONTINUE]') !== 'continue') failures.push('marker canary failed');
+      if (markerOf('[CONTINUE]\nextra') !== '') failures.push('marker canary trailing text accepted');
+      if (sha256Hex('abc') !== 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') failures.push('sha256 canary failed');
+      const vGood = verdictContinue({ step: 1, rangeStart: 1, rangeEnd: 20, census: 130, budget: '1.00', pressOpen: false }, 'https://github.com/a/b/commit/' + 'a'.repeat(64), 1, { start: 1, end: 20 }, 129, false);
+      if (vGood.verdict !== 'allow') failures.push('verdict canary good held');
+      const vBad = verdictContinue({ step: 2, rangeStart: 1, rangeEnd: 20, census: 130, budget: '1.00', pressOpen: false }, 'https://github.com/a/b/commit/' + 'a'.repeat(64), 1, { start: 1, end: 20 }, 129, false);
+      if (vBad.verdict !== 'hold') failures.push('verdict canary bad allowed');
+    } catch (e) { failures.push('self-test exception'); }
+    bump('selfTests');
+    if (failures.length) { bump('selfTestFailures'); logEvent('verifier-self-test-failed', failures.join('; '), 'high'); }
+    else logEvent('verifier-self-test-passed', 'intake/marker/sha256/verdict canaries');
+    selfTestCache = failures;
+    return failures;
+  }
+  const clockAnchor = { wall: Date.now(), mono: performance.now() };
+  function clockSkewReason() {
+    const skew = Math.abs((Date.now() - clockAnchor.wall) - (performance.now() - clockAnchor.mono));
+    if (skew <= 5000) return '';
+    clockAnchor.wall = Date.now(); clockAnchor.mono = performance.now();
+    recordNearMiss('clock skew ' + Math.round(skew) + 'ms: authorization re-anchored, never extended');
+    return 'clock skew hold: wall/monotonic divergence ' + Math.round(skew) + 'ms; re-detonate to re-authorize';
+  }
+  function protectionInventory() {
+    const inv = domInventory();
+    return { panels: inv.panels, composers: inv.composers, sendButtons: inv.sendButtons, leader: isLeader(), sealOk: !state.sealBroken, logChainOk: verifyLogChain(), selfTestOk: verifierSelfTest().length === 0, mode: enabledMode(state.mode), phase: state.phase, openNonconformities: (state.nonconformities || []).filter(x => x.status !== 'closed').length, nearMisses: state.telemetry.nearMisses || 0 };
+  }
+  function debrief() {
+    return { runId: state.runId, book: state.book, mode: enabledMode(state.mode), plannedEvents: state.totalEvents, completedEvents: (state.completedEvents || []).length, nextStep: state.nextStep, phase: state.phase, holds: state.telemetry.holds || 0, nearMisses: state.telemetry.nearMisses || 0, selfTests: state.telemetry.selfTests || 0, selfTestFailures: state.telemetry.selfTestFailures || 0, incidentsOpen: (state.incidents || []).filter(i => i.status === 'open').length, nonconformities: state.nonconformities || [], protectionInventory: protectionInventory() };
+  }
   function authoritativeCheck(kind, step) {
     const reasons = [];
     if (state.sealBroken) reasons.push('state seal broken: lockdown, export evidence and start a new run');
@@ -896,6 +1015,18 @@
     if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
     return reasons;
   }
+  function runExerciseAcceptance(kind, step) {
+    if (state.exerciseMode || !exerciseGateCheck().length) return true;
+    const before = state.exercisePassedAt;
+    state.exerciseMode = true;
+    const simulated = authorizeSend(kind, step);
+    state.exerciseMode = false;
+    const passed = !simulated.ok && simulated.reasons.length === 1 && simulated.reasons[0].startsWith('exercise mode') && state.exercisePassedAt && state.exercisePassedAt !== before;
+    if (passed) { logEvent('exercise-acceptance-auto', kind + ' step ' + (step || 0) + '; simulated first, real send follows'); save(); setStatus('exercise acceptance passed (never sent); continuing real detonation'); return true; }
+    save();
+    setStatus('hold: exercise acceptance did not pass: ' + simulated.reasons.join('; '));
+    return false;
+  }
   function authorizeSend(kind, step) {
     const composer = findComposer();
     const reasons = [];
@@ -912,8 +1043,12 @@
     let attachmentFingerprint=''; if (kind === 'intake') { const gate = attachmentGate(); attachmentFingerprint=gate.fingerprint||''; if (!gate.ok) reasons.push(gate.reason); }
     reasons.push(...baselineCheck());
     reasons.push(...authoritativeCheck(kind, step));
+    verifierSelfTest().forEach(f => reasons.push('verifier self-test hold: ' + f));
+    { const skew = clockSkewReason(); if (skew) reasons.push(skew); }
+    if (composerCandidates().length !== 1 || sendButtonCandidates().length !== 1) recordNearMiss('send target ambiguity contained before click');
     { const inv = domInventory(); if (inv.panels !== 1 || inv.composers !== 1 || inv.sendButtons !== 1) reasons.push('DOM inventory cardinality hold ' + JSON.stringify(inv)); }
     if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
+    if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
     if (kind === 'step' && total() > 0 && (step === total() || state.threatState === 'elevated' || (state.incidents || []).some(i => i.status === 'open') || (state.sessionHolds || 0) >= 6)) { const at = state.finalStepConfirmedAt ? new Date(state.finalStepConfirmedAt).getTime() : 0; if (!at || Date.now() - at > TOLERANCES.finalConfirmMinutes * 60000) reasons.push((step === total() ? 'final step' : 'risk-graded') + ' step-up confirmation required (panel, valid 15 min)'); }
     expirePrivileges();
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
@@ -954,7 +1089,7 @@
       if (clicked) { const after=(findComposer()?.value||'').trim(); if (after.length===0 || after.length<before) { done(true); return; } if (attempt<10) { setTimeout(tryOnce,500); return; } done(false); return; }
       if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
         if (!laserPoint(btn)) { if (attempt < 10) { setTimeout(tryOnce, 500); return; } done(false); return; }
-        if (!consumeSendAuthorization(authorization, btn)) { logEvent('send-authorization-rejected','target/context changed before click','high'); done(false); return; }
+        if (!consumeSendAuthorization(authorization, btn)) { recordNearMiss('send authorization rejected at click: target/context changed'); logEvent('send-authorization-rejected','target/context changed before click','high'); done(false); return; }
         clicked = true;
         state.lastSendAt = nowIso(); state.sendTimes = [...(state.sendTimes || []), Date.now()].slice(-20); save();
         btn.click();
@@ -974,14 +1109,20 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   function sendIntake() {
     const composer = findComposer();
     const current = (composer?.value || '').trim();
-    const isIntake = current && hashText(current) === state.lastPreparedHash; if(isIntake && !attachmentPresent()){setStatus('hold: attach the MD/PDF before detonating intake'); return;}
+    const isIntake = current && hashText(current) === state.lastPreparedHash;
+    if (isIntake && !attachmentPresent()) {
+      if (localFiles.length) attachNextLocalFile();
+      if (!attachmentPresent()) { state.phase = 'intake'; state.intakePending = true; state.intakeSentAt = ''; save(); setStatus('detonation on, waiting attachment: 1) Select Windows folder/file 2) Attach next file — intake sends automatically when the file appears'); return; }
+      setTimeout(sendIntake, 500); return;
+    }
     if (!isIntake) {
-      state.detonation = false; state.phase = 'idle'; save();
       if (setComposer(intakeMessage())) {
-        state.intakePending = true; state.intakeSentAt = nowIso(); if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
+        state.intakePending = true; state.intakeSentAt = ''; state.phase = 'intake'; if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
         logEvent('intake-filled-by-detonation', 'book-' + state.book); save();
-        setStatus('intake filled by detonation: attach the MD/PDF, then click Detonate again — Detonation sends intake, discovery fills totals and advances');
-      } else setStatus('composer has your text; clear it, Fill intake, attach MD/PDF, then Detonate');
+        if (!attachmentPresent() && localFiles.length) attachNextLocalFile();
+        if (attachmentPresent()) { setStatus('intake filled and Windows file attached; sending intake'); setTimeout(sendIntake, 500); }
+        else setStatus('detonation on, intake filled: Select Windows folder/file, then Attach next file — intake sends automatically');
+      } else { state.phase='blocked'; save(); setStatus('composer has your text; clear it, then Detonation fills intake and waits for the Windows file'); }
       return;
     }
     state.intakePending = true;
@@ -993,11 +1134,12 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     logEvent('intake-send-intent', 'book-' + state.book);
     save();
     setStatus('sending intake with attachment; waiting INTAKE_READY to fill totals');
-    const authorization = authorizeSend('intake', 0); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
+    if (!runExerciseAcceptance('intake', 0)) { state.phase='blocked'; save(); return; }
+    const authorization = authorizeSend('intake', 0); if (!authorization.ok) { const exerciseOnly = state.exerciseMode && authorization.reasons.length === 1 && authorization.reasons[0].startsWith('exercise mode'); state.phase='blocked'; if (!exerciseOnly) state.detonation=false; save(); setStatus(exerciseOnly ? 'exercise acceptance passed (never sent); uncheck Exercise mode and detonation continues' : 'hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
       sending = false;
-      if (ok) { logEvent('intake-sent', 'book-' + state.book); save(); setStatus('intake sent; waiting discovery reply'); }
+      if (ok) { if (localFiles.length && state.localQueueIndex < localFiles.length) state.localQueueIndex += 1; logEvent('intake-sent', 'book-' + state.book); save(); renderLocalFiles(); setStatus('intake sent; waiting discovery reply'); }
       else { state.phase = 'blocked'; state.detonation = false; bump('sendFailures'); logEvent('intake-send-failed', 'book-' + state.book); save(); setStatus('intake send failed; attachment/text kept, click Detonate to retry'); }
     }, authorization.authorization);
   }
@@ -1027,7 +1169,8 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     if (!state.runStartedAt) state.runStartedAt = nowIso();
     logEvent('send-intent', 'step ' + step);
     save();
-    const authorization = authorizeSend('step', step); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; state.pendingStep=0; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
+    if (!runExerciseAcceptance('step', step)) { state.phase='blocked'; state.pendingStep=0; save(); return; }
+    const authorization = authorizeSend('step', step); if (!authorization.ok) { const exerciseOnly = state.exerciseMode && authorization.reasons.length === 1 && authorization.reasons[0].startsWith('exercise mode'); state.phase='blocked'; if (!exerciseOnly) state.detonation=false; state.pendingStep=0; save(); setStatus(exerciseOnly ? 'exercise acceptance passed (never sent); uncheck Exercise mode and detonation continues at step ' + step : 'hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
       sending = false;
@@ -1418,6 +1561,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       return;
     }
     if (state.detonation || state.phase === 'awaiting' || state.phase === 'blocked') adoptRoute();
+    if (state.detonation && state.phase === 'intake' && !state.intakeSentAt && !sending && attachmentPresent() && hashText((findComposer()?.value || '').trim()) === state.lastPreparedHash) { sendIntake(); return; }
     const found = findLastReply();
     const shown = found.text ? `Last reply (${found.count} finished): ${found.text.slice(0, 140)}` : 'Last reply: none yet';
     if (shown !== lastShown) { lastShown = shown; els.last.textContent = shown; }
@@ -1438,6 +1582,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
 
   els.autoDiscover.addEventListener('change', () => { pendingHash = ''; if (els.autoDiscover.checked) setTimeout(scan, 50); });
   els.detonation.addEventListener('change', () => {
+    readPanel();
     const wanted = els.detonation.checked;
     state.detonation = wanted;
     els.detonation.checked = wanted;
@@ -1462,6 +1607,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       setStatus('book already complete; use New run');
       return;
     }
+    if (state.phase === 'intake' && !state.intakeSentAt) { save(); sendIntake(); return; }
     if (state.phase === 'awaiting' || state.phase === 'intake') {
       save();
       setStatus('detonating; checking last reply to resume');
@@ -1481,6 +1627,23 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     try { await navigator.clipboard.writeText(text); setStatus(label + ' copied'); }
     catch { setStatus(label + ': clipboard blocked'); }
   };
+  $('#selectWindowsFolder').addEventListener('click', () => els.windowsFolderInput.click());
+  $('#selectWindowsFile').addEventListener('click', () => els.windowsFileInput.click());
+  els.windowsFolderInput.addEventListener('change', () => acceptLocalFiles(els.windowsFolderInput.files));
+  els.windowsFileInput.addEventListener('change', () => acceptLocalFiles(els.windowsFileInput.files));
+  $('#attachNextFile').addEventListener('click', () => {
+    const attached = attachNextLocalFile();
+    if (attached && state.detonation && state.phase === 'intake' && !state.intakeSentAt) setTimeout(sendIntake, 500);
+  });
+  els.exerciseMode.addEventListener('change', () => {
+    readPanel();
+    if (!state.exerciseMode && state.detonation && state.exercisePassedAt) {
+      state.phase = total() ? 'detonating' : 'intake';
+      save();
+      setStatus('exercise off; detonation continues automatically');
+      setTimeout(() => { if (total()) sendStep(); else sendIntake(); }, 100);
+    }
+  });
   $('#copyIntake').addEventListener('click', () => {
     state.intakePending = true; state.intakeSentAt = nowIso(); if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
     logEvent('intake-copied', 'book-' + state.book); save();
@@ -1576,7 +1739,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   });
 
   $('#exportEvidence').addEventListener('click', () => {
-    const evidence = { exportedAt: nowIso(), book: state.book, kpi: kpi(), kpiHistory: state.kpiHistory, telemetry: state.telemetry, holdReasons: state.holdReasons, incidents: state.incidents, lessons: state.lessons, riskRegister: state.riskRegister, baseline: BASELINE, logChainOk: verifyLogChain(), logTruncated: state.logTruncated, events: state.events, completedEvents: state.completedEvents.map(e => ({ ...e, excerpt: '' })) };
+    const evidence = { exportedAt: nowIso(), book: state.book, kpi: kpi(), kpiHistory: state.kpiHistory, telemetry: state.telemetry, holdReasons: state.holdReasons, incidents: state.incidents, nonconformities: state.nonconformities || [], debrief: debrief(), lessons: state.lessons, riskRegister: state.riskRegister, baseline: BASELINE, logChainOk: verifyLogChain(), logTruncated: state.logTruncated, events: state.events, completedEvents: state.completedEvents.map(e => ({ ...e, excerpt: '' })) };
     download(`evidence-book-${state.book}.json`, JSON.stringify(evidence, null, 2), 'application/json');
   });
   $('#closeIncident').addEventListener('click', () => {
@@ -1687,6 +1850,6 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, domInventory, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, acceptLocalFiles, attachNextLocalFile, attachmentGate, domInventory, verifierSelfTest, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();
