@@ -18,4 +18,6 @@ External actions outside a book. Times are Brasilia time.
 | 2026-12-17 | 12:58 PM | CONTROL FARMING USE CASE PATH FORMAT GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Point farming mode to latest use case path ([commit 82673c4](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/82673c454dbc49e321f390087d236826b41c1872531c99c6b61e4ec95e41c08e)) |
 | 2026-12-17 | 1:01 PM | CONTROL USE CASES SINGLE MODES TABLE GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Organize use cases index as single modes table ([commit 430a630](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/430a630b3dc7ae5f42e2c964e0aaaa0f8269e5cd33b071e29ac812b00a9818e7)) |
 
+| 2026-12-17 | 1:03 PM | CONTROL USE CASES INDEX FORMAT RESTORE GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Restore use cases index list and registry table ([commit 2613820](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/2613820f00d27f91eca5006b6ee477fb90cfbfa1d96198a8748884b6ee7dd5b2)) |
+
 RON: A Elite Estrangeira Institute
