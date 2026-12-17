@@ -23,34 +23,6 @@ Privileges expire after 12 hours: detonation, safe option, block
 reply, post userscript, post use case and auto-detonation.
 Expiry never advances a step; the resume point is kept.
 
-## Target by domain
-
-| Domain | Target | Evidence |
-|---|---|---|
-| Asset | MIL3 | inventory below, owner, review triggers |
-| Threat | MIL3 | threat states normal, elevated, lockdown |
-| Risk | MIL3 | risk register, tolerance, KPI thresholds |
-| Access | MIL3 | expiring privileges, one leader tab, host/route gate |
-| Situation | MIL3 | KPI, hold reasons, incidents, evidence export |
-| Response | MIL3 | verdict, hold, kill switch, incident closure |
-| Supply chain | MIL3 | dependency inventory, fallback-first audio |
-| Workforce | MIL3 | authority table, lessons, re-measurement |
-| Architecture | MIL3 | baseline, drift is a hold, fail-closed sends |
-| Program | MIL3 | this policy, targets, review triggers |
-
-MIL is cumulative and per domain. A target is met only with
-evidence from a real run; parser tests alone do not prove it.
-
-## KPI and thresholds
-
-Parse rate at least 95 percent. Hold rate at most 20 percent of
-verdicts. Send failure rate at most 5 percent. Block rate, average
-minutes per event, independent verification pass count and open
-incidents are tracked every run and archived on new run.
-Outside thresholds in elevated state holds the run. Three holds
-with the same cause open an incident; closure requires review,
-corrective action and re-measurement on the next run.
-
 ## Inventory and baseline
 
 Assets: control.js, panel, composer and send selectors, adopted
@@ -83,13 +55,6 @@ reasons, incidents, lessons, risk register, baseline and chain
 result. Retention: state, backup, archive and evidence exports
 are kept by the operator; truncation is counted, never silent.
 
-## Exercise and lessons
-
-Exercise mode never sends; it simulates authorization and records
-the blocked send. Elevated state caps the session at 20 events.
-Lockdown denies every send. Lessons are recorded with the change
-they require and close only after the change is re-measured.
-
 ## Acceptance before a long run
 
 Leader tab only, adopted route, panel integrity, attachment
@@ -97,20 +62,3 @@ present for intake, baseline without drift, privileges inside
 their 12 hours, threat state set, KPI inside thresholds or the
 deviation accepted by the owner, no open incident without a
 recorded decision.
-
-## Modes
-
-| Mode | Session cap | Interval | Behavior |
-|---|---:|---:|---|
-| Training | disabled | disabled | Illuminati Mission Control executable only |
-| Power Training | disabled | disabled | Illuminati Mission Control executable only |
-| Farming | 60 | 1200ms | verified value and Budget exactness |
-| Boss Raid | disabled | disabled | Illuminati Mission Control executable only |
-| Arena | disabled | disabled | Illuminati Mission Control executable only |
-| Guild | disabled | disabled | Illuminati Mission Control executable only |
-| Party | disabled | disabled | Illuminati Mission Control executable only |
-| Defense | 20 | 5000ms | hardening first, strict KPI |
-| Recovery | 10 | 3000ms | repair and resume only, no new scope |
-| Mission | 60 | 1200ms | balanced default |
-
-Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, Recovery, and Mission enabled; disabled falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.

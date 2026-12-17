@@ -44,9 +44,11 @@ Budget is the value of each event, calculated and totaled in
 budget/budget.md; the census sums the budget of every day.
 Cash sound: the panel toggle plays a cash-register sound only when an event completes with verdict allow; if the sound URL, autoplay or page policy blocks it, a synthesized fallback tone plays instead, and sound never gates the advance.
 
-Governance lives in policy/policy.md: owner, authority, target by
-domain, KPI thresholds, risk register, inventory, baseline,
-exercise and lessons. No advance outside the verdict: recovered
+Governance lives in policy/policy.md: owner, authority, risk
+register, inventory, baseline and acceptance. Maturity lives in
+maturity/maturity.md: target by domain, KPI thresholds, exercise
+and lessons. Modes live in modes/modes.md. No advance outside
+the verdict: recovered
 completion passes the same verdict and independent verification
 against the published commit, runbook and census. Privileges
 expire after 12 hours, one leader tab fails closed, drift is a

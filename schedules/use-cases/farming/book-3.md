@@ -10,8 +10,8 @@ Direct mode posted each event commit first. The schedule row
 followed in its own commit, ending with the code commit hyperlink in
 parentheses, because a row never links the commit that contains it.
 
-- [2026-12-16](../runbooks/2026/12/16.md) - 2 events, Press Closed then Open.
-- [userscripts/control.js](../userscripts/control.js) - event userscript.
+- [2026-12-16](../../runbooks/2026/12/16.md) - 2 events, Press Closed then Open.
+- [userscripts/control.js](../../userscripts/control.js) - event userscript.
 - Census after the run: 54 events.
 
 RON: A Elite Estrangeira Institute
