@@ -10,4 +10,6 @@ External actions outside a book. Times are Brasilia time.
 | 2026-12-17 | 12:04 PM | CONTROL OPERATING MODES WITH BEHAVIOR GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Add operating modes to event control ([commit 7caba60](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/7caba607ad58bc45e99001e836821c99adb1b18f602a06c9adcf19cde9f4b947)) |
 | 2026-12-17 | 12:11 PM | CONTROL EXECUTABLE ONLY MODES DISABLED GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Disable executable-only operating modes in extension ([commit 9816842](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/9816842ea85912a256314efb4ad79129decc66d52c045dd6ecd5a12b47b79161)) |
 
+| 2026-12-17 | 12:14 PM | CONTROL UNUSED MODES DISABLED GATE | A Elite Estrangeira Institute | Kau? Silbershlach Parodes | Open | Disable unused operating modes in extension ([commit 6bcdca8](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/6bcdca827ae2a0556e57582fb59dc2f6d8966ec600c108542dfb78377f65a964)) |
+
 RON: A Elite Estrangeira Institute
