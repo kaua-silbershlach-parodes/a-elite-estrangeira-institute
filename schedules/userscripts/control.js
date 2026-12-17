@@ -344,6 +344,7 @@
       rangeStart: rangeM ? toInt(rangeM[1]) : NaN,
       rangeEnd: rangeM ? toInt(rangeM[2]) : NaN,
       census: censusM ? toInt(censusM[1]) : NaN,
+      budget: budgetM ? budgetM[1].replace(/,/g, '') : '',
       pressOpen: /press\s*open/i.test(flat)
     };
   }
@@ -356,7 +357,7 @@
   }
   function verdictContinue(parsed, commitUrl, step, range, censusBefore, isLast) {
     const reasons = [];
-    if (!/^https:\/\/github\.com\/[^/]+\/[^/]+\/commit\/[0-9a-f]{7,40}$/i.test(commitUrl||'')) reasons.push('valid commit URL missing'); if(isLast!==undefined && !!parsed.pressOpen!==!!isLast)reasons.push('Press mismatch');
+    if (!/^https:\/\/github\.com\/[^/]+\/[^/]+\/commit\/[0-9a-f]{7,40}$/i.test(commitUrl||'')) reasons.push('valid commit URL missing'); if (parsed.budget && Number(parsed.budget) > 10000) reasons.push('budget anomaly hold'); if(isLast!==undefined && !!parsed.pressOpen!==!!isLast)reasons.push('Press mismatch');
     if (!Number.isFinite(parsed.step)) reasons.push('step missing');
     else if (parsed.step !== step) reasons.push('step ' + parsed.step + ' != pending ' + step);
     if (!Number.isFinite(parsed.rangeStart) || !Number.isFinite(parsed.rangeEnd)) reasons.push('page range missing');
@@ -695,6 +696,12 @@
     if (!composer) reasons.push('composer missing');
     if (state.chatPath && state.chatPath !== routeKey()) reasons.push('wrong chat route');
     if (composer && hashText(composer.value || '') !== state.lastPreparedHash) reasons.push('composer changed after preparation');
+    if (location.protocol !== 'https:' || (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST))) reasons.push('host gate hold');
+    if (!isLeader()) reasons.push('another tab is leader');
+    if (navigator.onLine === false) reasons.push('offline hold');
+    const recentSends = (state.sendTimes || []).filter(t => Date.now() - t < 60000);
+    if (recentSends.length >= 6) reasons.push('send anomaly hold: rate limit');
+    if (recentSends.length && Date.now() - recentSends[recentSends.length - 1] < 1200) reasons.push('send anomaly hold: interval too short');
     if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
     if (reasons.length) return { ok: false, reasons };
     const authorization = { kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), nonce: Math.random().toString(36).slice(2), expiresAt: Date.now() + 15000 };
@@ -715,7 +722,7 @@
   const tabId=(()=>{try{let v=sessionStorage.getItem('eventTabId'); if(!v){v=Math.random().toString(36).slice(2);sessionStorage.setItem('eventTabId',v);} return v;}catch{return 'tab';}})();
   function isLeader(){
     try{const now=Date.now(); const cur=JSON.parse(localStorage.getItem('eventLeader')||'null');
-      if(!cur||cur.tab===tabId||cur.expires<now){localStorage.setItem('eventLeader',JSON.stringify({tab:tabId,expires:now+7000})); return true;}
+      if(!cur||cur.tab===tabId||cur.expires<now){const epoch=cur&&cur.tab===tabId?(cur.epoch||1):((cur&&cur.epoch)||0)+1; localStorage.setItem('eventLeader',JSON.stringify({tab:tabId,epoch,expires:now+7000})); return true;}
       return false;}catch{return true;}
   }
   function clickSend(done, authorization) {
@@ -1068,7 +1075,7 @@
     const commit = extractCommit(found.text);
     const parsedReply = parseEventReply(found.text);
     const expectRange = pageRange(step);
-    const verdict = verdictContinue(parsedReply, commit.url, step, expectRange, state.censusBefore, step===total());
+    const verdict = verdictContinue(parsedReply, commit.url, step, expectRange, state.censusBefore, step===total()); if (commit.sha && state.completedEvents.some(c => c.step !== step && c.commitSha === commit.sha)) verdict.reasons.push('duplicate commit hold'), verdict.verdict = 'hold';
     if (verdict.verdict !== 'allow') {
       state.phase = 'blocked'; state.detonation = false;
       state.nextStep = step; state.pendingStep = 0;
@@ -1109,7 +1116,7 @@
   }
 
   let lastShown = '';
-  function scan() { if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=60&&state.detonation){state.detonation=false;state.phase='blocked';save();setStatus('hold: session cap 60 events; detonate manually to reconfirm');return;}
+  function scan() { document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=60&&state.detonation){state.detonation=false;state.phase='blocked';save();setStatus('hold: session cap 60 events; detonate manually to reconfirm');return;}
     if (!panel.isConnected) ensurePanel();
     if (!onRunRoute()) {
       clearTimeout(stableTimer);
@@ -1319,6 +1326,15 @@
     });
   }
   window.addEventListener('event-routechange', () => onRouteChange('history'));
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'eventLeader') {
+      try { const leader = JSON.parse(event.newValue || 'null'); if (leader && leader.tab !== tabId && state.detonation) setStatus('hold: another tab took leadership'); } catch {}
+    }
+    if (event.key === KEY) {
+      try { const incoming = JSON.parse(event.newValue || 'null'); if (incoming && Number(incoming.revision) > Number(state.revision || 0)) setStatus('hold: newer state from another tab; reload before detonating'); } catch {}
+    }
+  });
+  window.addEventListener('offline', () => { if (state.detonation) setStatus('hold: offline; run state kept at step ' + state.nextStep); });
   const observer = new MutationObserver(() => {
     if (!panel.isConnected) {
       setTimeout(() => { ensurePanel(); onRouteChange('mutation'); }, 0);
