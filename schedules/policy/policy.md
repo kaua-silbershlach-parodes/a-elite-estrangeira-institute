@@ -19,8 +19,10 @@ or 30 days since the last review, whichever comes first.
 | Target outside a book | matrix only | name the target |
 | Lockdown, exercise, kill switch, close incident | enforce | set |
 
-Privileges expire after 12 hours: detonation, safe option, block
-reply, post userscript, post use case and auto-detonation.
+Privileges expire after 12 hours: detonation and safe option.
+Standard behavior has no panel toggle: intake discovery, cash
+sound, bounded safe-option reply; posting userscript or use case
+stays off without explicit order.
 Expiry never advances a step; the resume point is kept.
 
 ## Inventory and baseline

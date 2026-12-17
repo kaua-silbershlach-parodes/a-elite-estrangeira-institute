@@ -45,7 +45,7 @@ Days are the only book schedule files; no book file is written. Runbooks record 
 Windows syncs after the schedule commit: 0 commits missing, home 200.
 Budget is the value of each event, calculated and totaled in
 budget/budget.md; the census sums the budget of every day.
-Cash sound: the panel toggle plays a cash-register sound only when an event completes with verdict allow; if the sound URL, autoplay or page policy blocks it, a synthesized fallback tone plays instead, and sound never gates the advance.
+Cash sound: standard, no panel toggle; it plays a cash-register sound only when an event completes with verdict allow; if the sound URL, autoplay or page policy blocks it, a synthesized fallback tone plays instead, and sound never gates the advance.
 
 Governance lives in policy/policy.md: owner, authority, risk
 register, inventory, baseline and acceptance. Maturity lives in
