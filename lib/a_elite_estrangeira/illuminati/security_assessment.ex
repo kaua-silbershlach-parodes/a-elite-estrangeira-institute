@@ -1414,6 +1414,70 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :objective_impact_simulated_only, false),
           :objective_impact_not_simulated_only
         )
+        |> add_if(
+          not flag(request, :reveal_audience_limited, false),
+          :reveal_audience_unlimited
+        )
+        |> add_if(
+          not flag(request, :action_log_reconciled_to_rules, false),
+          :action_log_unreconciled
+        )
+        |> add_if(
+          not flag(request, :missed_actions_reviewed, false),
+          :missed_actions_unreviewed
+        )
+        |> add_if(
+          not flag(request, :residual_artifact_sweep_completed, false),
+          :residual_artifacts_unswept
+        )
+        |> add_if(
+          not flag(request, :test_artifact_expiry_verified, false),
+          :test_artifact_expiry_unverified
+        )
+        |> add_if(
+          not flag(request, :case_outcome_classified, false),
+          :case_outcome_unclassified
+        )
+        |> add_if(
+          not flag(request, :case_detection_layer_mapped, false),
+          :case_detection_layer_unmapped
+        )
+        |> add_if(
+          not flag(request, :selective_replay_defined, false),
+          :selective_replay_undefined
+        )
+        |> add_if(
+          not flag(request, :report_sections_complete, false),
+          :report_sections_incomplete
+        )
+        |> add_if(
+          not flag(request, :findings_classified_people_process_technology, false),
+          :findings_unclassified
+        )
+        |> add_if(
+          not flag(request, :procedure_coverage_measured, false),
+          :procedure_coverage_unmeasured
+        )
+        |> add_if(
+          not flag(request, :historical_trend_tracked, false),
+          :historical_trend_untracked
+        )
+        |> add_if(
+          not flag(request, :remediation_owner_accepted, false),
+          :remediation_owner_unaccepted
+        )
+        |> add_if(
+          not flag(request, :remediation_milestones_dated, false),
+          :remediation_milestones_undated
+        )
+        |> add_if(
+          not flag(request, :closure_retest_required, false),
+          :closure_retest_not_required
+        )
+        |> add_if(
+          not flag(request, :temporary_access_removed_verified, false),
+          :temporary_access_residue_unverified
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1658,6 +1722,28 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :staging_and_archiving_unmonitored,
                :egress_baseline_unenforced,
                :objective_impact_not_simulated_only
+             ],
+             &(&1 in gaps)
+           ),
+         exercise_closure_ready:
+           not Enum.any?(
+             [
+               :reveal_audience_unlimited,
+               :action_log_unreconciled,
+               :missed_actions_unreviewed,
+               :residual_artifacts_unswept,
+               :test_artifact_expiry_unverified,
+               :case_outcome_unclassified,
+               :case_detection_layer_unmapped,
+               :selective_replay_undefined,
+               :report_sections_incomplete,
+               :findings_unclassified,
+               :procedure_coverage_unmeasured,
+               :historical_trend_untracked,
+               :remediation_owner_unaccepted,
+               :remediation_milestones_undated,
+               :closure_retest_not_required,
+               :temporary_access_residue_unverified
              ],
              &(&1 in gaps)
            ),

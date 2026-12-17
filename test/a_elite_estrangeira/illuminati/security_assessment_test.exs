@@ -1202,7 +1202,23 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       screen_capture_monitored: true,
       staging_and_archiving_monitored: true,
       egress_baseline_enforced: true,
-      objective_impact_simulated_only: true
+      objective_impact_simulated_only: true,
+      reveal_audience_limited: true,
+      action_log_reconciled_to_rules: true,
+      missed_actions_reviewed: true,
+      residual_artifact_sweep_completed: true,
+      test_artifact_expiry_verified: true,
+      case_outcome_classified: true,
+      case_detection_layer_mapped: true,
+      selective_replay_defined: true,
+      report_sections_complete: true,
+      findings_classified_people_process_technology: true,
+      procedure_coverage_measured: true,
+      historical_trend_tracked: true,
+      remediation_owner_accepted: true,
+      remediation_milestones_dated: true,
+      closure_retest_required: true,
+      temporary_access_removed_verified: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1221,6 +1237,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.persistence_trusted_binary_ready
     assert result.credential_exposure_ready
     assert result.lateral_movement_objective_ready
+    assert result.exercise_closure_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1439,6 +1456,22 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :staging_and_archiving_unmonitored in result.gaps
     assert :egress_baseline_unenforced in result.gaps
     assert :objective_impact_not_simulated_only in result.gaps
+    assert :reveal_audience_unlimited in result.gaps
+    assert :action_log_unreconciled in result.gaps
+    assert :missed_actions_unreviewed in result.gaps
+    assert :residual_artifacts_unswept in result.gaps
+    assert :test_artifact_expiry_unverified in result.gaps
+    assert :case_outcome_unclassified in result.gaps
+    assert :case_detection_layer_unmapped in result.gaps
+    assert :selective_replay_undefined in result.gaps
+    assert :report_sections_incomplete in result.gaps
+    assert :findings_unclassified in result.gaps
+    assert :procedure_coverage_unmeasured in result.gaps
+    assert :historical_trend_untracked in result.gaps
+    assert :remediation_owner_unaccepted in result.gaps
+    assert :remediation_milestones_undated in result.gaps
+    assert :closure_retest_not_required in result.gaps
+    assert :temporary_access_residue_unverified in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1447,5 +1480,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.persistence_trusted_binary_ready
     refute result.credential_exposure_ready
     refute result.lateral_movement_objective_ready
+    refute result.exercise_closure_ready
   end
 end
