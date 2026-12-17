@@ -26,6 +26,13 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   root cause prevents repeats, and compliance is measured
   against a standard without being security itself.
 
+  Assessment modes stay distinct: vulnerability assessment,
+  penetration testing, purple team, red team and adversary
+  emulation differ in objective, defender awareness and
+  evidence. Emulation is intelligence-led and never ready
+  without measurable objectives, rules of engagement, a
+  white cell, stop conditions and a closeout plan.
+
   Only metadata enters this module: kinds, counts, flags,
   scores and hashes. No raw identifier, credential, payload or
   content is accepted, stored or returned.
@@ -46,6 +53,23 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
     :operations_evaluation,
     :process_assessment,
     :security_audit
+  ]
+  @assessment_modes [
+    :vulnerability_assessment,
+    :penetration_test,
+    :purple_team,
+    :red_team,
+    :adversary_emulation,
+    :tabletop_exercise,
+    :security_audit
+  ]
+  @emulation_phases [
+    :intelligence_selection,
+    :planning,
+    :rules_of_engagement,
+    :infrastructure_validation,
+    :execution,
+    :closeout
   ]
   @audit_kinds [:internal, :external]
   @finding_statuses [:open, :remediating, :remediated, :accepted, :reopened]
@@ -146,6 +170,8 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
 
   def pillars, do: @pillars
   def test_types, do: @test_types
+  def assessment_modes, do: @assessment_modes
+  def emulation_phases, do: @emulation_phases
   def audit_kinds, do: @audit_kinds
   def finding_statuses, do: @finding_statuses
   def evidence_states, do: @evidence_states
@@ -750,6 +776,66 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   end
 
   def penetration_engagement(_request), do: {:error, :invalid_request}
+
+  def adversary_emulation_plan(%{} = request) do
+    with {:ok, mode} <- kind(request, :mode, @assessment_modes),
+         {:ok, authorization} <- hash(request, :authorization_hash),
+         {:ok, profile} <- hash(request, :adversary_profile_hash),
+         {:ok, techniques} <- positive_count(request, :technique_count),
+         {:ok, planned} <- count(request, :planned_technique_count),
+         {:ok, objectives} <- count(request, :objective_count),
+         true <- planned <= techniques do
+      emulation = mode in [:red_team, :adversary_emulation]
+
+      gaps =
+        []
+        |> add_if(not flag(request, :intelligence_led, false), :intelligence_basis_missing)
+        |> add_if(objectives == 0, :objectives_missing)
+        |> add_if(not flag(request, :objectives_measurable, false), :objectives_unmeasurable)
+        |> add_if(not flag(request, :scope_defined, false), :scope_undefined)
+        |> add_if(not flag(request, :rules_of_engagement_defined, false), :rules_undefined)
+        |> add_if(not flag(request, :white_cell_defined, false), :white_cell_missing)
+        |> add_if(not flag(request, :stop_conditions_defined, false), :stop_conditions_missing)
+        |> add_if(not flag(request, :escalation_defined, false), :escalation_missing)
+        |> add_if(
+          not flag(request, :real_incident_handling_defined, false),
+          :real_incident_handling_missing
+        )
+        |> add_if(
+          not flag(request, :infrastructure_validated, false),
+          :infrastructure_unvalidated
+        )
+        |> add_if(not flag(request, :closeout_defined, false), :closeout_undefined)
+        |> add_if(planned < techniques, :technique_coverage_incomplete)
+        |> add_if(
+          mode == :purple_team and not flag(request, :defenders_aware, false),
+          :purple_team_defenders_unaware
+        )
+        |> add_if(
+          emulation and flag(request, :defenders_aware, false),
+          :emulation_defenders_aware
+        )
+
+      {:ok,
+       %{
+         ready_to_run: gaps == [],
+         mode: mode,
+         authorization_hash: authorization,
+         adversary_profile_hash: profile,
+         phases: @emulation_phases,
+         objective_count: objectives,
+         technique_coverage_percent: percent(planned, techniques),
+         intelligence_led: flag(request, :intelligence_led, false),
+         defender_awareness:
+           if(mode == :purple_team, do: :aware_and_collaborating, else: :blinded),
+         gaps: Enum.reverse(gaps)
+       }}
+    else
+      _other -> {:error, :invalid_request}
+    end
+  end
+
+  def adversary_emulation_plan(_request), do: {:error, :invalid_request}
 
   def penetration_result(%{} = request) do
     with {:ok, phases} <- atom_subset(request, :completed_phases, @penetration_phases),

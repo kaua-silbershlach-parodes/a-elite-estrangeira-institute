@@ -967,4 +967,54 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert {:error, :invalid_request} =
              SecurityAssessment.penetration_engagement(%{scopes: [:unknown]})
   end
+
+  test "adversary emulation plan requires intelligence, rules and white cell" do
+    request = %{
+      mode: :adversary_emulation,
+      authorization_hash: "auth-hash",
+      adversary_profile_hash: "profile-hash",
+      technique_count: 10,
+      planned_technique_count: 10,
+      objective_count: 2,
+      intelligence_led: true,
+      objectives_measurable: true,
+      scope_defined: true,
+      rules_of_engagement_defined: true,
+      white_cell_defined: true,
+      stop_conditions_defined: true,
+      escalation_defined: true,
+      real_incident_handling_defined: true,
+      infrastructure_validated: true,
+      closeout_defined: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
+    assert result.ready_to_run
+    assert result.technique_coverage_percent == 100
+    assert result.defender_awareness == :blinded
+    assert :purple_team in SecurityAssessment.assessment_modes()
+    assert :closeout in SecurityAssessment.emulation_phases()
+
+    assert {:ok, blocked} =
+             SecurityAssessment.adversary_emulation_plan(%{
+               request
+               | intelligence_led: false,
+                 white_cell_defined: false,
+                 planned_technique_count: 4
+             })
+
+    refute blocked.ready_to_run
+    assert :intelligence_basis_missing in blocked.gaps
+    assert :white_cell_missing in blocked.gaps
+    assert :technique_coverage_incomplete in blocked.gaps
+
+    assert {:error, :invalid_request} =
+             SecurityAssessment.adversary_emulation_plan(%{request | mode: :unknown})
+
+    assert {:error, :invalid_request} =
+             SecurityAssessment.adversary_emulation_plan(%{
+               request
+               | planned_technique_count: 11
+             })
+  end
 end
