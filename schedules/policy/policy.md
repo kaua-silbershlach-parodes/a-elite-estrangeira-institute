@@ -49,6 +49,9 @@ no host name is written in the code; the first gate enforces it.
 | State tampering or orphan lineage | lockdown | SHA-256 state seal, run lineage, authoritative check |
 | Long run without acceptance | hold | exercise pass within 7 days over 20 events |
 | Final step without step-up | hold | panel confirmation valid 15 minutes |
+| Exercise accepted for another run | hold | acceptance bound to run context |
+| Invariant drift during run | hold | heartbeat revalidation, broken chain lockdown |
+| Cumulative drift | step-up | session holds decay on completion, six require confirmation |
 
 ## Log and evidence
 

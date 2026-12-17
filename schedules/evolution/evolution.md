@@ -70,3 +70,16 @@ one send target, one attachment), selectors live behind one adapter,
 and a silent mutation sensor holds the run. Runs over 20 events
 require a passed exercise acceptance within 7 days; the final step
 requires a step-up confirmation valid for 15 minutes.
+
+Structural gates: the state seal also covers phase, pending step,
+threat state, kill-switch latch, privilege expiry, exercise context
+and hold history, with the previous seal accepted once on load and
+resealed on save; the panel shows the seal witness fingerprint.
+Exercise acceptance is bound to the run context (lineage, book,
+pages, events, mode) and does not transfer to another run. A
+heartbeat revalidates lineage invariants while detonating and the
+log chain periodically; drift holds, a broken chain locks down.
+Cumulative session holds decay on verified completion and, at six,
+elevated threat or an open incident, any step requires the same
+15-minute step-up as the final step. Every log entry attests script
+version and schema.

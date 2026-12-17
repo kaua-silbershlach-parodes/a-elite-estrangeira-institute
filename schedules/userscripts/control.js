@@ -64,7 +64,8 @@
   const canonical = (v) => Array.isArray(v) ? '['+v.map(canonical).join(',')+']'
     : (v && typeof v==='object') ? '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}'
     : JSON.stringify(v);
-  const sealOf = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,lastCompletedStep:st.lastCompletedStep,mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
+  const sealOfLegacy = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,lastCompletedStep:st.lastCompletedStep,mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
+  const sealOf = (st) => sha256Hex(canonical({version:st.version,runId:st.runId||'',book:st.book,totalPages:st.totalPages,totalEvents:st.totalEvents,nextStep:st.nextStep,lastCompletedStep:st.lastCompletedStep,pendingStep:st.pendingStep||0,phase:st.phase||'',mode:st.mode,censusBefore:st.censusBefore,censusProjected:st.censusProjected,logSeq:st.logSeq,logHead:st.logHead,revision:st.revision,threatState:st.threatState||'normal',detonationLatchedOff:st.detonationLatchedOff===true,privilegeExpiresAt:st.privilegeExpiresAt||0,exerciseContext:st.exerciseContext||'',holdReasons:st.holdReasons||{},completed:(st.completedEvents||[]).map(e=>[e.step,e.commitSha||'',e.runId||''])}));
   const newRunId = () => { const b=new Uint8Array(12); (window.crypto||{}).getRandomValues?crypto.getRandomValues(b):b.forEach((_,i)=>b[i]=Math.floor(Math.random()*256)); return [...b].map(x=>x.toString(16).padStart(2,'0')).join(''); };
   const nowIso = () => new Date().toISOString();
   const brasiliaParts = (d = new Date()) => {
@@ -111,6 +112,8 @@
     stateSeal: '',
     sealBroken: false,
     exercisePassedAt: '',
+    exerciseContext: '',
+    sessionHolds: 0,
     finalStepConfirmedAt: '',
     book: 6,
     totalPages: 0,
@@ -261,9 +264,11 @@
       if (!['idle', 'detonating', 'awaiting', 'blocked', 'done', 'intake'].includes(s.phase)) s.phase = 'idle';
       s.runId = /^[0-9a-f]{24}$/.test(String(s.runId||'')) ? s.runId : newRunId();
       s.exercisePassedAt = typeof s.exercisePassedAt==='string' ? s.exercisePassedAt : '';
+      s.exerciseContext = /^[0-9a-f]{16}$/.test(String(s.exerciseContext||'')) ? s.exerciseContext : '';
+      s.sessionHolds = clampInt(s.sessionHolds, 0, 100000, 0);
       s.finalStepConfirmedAt = typeof s.finalStepConfirmedAt==='string' ? s.finalStepConfirmedAt : '';
       s.sealBroken = false;
-      if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
+      if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfLegacy(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       if (parsed && Number(parsed.version) > 3) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       return s;
     } catch (e) {
@@ -313,7 +318,7 @@
   function logEvent(type, detail, severity) {
     const cleanDetail = String(detail || '').replace(/(token|password|secret|credential)\s*[:=]\s*\S+/gi, '$1=[redacted]').slice(0, 300);
     state.logSeq = (state.logSeq || 0) + 1;
-    const entry = { seq: state.logSeq, at: nowIso(), runId: state.runId || '', type, step: state.nextStep, severity: severity || (/hold|block|fail|incident|lockdown/i.test(type) ? 'high' : 'info'), detail: cleanDetail, prevHash: state.logHead || '' };
+    const entry = { seq: state.logSeq, at: nowIso(), runId: state.runId || '', scriptVersion: '6.6.6', schema: state.version, type, step: state.nextStep, severity: severity || (/hold|block|fail|incident|lockdown/i.test(type) ? 'high' : 'info'), detail: cleanDetail, prevHash: state.logHead || '' };
     entry.hash = sha256Hex(canonical(entry));
     state.logHead = entry.hash;
     state.events.push(entry);
@@ -344,6 +349,7 @@
   }
   function recordHold(reason) {
     bump('holds');
+    state.sessionHolds = (state.sessionHolds || 0) + 1;
     const key = String(reason || 'unknown').split(':')[0].slice(0, 80);
     state.holdReasons[key] = (state.holdReasons[key] || 0) + 1;
     if (state.holdReasons[key] >= 3 && !state.incidents.some(i => i.status === 'open' && i.cause === key)) {
@@ -657,7 +663,7 @@
     els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · interval ' + modeProfile().interval + 'ms' + (modeProfile().strictKpi ? ' · strict KPI' : '');
     els.threatState.value = state.threatState || 'normal';
     { const k = kpi(); const open = state.incidents.filter(i => i.status === 'open').length;
-      els.kpi.textContent = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · seal ${state.sealBroken ? 'BROKEN' : 'ok'} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${k.within ? 'within thresholds' : 'OUTSIDE THRESHOLDS'}`; }
+      els.kpi.textContent = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · seal ${state.sealBroken ? 'BROKEN' : 'ok ' + String(state.stateSeal || '').slice(0, 8)} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${k.within ? 'within thresholds' : 'OUTSIDE THRESHOLDS'}`; }
     const disc = state.discovery;
     els.discovery.textContent = disc
       ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
@@ -859,10 +865,13 @@
     if (kind === 'step' && step && step !== state.nextStep) reasons.push('authoritative step mismatch');
     return reasons;
   }
+  const exerciseContextOf = () => sha256Hex([state.runId || '', state.book, state.totalPages, state.totalEvents, enabledMode(state.mode)].join('|')).slice(0, 16);
   function exerciseGateCheck() {
     if (state.totalEvents <= TOLERANCES.exerciseGateEvents) return [];
     const at = state.exercisePassedAt ? new Date(state.exercisePassedAt).getTime() : 0;
-    return (at && Date.now() - at < TOLERANCES.exerciseValidDays * 86400000) ? [] : ['exercise acceptance required before long run: enable Exercise mode and detonate once (never sends)'];
+    if (!at || Date.now() - at >= TOLERANCES.exerciseValidDays * 86400000) return ['exercise acceptance required before long run: enable Exercise mode and detonate once (never sends)'];
+    if (state.exerciseContext && state.exerciseContext !== exerciseContextOf()) return ['exercise acceptance bound to another run context: repeat exercise for this run (never sends)'];
+    return [];
   }
   const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-k7Qp2Xa', audio: 'fallback-first', pagesPerEvent: 20, sessionCap: 60, elevatedCap: 20 };
   function baselineCheck() {
@@ -905,10 +914,10 @@
     reasons.push(...authoritativeCheck(kind, step));
     { const inv = domInventory(); if (inv.panels !== 1 || inv.composers !== 1 || inv.sendButtons !== 1) reasons.push('DOM inventory cardinality hold ' + JSON.stringify(inv)); }
     if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
-    if (kind === 'step' && total() > 0 && step === total()) { const at = state.finalStepConfirmedAt ? new Date(state.finalStepConfirmedAt).getTime() : 0; if (!at || Date.now() - at > TOLERANCES.finalConfirmMinutes * 60000) reasons.push('final step step-up confirmation required (panel, valid 15 min)'); }
+    if (kind === 'step' && total() > 0 && (step === total() || state.threatState === 'elevated' || (state.incidents || []).some(i => i.status === 'open') || (state.sessionHolds || 0) >= 6)) { const at = state.finalStepConfirmedAt ? new Date(state.finalStepConfirmedAt).getTime() : 0; if (!at || Date.now() - at > TOLERANCES.finalConfirmMinutes * 60000) reasons.push((step === total() ? 'final step' : 'risk-graded') + ' step-up confirmation required (panel, valid 15 min)'); }
     expirePrivileges();
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
-    if (state.exerciseMode) { if (!reasons.length) { state.exercisePassedAt = nowIso(); logEvent('exercise-acceptance-passed', kind + ' step ' + (step || 0)); } bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
+    if (state.exerciseMode) { if (!reasons.length) { state.exercisePassedAt = nowIso(); state.exerciseContext = exerciseContextOf(); logEvent('exercise-acceptance-passed', kind + ' step ' + (step || 0)); } bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
     const sessionCap = Math.min(modeProfile().cap, state.threatState === 'elevated' ? BASELINE.elevatedCap : modeProfile().cap);
     if (state.sessionEvents >= sessionCap) reasons.push(state.mode + ' session cap ' + sessionCap + '; manual reconfirmation required');
     if (reasons.length) { recordHold(reasons[0]); return { ok: false, reasons }; }
@@ -1299,7 +1308,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     }
     bump('verdictAllow');
     playCashSound();
-    bump('completions'); state.sessionEvents = (state.sessionEvents || 0) + 1;
+    bump('completions'); state.sessionEvents = (state.sessionEvents || 0) + 1; state.sessionHolds = Math.max(0, (state.sessionHolds || 0) - 2);
     if (state.eventStartedAt) { const ms = Date.now() - new Date(state.eventStartedAt).getTime(); if (ms > 0 && ms < 86400000) { state.telemetry.durationMsTotal += ms; state.telemetry.durationCount += 1; } state.eventStartedAt = ''; }
     const entry = { runId: state.runId, step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha, press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: '', budget: parsedReply.budget || '', mode: state.mode, recovered: !!recovered, independent: true };
     const idx = state.completedEvents.findIndex(c => c.step === step);
@@ -1650,6 +1659,8 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   });
   observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   let watchdogAlertedFor = '';
+  let heartbeatTick = 0;
+  let heartbeatAlertedFor = '';
   setInterval(() => {
     if (['awaiting','intake','blocked'].includes(state.phase) && state.awaitingSince) {
       const ageMin = (Date.now() - new Date(state.awaitingSince).getTime()) / 60000;
@@ -1663,11 +1674,19 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       }
     }
     if (Date.now() - sensorHeartbeatAt > 120000 && state.detonation) { state.detonation=false; state.phase='blocked'; logEvent('sensor-health-hold','mutation sensor silent >120s','high'); save(); setStatus('hold: sensor health; reload before detonating'); }
+    heartbeatTick = (heartbeatTick || 0) + 1;
+    if (state.detonation && state.totalEvents > 0 && ['detonating','awaiting'].includes(state.phase)) {
+      const drift = authoritativeCheck('step', state.nextStep);
+      const key = drift.join(';');
+      if (drift.length && heartbeatAlertedFor !== key) { heartbeatAlertedFor = key; state.detonation = false; state.phase = 'blocked'; recordHold('heartbeat invariant: ' + drift[0]); logEvent('heartbeat-invariant-hold', key, 'high'); save(); setStatus('hold: heartbeat invariant drift: ' + drift[0]); }
+      else if (!drift.length) heartbeatAlertedFor = '';
+      if (heartbeatTick % 15 === 0 && !verifyLogChain()) { state.detonation = false; state.phase = 'blocked'; state.threatState = 'lockdown'; logEvent('heartbeat-log-chain-broken', 'log chain failed periodic revalidation', 'high'); save(); setStatus('lockdown: log chain broken on heartbeat revalidation'); }
+    }
     if (!panel.isConnected) ensurePanel();
     if (routeKey() !== lastRoute) onRouteChange('interval');
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, domInventory, sha256Hex, sealOf, TOLERANCES, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, domInventory, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();
