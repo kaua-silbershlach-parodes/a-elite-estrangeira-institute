@@ -1758,6 +1758,86 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :callback_evidence_log_recorded, false),
           :callback_evidence_log_unrecorded
         )
+        |> add_if(
+          not flag(request, :protection_product_query_monitored, false),
+          :protection_product_query_unmonitored
+        )
+        |> add_if(
+          not flag(request, :dns_resolver_configuration_monitored, false),
+          :dns_resolver_configuration_unmonitored
+        )
+        |> add_if(
+          not flag(request, :dns_resolver_change_alerted, false),
+          :dns_resolver_changes_silent
+        )
+        |> add_if(
+          not flag(request, :process_token_integrity_monitored, false),
+          :process_token_integrity_unmonitored
+        )
+        |> add_if(
+          not flag(request, :token_privilege_enumeration_monitored, false),
+          :token_privilege_enumeration_unmonitored
+        )
+        |> add_if(
+          not flag(request, :discovery_sequence_correlation_ready, false),
+          :discovery_sequence_correlation_unready
+        )
+        |> add_if(
+          not flag(request, :privilege_check_suite_execution_monitored, false),
+          :privilege_check_suite_execution_unmonitored
+        )
+        |> add_if(
+          not flag(request, :unexpected_elevation_prompt_alerted, false),
+          :unexpected_elevation_prompt_silent
+        )
+        |> add_if(
+          not flag(request, :elevation_prompt_decision_logged, false),
+          :elevation_prompt_decision_unlogged
+        )
+        |> add_if(
+          not flag(request, :user_hive_autorun_changes_monitored, false),
+          :user_hive_autorun_changes_unmonitored
+        )
+        |> add_if(
+          not flag(request, :machine_hive_autorun_changes_monitored, false),
+          :machine_hive_autorun_changes_unmonitored
+        )
+        |> add_if(
+          not flag(request, :scheduled_task_registry_payload_correlated, false),
+          :scheduled_task_registry_payload_uncorrelated
+        )
+        |> add_if(
+          not flag(request, :persistence_artifact_presence_verified, false),
+          :persistence_artifact_presence_unverified
+        )
+        |> add_if(
+          not flag(request, :technique_pretested_in_isolation, false),
+          :technique_not_pretested_in_isolation
+        )
+        |> add_if(
+          not flag(request, :failed_techniques_documented, false),
+          :failed_techniques_undocumented
+        )
+        |> add_if(
+          not flag(request, :valid_account_lateral_use_monitored, false),
+          :valid_account_lateral_use_unmonitored
+        )
+        |> add_if(
+          not flag(request, :credential_memory_access_alerted, false),
+          :credential_memory_access_silent
+        )
+        |> add_if(
+          not flag(request, :pivot_path_session_correlated, false),
+          :pivot_path_session_uncorrelated
+        )
+        |> add_if(
+          not flag(request, :agent_last_seen_freshness_checked, false),
+          :agent_last_seen_freshness_unchecked
+        )
+        |> add_if(
+          not flag(request, :stale_agent_escalation_defined, false),
+          :stale_agent_escalation_undefined
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -2118,6 +2198,32 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :agent_session_inventory_unrecorded,
                :agent_session_expiry_undefined,
                :callback_evidence_log_unrecorded
+             ],
+             &(&1 in gaps)
+           ),
+         host_discovery_pivot_evidence_ready:
+           not Enum.any?(
+             [
+               :protection_product_query_unmonitored,
+               :dns_resolver_configuration_unmonitored,
+               :dns_resolver_changes_silent,
+               :process_token_integrity_unmonitored,
+               :token_privilege_enumeration_unmonitored,
+               :discovery_sequence_correlation_unready,
+               :privilege_check_suite_execution_unmonitored,
+               :unexpected_elevation_prompt_silent,
+               :elevation_prompt_decision_unlogged,
+               :user_hive_autorun_changes_unmonitored,
+               :machine_hive_autorun_changes_unmonitored,
+               :scheduled_task_registry_payload_uncorrelated,
+               :persistence_artifact_presence_unverified,
+               :technique_not_pretested_in_isolation,
+               :failed_techniques_undocumented,
+               :valid_account_lateral_use_unmonitored,
+               :credential_memory_access_silent,
+               :pivot_path_session_uncorrelated,
+               :agent_last_seen_freshness_unchecked,
+               :stale_agent_escalation_undefined
              ],
              &(&1 in gaps)
            ),

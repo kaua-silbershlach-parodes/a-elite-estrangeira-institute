@@ -1288,7 +1288,27 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       process_lineage_evidence_required: true,
       agent_session_inventory_recorded: true,
       agent_session_expiry_defined: true,
-      callback_evidence_log_recorded: true
+      callback_evidence_log_recorded: true,
+      protection_product_query_monitored: true,
+      dns_resolver_configuration_monitored: true,
+      dns_resolver_change_alerted: true,
+      process_token_integrity_monitored: true,
+      token_privilege_enumeration_monitored: true,
+      discovery_sequence_correlation_ready: true,
+      privilege_check_suite_execution_monitored: true,
+      unexpected_elevation_prompt_alerted: true,
+      elevation_prompt_decision_logged: true,
+      user_hive_autorun_changes_monitored: true,
+      machine_hive_autorun_changes_monitored: true,
+      scheduled_task_registry_payload_correlated: true,
+      persistence_artifact_presence_verified: true,
+      technique_pretested_in_isolation: true,
+      failed_techniques_documented: true,
+      valid_account_lateral_use_monitored: true,
+      credential_memory_access_alerted: true,
+      pivot_path_session_correlated: true,
+      agent_last_seen_freshness_checked: true,
+      stale_agent_escalation_defined: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1312,6 +1332,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.threat_intelligence_scenario_ready
     assert result.lab_isolation_engagement_ready
     assert result.callback_stager_detection_ready
+    assert result.host_discovery_pivot_evidence_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1616,6 +1637,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :agent_session_inventory_unrecorded in result.gaps
     assert :agent_session_expiry_undefined in result.gaps
     assert :callback_evidence_log_unrecorded in result.gaps
+    assert :protection_product_query_unmonitored in result.gaps
+    assert :dns_resolver_configuration_unmonitored in result.gaps
+    assert :dns_resolver_changes_silent in result.gaps
+    assert :process_token_integrity_unmonitored in result.gaps
+    assert :token_privilege_enumeration_unmonitored in result.gaps
+    assert :discovery_sequence_correlation_unready in result.gaps
+    assert :privilege_check_suite_execution_unmonitored in result.gaps
+    assert :unexpected_elevation_prompt_silent in result.gaps
+    assert :elevation_prompt_decision_unlogged in result.gaps
+    assert :user_hive_autorun_changes_unmonitored in result.gaps
+    assert :machine_hive_autorun_changes_unmonitored in result.gaps
+    assert :scheduled_task_registry_payload_uncorrelated in result.gaps
+    assert :persistence_artifact_presence_unverified in result.gaps
+    assert :technique_not_pretested_in_isolation in result.gaps
+    assert :failed_techniques_undocumented in result.gaps
+    assert :valid_account_lateral_use_unmonitored in result.gaps
+    assert :credential_memory_access_silent in result.gaps
+    assert :pivot_path_session_uncorrelated in result.gaps
+    assert :agent_last_seen_freshness_unchecked in result.gaps
+    assert :stale_agent_escalation_undefined in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1629,5 +1670,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.threat_intelligence_scenario_ready
     refute result.lab_isolation_engagement_ready
     refute result.callback_stager_detection_ready
+    refute result.host_discovery_pivot_evidence_ready
   end
 end
