@@ -1062,11 +1062,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       escalation_defined: true,
       real_incident_handling_defined: true,
       infrastructure_validated: true,
-      closeout_defined: true
+      closeout_defined: true,
+      triggers: [:new_threat_intelligence, :regulatory_requirement],
+      trigger_evidence_recorded: true,
+      governance_decision_recorded: true,
+      trusted_agents_defined: true,
+      trusted_agent_updates_defined: true,
+      assigned_roles: SecurityAssessment.exercise_roles(),
+      coordinator_impartial: true,
+      rules_binding_all_parties: true,
+      communication_limits_defined: true,
+      oversight_group_defined: true,
+      backups_recovery_tested: true,
+      external_notification_hold_defined: true,
+      regulatory_basis_defined: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
     assert result.ready_to_run
+    assert result.planning_complete
+    assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
     assert result.intelligence_profile_complete
@@ -1094,5 +1109,52 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
                request
                | planned_technique_count: 11
              })
+  end
+
+  test "adversary emulation planning gate requires trigger roles and oversight" do
+    request = %{
+      mode: :adversary_emulation,
+      authorization_hash: "auth-hash",
+      adversary_profile_hash: "profile-hash",
+      technique_count: 4,
+      planned_technique_count: 4,
+      objective_count: 1,
+      intelligence_led: true,
+      target_organization_understood: true,
+      adversary_identified: true,
+      evidence_based: true,
+      ttps_extracted: true,
+      techniques_mapped: true,
+      profile_disseminated: true,
+      objectives_measurable: true,
+      scope_defined: true,
+      rules_of_engagement_defined: true,
+      white_cell_defined: true,
+      stop_conditions_defined: true,
+      escalation_defined: true,
+      real_incident_handling_defined: true,
+      infrastructure_validated: true,
+      closeout_defined: true,
+      triggers: [:improvement_validation],
+      assigned_roles: [:governance]
+    }
+
+    assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
+    refute result.ready_to_run
+    refute result.planning_complete
+    assert :trigger_evidence_missing in result.gaps
+    assert :governance_decision_missing in result.gaps
+    assert :trusted_agents_missing in result.gaps
+    assert :roles_unassigned in result.gaps
+    assert :coordinator_not_impartial in result.gaps
+    assert :rules_not_binding_all_parties in result.gaps
+    assert :oversight_group_missing in result.gaps
+    assert :recovery_untested in result.gaps
+    assert :external_notification_hold_missing in result.gaps
+    assert :prior_finding_unlinked in result.gaps
+    assert :new_threat_intelligence in SecurityAssessment.emulation_triggers()
+
+    assert {:error, :invalid_request} =
+             SecurityAssessment.adversary_emulation_plan(%{request | triggers: [:unknown]})
   end
 end

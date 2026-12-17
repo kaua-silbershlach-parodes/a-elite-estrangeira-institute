@@ -31,7 +31,12 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   emulation differ in objective, defender awareness and
   evidence. Emulation is intelligence-led and never ready
   without measurable objectives, rules of engagement, a
-  white cell, stop conditions and a closeout plan.
+  white cell, stop conditions and a closeout plan. Planning
+  also needs a recorded trigger and governance decision,
+  trusted agents with defined updates, assigned roles with
+  an impartial coordinator, rules binding every party with
+  communication limits, oversight, tested recovery and a
+  hold on external notification for simulated events.
 
   Only metadata enters this module: kinds, counts, flags,
   scores and hashes. No raw identifier, credential, payload or
@@ -70,6 +75,22 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
     :infrastructure_validation,
     :execution,
     :closeout
+  ]
+  @emulation_triggers [
+    :new_threat_intelligence,
+    :documented_attack,
+    :new_technique,
+    :people_process_technology_change,
+    :improvement_validation,
+    :regulatory_requirement
+  ]
+  @exercise_roles [
+    :governance,
+    :project_management,
+    :threat_intelligence,
+    :risk_avoidance,
+    :remediation_owner,
+    :coordinator
   ]
   @audit_kinds [:internal, :external]
   @finding_statuses [:open, :remediating, :remediated, :accepted, :reopened]
@@ -172,6 +193,8 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   def test_types, do: @test_types
   def assessment_modes, do: @assessment_modes
   def emulation_phases, do: @emulation_phases
+  def emulation_triggers, do: @emulation_triggers
+  def exercise_roles, do: @exercise_roles
   def audit_kinds, do: @audit_kinds
   def finding_statuses, do: @finding_statuses
   def evidence_states, do: @evidence_states
@@ -786,6 +809,8 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
          {:ok, techniques} <- positive_count(request, :technique_count),
          {:ok, planned} <- count(request, :planned_technique_count),
          {:ok, objectives} <- count(request, :objective_count),
+         {:ok, triggers} <- atom_subset(request, :triggers, @emulation_triggers),
+         {:ok, roles} <- atom_subset(request, :assigned_roles, @exercise_roles),
          true <- planned <= techniques do
       emulation = mode in [:red_team, :adversary_emulation]
 
@@ -817,6 +842,51 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           :infrastructure_unvalidated
         )
         |> add_if(not flag(request, :closeout_defined, false), :closeout_undefined)
+        |> add_if(triggers == [], :trigger_missing)
+        |> add_if(not flag(request, :trigger_evidence_recorded, false), :trigger_evidence_missing)
+        |> add_if(
+          not flag(request, :governance_decision_recorded, false),
+          :governance_decision_missing
+        )
+        |> add_if(not flag(request, :trusted_agents_defined, false), :trusted_agents_missing)
+        |> add_if(
+          not flag(request, :trusted_agent_updates_defined, false),
+          :trusted_agent_updates_undefined
+        )
+        |> add_if(@exercise_roles -- roles != [], :roles_unassigned)
+        |> add_if(not flag(request, :coordinator_impartial, false), :coordinator_not_impartial)
+        |> add_if(
+          not flag(request, :rules_binding_all_parties, false),
+          :rules_not_binding_all_parties
+        )
+        |> add_if(
+          not flag(request, :communication_limits_defined, false),
+          :communication_limits_undefined
+        )
+        |> add_if(not flag(request, :oversight_group_defined, false), :oversight_group_missing)
+        |> add_if(
+          not flag(request, :backups_recovery_tested, false),
+          :recovery_untested
+        )
+        |> add_if(
+          not flag(request, :external_notification_hold_defined, false),
+          :external_notification_hold_missing
+        )
+        |> add_if(
+          :regulatory_requirement in triggers and
+            not flag(request, :regulatory_basis_defined, false),
+          :regulatory_basis_missing
+        )
+        |> add_if(
+          :people_process_technology_change in triggers and
+            not flag(request, :change_scope_defined, false),
+          :change_scope_undefined
+        )
+        |> add_if(
+          :improvement_validation in triggers and
+            not flag(request, :prior_finding_linked, false),
+          :prior_finding_unlinked
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -835,6 +905,29 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
          adversary_profile_hash: profile,
          phases: @emulation_phases,
          objective_count: objectives,
+         triggers: triggers,
+         assigned_roles: roles,
+         planning_complete:
+           not Enum.any?(
+             [
+               :trigger_missing,
+               :trigger_evidence_missing,
+               :governance_decision_missing,
+               :trusted_agents_missing,
+               :trusted_agent_updates_undefined,
+               :roles_unassigned,
+               :coordinator_not_impartial,
+               :rules_not_binding_all_parties,
+               :communication_limits_undefined,
+               :oversight_group_missing,
+               :recovery_untested,
+               :external_notification_hold_missing,
+               :regulatory_basis_missing,
+               :change_scope_undefined,
+               :prior_finding_unlinked
+             ],
+             &(&1 in gaps)
+           ),
          technique_coverage_percent: percent(planned, techniques),
          intelligence_led: flag(request, :intelligence_led, false),
          intelligence_profile_complete:
