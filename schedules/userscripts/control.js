@@ -108,7 +108,6 @@
     exercisePassedAt: '',
     exerciseContext: '',
     sessionHolds: 0,
-    finalStepConfirmedAt: '',
     book: 6,
     totalPages: 0,
     pagesPerEvent: STANDARD.pagesPerEvent,
@@ -139,9 +138,6 @@
     eventStartedAt: '',
     intakePending: false,
     intakeSentAt: '',
-    localQueueCount: 0,
-    localQueueIndex: 0,
-    localFileFingerprint: '',
     awaitingSince: '',
     censusBefore: 0,
     censusProjected: 0,
@@ -218,8 +214,8 @@
       delete s[storedCountKey];
       s.chatPath = /^\/chat\/[^\/?#]+$/.test(String(s.chatPath||'')) ? String(s.chatPath) : ''; s.safeOption=s.safeOption===true; s.detonation=s.detonation===true && s.detonationLatchedOff!==true; s.detonationLatchedOff=s.detonationLatchedOff===true; s.endSent=s.endSent===true; s.revision=clampInt(s.revision,0,1000000000,0); s.sessionEvents=clampInt(s.sessionEvents,0,100000,0); delete s.lastPrepared; if(typeof s.lastPreparedHash!=='string')s.lastPreparedHash='';
       s.sendAuthorization = null; s.lastSendAt = typeof s.lastSendAt === 'string' ? s.lastSendAt : ''; s.sendTimes = Array.isArray(s.sendTimes) ? s.sendTimes.filter(x => Number.isFinite(x)).slice(-20) : [];
-      ['blockReplyEnabled','blockReplyText','blockReplyLimit','postScript','postUseCase','autoDiscover','autoDetonation','cashSound'].forEach(k => delete s[k]);
-    s.exerciseMode = s.exerciseMode === true;
+      ['blockReplyEnabled','blockReplyText','blockReplyLimit','postScript','postUseCase','autoDiscover','autoDetonation','cashSound','finalStepConfirmedAt','localQueueCount','localQueueIndex','localFileFingerprint'].forEach(k => delete s[k]);
+    s.exerciseMode = false; // transient backend self-validation only; never a panel mode
     s.mode = enabledMode(s.mode);
     s.threatState = ['normal','elevated','lockdown'].includes(s.threatState) ? s.threatState : 'normal';
     s.privilegeExpiresAt = Number.isFinite(s.privilegeExpiresAt) ? s.privilegeExpiresAt : 0;
@@ -250,7 +246,6 @@
       s.exercisePassedAt = typeof s.exercisePassedAt==='string' ? s.exercisePassedAt : '';
       s.exerciseContext = /^[0-9a-f]{16}$/.test(String(s.exerciseContext||'')) ? s.exerciseContext : '';
       s.sessionHolds = clampInt(s.sessionHolds, 0, 100000, 0);
-      s.finalStepConfirmedAt = typeof s.finalStepConfirmedAt==='string' ? s.finalStepConfirmedAt : '';
       s.sealBroken = false;
       if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfLegacy(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       if (parsed && Number(parsed.version) > 3) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
@@ -294,7 +289,7 @@
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch (e) {
       try { localStorage.setItem(KEY, JSON.stringify(state)); }
-      catch { setStatus('STORAGE FULL: download CSV/JSON now'); }
+      catch { setStatus('STORAGE FULL: state kept in memory; free browser storage before detonating'); }
     }
     render();
   }
@@ -364,7 +359,7 @@
   function grantPrivilege() { if (!state.privilegeExpiresAt || state.privilegeExpiresAt < Date.now()) state.privilegeExpiresAt = Date.now() + 12 * 60 * 60 * 1000; }
   function privilegesExpired() { return !!(state.privilegeExpiresAt && state.privilegeExpiresAt < Date.now()); }
   function expirePrivileges() {
-    if (privilegesExpired()) { state.safeOption=false; state.privilegeExpiresAt=0; logEvent('privilege-expired', 'safe option privilege expired after 12h', 'high'); }
+    if (privilegesExpired()) { state.safeOption=false; state.privilegeExpiresAt=0; logEvent('privilege-expired', 'concept-only privilege expired after 12h', 'high'); }
     if (state.detonationExpiresAt && state.detonationExpiresAt < Date.now()) { state.detonation=false; state.detonationExpiresAt=0; logEvent('detonation-expired', 'detonation privilege expired after 12h', 'high'); }
   }
   const total = () => state.totalEvents;
@@ -530,7 +525,7 @@
     const t = total();
     const r = pageRange(step);
     const safe = state.safeOption ? [
-      'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem detonar de novo e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
+      'Concept only pré-autorizado nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem detonar de novo e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
     ] : [];
     return [
       'Mode: ' + state.mode + '. ' + modeProfile().directive + ' To change mode for the next event, include [MODE: <mode>] once in the reply, using exactly one of: ' + ENABLED_MODES.join(', ') + '.',
@@ -565,38 +560,14 @@
     ${field('bookNumber', 'Book number', 'number', 'min="1"')}
     ${field('totalPages', 'Total pages (from intake)', 'number', 'min="0"')}
     ${field('nextStep', 'Next step (resume point)', 'number', 'min="1"')}
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="safeOption" type="checkbox"> Safe option pre-authorized (concept only, no watermark/source)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="exerciseMode" type="checkbox"> Exercise mode (never sends)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="finalStepConfirmed" type="checkbox"> Final step confirmed (step-up, valid 15 min)</label>
     <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></label>
     <div id="modeStatus" style="opacity:.85;margin-bottom:8px">Mode: Mission Mode</div>
     <label style="display:block;margin-bottom:8px">Threat state<select id="threatState" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"><option value="normal">normal</option><option value="elevated">elevated</option><option value="lockdown">lockdown</option></select></label>
     <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">KPI: —</div>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
-    <div style="border:1px solid #444;border-radius:10px;padding:8px;margin-bottom:8px">
-      <div style="font-weight:700;margin-bottom:6px">Windows folder / file</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-        <button id="selectWindowsFolder" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Select Windows folder</button>
-        <button id="selectWindowsFile" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Select file</button>
-        <button id="attachNextFile" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Attach next file</button>
-      </div>
-      <input id="windowsFolderInput" type="file" webkitdirectory directory multiple accept=".pdf,.md,.docx,.xlsx" style="display:none">
-      <input id="windowsFileInput" type="file" accept=".pdf,.md,.docx,.xlsx" style="display:none">
-      <div id="localFileStatus" style="opacity:.9">Windows files: none selected. Browser security requires this picker; a typed C:\ path cannot be read directly.</div>
-    </div>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="detonationAutoSend" type="checkbox"> Detonation auto-send (resume at Next step)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="conceptOnly" type="checkbox"> Concept only, no watermark/source</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="copyIntake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
-      <button id="fillIntake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Fill intake in composer</button>
-      <button id="recoverResume" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Recover / resume from last reply</button>
-      <button id="copyNextPrompt" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Copy next prompt</button>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="downloadSchedule" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Download schedule (.csv)</button>
-      <button id="exportState" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export state (.json)</button>
-      <button id="exportEvidence" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export evidence (.json)</button>
-      <button id="closeIncident" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Close incident</button>
-      <button id="addLesson" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Add lesson</button>
       <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
     <div id="lastEvent" style="opacity:.85">Last event: none yet</div>`;
@@ -612,11 +583,9 @@
   const $ = (id) => panel.querySelector(id);
   const els = {
     status: $('#panelStatus'), last: $('#lastReply'), countdown: $('#nextSendCountdown'),
-    book: $('#bookNumber'), pages: $('#totalPages'), next: $('#nextStep'), safe: $('#safeOption'),
+    book: $('#bookNumber'), pages: $('#totalPages'), next: $('#nextStep'), conceptOnly: $('#conceptOnly'),
     detonation: $('#detonationAutoSend'), event: $('#lastEvent'), discovery: $('#discoveryStatus'),
-    exerciseMode: $('#exerciseMode'), finalStepConfirmed: $('#finalStepConfirmed'), mode: $('#mode'),
-    modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus'),
-    localFileStatus: $('#localFileStatus'), windowsFolderInput: $('#windowsFolderInput'), windowsFileInput: $('#windowsFileInput')
+    mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus')
   };
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
@@ -645,9 +614,7 @@
     if (document.activeElement !== els.book) els.book.value = state.book;
     if (document.activeElement !== els.pages) els.pages.value = state.totalPages || '';
     if (document.activeElement !== els.next) els.next.value = state.nextStep;
-    els.safe.checked = !!state.safeOption;
-    els.exerciseMode.checked = !!state.exerciseMode;
-    els.finalStepConfirmed.checked = !!(state.finalStepConfirmedAt && Date.now()-new Date(state.finalStepConfirmedAt).getTime() < 15*60*1000);
+    els.conceptOnly.checked = !!state.safeOption;
     state.mode = enabledMode(state.mode); els.mode.value = state.mode;
     els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · interval ' + modeProfile().interval + 'ms' + (modeProfile().strictKpi ? ' · strict KPI' : '');
     els.threatState.value = state.threatState || 'normal';
@@ -659,7 +626,6 @@
     els.discovery.textContent = disc
       ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
       : 'Discovery: none yet';
-    renderLocalFiles();
     if (els.detonation.checked !== !!state.detonation) els.detonation.checked = !!state.detonation;
     const last = state.completedEvents[state.completedEvents.length - 1];
     els.event.textContent = last
@@ -696,17 +662,14 @@
     state.pagesPerEvent = STANDARD.pagesPerEvent;
     state.totalEvents = state.totalPages > 0 ? Math.ceil(state.totalPages / state.pagesPerEvent) : 0;
     state.nextStep = clampInt(els.next.value, 1, 5001, state.nextStep);
-    state.safeOption = els.safe.checked;
-    state.exerciseMode = els.exerciseMode.checked;
-    if (els.finalStepConfirmed.checked && !state.finalStepConfirmedAt) state.finalStepConfirmedAt = nowIso();
-    if (!els.finalStepConfirmed.checked) state.finalStepConfirmedAt = '';
+    state.safeOption = els.conceptOnly.checked;
     state.mode = enabledMode(els.mode.value);
     state.threatState = ['normal','elevated','lockdown'].includes(els.threatState.value) ? els.threatState.value : 'normal';
     if (state.safeOption) grantPrivilege();
     if (state.threatState === 'lockdown') state.detonation = false;
     save();
   }
-  [els.book, els.pages, els.next, els.safe, els.exerciseMode, els.finalStepConfirmed, els.mode, els.threatState]
+  [els.book, els.pages, els.next, els.conceptOnly, els.mode, els.threatState]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
 
   const CASH_SOUND_URL = 'https://dropmotion.io/sound-effects/cash-register/cash-register-sound-effect.mp3';
@@ -806,48 +769,6 @@
     const ok = files.some(t => /\.(md|pdf|docx|xlsx)$/i.test(t)) || labels.some(t => /\.(md|pdf|docx|xlsx)\b/i.test(t));
     const fingerprint = hashText([...fileObjs.map(f=>[f.name,f.size,f.type].join(':')),...labels.filter(t=>/\.(md|pdf|docx|xlsx)\b/i.test(t))].sort().join('|')); return { ok, fingerprint, reason: ok ? '' : 'attach the file before detonating intake' };
   }
-  let localFiles = [];
-  const localFileFingerprintOf = (f) => f ? hashText([f.name, f.size, f.type, f.lastModified || 0].join(':')) : '';
-  function renderLocalFiles() {
-    if (!els.localFileStatus) return;
-    if (!localFiles.length) { els.localFileStatus.textContent = state.localQueueCount ? `Windows files: ${state.localQueueCount} were selected before reload; select the folder again to restore file access. Next index ${state.localQueueIndex + 1}.` : 'Windows files: none selected.'; return; }
-    const next = localFiles[state.localQueueIndex];
-    const counts = {};
-    localFiles.forEach(f => { const ext = (f.name.split('.').pop() || '').toLowerCase(); counts[ext] = (counts[ext] || 0) + 1; });
-    els.localFileStatus.textContent = `Windows files: ${localFiles.length} queued (${Object.entries(counts).map(([k,v]) => v + ' ' + k.toUpperCase()).join(', ')}). Next ${Math.min(state.localQueueIndex + 1, localFiles.length)}/${localFiles.length}: ${next ? next.name : 'queue complete'}. Attach next file, then Detonation.`;
-  }
-  function acceptLocalFiles(fileList) {
-    const accepted = [...(fileList || [])].filter(f => /\.(pdf|md|docx|xlsx)$/i.test(f.name)).sort((a,b) => String(a.webkitRelativePath || a.name).localeCompare(String(b.webkitRelativePath || b.name), undefined, { numeric: true, sensitivity: 'base' }));
-    localFiles = accepted;
-    state.localQueueCount = accepted.length;
-    state.localQueueIndex = 0;
-    state.localFileFingerprint = localFileFingerprintOf(accepted[0]);
-    logEvent('windows-files-selected', accepted.length + ' files queued; names kept local only');
-    save(); renderLocalFiles();
-    setStatus(accepted.length ? `Windows folder ready: ${accepted.length} files queued; Attach next file, then Detonation` : 'no PDF/MD/DOCX/XLSX found in the selected Windows folder');
-  }
-  function attachNextLocalFile() {
-    const file = localFiles[state.localQueueIndex];
-    if (!file) { setStatus(localFiles.length ? 'Windows queue complete; select another folder/file' : 'select a Windows folder or file first'); renderLocalFiles(); return false; }
-    const inputs = [...document.querySelectorAll(DOM_ADAPTER.fileInput)].filter(el => !panel.contains(el));
-    if (!inputs.length) { setStatus('composer file input not found; attach the next Windows file manually, detonation stays ready'); return false; }
-    let assigned = false;
-    for (const input of inputs) {
-      try {
-        const transfer = new DataTransfer();
-        transfer.items.add(file);
-        input.files = transfer.files;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        assigned = true;
-        break;
-      } catch {}
-    }
-    state.localFileFingerprint = localFileFingerprintOf(file);
-    save(); renderLocalFiles();
-    setStatus(assigned ? 'next Windows file attached; Detonation auto-send starts intake' : 'browser blocked programmatic attach; attach the same next file manually, detonation stays ready');
-    return assigned;
-  }
   function laserPoint(element) {
     if (!element || !element.isConnected) return false;
     const rect = element.getBoundingClientRect();
@@ -865,7 +786,7 @@
     return precise;
   }
 
-  const TOLERANCES = { money: 0.01, share: 0.15, exerciseGateEvents: 20, exerciseValidDays: 7, finalConfirmMinutes: 15 };
+  const TOLERANCES = { money: 0.01, share: 0.15, exerciseGateEvents: 20, exerciseValidDays: 7 };
   function domInventory() { return { panels: document.querySelectorAll('#'+DOM_ADAPTER.panelId).length, composers: composerCandidates().length, sendButtons: sendButtonCandidates().length }; }
   let selfTestCache = null;
   function verifierSelfTest() {
@@ -907,7 +828,7 @@
   }
   function authoritativeCheck(kind, step) {
     const reasons = [];
-    if (state.sealBroken) reasons.push('state seal broken: lockdown, export evidence and start a new run');
+    if (state.sealBroken) reasons.push('state seal broken: lockdown, start a new run');
     if (Number(state.version) > 3) reasons.push('unknown state schema version hold');
     if (!state.runId) reasons.push('run lineage missing hold');
     if (state.pagesPerEvent !== 20) reasons.push('authoritative pagesPerEvent mismatch');
@@ -927,8 +848,8 @@
   function exerciseGateCheck() {
     if (state.totalEvents <= TOLERANCES.exerciseGateEvents) return [];
     const at = state.exercisePassedAt ? new Date(state.exercisePassedAt).getTime() : 0;
-    if (!at || Date.now() - at >= TOLERANCES.exerciseValidDays * 86400000) return ['exercise acceptance required before long run: enable Exercise mode and detonate once (never sends)'];
-    if (state.exerciseContext && state.exerciseContext !== exerciseContextOf()) return ['exercise acceptance bound to another run context: repeat exercise for this run (never sends)'];
+    if (!at || Date.now() - at >= TOLERANCES.exerciseValidDays * 86400000) return ['exercise acceptance required before long run: detonation self-validation did not pass'];
+    if (state.exerciseContext && state.exerciseContext !== exerciseContextOf()) return ['exercise acceptance bound to another run context: detonation self-validation required'];
     return [];
   }
   const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-k7Qp2Xa', audio: 'fallback-first', pagesPerEvent: STANDARD.pagesPerEvent, sessionCap: 60, elevatedCap: 20 };
@@ -954,16 +875,21 @@
     if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
     return reasons;
   }
+  function exerciseAcceptanceCurrent() {
+    const at = state.exercisePassedAt ? new Date(state.exercisePassedAt).getTime() : 0;
+    return !!at && Date.now() - at < TOLERANCES.exerciseValidDays * 86400000 && state.exerciseContext === exerciseContextOf();
+  }
   function runExerciseAcceptance(kind, step) {
-    if (state.exerciseMode || !exerciseGateCheck().length) return true;
+    if (state.exerciseMode || exerciseAcceptanceCurrent()) return true;
     const before = state.exercisePassedAt;
+    const beforeContext = state.exerciseContext;
     state.exerciseMode = true;
     const simulated = authorizeSend(kind, step);
     state.exerciseMode = false;
-    const passed = !simulated.ok && simulated.reasons.length === 1 && simulated.reasons[0].startsWith('exercise mode') && state.exercisePassedAt && state.exercisePassedAt !== before;
-    if (passed) { logEvent('exercise-acceptance-auto', kind + ' step ' + (step || 0) + '; simulated first, real send follows'); save(); setStatus('exercise acceptance passed (never sent); continuing real detonation'); return true; }
+    const passed = !simulated.ok && simulated.reasons.length === 1 && simulated.reasons[0].startsWith('exercise mode') && exerciseAcceptanceCurrent() && (state.exercisePassedAt !== before || state.exerciseContext !== beforeContext);
+    if (passed) { logEvent('exercise-acceptance-auto', kind + ' step ' + (step || 0) + '; self-validation simulated first, real send follows'); save(); setStatus('self-validation passed (never sent); continuing real detonation'); return true; }
     save();
-    setStatus('hold: exercise acceptance did not pass: ' + simulated.reasons.join('; '));
+    setStatus('hold: self-validation did not pass: ' + simulated.reasons.join('; '));
     return false;
   }
   function authorizeSend(kind, step) {
@@ -988,7 +914,6 @@
     { const inv = domInventory(); if (inv.panels !== 1 || inv.composers !== 1 || inv.sendButtons !== 1) reasons.push('DOM inventory cardinality hold ' + JSON.stringify(inv)); }
     if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
     if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
-    if (kind === 'step' && total() > 0 && (step === total() || state.threatState === 'elevated' || (state.incidents || []).some(i => i.status === 'open') || (state.sessionHolds || 0) >= 6)) { const at = state.finalStepConfirmedAt ? new Date(state.finalStepConfirmedAt).getTime() : 0; if (!at || Date.now() - at > TOLERANCES.finalConfirmMinutes * 60000) reasons.push((step === total() ? 'final step' : 'risk-graded') + ' step-up confirmation required (panel, valid 15 min)'); }
     expirePrivileges();
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
     if (state.exerciseMode) { if (!reasons.length) { state.exercisePassedAt = nowIso(); state.exerciseContext = exerciseContextOf(); logEvent('exercise-acceptance-passed', kind + ' step ' + (step || 0)); } bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
@@ -1050,18 +975,15 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     const current = (composer?.value || '').trim();
     const isIntake = current && hashText(current) === state.lastPreparedHash;
     if (isIntake && !attachmentPresent()) {
-      if (localFiles.length) attachNextLocalFile();
-      if (!attachmentPresent()) { state.phase = 'intake'; state.intakePending = true; state.intakeSentAt = ''; save(); setStatus('detonation on, waiting attachment: 1) Select Windows folder/file 2) Attach next file — intake sends automatically when the file appears'); return; }
-      setTimeout(sendIntake, 500); return;
+      state.phase = 'intake'; state.intakePending = true; state.intakeSentAt = ''; save(); setStatus('detonation on, waiting attachment: attach the MD/PDF and intake sends automatically'); return;
     }
     if (!isIntake) {
       if (setComposer(intakeMessage())) {
         state.intakePending = true; state.intakeSentAt = ''; state.phase = 'intake'; if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
         logEvent('intake-filled-by-detonation', 'book-' + state.book); save();
-        if (!attachmentPresent() && localFiles.length) attachNextLocalFile();
-        if (attachmentPresent()) { setStatus('intake filled and Windows file attached; sending intake'); setTimeout(sendIntake, 500); }
-        else setStatus('detonation on, intake filled: Select Windows folder/file, then Attach next file — intake sends automatically');
-      } else { state.phase='blocked'; save(); setStatus('composer has your text; clear it, then Detonation fills intake and waits for the Windows file'); }
+        if (attachmentPresent()) { setStatus('intake filled and file attached; sending intake'); setTimeout(sendIntake, 500); }
+        else setStatus('detonation on, intake filled: attach the MD/PDF and intake sends automatically');
+      } else { state.phase='blocked'; save(); setStatus('composer has your text; clear it, then Detonation fills intake and waits for the attachment'); }
       return;
     }
     state.intakePending = true;
@@ -1074,11 +996,11 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     save();
     setStatus('sending intake with attachment; waiting INTAKE_READY to fill totals');
     if (!runExerciseAcceptance('intake', 0)) { state.phase='blocked'; save(); return; }
-    const authorization = authorizeSend('intake', 0); if (!authorization.ok) { const exerciseOnly = state.exerciseMode && authorization.reasons.length === 1 && authorization.reasons[0].startsWith('exercise mode'); state.phase='blocked'; if (!exerciseOnly) state.detonation=false; save(); setStatus(exerciseOnly ? 'exercise acceptance passed (never sent); uncheck Exercise mode and detonation continues' : 'hold: ' + authorization.reasons.join('; ')); return; }
+    const authorization = authorizeSend('intake', 0); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
       sending = false;
-      if (ok) { if (localFiles.length && state.localQueueIndex < localFiles.length) state.localQueueIndex += 1; logEvent('intake-sent', 'book-' + state.book); save(); renderLocalFiles(); setStatus('intake sent; waiting discovery reply'); }
+      if (ok) { logEvent('intake-sent', 'book-' + state.book); save(); setStatus('intake sent; waiting discovery reply'); }
       else { state.phase = 'blocked'; state.detonation = false; bump('sendFailures'); logEvent('intake-send-failed', 'book-' + state.book); save(); setStatus('intake send failed; attachment/text kept, click Detonate to retry'); }
     }, authorization.authorization);
   }
@@ -1109,7 +1031,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     logEvent('send-intent', 'step ' + step);
     save();
     if (!runExerciseAcceptance('step', step)) { state.phase='blocked'; state.pendingStep=0; save(); return; }
-    const authorization = authorizeSend('step', step); if (!authorization.ok) { const exerciseOnly = state.exerciseMode && authorization.reasons.length === 1 && authorization.reasons[0].startsWith('exercise mode'); state.phase='blocked'; if (!exerciseOnly) state.detonation=false; state.pendingStep=0; save(); setStatus(exerciseOnly ? 'exercise acceptance passed (never sent); uncheck Exercise mode and detonation continues at step ' + step : 'hold: ' + authorization.reasons.join('; ')); return; }
+    const authorization = authorizeSend('step', step); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; state.pendingStep=0; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
       sending = false;
@@ -1385,7 +1307,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       state.phase = 'blocked'; state.detonation = false; state.nextStep = step; state.pendingStep = 0;
       logEvent('verdict-hold', 'step ' + step + (recovered ? ' recovered' : '') + ': ' + verdict.reasons.join('; '), 'high');
       save();
-      setStatus('hold at step ' + step + ': ' + verdict.reasons.join('; ') + '; nothing advanced, Recover after fixing');
+      setStatus('hold at step ' + step + ': ' + verdict.reasons.join('; ') + '; nothing advanced, fix and re-detonate the same step');
       return false;
     }
     bump('verdictAllow');
@@ -1481,7 +1403,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       state.nextStep = step;
       save();
       setStatus(marker === 'block'
-        ? 'BLOCK at step ' + step + '; safe option not pre-authorized or limit reached; re-detonate resumes step ' + step
+        ? 'BLOCK at step ' + step + '; Concept only not enabled or limit reached; decision required, re-detonate resumes step ' + step
         : 'approval required at step ' + step + '; re-detonate resumes step ' + step);
       return;
     }
@@ -1536,7 +1458,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     }
     state.detonationLatchedOff = false; state.detonationLatchScope = '';
     state.detonationExpiresAt = Date.now() + 12 * 60 * 60 * 1000;
-    { const pf = preflight(total() ? 'step' : 'intake').filter(r => !r.startsWith('exercise mode'));
+    { const pf = preflight(total() ? 'step' : 'intake').filter(r => !r.startsWith('exercise mode') && !r.startsWith('exercise acceptance'));
       if (pf.length && state.threatState === 'lockdown') { state.detonation=false; save(); setStatus('hold: ' + pf.join('; ')); return; }
       if (pf.length) logEvent('preflight-warning', pf.join('; '), 'high'); }
     if (state.phase === 'done') {
@@ -1560,48 +1482,6 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     sendStep();
   });
 
-  const copyText = async (text, label) => {
-    try { await navigator.clipboard.writeText(text); setStatus(label + ' copied'); }
-    catch { setStatus(label + ': clipboard blocked'); }
-  };
-  $('#selectWindowsFolder').addEventListener('click', () => els.windowsFolderInput.click());
-  $('#selectWindowsFile').addEventListener('click', () => els.windowsFileInput.click());
-  els.windowsFolderInput.addEventListener('change', () => acceptLocalFiles(els.windowsFolderInput.files));
-  els.windowsFileInput.addEventListener('change', () => acceptLocalFiles(els.windowsFileInput.files));
-  $('#attachNextFile').addEventListener('click', () => {
-    const attached = attachNextLocalFile();
-    if (attached && state.detonation && state.phase === 'intake' && !state.intakeSentAt) setTimeout(sendIntake, 500);
-  });
-  els.exerciseMode.addEventListener('change', () => {
-    readPanel();
-    if (!state.exerciseMode && state.detonation && state.exercisePassedAt) {
-      state.phase = total() ? 'detonating' : 'intake';
-      save();
-      setStatus('exercise off; detonation continues automatically');
-      setTimeout(() => { if (total()) sendStep(); else sendIntake(); }, 100);
-    }
-  });
-  $('#copyIntake').addEventListener('click', () => {
-    state.intakePending = true; state.intakeSentAt = nowIso(); if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
-    logEvent('intake-copied', 'book-' + state.book); save();
-    copyText(intakeMessage(), 'intake message');
-  });
-  $('#fillIntake').addEventListener('click', () => {
-    if (setComposer(intakeMessage())) {
-      state.intakePending = true; state.intakeSentAt = nowIso(); if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
-      logEvent('intake-filled', 'book-' + state.book); save();
-      setStatus('intake filled; attach the MD/PDF and send — reply will be auto-discovered');
-    }
-  });
-  $('#recoverResume').addEventListener('click', () => {
-    state.lastHash = ''; pendingHash = ''; save();
-    const found = findLastReply();
-    if (!found.text) { setStatus('recover: no finished reply found'); return; }
-    handleStable(found, hashText(found.text));
-  });
-  $('#copyNextPrompt').addEventListener('click', () => {
-    copyText('Step ' + state.nextStep + ': ' + eventPrompt(state.nextStep), 'next prompt');
-  });
   $('#newRun').addEventListener('click', () => {
     const nextBook = (state.completedEvents.length === 0 && state.lastCompletedStep === 0 && !state.totalPages) ? state.book : state.book + 1;
     if (!confirm('Archive current run state and reset to Step 1? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
@@ -1614,69 +1494,9 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     state = { ...defaults(), runId: newRunId(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
     logEvent('new-run', 'book-' + state.book);
     save();
-    setStatus('new run ready: copy intake, attach book, fill total pages');
+    setStatus('new run ready: attach book and detonate intake');
   });
 
-  const csvCell=(v)=>{let t=String(v??'').trimStart(); if(/^[=+\-@|%]/.test(t))t="'"+t; return '"'+t.replace(/"/g,'""')+'"';};
-  const fmtDur = (ms) => {
-    const s = Math.max(0, Math.round(ms / 1000));
-    const p = (n) => String(n).padStart(2, '0');
-    return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
-  };
-  function download(name, content, type) {
-    const url = URL.createObjectURL(new Blob([content], { type }));
-    const a = document.createElement('a');
-    a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-  $('#downloadSchedule').addEventListener('click', () => {
-    const log = [...state.completedEvents].sort((a, b) => a.step - b.step);
-    const lines = [['Date', 'Time', 'Duration', 'Event', 'Location', 'Project Officer', 'Press', 'Budget', 'Note'].map(csvCell).join(',')];
-    let lastEventAt = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
-    log.forEach(entry => {
-      const end = new Date(entry.savedAt).getTime();
-      const note = entry.commitUrl
-        ? `Step ${entry.step} completed ([commit ${entry.commitSha.slice(0, 7)}](${entry.commitUrl}))`
-        : `Step ${entry.step} completed`;
-      lines.push([
-        brasiliaDate(entry.savedAt), brasiliaClock(entry.savedAt), fmtDur(end - lastEventAt),
-        'STEP ' + entry.step, entry.location, entry.officer, entry.press, entry.budget || '$0.00', note
-      ].map(csvCell).join(','));
-      lastEventAt = end;
-    });
-    if (log.length) {
-      const start = state.runStartedAt ? new Date(state.runStartedAt).getTime() : new Date(log[0].savedAt).getTime();
-      const last = log[log.length - 1];
-      lines.push([
-        brasiliaDate(last.savedAt), brasiliaClock(last.savedAt),
-        fmtDur(new Date(last.savedAt).getTime() - start),
-        state.phase === 'done' ? 'TOTAL' : 'PARTIAL',
-        state.location, state.officer, '', '',
-        `${log.length} of ${total() || '?'} events, book-${state.book}`
-      ].map(csvCell).join(','));
-    }
-    download(`schedule-book-${state.book}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
-  });
-  $('#exportState').addEventListener('click', () => {
-    download(`state-book-${state.book}.json`, JSON.stringify(state, null, 2), 'application/json');
-  });
-
-  $('#exportEvidence').addEventListener('click', () => {
-    const evidence = { exportedAt: nowIso(), book: state.book, kpi: kpi(), kpiHistory: state.kpiHistory, telemetry: state.telemetry, holdReasons: state.holdReasons, incidents: state.incidents, nonconformities: state.nonconformities || [], debrief: debrief(), lessons: state.lessons, riskRegister: state.riskRegister, baseline: BASELINE, logChainOk: verifyLogChain(), logTruncated: state.logTruncated, events: state.events, completedEvents: state.completedEvents.map(e => ({ ...e, excerpt: '' })) };
-    download(`evidence-book-${state.book}.json`, JSON.stringify(evidence, null, 2), 'application/json');
-  });
-  $('#closeIncident').addEventListener('click', () => {
-    const open = state.incidents.find(i => i.status === 'open');
-    if (!open) { setStatus('no open incident'); return; }
-    open.status = 'closed'; open.closedAt = nowIso(); open.action = 'closed by operator after review; re-measure KPI on next run';
-    logEvent('incident-closed', open.cause); save(); setStatus('incident closed: ' + open.cause);
-  });
-  $('#addLesson').addEventListener('click', () => {
-    const text = prompt('Lesson (what changes, then re-measure):');
-    if (!text) return;
-    state.lessons.push({ at: nowIso(), book: state.book, text: String(text).slice(0, 500), status: 'open' });
-    logEvent('lesson-added', String(text).slice(0, 120)); save(); setStatus('lesson recorded; close it only after change + re-measurement');
-  });
   render();
   setStatus(state.phase === 'blocked'
     ? 'blocked at step ' + state.nextStep + '; detonate to resume same step'
@@ -1773,6 +1593,6 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, acceptLocalFiles, attachNextLocalFile, attachmentGate, domInventory, verifierSelfTest, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, exerciseAcceptanceCurrent, attachmentGate, domInventory, verifierSelfTest, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();

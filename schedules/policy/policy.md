@@ -13,16 +13,18 @@ or 30 days since the last review, whichever comes first.
 |---|---|---|
 | Count, validate intake, send next event | yes, detonated | detonate |
 | Advance on allow verdict + independent verification | yes | — |
-| Safe-option reply, classified allow, bounded | pre-authorized only | authorize |
+| Safe-option reply, classified allow, bounded | Concept only enabled | enable Concept only |
 | Unknown or denied block, approval, denied approval | stop | decide |
 | Post userscript or use case | no | explicit order |
 | Target outside a book | matrix only | name the target |
-| Lockdown, exercise, kill switch, close incident | enforce | set |
+| Lockdown, self-validation, kill switch | enforce | set detonation/threat |
 
-Privileges expire after 12 hours: detonation and safe option.
+Privileges expire after 12 hours: detonation and Concept only.
 Standard behavior has no panel toggle: intake discovery, cash
-sound, bounded safe-option reply; posting userscript or use case
-stays off without explicit order.
+sound, backend self-validation and the bounded safe-option text;
+posting userscript or use case stays off without explicit order.
+The panel keeps only fields, mode, threat, KPI, discovery,
+detonation, Concept only below it, New run and last event.
 Expiry never advances a step; the resume point is kept.
 
 ## Inventory and baseline
@@ -49,24 +51,23 @@ no host name is written in the code; the first gate enforces it.
 | Third-party audio | fallback first | synthesized tone, sound never gates |
 | Log tampering or loss | detect | sequence, SHA-256 chain, truncation counter |
 | State tampering or orphan lineage | lockdown | SHA-256 state seal, run lineage, authoritative check |
-| Long run without acceptance | hold | exercise pass within 7 days over 20 events |
-| Final step without step-up | hold | panel confirmation valid 15 minutes |
+| Run without self-validation | hold | backend exercise simulation, current within 7 days |
 | Exercise accepted for another run | hold | acceptance bound to run context |
 | Invariant drift during run | hold | heartbeat revalidation, broken chain lockdown |
-| Cumulative drift | step-up | session holds decay on completion, six require confirmation |
+| Cumulative drift | record | session holds decay on completion, three same-cause holds open an incident |
 | Verifier blind or drifted | hold | known-good/known-bad canary self-test before authorization |
 | Clock skew extends authorization | hold | wall/monotonic cross-check, re-anchor never extends |
 | Near-miss unrecorded | record | nonconformity lifecycle, absolute counts beside KPI |
-| Windows folder intake | picker only | local queue, names never published, one attachment |
+| Intake attachment | one only | MD/PDF gate, executable blocked, names never published |
 | KPI outside thresholds | warning or hold | warning in Farming/Mission/Recovery normal; hold in Defense or elevated/lockdown |
 
 ## Log and evidence
 
 Every log entry carries sequence, severity, previous hash and
-hash. Export evidence is redacted, carries KPI, history, hold
+hash. Evidence stays in the backend state: KPI, history, hold
 reasons, incidents, lessons, risk register, baseline and chain
-result. Retention: state, backup, archive and evidence exports
-are kept by the operator; truncation is counted, never silent.
+result. Retention: state, backup and archive are kept by the
+operator; truncation is counted, never silent.
 
 ## Acceptance before a long run
 
@@ -74,4 +75,4 @@ Leader tab only, adopted route, panel integrity, attachment
 present for intake, baseline without drift, privileges inside
 their 12 hours, threat state set, KPI inside thresholds or the
 deviation accepted by the owner, no open incident without a
-recorded decision, exercise acceptance passed within 7 days for runs over 20 events, state seal intact.
+recorded decision, backend self-validation current within 7 days, state seal intact.

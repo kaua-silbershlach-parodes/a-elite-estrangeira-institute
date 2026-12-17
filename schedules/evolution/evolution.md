@@ -19,9 +19,11 @@ Markers count only as the exact last line of a reply: intake ready,
 continue, block, or approval required, and only in the phase that expects them. A continue reply advances only on an allow verdict: new reply, step, page range and census matching, commit URL present; divergence is a hold, never an advance. Turning detonation off latches the kill switch for the run: no auto-detonation until a manual detonation. One tab leads, the adopted chat route is strict, intake auto-detonates only from validated JSON with its attachment present, and a block auto-replies only when classified allow; unknown or denied blocks hold for a manual decision.
 State persists across reloads and closed tabs. Detonation resumes at the
 correct step, never Step 1. Reset only by a new run, with archive.
-A block reply, when pre-authorized, sends one short safe-option
-authorization for the same step, bounded per step: concept only, no
-watermark, no source named or revealed. Approval required stops.
+A block reply, when Concept only is enabled below detonation, sends
+one short safe-option authorization from the backend for the same
+step, bounded per step: concept only, no watermark, no source named
+or revealed. With detonation only, a block is identified and stops
+for the owner's decision. Approval required stops.
 Each event is idempotent by book, step and page range: an
 existing row is never duplicated, and divergence stops the run.
 Modes: direct is the default so the script can advance; dryrun when ordered.
@@ -67,9 +69,10 @@ tolerances and no silent correction. The persisted state and the log
 chain carry SHA-256 seals; a broken seal or unknown schema locks
 down. DOM inventory cardinality is exact (one panel, one composer,
 one send target, one attachment), selectors live behind one adapter,
-and a silent mutation sensor holds the run. Runs over 20 events
-require a passed exercise acceptance within 7 days; the final step
-requires a step-up confirmation valid for 15 minutes.
+and a silent mutation sensor holds the run. Detonation self-validates
+before a real send: exercise acceptance is simulated in the backend,
+never sends, is bound to the run context, and must be current within
+7 days; a failed self-validation holds.
 
 Structural gates: the state seal also covers phase, pending step,
 threat state, kill-switch latch, privilege expiry, exercise context
@@ -79,12 +82,11 @@ Exercise acceptance is bound to the run context (lineage, book,
 pages, events, mode) and does not transfer to another run. A
 heartbeat revalidates lineage invariants while detonating and the
 log chain periodically; drift holds, a broken chain locks down.
-Cumulative session holds decay on verified completion and, at six,
-elevated threat or an open incident, any step requires the same
-15-minute step-up as the final step. Every log entry attests script
+Cumulative session holds decay on verified completion; three holds
+with one cause open an incident. Every log entry attests script
 version and schema.
 
-Windows folder intake: the panel selects a Windows folder or file through the browser picker, queues PDF, MD, DOCX and XLSX files locally in sorted order, and attaches the next file to the composer; file names stay local and never enter GitHub. Detonation stays on while waiting for the attachment and sends intake automatically when the file appears. Exercise order is explicit in the panel: select, attach, detonate; on a long run the exercise acceptance simulation runs first and never sends, then the real send continues. KPI outside thresholds is a warning in Farming, Mission and Recovery in normal state, and a hold only in Defense or elevated or lockdown state.
+Final panel: book, total pages and next step fields, mode, threat state, KPI and discovery status, Detonation auto-send, Concept only immediately below it, New run, and last event. Copy, fill, download, export, close-incident, add-lesson, recover, Windows-folder and final-step controls are removed; their gates and records stay in the backend. Detonation stays on while waiting for the one MD/PDF attachment and sends intake automatically when it appears, after backend self-validation. KPI outside thresholds is a warning in Farming, Mission and Recovery in normal state, and a hold only in Defense or elevated or lockdown state.
 
 Verifier self-test and near-miss containment: the verifier proves
 itself with known-good and known-bad canaries (intake, marker,

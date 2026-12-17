@@ -30,7 +30,9 @@ corrective action and re-measurement on the next run.
 
 ## Exercise and lessons
 
-Exercise mode never sends; it simulates authorization and records
-the blocked send. Elevated state caps the session at 20 events.
+Detonation self-validation never sends; the backend exercise
+simulation authorizes in simulation only and records the blocked
+send before the real send continues. Elevated state caps the
+session at 20 events.
 Lockdown denies every send. Lessons are recorded with the change
 they require and close only after the change is re-measured.
