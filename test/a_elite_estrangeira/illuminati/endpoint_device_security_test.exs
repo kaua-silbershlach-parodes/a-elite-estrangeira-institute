@@ -317,4 +317,81 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurityTest do
     assert {:error, :invalid_request} = evaluate([thin(%{managed: "yes"})])
     assert {:error, :invalid_request} = EndpointDeviceSecurity.evaluate("records")
   end
+
+  test "detonation allowlisting and endpoint protection allow" do
+    assert {:ok, %{records: records}} =
+             evaluate([
+               %{
+                 kind: :malware_detonation,
+                 detonation_before_delivery: true,
+                 file_types_supported: true,
+                 platform_fidelity_reviewed: true,
+                 verdict_defined: true,
+                 report_defined: true,
+                 complementary_controls_defined: true
+               },
+               %{
+                 kind: :application_allowlisting,
+                 inventory_reviewed: true,
+                 approved_list_defined: true,
+                 unknown_execution_blocked: true,
+                 exception_reviewed: true,
+                 execution_scoped: true,
+                 presence_reported: true
+               },
+               %{
+                 kind: :endpoint_protection,
+                 antimalware_deployed: true,
+                 definitions_current: true,
+                 signature_detection: true,
+                 heuristic_detection: true,
+                 host_intrusion_prevention: true,
+                 application_allowlisting_defined: true,
+                 removable_media_controlled: true,
+                 data_loss_prevention: true,
+                 suite_capability_validated: true,
+                 dedicated_tradeoff_assessed: true
+               }
+             ])
+
+    assert Enum.all?(records, &(&1.decision == :allow))
+  end
+
+  test "late detonation unknown execution and absent antimalware deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: detonation_reasons}]}} =
+             evaluate([%{kind: :malware_detonation}])
+
+    assert :detonation_after_delivery in detonation_reasons
+    assert :detonation_fidelity_unreviewed in detonation_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: allowlist_reasons}]}} =
+             evaluate([%{kind: :application_allowlisting, approved_list_defined: true}])
+
+    assert :unknown_execution_allowed in allowlist_reasons
+    assert :allowlist_exception_unreviewed in allowlist_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: protection_reasons}]}} =
+             evaluate([%{kind: :endpoint_protection}])
+
+    assert :antimalware_absent in protection_reasons
+    assert :endpoint_definitions_stale in protection_reasons
+  end
+
+  test "signature only suite without validation is held" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :endpoint_protection,
+                 antimalware_deployed: true,
+                 definitions_current: true,
+                 signature_detection: true,
+                 signature_only: true
+               }
+             ])
+
+    assert :signature_only_protection in reasons
+    assert :heuristic_detection_absent in reasons
+    assert :suite_capability_unvalidated in reasons
+    assert :dedicated_tradeoff_unassessed in reasons
+  end
 end

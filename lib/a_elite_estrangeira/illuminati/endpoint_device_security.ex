@@ -74,6 +74,23 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
   channels, commands require authorization, and direct
   internet reachability of a control device is denied.
   Counts stay integers.
+
+  Received files are detonated in an isolated environment
+  before delivery where supported, with file type coverage
+  and platform fidelity reviewed and a verdict or report
+  returned; detonation complements other controls and
+  never replaces them. Application allowlisting starts
+  from a reviewed software inventory: known approved
+  applications may execute, unknown execution is blocked
+  or held for a reviewed exception, and presence on disk
+  alone is reported rather than treated as execution.
+  Endpoint protection is deployed and current by default:
+  signature detection alone enumerates variants and loses,
+  so heuristics, host intrusion prevention, allowlisting,
+  removable media control and data loss prevention layer
+  beside it. A bundled suite is validated for real
+  capability against a dedicated product tradeoff instead
+  of being presumed equivalent by name.
   """
 
   @kinds [
@@ -84,7 +101,10 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :smartphone,
     :metadata,
     :embedded_device,
-    :industrial_control
+    :industrial_control,
+    :malware_detonation,
+    :application_allowlisting,
+    :endpoint_protection
   ]
   @ownership [:corporate, :personal]
   @patch_source [:upstream, :vendor_variant]
@@ -136,7 +156,29 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :command_authorization,
     :internet_reachable,
     :exposure_inventoried,
-    :isolation_verified
+    :isolation_verified,
+    :detonation_before_delivery,
+    :file_types_supported,
+    :platform_fidelity_reviewed,
+    :verdict_defined,
+    :report_defined,
+    :complementary_controls_defined,
+    :inventory_reviewed,
+    :approved_list_defined,
+    :unknown_execution_blocked,
+    :exception_reviewed,
+    :execution_scoped,
+    :presence_reported,
+    :antimalware_deployed,
+    :signature_detection,
+    :heuristic_detection,
+    :host_intrusion_prevention,
+    :application_allowlisting_defined,
+    :removable_media_controlled,
+    :data_loss_prevention,
+    :suite_capability_validated,
+    :dedicated_tradeoff_assessed,
+    :signature_only
   ]
   @max_records 64
   @max_patch_lag_days 30
@@ -191,6 +233,9 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
       |> metadata_reasons(record)
       |> embedded_reasons(record)
       |> industrial_reasons(record)
+      |> detonation_reasons(record)
+      |> allowlisting_reasons(record)
+      |> endpoint_protection_reasons(record)
 
     %{
       kind: record.kind,
@@ -338,6 +383,53 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
 
   defp industrial_reasons(reasons, _record), do: reasons
 
+  defp detonation_reasons(reasons, %{kind: :malware_detonation} = record) do
+    reasons
+    |> add_unless(flag(record, :detonation_before_delivery), :detonation_after_delivery)
+    |> add_unless(flag(record, :file_types_supported), :detonation_file_types_unsupported)
+    |> add_unless(flag(record, :platform_fidelity_reviewed), :detonation_fidelity_unreviewed)
+    |> add_unless(flag(record, :verdict_defined), :detonation_verdict_undefined)
+    |> add_unless(flag(record, :report_defined), :detonation_report_undefined)
+    |> add_unless(
+      flag(record, :complementary_controls_defined),
+      :detonation_without_complement
+    )
+  end
+
+  defp detonation_reasons(reasons, _record), do: reasons
+
+  defp allowlisting_reasons(reasons, %{kind: :application_allowlisting} = record) do
+    reasons
+    |> add_unless(flag(record, :inventory_reviewed), :allowlist_inventory_unreviewed)
+    |> add_unless(flag(record, :approved_list_defined), :approved_list_undefined)
+    |> add_unless(flag(record, :unknown_execution_blocked), :unknown_execution_allowed)
+    |> add_unless(flag(record, :exception_reviewed), :allowlist_exception_unreviewed)
+    |> add_unless(flag(record, :execution_scoped), :allowlist_scope_undefined)
+    |> add_unless(flag(record, :presence_reported), :presence_unreported)
+  end
+
+  defp allowlisting_reasons(reasons, _record), do: reasons
+
+  defp endpoint_protection_reasons(reasons, %{kind: :endpoint_protection} = record) do
+    reasons
+    |> add_unless(flag(record, :antimalware_deployed), :antimalware_absent)
+    |> add_unless(flag(record, :definitions_current), :endpoint_definitions_stale)
+    |> add_unless(flag(record, :signature_detection), :signature_detection_absent)
+    |> add_unless(flag(record, :heuristic_detection), :heuristic_detection_absent)
+    |> add_if(flag(record, :signature_only), :signature_only_protection)
+    |> add_unless(flag(record, :host_intrusion_prevention), :host_prevention_absent)
+    |> add_unless(
+      flag(record, :application_allowlisting_defined),
+      :endpoint_allowlisting_absent
+    )
+    |> add_unless(flag(record, :removable_media_controlled), :removable_media_uncontrolled)
+    |> add_unless(flag(record, :data_loss_prevention), :data_loss_unprevented)
+    |> add_unless(flag(record, :suite_capability_validated), :suite_capability_unvalidated)
+    |> add_unless(flag(record, :dedicated_tradeoff_assessed), :dedicated_tradeoff_unassessed)
+  end
+
+  defp endpoint_protection_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :data_not_central,
     :local_storage_excessive,
@@ -363,7 +455,11 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :control_default_credentials,
     :cleartext_control_unprotected,
     :commands_unauthorized,
-    :control_internet_reachable
+    :control_internet_reachable,
+    :detonation_after_delivery,
+    :unknown_execution_allowed,
+    :antimalware_absent,
+    :endpoint_definitions_stale
   ]
 
   defp decide(reasons) do

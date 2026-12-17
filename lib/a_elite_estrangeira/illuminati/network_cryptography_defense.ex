@@ -600,6 +600,40 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   decides from connection state instead of assumptions,
   more secure and slower, with table capacity reviewed
   as the price of that security.
+
+  A proxy firewall terminates communication instead of
+  forwarding it: one connection faces the client, another
+  faces the server, and traffic can be filtered or dropped
+  at that termination point. A circuit level proxy builds
+  a virtual circuit at the session layer, authenticates the
+  client and needs adapted utilities, without application
+  proxy software. An application level proxy works at
+  layer seven for named protocols, hides the origin,
+  records session history and usually sits on a dual
+  homed host. A next generation firewall is instrumented
+  for layer seven application inspection, deciding by
+  application and subfunction with identity scoped
+  exceptions instead of coarse port or address blocks,
+  while inspection stays imperfect and bypassable. It
+  complements the stateful firewall and never replaces it
+  by declaration.
+
+  A bastion host stands in the public zone exposed to
+  attack and must protect itself with minimized services,
+  hardening, patching and logging. A host based firewall
+  adds a defense in depth layer on the protected host
+  beside the network firewall, so disabling the local
+  control still leaves the network layer standing. An
+  intrusion prevention system sits inline and blocks
+  suspect traffic, so false positives become self imposed
+  outages and blocking precision, tuning and failover are
+  reviewed before enforcement. An intrusion detection
+  system observes a copy of traffic from a mirrored port
+  or tap, recognizes signature, protocol behavior and
+  anomaly patterns, and alerts an operator; passive
+  detection never claims to block, and active response
+  needs a defined reset or firewall reconfiguration path.
+  Visibility gaps in switched segments are blind spots.
   """
 
   @kinds [
@@ -723,8 +757,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :tunneling_protocol,
     :layer3_address_filtering,
     :packet_filtering_firewall,
-    :stateful_inspection_firewall
+    :stateful_inspection_firewall,
+    :proxy_firewall,
+    :circuit_level_proxy_firewall,
+    :application_level_proxy_firewall,
+    :next_generation_firewall,
+    :bastion_host,
+    :host_based_firewall,
+    :intrusion_prevention_system,
+    :intrusion_detection_system
   ]
+  @proxy_firewall_type [:circuit_level, :application_level]
+  @proxy_protocol [:http, :smtp, :ftp, :socks]
+  @intrusion_detection_method [:signature, :protocol_behavior, :anomaly]
+  @sensor_placement [:span_port, :network_tap, :inline]
+  @detection_mode [:passive, :active]
   @filter_direction [:inbound, :outbound]
   @address_filter_basis [
     :known_bad_history,
@@ -1346,7 +1393,47 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :state_table_defined,
     :connection_state_checked,
     :state_capacity_reviewed,
-    :state_expiry_defined
+    :state_expiry_defined,
+    :client_connection_terminated,
+    :server_connection_terminated,
+    :packet_drop_enforced,
+    :virtual_circuit_defined,
+    :client_authenticated,
+    :application_proxy_software_used,
+    :adapted_utilities_defined,
+    :bidirectional_access_scoped,
+    :origin_hidden,
+    :intermediary_forwarding_defined,
+    :dual_homed_host_defined,
+    :session_history_recorded,
+    :application_protocol_scoped,
+    :layer7_filtering_defined,
+    :application_inspection_defined,
+    :subfunction_granularity_defined,
+    :identity_exception_scoped,
+    :inspection_bypass_acknowledged,
+    :stateful_complement_defined,
+    :replaces_stateful_firewall,
+    :public_zone_defined,
+    :self_protection_defined,
+    :hardening_defined,
+    :patching_current,
+    :logging_defined,
+    :network_firewall_complement_defined,
+    :tamper_protection_defined,
+    :inline_placement_defined,
+    :blocking_enforced,
+    :false_positive_tuning_defined,
+    :monitor_before_block_defined,
+    :failover_defined,
+    :traffic_copy_defined,
+    :visibility_complete,
+    :switch_configuration_reviewed,
+    :performance_assessed,
+    :alert_routed,
+    :operator_triage_defined,
+    :active_response_defined,
+    :passive_blocking_claimed
   ]
   @max_records 64
 
@@ -1610,6 +1697,34 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   @spec bogon_ranges() :: [String.t()]
   def bogon_ranges, do: @bogon_range
+
+  @spec proxy_firewall_types() :: [atom()]
+  def proxy_firewall_types, do: @proxy_firewall_type
+
+  @spec proxy_protocols() :: [atom()]
+  def proxy_protocols, do: @proxy_protocol
+
+  @spec intrusion_detection_methods() :: [atom()]
+  def intrusion_detection_methods, do: @intrusion_detection_method
+
+  @spec sensor_placements() :: [atom()]
+  def sensor_placements, do: @sensor_placement
+
+  @spec detection_modes() :: [atom()]
+  def detection_modes, do: @detection_mode
+
+  @spec firewall_layer_focus(atom()) :: atom() | nil
+  def firewall_layer_focus(kind)
+      when kind in [:packet_filtering_firewall, :stateful_inspection_firewall],
+      do: :layer_3_4
+
+  def firewall_layer_focus(:circuit_level_proxy_firewall), do: :session
+
+  def firewall_layer_focus(kind)
+      when kind in [:application_level_proxy_firewall, :next_generation_firewall],
+      do: :layer_7
+
+  def firewall_layer_focus(_kind), do: nil
 
   @spec cable_types() :: [atom()]
   def cable_types, do: @cable_type
@@ -1963,6 +2078,11 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :tunnel_protocol_name, :l2tp) in @tunnel_protocol_name and
       Map.get(record, :filter_direction, :inbound) in @filter_direction and
       Map.get(record, :address_filter_basis, :bogon_source) in @address_filter_basis and
+      Map.get(record, :proxy_firewall_type, :application_level) in @proxy_firewall_type and
+      Map.get(record, :proxy_protocol, :http) in @proxy_protocol and
+      Map.get(record, :intrusion_detection_method, :signature) in @intrusion_detection_method and
+      Map.get(record, :sensor_placement, :span_port) in @sensor_placement and
+      Map.get(record, :detection_mode, :passive) in @detection_mode and
       is_integer(Map.get(record, :hop_count, 0)) and
       Map.get(record, :hop_count, 0) >= 0 and
       Map.get(record, :hop_count, 0) <= 255 and
@@ -2098,6 +2218,14 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> layer3_address_filtering_reasons(record)
       |> packet_filtering_firewall_reasons(record)
       |> stateful_inspection_firewall_reasons(record)
+      |> proxy_firewall_reasons(record)
+      |> circuit_level_proxy_firewall_reasons(record)
+      |> application_level_proxy_firewall_reasons(record)
+      |> next_generation_firewall_reasons(record)
+      |> bastion_host_reasons(record)
+      |> host_based_firewall_reasons(record)
+      |> intrusion_prevention_system_reasons(record)
+      |> intrusion_detection_system_reasons(record)
 
     %{
       kind: record.kind,
@@ -2201,6 +2329,11 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   defp status(%{kind: :firewall, firewall_type: :next_generation}), do: :preferred
   defp status(%{kind: :firewall, firewall_type: :packet_filtering}), do: :legacy
   defp status(%{kind: :packet_filtering_firewall}), do: :legacy
+
+  defp status(%{kind: kind})
+       when kind in [:application_level_proxy_firewall, :next_generation_firewall],
+       do: :preferred
+
   defp status(%{kind: :fiber_optic_cable}), do: :preferred
   defp status(%{kind: :signal, signal_type: :digital}), do: :preferred
   defp status(%{kind: :signal, signal_type: :analog}), do: :legacy
@@ -3926,6 +4059,146 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp stateful_inspection_firewall_reasons(reasons, _record), do: reasons
 
+  defp proxy_firewall_reasons(reasons, %{kind: :proxy_firewall} = record) do
+    reasons
+    |> add_unless(flag(record, :client_connection_terminated), :proxy_client_not_terminated)
+    |> add_unless(flag(record, :server_connection_terminated), :proxy_server_not_terminated)
+    |> add_unless(flag(record, :packet_drop_enforced), :proxy_drop_unenforced)
+    |> add_unless(flag(record, :default_deny_defined), :proxy_default_allow)
+  end
+
+  defp proxy_firewall_reasons(reasons, _record), do: reasons
+
+  defp circuit_level_proxy_firewall_reasons(
+         reasons,
+         %{kind: :circuit_level_proxy_firewall} = record
+       ) do
+    reasons
+    |> add_unless(flag(record, :virtual_circuit_defined), :virtual_circuit_undefined)
+    |> add_unless(flag(record, :client_authenticated), :circuit_client_unauthenticated)
+    |> add_if(flag(record, :application_proxy_software_used), :circuit_application_proxy_used)
+    |> add_unless(flag(record, :adapted_utilities_defined), :adapted_utilities_undefined)
+    |> add_unless(flag(record, :bidirectional_access_scoped), :circuit_access_unscoped)
+    |> add_unless(flag(record, :default_deny_defined), :circuit_default_allow)
+  end
+
+  defp circuit_level_proxy_firewall_reasons(reasons, _record), do: reasons
+
+  defp application_level_proxy_firewall_reasons(
+         reasons,
+         %{kind: :application_level_proxy_firewall} = record
+       ) do
+    reasons
+    |> add_unless(flag(record, :origin_hidden), :application_origin_exposed)
+    |> add_unless(
+      flag(record, :intermediary_forwarding_defined),
+      :intermediary_forwarding_undefined
+    )
+    |> add_unless(flag(record, :dual_homed_host_defined), :dual_homed_host_undefined)
+    |> add_unless(flag(record, :session_history_recorded), :session_history_unrecorded)
+    |> add_unless(flag(record, :application_protocol_scoped), :application_protocol_unscoped)
+    |> add_unless(flag(record, :layer7_filtering_defined), :layer7_filtering_undefined)
+    |> add_unless(flag(record, :default_deny_defined), :application_proxy_default_allow)
+  end
+
+  defp application_level_proxy_firewall_reasons(reasons, _record), do: reasons
+
+  defp next_generation_firewall_reasons(reasons, %{kind: :next_generation_firewall} = record) do
+    reasons
+    |> add_unless(flag(record, :layer7_filtering_defined), :ngfw_layer7_undefined)
+    |> add_unless(
+      flag(record, :application_inspection_defined),
+      :application_inspection_undefined
+    )
+    |> add_unless(
+      flag(record, :subfunction_granularity_defined),
+      :subfunction_granularity_undefined
+    )
+    |> add_unless(flag(record, :identity_exception_scoped), :identity_exception_unscoped)
+    |> add_unless(
+      flag(record, :inspection_bypass_acknowledged),
+      :inspection_bypass_unacknowledged
+    )
+    |> add_unless(flag(record, :stateful_complement_defined), :stateful_complement_undefined)
+    |> add_if(flag(record, :replaces_stateful_firewall), :ngfw_replaces_stateful)
+    |> add_unless(flag(record, :default_deny_defined), :ngfw_default_allow)
+  end
+
+  defp next_generation_firewall_reasons(reasons, _record), do: reasons
+
+  defp bastion_host_reasons(reasons, %{kind: :bastion_host} = record) do
+    reasons
+    |> add_unless(flag(record, :public_zone_defined), :bastion_zone_undefined)
+    |> add_unless(flag(record, :self_protection_defined), :bastion_unprotected)
+    |> add_unless(flag(record, :services_minimized), :bastion_services_unminimized)
+    |> add_unless(flag(record, :hardening_defined), :bastion_unhardened)
+    |> add_unless(flag(record, :patching_current), :bastion_unpatched)
+    |> add_unless(flag(record, :logging_defined), :bastion_logging_undefined)
+  end
+
+  defp bastion_host_reasons(reasons, _record), do: reasons
+
+  defp host_based_firewall_reasons(reasons, %{kind: :host_based_firewall} = record) do
+    reasons
+    |> add_unless(
+      flag(record, :network_firewall_complement_defined),
+      :host_firewall_without_network_layer
+    )
+    |> add_unless(flag(record, :tamper_protection_defined), :host_firewall_tamper_unprotected)
+    |> add_unless(flag(record, :default_deny_defined), :host_firewall_default_allow)
+    |> add_unless(flag(record, :logging_defined), :host_firewall_logging_undefined)
+    |> add_if(flag(record, :sole_control), :host_firewall_sole_control)
+  end
+
+  defp host_based_firewall_reasons(reasons, _record), do: reasons
+
+  defp intrusion_prevention_system_reasons(
+         reasons,
+         %{kind: :intrusion_prevention_system} = record
+       ) do
+    reasons
+    |> add_unless(flag(record, :inline_placement_defined), :prevention_not_inline)
+    |> add_unless(flag(record, :blocking_enforced), :prevention_blocking_unenforced)
+    |> add_unless(flag(record, :application_inspection_defined), :prevention_inspection_undefined)
+    |> add_unless(
+      flag(record, :false_positive_tuning_defined),
+      :prevention_false_positives_untuned
+    )
+    |> add_unless(flag(record, :monitor_before_block_defined), :prevention_blocking_unmeasured)
+    |> add_unless(flag(record, :failover_defined), :prevention_failover_undefined)
+    |> add_unless(flag(record, :alert_routed), :prevention_alert_unrouted)
+  end
+
+  defp intrusion_prevention_system_reasons(reasons, _record), do: reasons
+
+  defp intrusion_detection_system_reasons(
+         reasons,
+         %{kind: :intrusion_detection_system} = record
+       ) do
+    active = Map.get(record, :detection_mode, :passive) == :active
+
+    reasons
+    |> add_unless(flag(record, :traffic_copy_defined), :detection_traffic_copy_undefined)
+    |> add_unless(flag(record, :visibility_complete), :detection_visibility_incomplete)
+    |> add_unless(
+      flag(record, :switch_configuration_reviewed),
+      :detection_switch_unreviewed
+    )
+    |> add_unless(flag(record, :performance_assessed), :detection_performance_unassessed)
+    |> add_unless(flag(record, :alert_routed), :detection_alert_unrouted)
+    |> add_unless(flag(record, :operator_triage_defined), :detection_triage_undefined)
+    |> add_if(
+      not active and flag(record, :passive_blocking_claimed),
+      :passive_detection_claims_blocking
+    )
+    |> add_if(
+      active and not flag(record, :active_response_defined),
+      :active_detection_without_response
+    )
+  end
+
+  defp intrusion_detection_system_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -4059,7 +4332,20 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :password_replayable,
     :challenge_predictable,
     :serial_link_legacy,
-    :tunnel_without_confidentiality
+    :tunnel_without_confidentiality,
+    :proxy_client_not_terminated,
+    :proxy_server_not_terminated,
+    :proxy_default_allow,
+    :circuit_default_allow,
+    :application_origin_exposed,
+    :application_proxy_default_allow,
+    :ngfw_replaces_stateful,
+    :ngfw_default_allow,
+    :bastion_unprotected,
+    :host_firewall_default_allow,
+    :prevention_not_inline,
+    :passive_detection_claims_blocking,
+    :active_detection_without_response
   ]
 
   defp decide(reasons) do

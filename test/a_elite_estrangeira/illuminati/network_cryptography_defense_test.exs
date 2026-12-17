@@ -2348,4 +2348,239 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :layer3_address_filtering, address_filter_basis: :unknown}])
   end
+
+  test "proxy circuit application and next generation firewalls allow" do
+    assert {:ok, %{records: records}} =
+             evaluate([
+               %{
+                 kind: :proxy_firewall,
+                 proxy_firewall_type: :application_level,
+                 client_connection_terminated: true,
+                 server_connection_terminated: true,
+                 packet_drop_enforced: true,
+                 default_deny_defined: true
+               },
+               %{
+                 kind: :circuit_level_proxy_firewall,
+                 proxy_protocol: :socks,
+                 virtual_circuit_defined: true,
+                 client_authenticated: true,
+                 adapted_utilities_defined: true,
+                 bidirectional_access_scoped: true,
+                 default_deny_defined: true
+               },
+               %{
+                 kind: :application_level_proxy_firewall,
+                 proxy_protocol: :http,
+                 origin_hidden: true,
+                 intermediary_forwarding_defined: true,
+                 dual_homed_host_defined: true,
+                 session_history_recorded: true,
+                 application_protocol_scoped: true,
+                 layer7_filtering_defined: true,
+                 default_deny_defined: true
+               },
+               %{
+                 kind: :next_generation_firewall,
+                 layer7_filtering_defined: true,
+                 application_inspection_defined: true,
+                 subfunction_granularity_defined: true,
+                 identity_exception_scoped: true,
+                 inspection_bypass_acknowledged: true,
+                 stateful_complement_defined: true,
+                 default_deny_defined: true
+               }
+             ])
+
+    assert Enum.all?(records, &(&1.decision == :allow))
+    assert Enum.at(records, 2).status == :preferred
+    assert Enum.at(records, 3).status == :preferred
+
+    assert NetworkCryptographyDefense.proxy_firewall_types() == [
+             :circuit_level,
+             :application_level
+           ]
+
+    assert :socks in NetworkCryptographyDefense.proxy_protocols()
+
+    assert NetworkCryptographyDefense.firewall_layer_focus(:stateful_inspection_firewall) ==
+             :layer_3_4
+
+    assert NetworkCryptographyDefense.firewall_layer_focus(:circuit_level_proxy_firewall) ==
+             :session
+
+    assert NetworkCryptographyDefense.firewall_layer_focus(:next_generation_firewall) == :layer_7
+    assert NetworkCryptographyDefense.firewall_layer_focus(:firewall) == nil
+  end
+
+  test "bastion host firewall prevention and detection allow" do
+    assert {:ok, %{records: records}} =
+             evaluate([
+               %{
+                 kind: :bastion_host,
+                 public_zone_defined: true,
+                 self_protection_defined: true,
+                 services_minimized: true,
+                 hardening_defined: true,
+                 patching_current: true,
+                 logging_defined: true
+               },
+               %{
+                 kind: :host_based_firewall,
+                 network_firewall_complement_defined: true,
+                 tamper_protection_defined: true,
+                 default_deny_defined: true,
+                 logging_defined: true
+               },
+               %{
+                 kind: :intrusion_prevention_system,
+                 sensor_placement: :inline,
+                 inline_placement_defined: true,
+                 blocking_enforced: true,
+                 application_inspection_defined: true,
+                 false_positive_tuning_defined: true,
+                 monitor_before_block_defined: true,
+                 failover_defined: true,
+                 alert_routed: true
+               },
+               %{
+                 kind: :intrusion_detection_system,
+                 intrusion_detection_method: :anomaly,
+                 sensor_placement: :network_tap,
+                 detection_mode: :passive,
+                 traffic_copy_defined: true,
+                 visibility_complete: true,
+                 switch_configuration_reviewed: true,
+                 performance_assessed: true,
+                 alert_routed: true,
+                 operator_triage_defined: true
+               }
+             ])
+
+    assert Enum.all?(records, &(&1.decision == :allow))
+
+    assert NetworkCryptographyDefense.intrusion_detection_methods() == [
+             :signature,
+             :protocol_behavior,
+             :anomaly
+           ]
+
+    assert :inline in NetworkCryptographyDefense.sensor_placements()
+    assert NetworkCryptographyDefense.detection_modes() == [:passive, :active]
+  end
+
+  test "unterminated proxy exposed origin and ngfw replacing stateful deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: proxy_reasons}]}} =
+             evaluate([%{kind: :proxy_firewall}])
+
+    assert :proxy_client_not_terminated in proxy_reasons
+    assert :proxy_server_not_terminated in proxy_reasons
+    assert :proxy_default_allow in proxy_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: app_reasons}]}} =
+             evaluate([%{kind: :application_level_proxy_firewall, default_deny_defined: true}])
+
+    assert :application_origin_exposed in app_reasons
+    assert :session_history_unrecorded in app_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: ngfw_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :next_generation_firewall,
+                 replaces_stateful_firewall: true,
+                 default_deny_defined: true
+               }
+             ])
+
+    assert :ngfw_replaces_stateful in ngfw_reasons
+    assert :application_inspection_undefined in ngfw_reasons
+    assert :stateful_complement_undefined in ngfw_reasons
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: circuit_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :circuit_level_proxy_firewall,
+                 virtual_circuit_defined: true,
+                 bidirectional_access_scoped: true,
+                 default_deny_defined: true
+               }
+             ])
+
+    assert :circuit_client_unauthenticated in circuit_reasons
+    assert :adapted_utilities_undefined in circuit_reasons
+  end
+
+  test "unprotected bastion sole host firewall and passive blocking claims are caught" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: bastion_reasons}]}} =
+             evaluate([%{kind: :bastion_host, public_zone_defined: true}])
+
+    assert :bastion_unprotected in bastion_reasons
+    assert :bastion_unpatched in bastion_reasons
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: host_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :host_based_firewall,
+                 default_deny_defined: true,
+                 logging_defined: true,
+                 sole_control: true
+               }
+             ])
+
+    assert :host_firewall_without_network_layer in host_reasons
+    assert :host_firewall_sole_control in host_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: prevention_reasons}]}} =
+             evaluate([%{kind: :intrusion_prevention_system, blocking_enforced: true}])
+
+    assert :prevention_not_inline in prevention_reasons
+    assert :prevention_false_positives_untuned in prevention_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: detection_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :intrusion_detection_system,
+                 detection_mode: :passive,
+                 passive_blocking_claimed: true
+               }
+             ])
+
+    assert :passive_detection_claims_blocking in detection_reasons
+    assert :detection_visibility_incomplete in detection_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: active_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :intrusion_detection_system,
+                 detection_mode: :active,
+                 traffic_copy_defined: true,
+                 visibility_complete: true,
+                 switch_configuration_reviewed: true,
+                 performance_assessed: true,
+                 alert_routed: true,
+                 operator_triage_defined: true
+               }
+             ])
+
+    assert :active_detection_without_response in active_reasons
+  end
+
+  test "invalid proxy intrusion and detection values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :proxy_firewall, proxy_firewall_type: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :application_level_proxy_firewall, proxy_protocol: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([
+               %{kind: :intrusion_detection_system, intrusion_detection_method: :unknown}
+             ])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :intrusion_detection_system, sensor_placement: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :intrusion_detection_system, detection_mode: :unknown}])
+  end
 end
