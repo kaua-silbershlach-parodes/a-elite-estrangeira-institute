@@ -260,6 +260,69 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperationsTest do
     )
   end
 
+  defp change_control(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :change_control,
+        stakeholders_notified: true,
+        change_documented: true,
+        justification_reviewed: true,
+        security_impact_assessed: true,
+        board_reviewed: true,
+        board_approved: true,
+        schedule_agreed: true,
+        formally_tested: true,
+        failback_documented: true,
+        rollback_ready: true,
+        change_registered: true,
+        documentation_updated: true,
+        outcome_reported: true,
+        change_executed: true
+      },
+      overrides
+    )
+  end
+
+  defp patch_management(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :patch_management,
+        maintenance_window_agreed: true,
+        accelerated_path_defined: true,
+        risk_based_testing: true,
+        patch_tested: true,
+        phased_deployment: true,
+        least_critical_first: true,
+        stability_balanced: true,
+        patch_identified: true,
+        patch_deployed: true,
+        patch_verified: true,
+        verification_independent: true,
+        patch_owner_assigned: true,
+        critical_patch: true,
+        outside_window: true,
+        outside_window_approved: true
+      },
+      overrides
+    )
+  end
+
+  defp vulnerability_management(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :vulnerability_management,
+        authenticated_scanning: true,
+        client_side_in_scope: true,
+        findings_prioritized: true,
+        remediation_owned: true,
+        remediation_dated: true,
+        overdue_tracked: true,
+        closure_retested: true
+      },
+      overrides
+    )
+  end
+
   test "verified flash firmware with infrequent updates is allowed" do
     assert {:ok, %{records: [%{decision: :allow, reasons: [], score: 100}]}} =
              BaselineOperations.evaluate(%{records: [firmware()]})
@@ -678,5 +741,113 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperationsTest do
              BaselineOperations.evaluate(%{records: [record]})
 
     assert :retention_expired_data_kept in reasons
+  end
+
+  test "board approved documented change with failback is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [change_control()]})
+  end
+
+  test "executed change without board approval is denied" do
+    record = change_control(%{board_reviewed: false, board_approved: false})
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :unapproved_change_executed in reasons
+    assert :board_review_missing in reasons
+  end
+
+  test "undocumented unnotified change without outcome is held" do
+    record =
+      change_control(%{
+        change_executed: false,
+        stakeholders_notified: false,
+        change_documented: false,
+        change_registered: false,
+        documentation_updated: false,
+        outcome_reported: false,
+        failback_documented: false
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :stakeholders_unnotified in reasons
+    assert :change_undocumented in reasons
+    assert :change_unregistered in reasons
+    assert :documentation_stale in reasons
+    assert :outcome_unreported in reasons
+    assert :failback_undocumented in reasons
+  end
+
+  test "windowed phased independently verified patch cycle is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [patch_management()]})
+  end
+
+  test "critical patch without accelerated path or independent verification is held" do
+    record =
+      patch_management(%{
+        accelerated_path_defined: false,
+        outside_window_approved: false,
+        verification_independent: false,
+        systems_missed: true,
+        patch_owner_assigned: false
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :accelerated_path_missing in reasons
+    assert :outside_window_unapproved in reasons
+    assert :patch_verification_not_independent in reasons
+    assert :patch_systems_missed in reasons
+    assert :patch_owner_missing in reasons
+  end
+
+  test "untested automation without accepted risk and wrong phase order are held" do
+    record =
+      patch_management(%{
+        automated_deployment: true,
+        patch_tested: false,
+        automation_risk_accepted: false,
+        least_critical_first: false,
+        maintenance_window_agreed: false,
+        risk_based_testing: false
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :untested_automation_unaccepted in reasons
+    assert :phased_order_wrong in reasons
+    assert :patch_window_unagreed in reasons
+    assert :patch_testing_undecided in reasons
+  end
+
+  test "authenticated prioritized vulnerability management is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             BaselineOperations.evaluate(%{records: [vulnerability_management()]})
+  end
+
+  test "scan only unauthenticated client coverage without remediation is held" do
+    record =
+      vulnerability_management(%{
+        scan_only: true,
+        authenticated_scanning: false,
+        findings_prioritized: false,
+        remediation_owned: false,
+        closure_retested: false
+      })
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             BaselineOperations.evaluate(%{records: [record]})
+
+    assert :scan_without_management in reasons
+    assert :client_side_scan_unauthenticated in reasons
+    assert :findings_unprioritized in reasons
+    assert :remediation_unowned in reasons
+    assert :closure_unretested in reasons
   end
 end

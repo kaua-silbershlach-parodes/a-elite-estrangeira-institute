@@ -1454,7 +1454,13 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
                  spoofed_source_blocked: true,
                  services_minimized: true,
                  rule_review_defined: true,
-                 perimeter_defined: true
+                 perimeter_defined: true,
+                 inbound_filtering_defined: true,
+                 outbound_filtering_defined: true,
+                 allowed_services_enumerated: true,
+                 explicit_deny_defined: true,
+                 per_rule_logging_defined: true,
+                 high_volume_logging_scoped: true
                },
                %{
                  kind: :fiber_optic_cable,
@@ -2236,5 +2242,110 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
 
     assert {:error, :invalid_request} =
              evaluate([%{kind: :tunneling_protocol, tunnel_protocol_name: :unknown}])
+  end
+
+  test "address filtering packet filtering and stateful inspection allow" do
+    assert {:ok, %{records: records}} =
+             evaluate([
+               %{
+                 kind: :layer3_address_filtering,
+                 filter_direction: :inbound,
+                 address_filter_basis: :bogon_source,
+                 known_bad_source_blocked: true,
+                 private_source_blocked: true,
+                 bogon_source_blocked: true,
+                 own_space_source_blocked: true,
+                 external_interface_enforced: true,
+                 geographic_filter_scoped: true,
+                 geographic_bypass_acknowledged: true,
+                 blocklist_freshness_reviewed: true,
+                 false_positive_reviewed: true,
+                 unused_destination_blocked: true
+               },
+               %{
+                 kind: :packet_filtering_firewall,
+                 per_packet_header_checked: true,
+                 default_deny_defined: true,
+                 stateless_limit_acknowledged: true,
+                 complementary_controls_defined: true
+               },
+               %{
+                 kind: :stateful_inspection_firewall,
+                 state_table_defined: true,
+                 connection_state_checked: true,
+                 default_deny_defined: true,
+                 state_capacity_reviewed: true,
+                 state_expiry_defined: true
+               }
+             ])
+
+    assert Enum.all?(records, &(&1.decision == :allow))
+    assert Enum.at(records, 1).status == :legacy
+    assert length(NetworkCryptographyDefense.bogon_ranges()) == 14
+    assert "192.168.0.0/16" in NetworkCryptographyDefense.bogon_ranges()
+    assert NetworkCryptographyDefense.filter_directions() == [:inbound, :outbound]
+    assert :own_address_space in NetworkCryptographyDefense.address_filter_bases()
+  end
+
+  test "bogon private and own space sources accepted inbound deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([%{kind: :layer3_address_filtering}])
+
+    assert :private_source_allowed_inbound in reasons
+    assert :bogon_source_allowed_inbound in reasons
+    assert :own_space_source_allowed_inbound in reasons
+    assert :blocklist_stale in reasons
+    assert :unused_destination_open in reasons
+  end
+
+  test "packet filter as sole control and stateful without state table are caught" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: packet_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :packet_filtering_firewall,
+                 per_packet_header_checked: true,
+                 default_deny_defined: true,
+                 sole_control: true
+               }
+             ])
+
+    assert :packet_filter_sole_control in packet_reasons
+    assert :packet_filter_without_complement in packet_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: stateful_reasons}]}} =
+             evaluate([%{kind: :stateful_inspection_firewall}])
+
+    assert :state_table_missing in stateful_reasons
+    assert :stateful_default_allow in stateful_reasons
+    assert :state_capacity_unreviewed in stateful_reasons
+  end
+
+  test "firewall without direction enumerated services or scoped logging is held" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :firewall,
+                 firewall_type: :stateful,
+                 default_deny_defined: true,
+                 spoofed_source_blocked: true,
+                 services_minimized: true,
+                 rule_review_defined: true,
+                 perimeter_defined: true
+               }
+             ])
+
+    assert :firewall_inbound_unfiltered in reasons
+    assert :firewall_outbound_unfiltered in reasons
+    assert :firewall_services_unenumerated in reasons
+    assert :firewall_logging_undefined in reasons
+    assert :firewall_logging_unscoped in reasons
+  end
+
+  test "invalid filter direction and basis are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :layer3_address_filtering, filter_direction: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :layer3_address_filtering, address_filter_basis: :unknown}])
   end
 end

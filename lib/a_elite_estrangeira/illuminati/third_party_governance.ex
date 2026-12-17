@@ -33,6 +33,25 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
   has a named owner, loss of control is assessed with a
   containment plan, and deprovisioning proves the wipe
   and the deletion of backups rather than assuming them.
+
+  Cloud guidance is assessed across fourteen domains in
+  three groups: architecture, governing and operating.
+  Governing covers enterprise risk, legal and electronic
+  discovery, compliance and audit, information and data
+  security, and interoperability and portability.
+  Operating covers traditional security and continuity,
+  data center operations, incident response, application
+  security, encryption and key management, identity and
+  access, virtualization and security as a service. A
+  controls matrix maps the domains to controls and a
+  consensus assessment questionnaire records the answers,
+  because cloud differs from the traditional paradigm.
+  Twelve recurring cloud threats are reviewed by name:
+  data breach, weak identity and access, insecure
+  interfaces, system and application flaws, account
+  hijacking, malicious insiders, advanced persistent
+  threats, data loss, insufficient diligence, abuse of
+  service, denial of service and shared technology.
   """
 
   @stages [:rfi, :rfp, :rfq, :selection, :active]
@@ -40,6 +59,41 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
   @changes [:none, :merger, :separation, :new_product, :new_technology]
   @cloud_models [:none, :iaas, :paas, :saas]
   @tenancies [:none, :single, :multi]
+  @cloud_domain_groups %{
+    architecture: [:cloud_architecture_framework],
+    governing: [
+      :governance_enterprise_risk,
+      :legal_contracts_discovery,
+      :compliance_audit_management,
+      :information_data_security,
+      :interoperability_portability
+    ],
+    operating: [
+      :traditional_security_continuity,
+      :data_center_operations,
+      :incident_response,
+      :application_security,
+      :encryption_key_management,
+      :identity_entitlement_access,
+      :virtualization,
+      :security_as_a_service
+    ]
+  }
+  @cloud_domains @cloud_domain_groups |> Map.values() |> List.flatten()
+  @cloud_threats [
+    :data_breach,
+    :weak_identity_access,
+    :insecure_interfaces,
+    :system_application_flaws,
+    :account_hijacking,
+    :malicious_insider,
+    :advanced_persistent_threat,
+    :data_loss,
+    :insufficient_diligence,
+    :service_abuse,
+    :denial_of_service,
+    :shared_technology
+  ]
   @agreement_flags [
     partnership: :bpa,
     interconnection: :mou,
@@ -59,6 +113,8 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
          true <- valid_percent?(Map.get(request, :promised_availability_percent, 0)),
          true <- valid_percent?(Map.get(request, :provider_availability_percent, 0)),
          true <- boolean_map?(Map.get(request, :agreements, %{})),
+         true <- catalog_subset?(Map.get(request, :cloud_domains_assessed, []), @cloud_domains),
+         true <- catalog_subset?(Map.get(request, :cloud_threats_assessed, []), @cloud_threats),
          true <- boolean_flags?(request) do
       required = required_agreements(request)
       agreements = Map.get(request, :agreements, %{})
@@ -80,7 +136,15 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
          reassessment_required: Map.get(request, :major_change, :none) != :none,
          separation_revocation_required: Map.get(request, :major_change, :none) == :separation,
          cloud_service_model: Map.get(request, :cloud_service_model, :none),
-         tenancy: Map.get(request, :tenancy, :none)
+         tenancy: Map.get(request, :tenancy, :none),
+         cloud_domain_coverage_percent:
+           coverage_percent(Map.get(request, :cloud_domains_assessed, []), @cloud_domains),
+         cloud_threat_coverage_percent:
+           coverage_percent(Map.get(request, :cloud_threats_assessed, []), @cloud_threats),
+         missing_cloud_domains:
+           @cloud_domains -- Enum.uniq(Map.get(request, :cloud_domains_assessed, [])),
+         missing_cloud_threats:
+           @cloud_threats -- Enum.uniq(Map.get(request, :cloud_threats_assessed, []))
        }}
     else
       _ -> {:error, :invalid_request}
@@ -88,6 +152,25 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
   end
 
   def evaluate(_request), do: {:error, :invalid_request}
+
+  @spec cloud_domain_groups() :: %{atom() => [atom()]}
+  def cloud_domain_groups, do: @cloud_domain_groups
+
+  @spec cloud_domains() :: [atom()]
+  def cloud_domains, do: @cloud_domains
+
+  @spec cloud_threats() :: [atom()]
+  def cloud_threats, do: @cloud_threats
+
+  defp catalog_subset?(values, catalog) when is_list(values) do
+    length(values) <= length(catalog) and Enum.all?(values, &(&1 in catalog))
+  end
+
+  defp catalog_subset?(_values, _catalog), do: false
+
+  defp coverage_percent(values, catalog) do
+    round(length(Enum.uniq(values)) / length(catalog) * 100)
+  end
 
   defp cia_priorities(%{} = cia) do
     priorities = Map.take(cia, [:confidentiality, :integrity, :availability])
@@ -150,7 +233,9 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
       :deprovisioning_wipe_verified,
       :backups_deleted_verified,
       :contract_before_adoption,
-      :sensitive_data
+      :sensitive_data,
+      :controls_matrix_mapped,
+      :assessment_questionnaire_completed
     ]
 
     Enum.all?(flags, fn flag ->
@@ -229,7 +314,16 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernance do
       image_scanned:
         not Map.get(request, :preconfigured_image, false) or
           Map.get(request, :image_scanned, false),
-      tenancy_declared: Map.get(request, :tenancy, :none) != :none
+      tenancy_declared: Map.get(request, :tenancy, :none) != :none,
+      controls_matrix_mapped: Map.get(request, :controls_matrix_mapped, false),
+      assessment_questionnaire_completed:
+        Map.get(request, :assessment_questionnaire_completed, false),
+      cloud_domains_complete:
+        Enum.sort(Enum.uniq(Map.get(request, :cloud_domains_assessed, []))) ==
+          Enum.sort(@cloud_domains),
+      cloud_threats_complete:
+        Enum.sort(Enum.uniq(Map.get(request, :cloud_threats_assessed, []))) ==
+          Enum.sort(@cloud_threats)
     ]
   end
 

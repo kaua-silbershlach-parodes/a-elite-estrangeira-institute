@@ -56,7 +56,11 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernanceTest do
         containment_plan: true,
         deprovisioning_wipe_verified: true,
         backups_deleted_verified: true,
-        contract_before_adoption: true
+        contract_before_adoption: true,
+        controls_matrix_mapped: true,
+        assessment_questionnaire_completed: true,
+        cloud_domains_assessed: ThirdPartyGovernance.cloud_domains(),
+        cloud_threats_assessed: ThirdPartyGovernance.cloud_threats()
       }),
       overrides
     )
@@ -181,6 +185,48 @@ defmodule AEliteEstrangeira.Illuminati.ThirdPartyGovernanceTest do
     assert result.decision == :hold
     assert :elastic_deprovisioned in result.missing
     assert :tenancy_declared in result.missing
+  end
+
+  test "cloud guidance domains and threats are catalogued and complete" do
+    assert length(ThirdPartyGovernance.cloud_domains()) == 14
+    assert length(ThirdPartyGovernance.cloud_threats()) == 12
+    assert length(ThirdPartyGovernance.cloud_domain_groups().architecture) == 1
+    assert length(ThirdPartyGovernance.cloud_domain_groups().governing) == 5
+    assert length(ThirdPartyGovernance.cloud_domain_groups().operating) == 8
+
+    assert {:ok, result} = ThirdPartyGovernance.evaluate(cloud_request())
+    assert result.cloud_domain_coverage_percent == 100
+    assert result.cloud_threat_coverage_percent == 100
+    assert result.missing_cloud_domains == []
+    assert result.missing_cloud_threats == []
+  end
+
+  test "unmapped controls matrix and partial cloud guidance are held" do
+    request =
+      cloud_request(%{
+        controls_matrix_mapped: false,
+        assessment_questionnaire_completed: false,
+        cloud_domains_assessed: [:cloud_architecture_framework],
+        cloud_threats_assessed: [:data_breach, :denial_of_service]
+      })
+
+    assert {:ok, result} = ThirdPartyGovernance.evaluate(request)
+    assert result.decision == :hold
+    assert :controls_matrix_mapped in result.missing
+    assert :assessment_questionnaire_completed in result.missing
+    assert :cloud_domains_complete in result.missing
+    assert :cloud_threats_complete in result.missing
+    assert result.cloud_domain_coverage_percent == 7
+    assert :virtualization in result.missing_cloud_domains
+    assert :account_hijacking in result.missing_cloud_threats
+  end
+
+  test "unknown cloud domain or threat is rejected" do
+    assert {:error, :invalid_request} =
+             ThirdPartyGovernance.evaluate(cloud_request(%{cloud_domains_assessed: [:unknown]}))
+
+    assert {:error, :invalid_request} =
+             ThirdPartyGovernance.evaluate(cloud_request(%{cloud_threats_assessed: [:unknown]}))
   end
 
   test "invalid cloud model and percent are rejected" do

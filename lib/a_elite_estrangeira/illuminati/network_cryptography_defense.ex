@@ -570,6 +570,36 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   confidentiality by itself, pairs with network
   layer encryption for secrecy, and also runs over
   non network layer media.
+
+  A perimeter firewall is the first overt device inbound
+  and the last outbound, screening fast before more
+  capable layers whose features cost speed and add
+  complexity. Inbound traffic is denied by default and
+  holes are punched only for enumerated public services.
+  An explicit early block can spare a large rule base
+  from evaluating high-volume drops, and logging is
+  scoped per rule so high-volume low-risk traffic does
+  not drown the record. Filtering runs both directions.
+
+  Address filtering drops what cannot be legitimate at
+  the external interface: sources with a known bad
+  history, private, bogon and own-space sources arriving
+  from outside, and regions without business need, while
+  unused public destinations are blocked or sent to a
+  honeypot. Geographic blocking is bypassed by
+  tunnelling and blocklists age, so freshness and false
+  positives are reviewed; bypassable never means useless.
+  The bogon catalog is reviewed periodically because
+  special ranges change over time.
+
+  Packet filtering examines each packet alone by header
+  information, fast and without memory, so assumptions
+  replace context and attacks slip past; it complements
+  other controls and never stands alone. Stateful
+  inspection keeps a state table of crossing traffic and
+  decides from connection state instead of assumptions,
+  more secure and slower, with table capacity reviewed
+  as the price of that security.
   """
 
   @kinds [
@@ -690,7 +720,35 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :diameter_service,
     :link_authentication,
     :serial_link_protocol,
-    :tunneling_protocol
+    :tunneling_protocol,
+    :layer3_address_filtering,
+    :packet_filtering_firewall,
+    :stateful_inspection_firewall
+  ]
+  @filter_direction [:inbound, :outbound]
+  @address_filter_basis [
+    :known_bad_history,
+    :private_source,
+    :bogon_source,
+    :own_address_space,
+    :geographic_region,
+    :unused_destination
+  ]
+  @bogon_range [
+    "0.0.0.0/8",
+    "10.0.0.0/8",
+    "100.64.0.0/10",
+    "127.0.0.0/8",
+    "169.254.0.0/16",
+    "172.16.0.0/12",
+    "192.0.0.0/24",
+    "192.0.2.0/24",
+    "192.168.0.0/16",
+    "198.18.0.0/15",
+    "198.51.100.0/24",
+    "203.0.113.0/24",
+    "224.0.0.0/4",
+    "240.0.0.0/4"
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -1264,7 +1322,31 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :login_defined,
     :control_channel_defined,
     :encapsulation_defined,
-    :paired_with_encryption
+    :paired_with_encryption,
+    :inbound_filtering_defined,
+    :outbound_filtering_defined,
+    :allowed_services_enumerated,
+    :explicit_deny_defined,
+    :per_rule_logging_defined,
+    :high_volume_logging_scoped,
+    :known_bad_source_blocked,
+    :private_source_blocked,
+    :bogon_source_blocked,
+    :own_space_source_blocked,
+    :external_interface_enforced,
+    :geographic_filter_scoped,
+    :geographic_bypass_acknowledged,
+    :blocklist_freshness_reviewed,
+    :false_positive_reviewed,
+    :unused_destination_blocked,
+    :per_packet_header_checked,
+    :stateless_limit_acknowledged,
+    :complementary_controls_defined,
+    :sole_control,
+    :state_table_defined,
+    :connection_state_checked,
+    :state_capacity_reviewed,
+    :state_expiry_defined
   ]
   @max_records 64
 
@@ -1519,6 +1601,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   @spec firewall_types() :: [atom()]
   def firewall_types, do: @firewall_type
+
+  @spec filter_directions() :: [atom()]
+  def filter_directions, do: @filter_direction
+
+  @spec address_filter_bases() :: [atom()]
+  def address_filter_bases, do: @address_filter_basis
+
+  @spec bogon_ranges() :: [String.t()]
+  def bogon_ranges, do: @bogon_range
 
   @spec cable_types() :: [atom()]
   def cable_types, do: @cable_type
@@ -1870,6 +1961,8 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :link_auth_method, :chap) in @link_auth_method and
       Map.get(record, :serial_protocol, :ppp) in @serial_protocol and
       Map.get(record, :tunnel_protocol_name, :l2tp) in @tunnel_protocol_name and
+      Map.get(record, :filter_direction, :inbound) in @filter_direction and
+      Map.get(record, :address_filter_basis, :bogon_source) in @address_filter_basis and
       is_integer(Map.get(record, :hop_count, 0)) and
       Map.get(record, :hop_count, 0) >= 0 and
       Map.get(record, :hop_count, 0) <= 255 and
@@ -2002,6 +2095,9 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> link_authentication_reasons(record)
       |> serial_link_protocol_reasons(record)
       |> tunneling_protocol_reasons(record)
+      |> layer3_address_filtering_reasons(record)
+      |> packet_filtering_firewall_reasons(record)
+      |> stateful_inspection_firewall_reasons(record)
 
     %{
       kind: record.kind,
@@ -2104,6 +2200,7 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   defp status(%{kind: :switch, switch_forwarding: :store_and_forward}), do: :preferred
   defp status(%{kind: :firewall, firewall_type: :next_generation}), do: :preferred
   defp status(%{kind: :firewall, firewall_type: :packet_filtering}), do: :legacy
+  defp status(%{kind: :packet_filtering_firewall}), do: :legacy
   defp status(%{kind: :fiber_optic_cable}), do: :preferred
   defp status(%{kind: :signal, signal_type: :digital}), do: :preferred
   defp status(%{kind: :signal, signal_type: :analog}), do: :legacy
@@ -3272,6 +3369,12 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     |> add_unless(flag(record, :services_minimized), :firewall_services_unminimized)
     |> add_unless(flag(record, :rule_review_defined), :firewall_rules_unreviewed)
     |> add_unless(flag(record, :perimeter_defined), :firewall_perimeter_undefined)
+    |> add_unless(flag(record, :inbound_filtering_defined), :firewall_inbound_unfiltered)
+    |> add_unless(flag(record, :outbound_filtering_defined), :firewall_outbound_unfiltered)
+    |> add_unless(flag(record, :allowed_services_enumerated), :firewall_services_unenumerated)
+    |> add_unless(flag(record, :explicit_deny_defined), :firewall_deny_implicit_only)
+    |> add_unless(flag(record, :per_rule_logging_defined), :firewall_logging_undefined)
+    |> add_unless(flag(record, :high_volume_logging_scoped), :firewall_logging_unscoped)
   end
 
   defp firewall_reasons(reasons, _record), do: reasons
@@ -3773,6 +3876,56 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp tunneling_protocol_reasons(reasons, _record), do: reasons
 
+  defp layer3_address_filtering_reasons(reasons, %{kind: :layer3_address_filtering} = record) do
+    reasons
+    |> add_unless(flag(record, :known_bad_source_blocked), :known_bad_source_allowed)
+    |> add_unless(flag(record, :private_source_blocked), :private_source_allowed_inbound)
+    |> add_unless(flag(record, :bogon_source_blocked), :bogon_source_allowed_inbound)
+    |> add_unless(flag(record, :own_space_source_blocked), :own_space_source_allowed_inbound)
+    |> add_unless(flag(record, :external_interface_enforced), :address_filter_not_at_edge)
+    |> add_unless(flag(record, :geographic_filter_scoped), :geographic_filter_unscoped)
+    |> add_unless(
+      flag(record, :geographic_bypass_acknowledged),
+      :geographic_bypass_unacknowledged
+    )
+    |> add_unless(flag(record, :blocklist_freshness_reviewed), :blocklist_stale)
+    |> add_unless(flag(record, :false_positive_reviewed), :filter_false_positives_unreviewed)
+    |> add_unless(flag(record, :unused_destination_blocked), :unused_destination_open)
+  end
+
+  defp layer3_address_filtering_reasons(reasons, _record), do: reasons
+
+  defp packet_filtering_firewall_reasons(reasons, %{kind: :packet_filtering_firewall} = record) do
+    reasons
+    |> add_unless(flag(record, :per_packet_header_checked), :packet_header_unchecked)
+    |> add_unless(flag(record, :default_deny_defined), :packet_filter_default_allow)
+    |> add_unless(
+      flag(record, :stateless_limit_acknowledged),
+      :stateless_limit_unacknowledged
+    )
+    |> add_unless(
+      flag(record, :complementary_controls_defined),
+      :packet_filter_without_complement
+    )
+    |> add_if(flag(record, :sole_control), :packet_filter_sole_control)
+  end
+
+  defp packet_filtering_firewall_reasons(reasons, _record), do: reasons
+
+  defp stateful_inspection_firewall_reasons(
+         reasons,
+         %{kind: :stateful_inspection_firewall} = record
+       ) do
+    reasons
+    |> add_unless(flag(record, :state_table_defined), :state_table_missing)
+    |> add_unless(flag(record, :connection_state_checked), :connection_state_unchecked)
+    |> add_unless(flag(record, :default_deny_defined), :stateful_default_allow)
+    |> add_unless(flag(record, :state_capacity_reviewed), :state_capacity_unreviewed)
+    |> add_unless(flag(record, :state_expiry_defined), :state_expiry_undefined)
+  end
+
+  defp stateful_inspection_firewall_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -3873,6 +4026,12 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :default_vlan_enabled,
     :firewall_default_allow,
     :firewall_spoofed_source_allowed,
+    :private_source_allowed_inbound,
+    :bogon_source_allowed_inbound,
+    :own_space_source_allowed_inbound,
+    :packet_filter_default_allow,
+    :state_table_missing,
+    :stateful_default_allow,
     :crossover_device_count_unscoped,
     :cable_category_legacy_data,
     :mac_address_not_unique,

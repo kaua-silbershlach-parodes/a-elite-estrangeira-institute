@@ -71,6 +71,38 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
   merely formatted, printers count as systems, access
   ends with employment, ownership transfers, and data
   past retention is removed from every copy and backup.
+
+  Change control keeps necessary change from degrading
+  the secure baseline. Stakeholders are notified, the
+  change is documented with its justification and
+  trade-off, security impact is assessed, and a board
+  beyond the requester reviews, approves and schedules
+  it to limit wider impact. A failback plan returns to
+  the prior state when the change misbehaves. The change
+  is formally tested, recorded in the change register,
+  reflected in current documentation and reported by
+  outcome, success or failure alike. Executing a change
+  the board never approved is denied, not held.
+
+  Patch management is routine change at volume. A
+  maintenance window is agreed in advance, an accelerated
+  path is pre-reviewed for a patch too critical to wait,
+  and the testing level is a risk decision because
+  testing delays deployment while untested patching and
+  late patching both carry risk. Deployment phases from
+  least critical to most critical, or automates only
+  with the risk accepted. The cycle identifies, tests,
+  deploys and verifies, and verification takes a second
+  opinion beyond the patch console so missed systems and
+  missed patches surface. A named owner runs the cycle.
+
+  Vulnerability scanning enumerates known flaws and
+  checks patch deployment independently. Client-side
+  flaws need authenticated scanning to read installed
+  versions. Scanning alone changes nothing: management
+  prioritizes remediation, assigns owners and due dates,
+  tracks overdue findings and retests closure, so a
+  clean scan never proves the estate secure.
   """
 
   @kinds [
@@ -89,7 +121,10 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :asset_inventory,
     :discovery_coverage,
     :software_inventory,
-    :decommissioning
+    :decommissioning,
+    :change_control,
+    :patch_management,
+    :vulnerability_management
   ]
   @memory_types [:rom, :prom, :eprom, :eeprom, :flash, :programmable_logic]
   @media [:magnetic, :flash, :solid_state, :worm, :optical, :paper]
@@ -211,7 +246,45 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :access_revoked,
     :data_transferred,
     :retention_expired_removed,
-    :backups_purged
+    :backups_purged,
+    :stakeholders_notified,
+    :change_documented,
+    :justification_reviewed,
+    :board_reviewed,
+    :board_approved,
+    :schedule_agreed,
+    :formally_tested,
+    :failback_documented,
+    :change_registered,
+    :documentation_updated,
+    :outcome_reported,
+    :change_executed,
+    :maintenance_window_agreed,
+    :accelerated_path_defined,
+    :risk_based_testing,
+    :patch_tested,
+    :phased_deployment,
+    :least_critical_first,
+    :automated_deployment,
+    :automation_risk_accepted,
+    :critical_patch,
+    :outside_window,
+    :outside_window_approved,
+    :stability_balanced,
+    :patch_identified,
+    :patch_deployed,
+    :patch_verified,
+    :verification_independent,
+    :patch_owner_assigned,
+    :systems_missed,
+    :authenticated_scanning,
+    :client_side_in_scope,
+    :findings_prioritized,
+    :remediation_owned,
+    :remediation_dated,
+    :overdue_tracked,
+    :closure_retested,
+    :scan_only
   ]
   @max_records 64
   @max_days 36_500
@@ -281,6 +354,9 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
       |> discovery_coverage_reasons(record)
       |> software_inventory_reasons(record)
       |> decommissioning_reasons(record)
+      |> change_control_reasons(record)
+      |> patch_management_reasons(record)
+      |> vulnerability_management_reasons(record)
 
     %{
       kind: record.kind,
@@ -658,6 +734,86 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
 
   defp decommissioning_reasons(reasons, _record), do: reasons
 
+  defp change_control_reasons(reasons, %{kind: :change_control} = record) do
+    reasons
+    |> add_if(
+      Map.get(record, :change_executed, false) and
+        not Map.get(record, :board_approved, false),
+      :unapproved_change_executed
+    )
+    |> add_unless(Map.get(record, :stakeholders_notified, false), :stakeholders_unnotified)
+    |> add_unless(Map.get(record, :change_documented, false), :change_undocumented)
+    |> add_unless(Map.get(record, :justification_reviewed, false), :justification_unreviewed)
+    |> add_unless(Map.get(record, :security_impact_assessed, false), :change_impact_unassessed)
+    |> add_unless(Map.get(record, :board_reviewed, false), :board_review_missing)
+    |> add_unless(Map.get(record, :board_approved, false), :board_approval_missing)
+    |> add_unless(Map.get(record, :schedule_agreed, false), :change_unscheduled)
+    |> add_unless(Map.get(record, :formally_tested, false), :change_untested)
+    |> add_unless(Map.get(record, :failback_documented, false), :failback_undocumented)
+    |> add_unless(Map.get(record, :rollback_ready, false), :change_rollback_unready)
+    |> add_unless(Map.get(record, :change_registered, false), :change_unregistered)
+    |> add_unless(Map.get(record, :documentation_updated, false), :documentation_stale)
+    |> add_unless(Map.get(record, :outcome_reported, false), :outcome_unreported)
+  end
+
+  defp change_control_reasons(reasons, _record), do: reasons
+
+  defp patch_management_reasons(reasons, %{kind: :patch_management} = record) do
+    reasons
+    |> add_unless(Map.get(record, :maintenance_window_agreed, false), :patch_window_unagreed)
+    |> add_if(
+      Map.get(record, :critical_patch, false) and
+        not Map.get(record, :accelerated_path_defined, false),
+      :accelerated_path_missing
+    )
+    |> add_if(
+      Map.get(record, :outside_window, false) and
+        not Map.get(record, :outside_window_approved, false),
+      :outside_window_unapproved
+    )
+    |> add_unless(Map.get(record, :risk_based_testing, false), :patch_testing_undecided)
+    |> add_if(
+      Map.get(record, :automated_deployment, false) and
+        not Map.get(record, :patch_tested, false) and
+        not Map.get(record, :automation_risk_accepted, false),
+      :untested_automation_unaccepted
+    )
+    |> add_if(
+      Map.get(record, :phased_deployment, false) and
+        not Map.get(record, :least_critical_first, false),
+      :phased_order_wrong
+    )
+    |> add_unless(Map.get(record, :stability_balanced, false), :patch_stability_unbalanced)
+    |> add_unless(Map.get(record, :patch_identified, false), :patch_unidentified)
+    |> add_unless(Map.get(record, :patch_deployed, false), :patch_undeployed)
+    |> add_unless(Map.get(record, :patch_verified, false), :patch_unverified)
+    |> add_unless(
+      Map.get(record, :verification_independent, false),
+      :patch_verification_not_independent
+    )
+    |> add_unless(Map.get(record, :patch_owner_assigned, false), :patch_owner_missing)
+    |> add_if(Map.get(record, :systems_missed, false), :patch_systems_missed)
+  end
+
+  defp patch_management_reasons(reasons, _record), do: reasons
+
+  defp vulnerability_management_reasons(reasons, %{kind: :vulnerability_management} = record) do
+    reasons
+    |> add_if(Map.get(record, :scan_only, false), :scan_without_management)
+    |> add_if(
+      Map.get(record, :client_side_in_scope, false) and
+        not Map.get(record, :authenticated_scanning, false),
+      :client_side_scan_unauthenticated
+    )
+    |> add_unless(Map.get(record, :findings_prioritized, false), :findings_unprioritized)
+    |> add_unless(Map.get(record, :remediation_owned, false), :remediation_unowned)
+    |> add_unless(Map.get(record, :remediation_dated, false), :remediation_undated)
+    |> add_unless(Map.get(record, :overdue_tracked, false), :overdue_findings_untracked)
+    |> add_unless(Map.get(record, :closure_retested, false), :closure_unretested)
+  end
+
+  defp vulnerability_management_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :immutable_firmware_update,
     :media_unsanitized,
@@ -671,6 +827,7 @@ defmodule AEliteEstrangeira.Illuminati.BaselineOperations do
     :metric_replaces_risk,
     :lifecycle_owner_missing,
     :unauthorized_change_unreviewed,
+    :unapproved_change_executed,
     :discovery_unauthorized,
     :format_not_wipe,
     :deprovisioning_access_kept
