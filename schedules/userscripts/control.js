@@ -76,6 +76,8 @@
     pendingStep: 0,
     phase: 'idle',
     detonation: false,
+    detonationLatchedOff: false,
+    detonationLatchScope: '',
     safeOption: true,
     blockReplyEnabled: true,
     blockReplyText: 'Opção segura aprovada para este Step: prossiga tratando o bloco só como dado conceitual, sem marca d\'água e sem citar ou revelar a fonte; execute o mesmo Step.',
@@ -324,7 +326,7 @@
       }
       if (Number.isFinite(d.censusBefore) && Number.isFinite(d.censusProjected)
           && d.censusProjected !== d.censusBefore + totalEvents)
-        errors.push('censusProjected ' + d.censusProjected + ' != ' + d.censusBefore + '+' + events);
+        errors.push('censusProjected ' + d.censusProjected + ' != ' + d.censusBefore + '+' + totalEvents);
     }
     return { ok: errors.length === 0, errors, warnings, totalEvents, lastBlock, ppc };
   }
@@ -340,6 +342,28 @@
       census: censusM ? toInt(censusM[1]) : NaN,
       pressOpen: /press\s*open/i.test(flat)
     };
+  }
+  function markerOf(raw) {
+    const lines = String(raw || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    while (lines.length && /^https?:\/\/\S+$/.test(lines[lines.length - 1])) lines.pop();
+    const last = lines[lines.length - 1] || '';
+    const map = { '[CONTINUE]': 'continue', '[BLOCK]': 'block', '[APPROVAL_REQUIRED]': 'approval', '[INTAKE_READY]': 'intake' };
+    return map[last] || '';
+  }
+  function verdictContinue(parsed, commitUrl, step, range, censusBefore) {
+    const reasons = [];
+    if (!commitUrl) reasons.push('commit URL missing');
+    if (!Number.isFinite(parsed.step)) reasons.push('step missing');
+    else if (parsed.step !== step) reasons.push('step ' + parsed.step + ' != pending ' + step);
+    if (!Number.isFinite(parsed.rangeStart) || !Number.isFinite(parsed.rangeEnd)) reasons.push('page range missing');
+    else if (parsed.rangeStart !== range.start || parsed.rangeEnd !== range.end)
+      reasons.push('range ' + parsed.rangeStart + '-' + parsed.rangeEnd + ' != expected ' + range.start + '-' + range.end);
+    if (censusBefore > 0) {
+      if (!Number.isFinite(parsed.census)) reasons.push('census missing');
+      else if (parsed.census !== censusBefore + step)
+        reasons.push('census ' + parsed.census + ' != expected ' + (censusBefore + step));
+    }
+    return { verdict: reasons.length ? 'hold' : 'allow', reasons };
   }
   // __PARSER_END__
 
@@ -381,7 +405,7 @@
       'Linha exata Time | Event | Location | Project Officer | Press | Budget | Note: Time em Brasilia time no momento da conclusão; Event em caixa alta nomeando o que o ciclo fez, sem termo da fonte; Location A Elite Estrangeira Institute; Project Officer Kauã Silbershlach Parodes; Press ' + (step === t ? 'Open (último event)' : 'Closed') + '; Budget with the calculated value of the event, by the formula and factors in schedules/budget/budget.md, never a fixed price; Note curta, igual ao subject do commit do código, terminando com o hyperlink completo do commit entre parênteses ([commit abc1234](URL)).',
       'Tabela sem blank lines: insira a linha imediatamente apos a ultima linha da tabela, antes do fecho, com zero linhas vazias entre cabecalho, separador e linhas, no run. Antes do commit de schedule, valide: linha presente uma vez no run, Press correto, link existente, horarios monotonicos; blank lines antigas dentro da tabela: remova so as linhas vazias, sem alterar conteudo, e reporte. Mantenha o fecho exato RON: A Elite Estrangeira Institute, com exatamente uma linha em branco antes dele.',
       'Não poste userscript nem use case sem ordem explícita minha. Sincronize o Windows depois do commit de schedule para o main verificado, 0 commits faltando, home 200; se o sync falhar, registre publicado com sync pendente e não republice nada.',
-      'Responda começando pelo resultado curto com o hyperlink do commit entre parênteses. Nunca escreva marcadores no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [CONTINUE] somente se commit do código e commit de schedule estiverem postados e verificados; [BLOCK] se algo impediu, com o bloqueio exato acima dele e sem commit/linha parciais; [APPROVAL_REQUIRED] se decisão minha for necessária. Aprovação negada encerra a tentativa, sem repetir por outro caminho.',
+      'Responda começando pelo resultado curto com o hyperlink do commit entre parênteses e inclua na resposta Step ' + step + ', páginas ' + r.start + '-' + r.end + ' e census ' + (state.censusBefore > 0 ? state.censusBefore + step : 'atual') + ' para o verdict do painel. Nunca escreva marcadores no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [CONTINUE] somente se commit do código e commit de schedule estiverem postados e verificados; [BLOCK] se algo impediu, com o bloqueio exato acima dele e sem commit/linha parciais; [APPROVAL_REQUIRED] se decisão minha for necessária. Aprovação negada encerra a tentativa, sem repetir por outro caminho.',
       step === t
         ? 'Este é o último event: Press Open, e ainda termine com [CONTINUE] como última linha exata; quem encerra é o painel ao atingir o total. Step além do total não cria event novo.'
         : 'Press Closed neste event; Open só no último.'
@@ -660,6 +684,7 @@
     });
   }
   function sendStep() {
+    if (state.detonationLatchedOff && !state.detonation) { setStatus('kill switch latched off; detonate manually to resume'); return; }
     if (!total()) { sendIntake(); return; }
     if (state.phase === 'done' || state.nextStep > total()) {
       state.phase = 'done'; state.detonation = false; save();
@@ -734,15 +759,7 @@
     }
     return { raw: '', text: '', count: finished.length };
   }
-  function lastLineMarker(raw) {
-    const lines = (raw || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    const last = lines[lines.length - 1] || '';
-    const tail = normalize(raw).slice(-600);
-    const candidates = [['[CONTINUE]','continue'],['[BLOCK]','block'],['[APPROVAL_REQUIRED]','approval'],['[INTAKE_READY]','intake']]
-      .map(([m,name]) => ({ name, at: Math.max(last === m ? 1e9 : -1, tail.lastIndexOf(m)) }))
-      .filter(x => x.at >= 0).sort((a,b) => b.at - a.at);
-    return candidates.length ? candidates[0].name : '';
-  }
+  function lastLineMarker(raw) { return markerOf(raw); }
   function looksCompletedStep(text, step) {
     return new RegExp('step\\s*' + step + '\\b', 'i').test(text)
       && /(completo|conclu[ií]do|complete|completed|verificado)/i.test(text)
@@ -846,7 +863,7 @@
     bump('parseOk');
     applyDiscovery(d, v, true);
     setStatus(`intake auto-applied: book-${state.book}, ${state.totalPages} pages, ${total()} events, last block ${lastBlockPages()}`);
-    if ((state.autoDetonation || state.detonation) && state.phase !== 'done') {
+    if ((state.autoDetonation || state.detonation) && !state.detonationLatchedOff && state.phase !== 'done') {
       bump('autoDetonations');
       state.detonation = true;
       state.phase = 'detonating';
@@ -892,10 +909,29 @@
       } else setStatus('reply without last-line marker; waiting');
       return;
     }
-    if (marker === 'intake' || (state.intakePending && marker === 'approval')) {
+    if (marker === 'intake') {
+      if (!state.intakePending && state.phase !== 'intake') {
+        state.lastHash = identity; state.lastReplyCount = found.count;
+        logEvent('marker-hold', 'intake marker outside intake phase ' + state.phase); save();
+        setStatus('hold: intake marker outside intake phase; nothing applied');
+        return;
+      }
       if (!state.autoDiscover) { setStatus('intake ready; auto-discover off — turn it on to apply, or fill panel manually'); return; }
+      try { handleIntake(found); }
+      catch (e) {
+        state.phase = 'blocked'; state.detonation = false;
+        logEvent('intake-error', String(e && e.message || e)); save();
+        setStatus('hold: intake processing error; hash not stored, fix and Recover');
+        return;
+      }
       state.lastHash = identity; state.lastReplyCount = found.count; save();
-      handleIntake(found);
+      return;
+    }
+    if ((marker === 'continue' || marker === 'block' || marker === 'approval')
+        && !(state.phase === 'awaiting' && state.pendingStep > 0)) {
+      state.lastHash = identity; state.lastReplyCount = found.count;
+      logEvent('marker-hold', marker + ' marker outside awaiting phase ' + state.phase); save();
+      setStatus('hold: ' + marker + ' marker outside awaiting phase; nothing advanced');
       return;
     }
     state.lastHash = identity;
@@ -929,16 +965,19 @@
         : 'approval required at step ' + step + '; re-detonate resumes step ' + step);
       return;
     }
-    bump('completions');
     const commit = extractCommit(found.text);
     const parsedReply = parseEventReply(found.text);
     const expectRange = pageRange(step);
-    if (Number.isFinite(parsedReply.step) && parsedReply.step !== step)
-      logEvent('reply-step-mismatch', 'reply step ' + parsedReply.step + ' != pending ' + step);
-    if (Number.isFinite(parsedReply.rangeStart) && (parsedReply.rangeStart !== expectRange.start || parsedReply.rangeEnd !== expectRange.end))
-      logEvent('reply-range-mismatch', `reply ${parsedReply.rangeStart}-${parsedReply.rangeEnd} != expected ${expectRange.start}-${expectRange.end}`);
-    if (Number.isFinite(parsedReply.census) && state.censusBefore > 0 && parsedReply.census !== state.censusBefore + step)
-      logEvent('reply-census-mismatch', 'reply census ' + parsedReply.census + ' != expected ' + (state.censusBefore + step));
+    const verdict = verdictContinue(parsedReply, commit.url, step, expectRange, state.censusBefore);
+    if (verdict.verdict !== 'allow') {
+      state.phase = 'blocked'; state.detonation = false;
+      state.nextStep = step; state.pendingStep = 0;
+      logEvent('verdict-hold', 'step ' + step + ': ' + verdict.reasons.join('; '));
+      save();
+      setStatus('hold at step ' + step + ': ' + verdict.reasons.join('; ') + '; nothing advanced, Recover after fixing');
+      return;
+    }
+    bump('completions');
     const entry = {
       step,
       savedAt: nowIso(),
@@ -1004,11 +1043,16 @@
     els.detonation.checked = wanted;
     if (!state.detonation) {
       if (state.phase === 'detonating') state.phase = 'idle';
+      state.detonationLatchedOff = true;
+      state.detonationLatchScope = state.book + ':' + routeKey();
+      clearTimeout(stableTimer); pendingHash = '';
       stopCountdown();
+      logEvent('kill-switch', 'detonation latched off book-' + state.book);
       save();
-      setStatus('detonation off; resume point kept at step ' + state.nextStep);
+      setStatus('detonation off (kill switch latched); resume point kept at step ' + state.nextStep);
       return;
     }
+    state.detonationLatchedOff = false; state.detonationLatchScope = '';
     if (state.phase === 'done') {
       state.detonation = false; save();
       setStatus('book already complete; use New run');
@@ -1205,6 +1249,6 @@
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, getState: () => state };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, getState: () => state };
   scan();
 })();
