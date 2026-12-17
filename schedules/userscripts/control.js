@@ -31,15 +31,16 @@
       });
     });
   } catch {}
-  if (window.__eventRunner && window.__eventRunner.ensure) {
-    window.__eventRunner.ensure();
+  if (window.__eventRunnerShell2 && window.__eventRunnerShell2.ensure) {
+    window.__eventRunnerShell2.ensure();
     return;
   }
-  document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => el.remove());
+  document.querySelectorAll('#eventPanel-k7Qp2Xa,#eventPanel-m4R8tQ2').forEach(el => el.remove());
 
-  const KEY = 'eventState';
-  const DOM_ADAPTER = { panelId: 'eventPanel-k7Qp2Xa', composer: 'textarea[data-hatch-composer-prehydration-input="true"],textarea[aria-label="Message"],[data-hatch-composer-input-row="true"] textarea', fileInput: 'input[type="file"]' };
-  const POS = 'eventPanelPosition';
+  const KEY = 'eventStateShell2';
+  const DOM_ADAPTER = { panelId: 'eventPanel-m4R8tQ2', composer: 'textarea[data-hatch-composer-prehydration-input="true"],textarea[aria-label="Message"],[data-hatch-composer-input-row="true"] textarea', fileInput: 'input[type="file"]' };
+  const POS = 'eventPanelPositionShell2';
+  try { if (localStorage.getItem(KEY) === null && localStorage.getItem('eventState') !== null) { const oldState = JSON.parse(localStorage.getItem('eventState')); oldState.inputsCleared = true; localStorage.setItem(KEY, JSON.stringify(oldState)); } } catch {}
   const TZ = 'America/Sao_Paulo';
   const clampInt = (v, min, max, fb) => {
     const n = (typeof v==='number'||(typeof v==='string'&&/^-?\d+$/.test(v.trim()))) ? Math.floor(Number(v)) : NaN;
@@ -277,6 +278,11 @@
   }
 
   let state = loadState();
+  // Backend console: live mirror of logEvent + status reasons, so a click
+  // that does not activate detonation always says why, in the panel.
+  const backendLines = (state.events || []).slice(-30).map(e => String(e.at || '').slice(11, 19) + ' ' + e.type + (e.detail ? ' — ' + e.detail : ''));
+  let renderConsole = () => {};
+  const consoleLine = (text) => { backendLines.push(new Date().toTimeString().slice(0, 8) + ' ' + String(text).slice(0, 240)); if (backendLines.length > 80) backendLines.splice(0, backendLines.length - 80); renderConsole(); };
   let sending = false;
   let pendingText = '';
   let pendingHash = '';
@@ -309,6 +315,7 @@
     state.logHead = entry.hash;
     state.events.push(entry);
     if (state.events.length > 500) { state.logTruncated = (state.logTruncated || 0) + (state.events.length - 500); state.events = state.events.slice(-500); }
+    consoleLine(type + (cleanDetail ? ' — ' + cleanDetail : ''));
     return entry;
   }
   function verifyLogChain() {
@@ -500,6 +507,115 @@
     const map = { '[CONTINUE]': 'continue', '[BLOCK]': 'block', '[APPROVAL_REQUIRED]': 'approval', '[INTAKE_READY]': 'intake' };
     return Object.prototype.hasOwnProperty.call(map,last) ? map[last] : '';
   }
+  // Universal marker regex (mission chain): recognizes every marker form,
+  // not only exact last line: [EVENT_3_DONE], EVENT-3-DONE, [STEP 3 COMPLETE],
+  // [CONTINUE], CONTINUE, [DONE], [INTAKE_READY], [BLOCK],
+  // [APPROVAL_REQUIRED], with markdown/punctuation around it, anywhere in
+  // the last 6 non-empty lines (trailing URLs ignored). Last marker wins.
+  const UNIVERSAL_MARKER_RE = /\[\s*(EVENT|STEP)[\s_-]*(\d{1,4})[\s_-]*(DONE|COMPLETE|COMPLETED|FINISHED)\s*\]|^\s*(EVENT|STEP)[\s_-]*(\d{1,4})[\s_-]*(DONE|COMPLETE|COMPLETED|FINISHED)\s*[.!]?\s*$|\[\s*(CONTINUE|BLOCK|APPROVAL[\s_-]*REQUIRED|INTAKE[\s_-]*READY|DONE|COMPLETE|COMPLETED)\s*\]|^\s*(CONTINUE|BLOCK|DONE|COMPLETE)\s*[.!]?\s*$/i;
+  function universalMarkerOf(raw) {
+    const lines = String(raw || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    while (lines.length > 1 && /^https?:\/\//.test(lines[lines.length - 1])) lines.pop();
+    for (let i = lines.length - 1; i >= Math.max(0, lines.length - 6); i--) {
+      const clean = lines[i].replace(/[`*>#]/g, '').trim();
+      const m = clean.match(UNIVERSAL_MARKER_RE);
+      if (!m) continue;
+      if (m[1] || m[4]) return { kind: 'event_done', event: parseInt(m[2] || m[5], 10), raw: m[0].trim(), line: clean };
+      const word = String(m[7] || m[8] || '').toUpperCase().replace(/[\s-]+/g, '_');
+      const kind = word === 'APPROVAL_REQUIRED' ? 'approval' : word === 'INTAKE_READY' ? 'intake' : word === 'BLOCK' ? 'block' : 'continue';
+      return { kind, event: 0, raw: m[0].trim(), line: clean };
+    }
+    return null;
+  }
+  // Mission evidence gate: a marker alone is not proof of reading. The
+  // reply must carry, before the marker, the actual file name (with
+  // extension), its size and its line count, collected in this event.
+  // Empty replies ("Event 1 de 5" + marker) are rejected, never advance.
+  function missionEvidenceOf(raw) {
+    const text = String(raw || '');
+    const file = (text.match(/(?:^|[\s`'"(\[=:\\/])([A-Za-z0-9][\w.\- ]*?\.(?:md|pdf|docx|xlsx|pptx|txt|csv|json|xml|html|js|ts|py|rs|ex|exs|zip|7z))\b/i) || [])[1] || '';
+    const size = (text.match(/(\d[\d.,]*)\s*(?:bytes?|kb|mb|gb|kib|mib|gib)\b/i) || text.match(/(?:size|tamanho)\s*[:=]\s*(\d[\d.,]*)/i) || [])[1] || '';
+    const lines = (text.match(/(\d[\d.,]*)\s*(?:linhas?|lines?)\b/i) || text.match(/(?:linhas?|lines?)\s*[:=]\s*(\d[\d.,]*)/i) || text.match(/(\d[\d.,]*)\s*(?:p[áa]ginas?|pages?)\b/i) || text.match(/(?:p[áa]ginas?|pages?)\s*[:=]\s*(\d[\d.,]*)/i) || [])[1] || '';
+    const missing = [];
+    if (!file) missing.push('file');
+    if (!size) missing.push('size');
+    if (!lines) missing.push('lines');
+    return { ok: missing.length === 0, file: file.trim(), size, lines, missing };
+  }
+  // Evidence is only for file missions: a path, a file name, or reading
+  // files/documents/folders. A plain flow (ping pong, kanban, chat task)
+  // advances by marker alone, even with Fresh read checked.
+  function missionNeedsEvidenceOf(raw) {
+    const t = String(raw || '');
+    if (/[A-Za-z]:\\/.test(t)) return true;
+    if (/\b[\w.\-]+\.(?:md|pdf|docx|xlsx|pptx|txt|csv|json|xml|html|js|ts|py|rs|ex|exs|zip|7z)\b/i.test(t)) return true;
+    if (/\b(arquivos?|documentos?|pastas?|folders?|files?|documents?|livros?|books?)\b/i.test(t)) return true;
+    if (/\b(ler|leia|leitura|read|reading)\b[^.\n]{0,60}\b(primeiros?|primeiras?|first|documento|arquivo|pasta|file|document|folder)\b/i.test(t)) return true;
+    return false;
+  }
+  // Growth signature of a mission reply: finished-block count + tail size
+  // + tail hash. A reply often arrives as several finished blocks (a short
+  // first block while background work runs, then evidence + marker in a
+  // later block), so absence of a marker is only declared after the whole
+  // tail stops growing; any new block or character resets the quiet clock.
+  function missionGrowthSigOf(blockCount, tail) {
+    const t = String(tail || '');
+    return blockCount + ':' + t.length + ':' + hashText(t);
+  }
+  // Delivery state under a sent mission message. The chat UI shows a
+  // small destructive alert span (role=alert,
+  // data-pel-impression=error_content_impression) whose text varies:
+  // "Delivery not confirmed", sometimes a "Still ..." variant, sometimes
+  // another wording in the same place. Classify by meaning, not by one
+  // exact string: failed variants resend the same event at once; a
+  // "still sending/trying" variant is only pending -- it is watched and
+  // resends only if it stays stuck without confirming (no reply, no
+  // streaming), so a message that is merely in flight is not duplicated.
+  // Unknown text on that exact error element still counts as failed:
+  // the element itself is the error signal, the text is just its label.
+  function deliveryAlertKindOf(raw, exactError) {
+    const t = ' ' + String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+    if (!t.trim()) return exactError ? 'failed' : '';
+    if (/\b(delivery not confirmed|not confirmed|unconfirmed|not delivered|undelivered|delivery failed|failed to deliver|delivery error|delivery problem|message not sent|not sent|failed to send|send failed|sending failed|unable to send|error sending|error delivering)\b/.test(t)) return 'failed';
+    if (/\b(couldn t|could not|can t|cannot) (send|deliver)\b/.test(t)) return 'failed';
+    if (/\bstill\b.{0,24}\b(not|unconfirmed|undelivered|failed)\b/.test(t)) return 'failed';
+    if (/\b(entrega nao confirmada|nao entregue|nao enviado|envio falhou|falha ao enviar|falha no envio|erro ao enviar)\b/.test(t)) return 'failed';
+    if (/\b(still sending|still trying|still delivering|still confirming|sending|trying to send|delivering|confirming delivery|delivery pending|pending delivery|waiting to send|queued)\b/.test(t)) return 'pending';
+    if (/\b(ainda enviando|enviando|tentando enviar|entrega pendente|confirmando entrega)\b/.test(t)) return 'pending';
+    if (exactError) return 'failed';
+    return '';
+  }
+  // Live delivery alerts in the chat, newest last. Association climbs
+  // from the alert span to the sent-message bubble (capped, so the whole
+  // chat container never associates an old alert with this mission) and
+  // checks it carries this mission / this event's instruction.
+  function deliveryAlerts() {
+    const nodes = [...document.querySelectorAll('[data-pel-impression="error_content_impression"][role="alert"], [role="alert"].text-text-destructive, span.text-caption-1.text-text-destructive.self-end')];
+    const missionText = normalize(els.mission.value || '');
+    const snippet = missionText.slice(0, 48);
+    const eventTag = missionEvent ? 'Execute ONLY Event ' + missionEvent : '';
+    const seen = new Set();
+    const alerts = [];
+    for (const el of nodes) {
+      if (seen.has(el) || !el.isConnected || panel.contains(el)) continue;
+      seen.add(el);
+      if (!el.getClientRects().length) continue;
+      const text = normalize(el.innerText || el.textContent || '');
+      const exactError = el.getAttribute('data-pel-impression') === 'error_content_impression';
+      const kind = deliveryAlertKindOf(text, exactError);
+      if (!kind) continue;
+      let associated = false;
+      let node = el;
+      for (let i = 0; i < 10 && node && node.parentElement; i++) {
+        node = node.parentElement;
+        const ancestorText = normalize(node.innerText || node.textContent || '');
+        if (ancestorText.length > 8000) break;
+        if ((snippet && ancestorText.includes(snippet)) || (eventTag && ancestorText.includes(eventTag))) { associated = true; break; }
+      }
+      alerts.push({ el, text, kind, exactError, associated });
+    }
+    return alerts;
+  }
   function verdictContinue(parsed, commitUrl, step, range, censusBefore, isLast) {
     const reasons = [];
     if (!/^https:\/\/github\.com\/[^/]+\/[^/]+\/commit\/[0-9a-f]{7,64}$/i.test(commitUrl||'')) reasons.push('valid commit URL missing'); if (parsed.budget && Number(parsed.budget) > 10000) reasons.push('budget anomaly hold'); if(isLast!==undefined && !!parsed.pressOpen!==!!isLast)reasons.push('Press mismatch');
@@ -565,7 +681,7 @@
   }
 
   const panel = document.createElement('div');
-  panel.id = 'eventPanel-k7Qp2Xa';
+  panel.id = 'eventPanel-m4R8tQ2';
   panel.style.cssText = 'position:fixed;right:16px;bottom:96px;z-index:2147483647;width:320px;max-height:86vh;overflow:auto;padding:12px;border-radius:14px;background:rgba(16,16,16,.95);color:#fff;font:13px system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.4)';
   const field = (id, label, type = 'text', extra = '') =>
     `<label style="display:block;margin-bottom:6px">${label}<input id="${id}" type="${type}" ${extra} style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"></label>`;
@@ -573,6 +689,22 @@
     <div id="panelHeader" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Event runner v6.6.6</div>
     <div id="panelStatus" style="opacity:.9;margin-bottom:8px">watching</div>
     <div id="lastReply" style="opacity:.85;margin-bottom:8px">Last reply: none yet</div>
+    <div style="display:flex;gap:6px;margin-bottom:4px">
+      <button id="tabMission" style="flex:1;padding:9px;border-radius:9px;border:1px solid #777;background:#fff;color:#111;font-weight:800;cursor:pointer">1. Mission</button>
+      <button id="tabBook" style="flex:1;padding:9px;border-radius:9px;border:1px solid #777;background:#222;color:#fff;font-weight:800;cursor:pointer">2. Book</button>
+    </div>
+    <div id="tabHelp" style="opacity:.85;margin-bottom:8px">Mission: fluxo livre. Book: livro por páginas.</div>
+    <div id="missionSection">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span>Mission</span><label style="display:flex;gap:6px;align-items:center"><input id="missionFreshRead" type="checkbox"> Fresh read</label></div>
+    <label style="display:block;margin-bottom:8px"><textarea id="missionText" rows="4" placeholder="Cole a missão aqui. Detonation envia exatamente este texto." style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box;resize:vertical"></textarea></label>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+      <label style="display:flex;gap:6px;align-items:center"><input id="missionWindows" type="checkbox"> Windows</label>
+      <label style="display:flex;gap:6px;align-items:center"><input id="missionChatOnly" type="checkbox" checked> Chat only</label>
+      <label style="display:flex;gap:6px;align-items:center"><input id="missionDual" type="checkbox"> Dual</label>
+    </div>
+    <div id="missionEventStatus" style="opacity:.85;margin-bottom:8px">Mission event: none yet</div>
+    </div>
+    <div id="bookSection" style="display:none">
     ${field('bookNumber', 'Book number', 'number', 'min="1"')}
     ${field('totalPages', 'Total pages (from intake)', 'number', 'min="0"')}
     ${field('nextStep', 'Next step (resume point)', 'number', 'min="1"')}
@@ -581,12 +713,15 @@
     <div id="threatState" style="opacity:.85;margin-bottom:8px">Threat state: normal</div>
     <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">Status: pronto · selo ok · sem incidentes</div>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: aguardando intake</div>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="detonationAutoSend" type="checkbox"> Detonation auto-send (resume at Next step)</label>
+    </div>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="conceptOnly" type="checkbox"> Concept only, no watermark/source</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <button id="detonationAutoSend" type="button" aria-pressed="false" style="flex:1;padding:9px 10px;border-radius:8px;border:1px solid #a33;background:#7a1f1f;color:#fff;font-weight:800;cursor:pointer">▶ Detonation</button>
       <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
-    <div id="lastEvent" style="opacity:.85">Last event: none yet</div>`;
+    <div id="lastEvent" style="opacity:.85;margin-bottom:8px">Last event: none yet</div>
+    <div style="opacity:.85;margin-bottom:3px">Backend console</div>
+    <div id="backendConsole" style="font:11px ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto;background:#000;border:1px solid #444;border-radius:8px;padding:6px"></div>`;
   (document.body || document.documentElement).appendChild(panel);
   try {
     const pos = JSON.parse(localStorage.getItem(POS) || 'null');
@@ -601,8 +736,119 @@
     status: $('#panelStatus'), last: $('#lastReply'),
     book: $('#bookNumber'), pages: $('#totalPages'), next: $('#nextStep'), conceptOnly: $('#conceptOnly'),
     detonation: $('#detonationAutoSend'), event: $('#lastEvent'), discovery: $('#discoveryStatus'),
-    mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus')
+    mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus'), console: $('#backendConsole'), mission: $('#missionText'), windows: $('#missionWindows'), chatOnly: $('#missionChatOnly'), dual: $('#missionDual'), freshRead: $('#missionFreshRead'), missionEvent: $('#missionEventStatus'), tabMission: $('#tabMission'), tabBook: $('#tabBook'), missionSection: $('#missionSection'), bookSection: $('#bookSection'), tabHelp: $('#tabHelp')
   };
+  // Mission text lives outside the sealed run state: free-form flow
+  // description from the operator, persisted locally across reloads.
+  const MISSION_KEY = 'eventMissionShell2';
+  const WINDOWS_KEY = 'eventMissionWindowsShell2';
+  const SCOPE_KEY = 'eventMissionScopeShell2';
+  const FRESH_READ_KEY = 'eventMissionFreshReadShell2';
+  let missionPending = false;
+  let missionBaselineHash = '';
+  let missionEventMode = false;
+  let missionEvent = 0;
+  let missionEventTotal = 0;
+  let missionMarkerHash = '';
+  let missionBlockRetries = 0;
+  let missionEvidenceRetries = 0;
+  let missionBaselineCount = 0;
+  let missionNoMarkerHash = '';
+  let missionNoMarkerSince = 0;
+  let missionGrowthSig = '';
+  let missionGrowthBlocks = 0;
+  let missionLastDone = 0;
+  let missionCycleHash = '';
+  let missionDeliveryRetries = 0;
+  let missionDeliveryBaselineCount = 0;
+  let missionDeliveryBaselineEls = [];
+  let missionDeliveryPendingKey = '';
+  let missionDeliveryPendingSince = 0;
+  try { els.mission.value = localStorage.getItem(MISSION_KEY) || ''; } catch {}
+  els.mission.addEventListener('input', () => { try { localStorage.setItem(MISSION_KEY, els.mission.value); } catch {} });
+  // Two simple tabs so Mission and Book never mix: only the open tab
+  // detonates. Mission = free flow; Book = pages/events of a book.
+  const TAB_KEY = 'eventPanelTabShell2';
+  let activeTab = 'mission';
+  try { activeTab = localStorage.getItem(TAB_KEY) === 'book' ? 'book' : 'mission'; } catch {}
+  function renderTab() {
+    const mission = activeTab === 'mission';
+    els.missionSection.style.display = mission ? 'block' : 'none';
+    els.bookSection.style.display = mission ? 'none' : 'block';
+    els.tabMission.style.background = mission ? '#fff' : '#222';
+    els.tabMission.style.color = mission ? '#111' : '#fff';
+    els.tabBook.style.background = mission ? '#222' : '#fff';
+    els.tabBook.style.color = mission ? '#fff' : '#111';
+    els.tabHelp.textContent = mission ? 'Mission: cole o fluxo e detone.' : 'Book: livro por páginas, intake e steps.';
+  }
+  function setTab(tab) {
+    activeTab = tab === 'book' ? 'book' : 'mission';
+    try { localStorage.setItem(TAB_KEY, activeTab); } catch {}
+    renderTab();
+    logEvent('panel-tab', activeTab);
+  }
+  els.tabMission.addEventListener('click', () => setTab('mission'));
+  els.tabBook.addEventListener('click', () => setTab('book'));
+  renderTab();
+  // Mission scope: exactly one of Windows / Chat only active (Chat only is
+  // the default); Dual marks both. Clicking Windows unmarks Chat only and
+  // Dual, clicking Chat only unmarks Windows and Dual, clicking Dual marks
+  // Windows + Chat only; unmarking Dual returns to the Chat only default.
+  let missionScope = 'chat';
+  try {
+    const savedScope = localStorage.getItem(SCOPE_KEY);
+    if (savedScope === 'windows' || savedScope === 'chat' || savedScope === 'dual') missionScope = savedScope;
+    else if (localStorage.getItem(WINDOWS_KEY) === '1') missionScope = 'windows';
+  } catch {}
+  function renderMissionScope() {
+    els.windows.checked = missionScope === 'windows' || missionScope === 'dual';
+    els.chatOnly.checked = missionScope === 'chat' || missionScope === 'dual';
+    els.dual.checked = missionScope === 'dual';
+  }
+  function setMissionScope(scope) {
+    missionScope = scope;
+    renderMissionScope();
+    try { localStorage.setItem(SCOPE_KEY, scope); localStorage.setItem(WINDOWS_KEY, scope === 'chat' ? '0' : '1'); } catch {}
+    logEvent('mission-scope', scope === 'dual' ? 'dual; read on Windows and act/report in chat' : scope === 'windows' ? 'windows; mission operates with the Windows PC' : 'chat only; aggregate counts and actions inside the chat only');
+  }
+  renderMissionScope();
+  // Fresh read: checked forces a new collection at the source in this event;
+  // unchecked allows reusing what the chat/workspace already identified.
+  let missionFreshRead = false;
+  try { missionFreshRead = localStorage.getItem(FRESH_READ_KEY) === '1'; } catch {}
+  els.freshRead.checked = missionFreshRead;
+  els.freshRead.addEventListener('change', () => {
+    missionFreshRead = !!els.freshRead.checked;
+    try { localStorage.setItem(FRESH_READ_KEY, missionFreshRead ? '1' : '0'); } catch {}
+    logEvent('mission-fresh-read', missionFreshRead ? 'on; force a new reading at the source, no context/workspace reuse' : 'off; chat/workspace context may be reused');
+  });
+  els.windows.addEventListener('change', () => setMissionScope('windows'));
+  els.chatOnly.addEventListener('change', () => setMissionScope('chat'));
+  els.dual.addEventListener('change', () => setMissionScope(els.dual.checked ? 'dual' : 'chat'));
+  // Total events named in the mission text: "3 eventos", "tres primeiros",
+  // "first 3 documents", or a final [EVENT_3_DONE] marker.
+  function missionEventTotalOf(text) {
+    const t = ' ' + String(text || '').toLowerCase() + ' ';
+    const words = { um:1, uma:1, one:1, dois:2, duas:2, two:2, tres:3, 'três':3, three:3, quatro:4, four:4, cinco:5, five:5, seis:6, six:6, sete:7, seven:7, oito:8, eight:8, nove:9, nine:9, dez:10, ten:10 };
+    let m = t.match(/\b(\d{1,3})\s*(eventos?|events?|vezes|times|rodadas?|rounds?)\b/);
+    if (m) return parseInt(m[1], 10);
+    m = t.match(/\b(um|uma|one|dois|duas|two|tres|três|three|quatro|four|cinco|five|seis|six|sete|seven|oito|eight|nove|nine|dez|ten)\s+(eventos?|events?|primeiros?|primeiras?|first|vezes|times)\b/);
+    if (m) return words[m[1]] || 0;
+    m = t.match(/\b(primeiros?|primeiras?|first)\s+(\d{1,3})\b/);
+    if (m) return parseInt(m[2], 10);
+    const markers = [...t.matchAll(/event_(\d{1,3})_done/g)].map(x => parseInt(x[1], 10));
+    if (markers.length) return Math.max(...markers);
+    return 0;
+  }
+  function missionEventLine() {
+    if (missionLastDone && missionEventTotal && missionLastDone >= missionEventTotal && !missionPending) return 'Mission event: ' + missionLastDone + '/' + missionEventTotal + ' done [EVENT_' + missionLastDone + '_DONE]';
+    if (!missionEventMode) return 'Mission event: none yet';
+    const totalText = missionEventTotal ? '/' + missionEventTotal : '';
+    if (missionLastDone && missionEventTotal && missionLastDone >= missionEventTotal) return 'Mission event: ' + missionLastDone + totalText + ' done [EVENT_' + missionLastDone + '_DONE]';
+    if (missionPending) return 'Mission event: ' + missionEvent + totalText + ' running; waiting [EVENT_' + missionEvent + '_DONE]';
+    if (missionLastDone) return 'Mission event: ' + missionLastDone + totalText + ' done [EVENT_' + missionLastDone + '_DONE]; next is ' + (missionLastDone + 1);
+    return 'Mission event: ready' + (missionEventTotal ? ' (' + missionEventTotal + ' events)' : '');
+  }
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
@@ -623,8 +869,19 @@
     try { localStorage.setItem(POS, JSON.stringify({ left: panel.style.left, top: panel.style.top })); } catch {}
   });
 
+  renderConsole = () => { if (els.console) { els.console.textContent = backendLines.slice(-40).join('\n'); els.console.scrollTop = els.console.scrollHeight; } };
+  let lastStatusLine = '';
+  function renderDetonationButton() {
+    const on = !!state.detonation;
+    els.detonation.textContent = on ? '■ Detonation ON' : '▶ Detonation';
+    els.detonation.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.detonation.style.background = on ? '#146c2e' : '#7a1f1f';
+    els.detonation.style.borderColor = on ? '#2ea043' : '#a33';
+  }
   function setStatus(t) {
+    renderDetonationButton();
     els.status.textContent = `${t} · ${state.mode} · book-${state.book} step ${state.nextStep}/${total() || '?'} · ${state.phase}${state.detonation ? ' · detonating' : ''}`;
+    if (t !== lastStatusLine) { lastStatusLine = t; consoleLine('status: ' + t); }
   }
   function render() {
     if (state.inputsCleared) { els.book.value = ''; els.pages.value = ''; els.next.value = ''; }
@@ -649,14 +906,15 @@
     els.discovery.textContent = disc && disc.applied
       ? 'Discovery: book-' + disc.book + ' · ' + disc.totalPages + ' páginas · ' + disc.totalEvents + ' events'
       : 'Discovery: aguardando intake';
-    if (els.detonation.checked !== !!state.detonation) els.detonation.checked = !!state.detonation;
+    renderDetonationButton();
+    if (els.missionEvent) els.missionEvent.textContent = missionEventLine();
     const last = state.completedEvents[state.completedEvents.length - 1];
     els.event.textContent = last
       ? `Last event: step ${last.step} · ${brasiliaDate(last.savedAt)} ${brasiliaClock(last.savedAt)} Brasilia`
       : 'Last event: none yet';
   }
   const routeKey = () => location.pathname;
-  const isChatRoute = (path) => /^\/chat\/[^\/?#]+$/.test(path || '');
+  const isChatRoute = (path) => /^\/(chat|thread)\/[^\/?#]+$/.test(path || '');
   function adoptRoute() {
     const current = routeKey();
     if (!isChatRoute(current)) return false;
@@ -676,7 +934,7 @@
         }
       } catch {}
     }
-    document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); });
+    document.querySelectorAll('#eventPanel-m4R8tQ2').forEach(el => { if (el !== panel) el.remove(); });
     render();
   }
   function readPanel() {
@@ -785,7 +1043,7 @@
   function findSendButton(){const c=sendButtonCandidates(); return c.length===1?c[0]:null;}
   function attachmentPresent(){ return attachmentGate().ok; }
   function panelIntegrity() {
-    const panels = document.querySelectorAll('#eventPanel-k7Qp2Xa');
+    const panels = document.querySelectorAll('#eventPanel-m4R8tQ2');
     return panels.length === 1 && panels[0] === panel && panel.isConnected;
   }
   function attachmentGate() {
@@ -830,6 +1088,26 @@
       if (validateIntake(bad, 6).ok) failures.push('intake canary bad accepted');
       if (markerOf('done\n[CONTINUE]') !== 'continue') failures.push('marker canary failed');
       if (markerOf('[CONTINUE]\nextra') !== '') failures.push('marker canary trailing text accepted');
+      if (!universalMarkerOf('output\n[EVENT_3_DONE]') || universalMarkerOf('output\n[EVENT_3_DONE]').event !== 3) failures.push('universal EVENT_N_DONE canary failed');
+      if (!universalMarkerOf('done [CONTINUE]') || universalMarkerOf('done [CONTINUE]').kind !== 'continue') failures.push('universal CONTINUE canary failed');
+      if (!missionEvidenceOf('Evidence: file=FILE001.md; size=1982605 bytes; lines=45296\n[EVENT_1_DONE]').ok) failures.push('mission evidence canary good rejected');
+      if (missionEvidenceOf('Event 1 de 5\n[EVENT_1_DONE]').ok) failures.push('mission evidence canary empty accepted');
+      if (missionEvidenceOf('FILE001.md lido\n[EVENT_1_DONE]').ok) failures.push('mission evidence canary name-only accepted');
+      if (missionNeedsEvidenceOf('BORA JOGAR PING PONG 10 VEZES')) failures.push('plain flow canary demanded evidence');
+      if (!missionNeedsEvidenceOf('ACESSE D:\\Folder e leia os tres primeiros')) failures.push('file mission canary missed evidence');
+      if (missionEventTotalOf('BORA JOGAR PING PONG 10 VEZES') !== 10) failures.push('ping pong total canary failed');
+      if (deliveryAlertKindOf('Delivery not confirmed', true) !== 'failed') failures.push('delivery canary not-confirmed missed');
+      if (deliveryAlertKindOf('Still not delivered', true) !== 'failed') failures.push('delivery canary still-not-delivered missed');
+      if (deliveryAlertKindOf('Still sending...', true) !== 'pending') failures.push('delivery canary still-sending not pending');
+      if (deliveryAlertKindOf('Still trying to send', true) !== 'pending') failures.push('delivery canary still-trying not pending');
+      if (deliveryAlertKindOf('Something went wrong', true) !== 'failed') failures.push('delivery canary unknown error text missed');
+      if (deliveryAlertKindOf('Pong 5 de 10', false) !== '') failures.push('delivery canary plain text accepted');
+      if (missionGrowthSigOf(2, 'ack') === missionGrowthSigOf(3, 'ack') || missionGrowthSigOf(2, 'ack') === missionGrowthSigOf(2, 'ack\nEvidence: file=X.md; size=1 bytes; lines=1\n[EVENT_1_DONE]')) failures.push('mission growth canary failed');
+      if (rateWaitMs([], 10000, 0) !== 0) failures.push('uniform pacing canary first send waited');
+      if (rateWaitMs([0], 2000, 0) !== 8025) failures.push('uniform pacing canary short wait wrong');
+      if (rateWaitMs([0], 10025, 0) !== 0) failures.push('uniform pacing canary spaced send waited');
+      if (rateWaitMs([0, 10025, 20050, 30075, 40100, 50125], 52125, 0) !== 8025) failures.push('uniform pacing canary never long wait wrong');
+      if (rateWaitMs([10000], 10500, 1000) !== 9525) failures.push('uniform pacing canary interval wrong');
       if (sha256Hex('abc') !== 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') failures.push('sha256 canary failed');
       const vGood = verdictContinue({ step: 1, rangeStart: 1, rangeEnd: 20, census: 130, budget: '1.00', pressOpen: false }, 'https://github.com/a/b/commit/' + 'a'.repeat(64), 1, { start: 1, end: 20 }, 129, false);
       if (vGood.verdict !== 'allow') failures.push('verdict canary good held');
@@ -883,11 +1161,11 @@
     if (state.exerciseContext && state.exerciseContext !== exerciseContextOf()) return ['exercise acceptance bound to another run context: detonation self-validation required'];
     return [];
   }
-  const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-k7Qp2Xa', audio: 'fallback-first', pagesPerEvent: STANDARD.pagesPerEvent, sessionCap: 'dynamic-total-events' };
-  function baselineCheck() {
+  const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-m4R8tQ2', audio: 'fallback-first', pagesPerEvent: STANDARD.pagesPerEvent, sessionCap: 'dynamic-total-events' };
+  function baselineCheck(kind) {
     const drift = [];
     if (location.hostname !== BASELINE.host && !location.hostname.endsWith('.' + BASELINE.host)) drift.push('host drift');
-    if (state.chatPath && !isChatRoute(state.chatPath)) drift.push('route drift');
+    if (kind !== 'mission' && state.chatPath && !isChatRoute(state.chatPath)) drift.push('route drift'); // mission sends in the chat on screen
     if (!panelIntegrity()) drift.push('panel drift');
     const composer = findComposer();
     if (composer && composer.tagName !== 'TEXTAREA') drift.push('composer drift');
@@ -896,13 +1174,13 @@
   }
   function preflight(kind) {
     expirePrivileges();
-    const reasons = [...baselineCheck()];
+    const reasons = [...baselineCheck(kind)];
     if (!isLeader()) reasons.push('another tab is leader');
     if (computeThreatState() === 'lockdown') reasons.push('lockdown: sends denied');
-    if (state.exerciseMode) reasons.push('exercise mode: send simulated only');
+    if (kind !== 'mission' && state.exerciseMode) reasons.push('exercise mode: send simulated only');
     if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
     reasons.push(...authoritativeCheck(kind, state.nextStep));
-    if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
+    if (kind !== 'mission' && !state.exerciseMode) reasons.push(...exerciseGateCheck());
     // KPI is backend telemetry only: historical parse/hold rates never block detonation activation.
     return reasons;
   }
@@ -923,33 +1201,83 @@
     setStatus('hold: self-validation did not pass: ' + simulated.reasons.join('; '));
     return false;
   }
+  // Adaptive rate pacing, sliding window: sends fire at 0ms while the
+  // Uniform pacing: sends are spaced at least 10 seconds apart from
+  // the start, so no burst ever builds a long wait. The first send is
+  // immediate; each following send waits only the remainder of its
+  // 10-second slot (at most about 10 seconds, less when the reply
+  // itself took time), then resumes by itself with detonation on.
+  // Six sends per minute is never crossed, so the anomaly hold in
+  // authorizeSend stays a backstop that pacing makes unreachable.
+  const RATE_LIMIT = 6;
+  const RATE_WINDOW_MS = 60000;
+  const RATE_MIN_INTERVAL_MS = 10000;
+  function rateWaitMs(sendTimes, now, intervalMs) {
+    const recent = (sendTimes || []).filter(t => Number.isFinite(t) && now - t < RATE_WINDOW_MS).sort((a, b) => a - b);
+    let wait = 0;
+    if (recent.length >= RATE_LIMIT) wait = Math.max(wait, recent[recent.length - RATE_LIMIT] + RATE_WINDOW_MS - now + 25);
+    if (recent.length) wait = Math.max(wait, recent[recent.length - 1] + Math.max(RATE_MIN_INTERVAL_MS, intervalMs || 0) - now + 25);
+    return Math.max(0, wait);
+  }
+  let rateTimer = null;
+  let rateCountdown = null;
+  let rateWaitingLabel = '';
+  function cancelRateWait() {
+    if (rateTimer) { clearTimeout(rateTimer); rateTimer = null; }
+    if (rateCountdown) { clearInterval(rateCountdown); rateCountdown = null; }
+    rateWaitingLabel = '';
+  }
+  // Returns true when the caller must wait (retry already scheduled),
+  // false when the 10-second slot is already open and the send proceeds now.
+  function paceSend(label, retry) {
+    const wait = rateWaitMs(state.sendTimes, Date.now(), modeProfile().interval || 0);
+    if (!wait) { cancelRateWait(); return false; }
+    if (rateTimer && rateWaitingLabel === label) return true;
+    cancelRateWait();
+    rateWaitingLabel = label;
+    const until = Date.now() + wait;
+    const showWait = () => setStatus('rate pacing: ' + label + ' waits ' + Math.max(1, Math.ceil((until - Date.now()) / 1000)) + 's for uniform 10s pacing slot; detonation on, resumes by itself');
+    logEvent('rate-pacing-wait', label + ' waiting ' + Math.ceil(wait / 1000) + 's for uniform 10s pacing slot; detonation stays on, resumes by itself');
+    save(); render();
+    showWait();
+    rateCountdown = setInterval(showWait, 1000);
+    rateTimer = setTimeout(() => {
+      rateTimer = null;
+      if (rateCountdown) { clearInterval(rateCountdown); rateCountdown = null; }
+      rateWaitingLabel = '';
+      if (!state.detonation && label !== 'end message') { logEvent('rate-pacing-cancelled', label + ' slot opened but detonation is off; not sent'); save(); return; }
+      logEvent('rate-pacing-resume', label + ' slot opened; sending now');
+      retry();
+    }, wait);
+    return true;
+  }
   function authorizeSend(kind, step) {
     const composer = findComposer();
     const reasons = [];
     if (!panelIntegrity()) reasons.push('panel integrity hold');
     if (!composer) reasons.push('composer missing'); if (composerCandidates().length!==1) reasons.push('composer ambiguity hold'); if (sendButtonCandidates().length!==1) reasons.push('send target ambiguity hold'); if (!['idle','intake','detonating','awaiting','blocked','done'].includes(state.phase)) reasons.push('invalid phase hold');
-    if (state.chatPath && state.chatPath !== routeKey()) reasons.push('wrong chat route');
+    if (kind !== 'mission' && state.chatPath && state.chatPath !== routeKey()) reasons.push('wrong chat route');
     if (composer && hashText(composer.value || '') !== state.lastPreparedHash) reasons.push('composer changed after preparation');
     if (location.protocol !== 'https:' || (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST))) reasons.push('host gate hold');
     if (!isLeader()) reasons.push('another tab is leader');
     if (navigator.onLine === false) reasons.push('offline hold');
-    const recentSends = (state.sendTimes || []).filter(t => Date.now() - t < 60000);
-    if (recentSends.length >= 6) reasons.push('send anomaly hold: rate limit');
+    const recentSends = (state.sendTimes || []).filter(t => Date.now() - t < RATE_WINDOW_MS);
+    if (recentSends.length >= RATE_LIMIT) reasons.push('send anomaly hold: rate limit');
     if (recentSends.length && Date.now() - recentSends[recentSends.length - 1] < modeProfile().interval) reasons.push('send anomaly hold: interval too short for ' + state.mode);
     let attachmentFingerprint=''; if (kind === 'intake') { const gate = attachmentGate(); attachmentFingerprint=gate.fingerprint||''; if (!gate.ok) reasons.push(gate.reason); }
-    reasons.push(...baselineCheck());
+    reasons.push(...baselineCheck(kind));
     reasons.push(...authoritativeCheck(kind, step));
     verifierSelfTest().forEach(f => reasons.push('verifier self-test hold: ' + f));
     { const skew = clockSkewReason(); if (skew) reasons.push(skew); }
     if (composerCandidates().length !== 1 || sendButtonCandidates().length !== 1) recordNearMiss('send target ambiguity contained before click');
     { const inv = domInventory(); if (inv.panels !== 1 || inv.composers !== 1 || inv.sendButtons !== 1) reasons.push('DOM inventory cardinality hold ' + JSON.stringify(inv)); }
-    if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
+    if (kind !== 'mission' && !state.exerciseMode) reasons.push(...exerciseGateCheck());
     // KPI is backend telemetry only: historical parse/hold rates never block detonation activation.
     expirePrivileges();
     if (computeThreatState() === 'lockdown') reasons.push('lockdown: sends denied');
-    if (state.exerciseMode) { if (!reasons.length) { state.exercisePassedAt = nowIso(); state.exerciseContext = exerciseContextOf(); logEvent('exercise-acceptance-passed', kind + ' step ' + (step || 0)); } bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
+    if (kind !== 'mission' && state.exerciseMode) { if (!reasons.length) { state.exercisePassedAt = nowIso(); state.exerciseContext = exerciseContextOf(); logEvent('exercise-acceptance-passed', kind + ' step ' + (step || 0)); } bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
     const sessionCap = effectiveSessionCap();
-    if (state.sessionEvents >= sessionCap) reasons.push(state.mode + ' session cap ' + sessionCap + '; manual reconfirmation required');
+    if (kind !== 'mission' && state.sessionEvents >= sessionCap) reasons.push(state.mode + ' session cap ' + sessionCap + '; manual reconfirmation required');
     if (reasons.length) { recordHold(reasons[0]); return { ok: false, reasons }; }
     const nonceBytes=new Uint8Array(16); (window.crypto||{}).getRandomValues?crypto.getRandomValues(nonceBytes):nonceBytes.forEach((_,i)=>nonceBytes[i]=Math.floor(Math.random()*256)); const authorization = { runId: state.runId, kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), target: targetFingerprint(findSendButton()), attachmentFingerprint, nonce: [...nonceBytes].map(b=>b.toString(16).padStart(2,'0')).join(''), expiresAt: Date.now() + 15000, monotonicExpiresAt: performance.now() + 15000 }; logEvent('send-authorized', kind+' step '+(step||0)+' hash '+state.lastPreparedHash+' route '+routeKey());
     state.sendAuthorization = authorization;
@@ -967,10 +1295,10 @@
     if(/(watermark|marca d|conceptual|conceitual|repository state|verifica.*reposit|execution risk|risco de execução|licensing|licença)/.test(t))return 'allow';
     return 'hold';
   }
-  const tabId=(()=>{try{let v=sessionStorage.getItem('eventTabId'); if(!v){v=Math.random().toString(36).slice(2);sessionStorage.setItem('eventTabId',v);} return v;}catch{return 'tab';}})();
+  const tabId=(()=>{try{let v=sessionStorage.getItem('eventTabIdShell2'); if(!v){v=Math.random().toString(36).slice(2);sessionStorage.setItem('eventTabIdShell2',v);} return v;}catch{return 'tab';}})();
   function isLeader(){
-    try{const now=Date.now(); const cur=JSON.parse(localStorage.getItem('eventLeader')||'null');
-      if(!cur||cur.tab===tabId||cur.expires<now){const epoch=cur&&cur.tab===tabId?(cur.epoch||1):((cur&&cur.epoch)||0)+1; const lease={tab:tabId,epoch,expires:now+7000}; localStorage.setItem('eventLeader',JSON.stringify(lease)); const back=JSON.parse(localStorage.getItem('eventLeader')||'null'); return !!back&&back.tab===tabId&&back.epoch===epoch;}
+    try{const now=Date.now(); const cur=JSON.parse(localStorage.getItem('eventLeaderShell2')||'null');
+      if(!cur||cur.tab===tabId||cur.expires<now){const epoch=cur&&cur.tab===tabId?(cur.epoch||1):((cur&&cur.epoch)||0)+1; const lease={tab:tabId,epoch,expires:now+7000}; localStorage.setItem('eventLeaderShell2',JSON.stringify(lease)); const back=JSON.parse(localStorage.getItem('eventLeaderShell2')||'null'); return !!back&&back.tab===tabId&&back.epoch===epoch;}
       return false;}catch{return false;}
   }
   function clickSend(done, authorization) {
@@ -1004,6 +1332,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   }
 
   function sendIntake() {
+    if (paceSend('intake', sendIntake)) return;
     const composer = findComposer();
     const current = (composer?.value || '').trim();
     const isIntake = current && hashText(current) === state.lastPreparedHash;
@@ -1037,6 +1366,145 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       else { state.phase = 'blocked'; state.detonation = false; bump('sendFailures'); logEvent('intake-send-failed', 'book-' + state.book); save(); setStatus('intake send failed; attachment/text kept, click Detonate to retry'); }
     }, authorization.authorization);
   }
+  function sendMission() {
+    const missionText = (els.mission.value || '').trim();
+    if (!missionText) return false;
+    if (paceSend(missionEventMode && missionEvent ? 'mission event ' + missionEvent + (missionEventTotal ? '/' + missionEventTotal : '') : 'mission', sendMission)) return true;
+    // Windows checked (or an EVENT_N_DONE marker named in the mission) turns
+    // the mission into a chained event run: one event per reply, the marker
+    // in the output is what fires the next event automatically.
+    const needsEvidence = missionNeedsEvidenceOf(missionText);
+    if (!missionPending && missionCycleHash && missionCycleHash !== hashText(missionText)) {
+      missionEventMode = false; missionEvent = 0; missionLastDone = 0; missionEvidenceRetries = 0; missionBlockRetries = 0; missionDeliveryRetries = 0;
+    }
+    missionCycleHash = hashText(missionText);
+    if (!missionEventMode) {
+      missionEventTotal = missionEventTotalOf(missionText);
+      // A finished cycle restarts at Event 1 on the next Detonation click;
+      // an interrupted cycle (kill switch / missing marker) resumes instead.
+      if (missionEventTotal && missionLastDone >= missionEventTotal) { missionLastDone = 0; missionEvent = 0; }
+      missionEventMode = missionScope !== 'chat' || missionEventTotal > 0 || /event_\d+_done/i.test(missionText);
+      if (missionEventMode && !missionEvent) missionEvent = missionLastDone ? missionLastDone + 1 : 1;
+    }
+    const text = missionEventMode
+      ? missionText + '\n\n' + [
+          !needsEvidence
+            ? (missionScope === 'chat' ? 'Chat only operation: actions inside this chat only; do not access the Windows PC.' : 'Operation scope: ' + missionScope + '; no file reading is required by this mission.')
+            : missionScope === 'dual'
+              ? 'Dual operation: read directly from the Windows path named in the mission above and act/report here in the chat; do not ask for a chat attachment.'
+              : missionScope === 'windows'
+                ? 'Windows operation: read directly from the Windows path named in the mission above; do not ask for a chat attachment.'
+                : 'Chat only operation: aggregate counts and actions inside this chat only; do not access the Windows PC.',
+          needsEvidence && missionFreshRead
+            ? 'Fresh read: collect this reading NOW at the source named above. Do not reuse chat context, memory, or workspace copies, and do not claim a reading you did not collect in this event. Show evidence collected now: the actual file/document name plus a verifiable detail (size, line/page count, or timestamp).'
+            : needsEvidence
+              ? 'Context allowed: you may reuse what is already identified in this chat or the workspace; if you reuse it, say so instead of claiming a new reading.'
+              : 'Plain flow: no file evidence is required for this mission; the marker alone advances the chain.',
+          needsEvidence
+            ? 'Execute ONLY Event ' + missionEvent + (missionEventTotal ? ' of ' + missionEventTotal : '') + ' now: go there, collect the real output (including the actual file/document name read), and show that output in this reply. Do not claim a reading you did not collect.'
+            : 'Execute ONLY Event ' + missionEvent + (missionEventTotal ? ' of ' + missionEventTotal : '') + ' now and show the real output of this event in this reply.',
+          needsEvidence
+            ? 'Evidence gate (enforced by the extension): before the marker, this reply MUST contain one evidence line collected in this event, exactly in this form: Evidence: file=<actual file name with extension>; size=<number> bytes; lines=<number>. A marker without file + size + lines is rejected as empty, the event does NOT advance, and the same event is resent. Never send the marker alone.'
+            : 'Show the real aggregate output collected in this event before the marker; never send the marker alone.',
+          'End the reply with the exact last line, alone: [EVENT_' + missionEvent + '_DONE]',
+          'The extension identifies that marker, shows the event in the interface and automatically sends the next event.'
+        ].join('\n')
+      : missionText + '\n\n' + (needsEvidence && missionFreshRead
+          ? 'Fresh read: collect this reading NOW at the source named above. Do not reuse chat context, memory, or workspace copies, and do not claim a reading you did not collect now. Show evidence collected now: the actual name plus a verifiable detail (size, line/page count, or timestamp).'
+          : 'Context allowed: you may reuse what is already identified in this chat or the workspace; if you reuse it, say so instead of claiming a new reading.');
+    if (sending) { setStatus('mission send already in flight'); return true; }
+    // A mission starts in the chat the operator is looking at: adopt this
+    // route instead of holding for a previous run's route.
+    if (isChatRoute(routeKey())) state.chatPath = routeKey();
+    if (!setComposer(text)) {
+      state.detonation = false; save(); render();
+      logEvent('mission-blocked-composer', 'composer has user text; mission not sent', 'high');
+      setStatus('composer has your text; clear it, then Detonation sends the mission');
+      return true;
+    }
+    const before = findLastReply();
+    missionBaselineHash = before.text ? hashText(before.text) : '';
+    missionBaselineCount = before.count || 0;
+    missionNoMarkerHash = ''; missionNoMarkerSince = 0;
+    missionGrowthSig = ''; missionGrowthBlocks = before.count || 0;
+    if ((state.phase === 'intake' || state.phase === 'blocked') && !total()) state.phase = 'idle';
+    bump('sends');
+    logEvent('mission-send-intent', 'chars ' + text.length + ' hash ' + state.lastPreparedHash + ' freshRead=' + missionFreshRead);
+    save();
+    logEvent('mission-direct-send', 'exercise/route gates skipped; real send follows');
+    const authorization = authorizeSend('mission', 0);
+    if (!authorization.ok) { state.detonation = false; save(); render(); setStatus('hold: ' + authorization.reasons.join('; ')); return true; }
+    missionDeliveryBaselineEls = deliveryAlerts().map(a => a.el);
+    missionDeliveryBaselineCount = missionDeliveryBaselineEls.length;
+    missionDeliveryPendingKey = ''; missionDeliveryPendingSince = 0;
+    sending = true;
+    clickSend((ok) => {
+      sending = false;
+      if (ok) {
+        missionPending = true;
+        logEvent('mission-sent', 'chars ' + text.length + (missionEventMode ? '; event ' + missionEvent + (missionEventTotal ? '/' + missionEventTotal : '') + ' waiting [EVENT_' + missionEvent + '_DONE]' : '; waiting reply'));
+        save(); render();
+        setStatus(missionEventMode ? 'mission event ' + missionEvent + (missionEventTotal ? '/' + missionEventTotal : '') + ' sent; waiting [EVENT_' + missionEvent + '_DONE]' : 'mission sent; waiting reply');
+      } else {
+        state.detonation = false; bump('sendFailures');
+        logEvent('mission-send-failed', 'chars ' + text.length, 'high');
+        save(); render();
+        setStatus('mission send failed; text kept, click Detonation to retry');
+      }
+    }, authorization.authorization);
+    return true;
+  }
+  // A delivery alert on the mission message just sent means the chat
+  // never confirmed it: resend the SAME event, no advance, bounded.
+  // Only a fresh alert counts (snapshot taken before the click), only
+  // while waiting for the reply, and never when a reply/stream already
+  // arrived -- then delivery effectively happened. A pending variant
+  // ("Still sending...") is watched first and resends only after 8s
+  // stuck with no confirmation, so an in-flight message is not doubled.
+  function handleMissionDeliveryAlert() {
+    if (!missionPending || !state.detonation || sending) return false;
+    if (replyStreaming()) return false;
+    const found = findLastReply();
+    if (found.count > missionBaselineCount || (found.text && hashText(found.text) !== missionBaselineHash)) return false;
+    const all = deliveryAlerts();
+    // Count gate: a re-rendered old failed bubble (same alert count as
+    // the pre-click snapshot) never retriggers; only an alert added by
+    // this send -- count above the snapshot -- can resend.
+    if (all.length <= missionDeliveryBaselineCount) { missionDeliveryPendingKey = ''; missionDeliveryPendingSince = 0; return false; }
+    const fresh = all.filter(a => !missionDeliveryBaselineEls.includes(a.el));
+    const alert = fresh.filter(a => a.associated).pop() || fresh.filter(a => a.exactError).pop() || null;
+    if (!alert) { missionDeliveryPendingKey = ''; missionDeliveryPendingSince = 0; return false; }
+    const where = missionEventMode ? 'event ' + missionEvent + (missionEventTotal ? '/' + missionEventTotal : '') : 'mission';
+    if (alert.kind === 'pending') {
+      const key = alert.text + ':' + all.length;
+      if (missionDeliveryPendingKey !== key) {
+        missionDeliveryPendingKey = key;
+        missionDeliveryPendingSince = Date.now();
+        logEvent('mission-delivery-pending', where + ' "' + alert.text + '"; watching for confirmation, resend if stuck');
+        setStatus('delivery pending at ' + where + ' ("' + alert.text + '"); watching, resend if it does not confirm');
+        return true;
+      }
+      if (Date.now() - missionDeliveryPendingSince < 8000) return true;
+      logEvent('mission-delivery-stuck', where + ' "' + alert.text + '" stuck 8s without confirmation; treating as not confirmed', 'high');
+    }
+    missionDeliveryPendingKey = ''; missionDeliveryPendingSince = 0;
+    if (missionDeliveryRetries >= 3) {
+      missionPending = false;
+      state.detonation = false;
+      logEvent('mission-delivery-not-confirmed', where + ' "' + alert.text + '" still not confirmed after 3 resends; decision required, event not advanced', 'high');
+      save(); render();
+      setStatus('delivery not confirmed at ' + where + ' after 3 resends; decision required, re-detonate retries same event');
+      return true;
+    }
+    missionDeliveryRetries++;
+    missionPending = false;
+    state.detonation = true;
+    logEvent('mission-delivery-not-confirmed', where + ' "' + alert.text + '" (' + alert.kind + '); resending same event ' + missionDeliveryRetries + '/3, no advance', 'high');
+    save(); render();
+    setStatus('delivery not confirmed at ' + where + '; resending same event ' + missionDeliveryRetries + '/3');
+    sendMission();
+    return true;
+  }
   function sendStep() {
     if (state.detonationLatchedOff && !state.detonation) { setStatus('kill switch latched off; detonate manually to resume'); return; }
     if (!total()) { sendIntake(); return; }
@@ -1046,6 +1514,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       return;
     }
     if (sending || state.phase === 'awaiting') { setStatus('awaiting reply for step ' + state.pendingStep); return; }
+    if (paceSend('step ' + state.nextStep, sendStep)) return;
     if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
     const step = state.nextStep;
     const text = 'Step ' + step + ' [' + state.mode + ']: ' + eventPrompt(step);
@@ -1083,6 +1552,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   }
   function sendEnd() {
     if (state.endSent) return;
+    if (paceSend('end message', sendEnd)) return;
     state.endSent = true;
     state.phase = 'done';
     state.detonation = false;
@@ -1116,6 +1586,13 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     }
     return { raw: '', text: '', count: finished.length };
   }
+  function findReplyTail(fromCount) {
+    const finished = [...document.querySelectorAll('.prose[data-hatch-markdown-streaming="false"]')];
+    if (!finished.length) return '';
+    const start = (fromCount > 0 && finished.length > fromCount) ? fromCount : finished.length - 1;
+    return finished.slice(start).map(el => el.innerText || el.textContent || '').join('\n');
+  }
+  function replyStreaming() { return !!document.querySelector('[data-hatch-markdown-streaming="true"]'); }
   function lastLineMarker(raw) { return markerOf(raw); }
   function looksCompletedStep(text, step) {
     return new RegExp('step\\s*' + step + '\\b', 'i').test(text)
@@ -1127,6 +1604,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     return m ? { url: m[0], sha: m[1] } : { url: '', sha: '' };
   }
   function sendBlockReply(step, attempt, limit) {
+    if (paceSend('block reply step ' + step, () => sendBlockReply(step, attempt, limit))) return;
     if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
     const r = pageRange(step);
     const base = STANDARD.blockReplyText;
@@ -1427,13 +1905,19 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   }
 
   let lastShown = '';
-  function scan() { document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=effectiveSessionCap()&&state.detonation&&state.totalEvents>0&&state.nextStep<=state.totalEvents){state.detonation=false;state.phase='blocked';save();setStatus('hold: session cap ' + effectiveSessionCap() + ' events (book total); detonate manually to reconfirm');return;}
+  function scan() { document.querySelectorAll('#eventPanel-m4R8tQ2').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=effectiveSessionCap()&&state.detonation&&state.totalEvents>0&&state.nextStep<=state.totalEvents){state.detonation=false;state.phase='blocked';save();setStatus('hold: session cap ' + effectiveSessionCap() + ' events (book total); detonate manually to reconfirm');return;}
     if (!panel.isConnected) ensurePanel();
-    if (!onRunRoute()) {
+    // Event mode keeps watching even after a no-marker declaration: the
+    // evidence + marker block can land later (background handoff), and it
+    // must still advance the chain by itself. Kill switch / completion
+    // turn missionEventMode off and stop this watcher.
+    const missionWatching = missionPending || (activeTab === 'mission' && (missionEventMode || state.detonation) && !!(els.mission.value || '').trim());
+    if (!missionWatching && !onRunRoute()) {
       pendingHash = '';
       setStatus('paused: different chat route; run state kept at step ' + state.nextStep);
       return;
     }
+    if (missionPending && handleMissionDeliveryAlert()) return;
     if (state.detonation || state.phase === 'awaiting' || state.phase === 'blocked') adoptRoute();
     if (state.detonation && state.phase === 'intake' && !state.intakeSentAt && !sending && attachmentPresent() && hashText((findComposer()?.value || '').trim()) === state.lastPreparedHash) { sendIntake(); return; }
     const found = findLastReply();
@@ -1441,23 +1925,146 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     if (shown !== lastShown) { lastShown = shown; els.last.textContent = shown; }
     if (!found.text) return;
     const hash = hashText(found.text);
-    if (hash === pendingHash) return;
+    // Identity includes the finished-block count: a new block with text
+    // identical to the previous last block is still growth, not a repeat.
+    if (found.count + ':' + hash === pendingHash) return;
     pendingText = found.text;
-    pendingHash = hash;
+    pendingHash = found.count + ':' + hash;
+    const missionTail = findReplyTail(missionBaselineCount) || found.raw || found.text;
+    const universal = universalMarkerOf(missionTail) || universalMarkerOf(found.raw || found.text);
+    const missionNewBlock = found.count > missionBaselineCount || hash !== missionBaselineHash;
+    if ((missionPending || (missionWatching && universal)) && missionNewBlock && hash !== missionBaselineHash && hash !== missionMarkerHash) {
+      const lateMarkerBlock = !missionPending && !!universal;
+      missionPending = false;
+      if (lateMarkerBlock) logEvent('mission-marker-late-block', 'event ' + missionEvent + ' marker arrived in a later block after the first reply block; advancing chain');
+      missionMarkerHash = hash;
+      const marker = universal && universal.kind === 'event_done' ? [universal.raw, String(universal.event)] : null;
+      if (universal) logEvent('marker-identified', universal.kind + (universal.event ? ' event ' + universal.event : '') + ' via universal regex: ' + universal.raw);
+      if (missionEventMode && universal && (universal.kind === 'block' || universal.kind === 'approval')) {
+        if (universal.kind === 'block' && state.safeOption && missionBlockRetries < 3) {
+          missionBlockRetries++;
+          state.detonation = true;
+          logEvent('mission-block-concept-only', 'retry ' + missionBlockRetries + '/3 same event ' + missionEvent + ' with concept only, no watermark/source');
+          save(); render();
+          setStatus('block at event ' + missionEvent + '; concept only retry ' + missionBlockRetries + '/3');
+          sendMission();
+          return;
+        }
+        state.detonation = false;
+        logEvent('mission-' + universal.kind, 'event ' + missionEvent + ' stopped by marker; decision required', 'high');
+        save(); render();
+        setStatus(universal.kind + ' at event ' + missionEvent + '; decision required, re-detonate resumes same event');
+        return;
+      }
+      if (missionEventMode && universal && universal.kind === 'intake') {
+        missionEvent = missionLastDone ? missionLastDone + 1 : 1;
+        state.detonation = true;
+        save(); render();
+        setStatus('intake ready; sending event ' + missionEvent + (missionEventTotal ? '/' + missionEventTotal : ''));
+        sendMission();
+        return;
+      }
+      if (missionEventMode && universal && (universal.kind === 'event_done' || universal.kind === 'continue') && missionNeedsEvidenceOf(els.mission.value)) {
+        const evidence = missionEvidenceOf(missionTail);
+        if (!evidence.ok) {
+          if (missionEvidenceRetries < 3) {
+            missionEvidenceRetries++;
+            state.detonation = true;
+            logEvent('mission-evidence-rejected', 'event ' + missionEvent + ' marker ' + universal.raw + ' rejected as empty: missing ' + evidence.missing.join('+') + '; retry ' + missionEvidenceRetries + '/3 same event, no advance', 'high');
+            save(); render();
+            setStatus('event ' + missionEvent + ' rejected: evidence missing ' + evidence.missing.join('+') + '; resending same event');
+            sendMission();
+            return;
+          }
+          state.detonation = false;
+          logEvent('mission-evidence-rejected', 'event ' + missionEvent + ' marker rejected as empty 3 times: missing ' + evidence.missing.join('+') + '; decision required, event not advanced', 'high');
+          save(); render();
+          setStatus('event ' + missionEvent + ' rejected: evidence missing ' + evidence.missing.join('+') + '; decision required, re-detonate retries same event');
+          return;
+        }
+        missionEvidenceRetries = 0;
+        logEvent('mission-evidence-accepted', 'event ' + missionEvent + ' file=' + evidence.file + ' size=' + evidence.size + ' lines=' + evidence.lines);
+      }
+      if (missionEventMode && (marker || (universal && universal.kind === 'continue'))) {
+        const doneEvent = marker ? parseInt(marker[1], 10) : (missionEvent || missionLastDone + 1);
+        missionBlockRetries = 0;
+        missionDeliveryRetries = 0;
+        missionLastDone = doneEvent;
+        logEvent('mission-event-done', 'event ' + doneEvent + (missionEventTotal ? '/' + missionEventTotal : '') + ' marker ' + universal.raw + ' identified in output');
+        if (missionEventTotal && doneEvent >= missionEventTotal) {
+          missionEventMode = false;
+          state.detonation = false;
+          logEvent('mission-events-complete', doneEvent + '/' + missionEventTotal + ' events done; detonation off');
+          save(); render();
+          setStatus('mission complete: ' + doneEvent + '/' + missionEventTotal + ' events done');
+          return;
+        }
+        // Marker identified: show it in the interface and fire the next
+        // event immediately, no wait, detonation stays on.
+        missionEvent = doneEvent + 1;
+        state.detonation = true;
+        save(); render();
+        setStatus('event ' + doneEvent + ' done; sending event ' + missionEvent + (missionEventTotal ? '/' + missionEventTotal : ''));
+        sendMission();
+        return;
+      }
+      if (missionEventMode) {
+        // First finished block is not the whole output: a short first
+        // block can close while background work runs, and evidence +
+        // marker land in a second block later. Follow the growth of the
+        // whole tail (block count + chars + hash) until it stops; any
+        // growth resets the quiet clock. Marker arrival still fires
+        // instantly above; only the no-marker declaration waits for
+        // 20s of complete silence, and even then the watcher stays
+        // alive for a late marker block.
+        const growthSig = missionGrowthSigOf(found.count, missionTail);
+        if (replyStreaming() || missionGrowthSig !== growthSig || Date.now() - missionNoMarkerSince < 20000) {
+          if (missionGrowthSig !== growthSig) {
+            const newBlocks = Math.max(0, found.count - missionBaselineCount);
+            const grew = found.count > missionGrowthBlocks;
+            missionGrowthSig = growthSig; missionGrowthBlocks = found.count;
+            missionNoMarkerHash = hash; missionNoMarkerSince = Date.now();
+            logEvent(grew ? 'mission-reply-growing' : 'mission-reply-waiting-marker', 'event ' + missionEvent + ' output growing: ' + newBlocks + ' new block(s), ' + missionTail.length + ' chars; watching until [EVENT_' + missionEvent + '_DONE]');
+          }
+          missionPending = true; missionMarkerHash = ''; pendingHash = '';
+          setStatus('mission event ' + missionEvent + ' output growing; watching for [EVENT_' + missionEvent + '_DONE]');
+          return;
+        }
+        missionNoMarkerHash = ''; missionNoMarkerSince = 0; missionGrowthSig = '';
+        state.detonation = false;
+        logEvent('mission-reply-no-marker', 'event ' + missionEvent + ' output quiet 20s without [EVENT_' + missionEvent + '_DONE]; still watching for a late marker block, click Detonation to retry the same event', 'high');
+        save(); render();
+        setStatus('event ' + missionEvent + ' reply without marker yet; still watching for a late block, click Detonation to retry');
+        return;
+      }
+      state.detonation = false;
+      logEvent('mission-reply', 'reply received; detonation off, mission kept for the next ping');
+      save(); render();
+      setStatus('mission reply received; click Detonation to send the mission again');
+      return;
+    }
     if (!lastLineMarker(found.raw)) return;
     handleStable(found, hash);
   }
 
-  els.detonation.addEventListener('change', () => {
+  let lastDetonationClickAt = 0;
+  els.detonation.addEventListener('click', () => {
+    const now = Date.now();
+    if (now - lastDetonationClickAt < 300) return;
+    lastDetonationClickAt = now;
     readPanel();
-    const wanted = els.detonation.checked;
+    // Intent from state, not checkbox: desynced checked=false latched kill switch.
+    const wanted = !state.detonation;
+    logEvent('detonation-click', 'wanted=' + wanted + ' phase=' + state.phase + ' threat=' + state.threatState + ' total=' + (total() || 0) + ' nextStep=' + state.nextStep + ' latchedOff=' + state.detonationLatchedOff);
     state.detonation = wanted;
-    els.detonation.checked = wanted;
+    renderDetonationButton();
     if (!state.detonation) {
+      cancelRateWait();
       if (state.phase === 'detonating') state.phase = 'idle';
       state.detonationLatchedOff = true;
       state.detonationLatchScope = state.book + ':' + routeKey();
       pendingHash = '';
+      missionPending = false; missionEventMode = false;
       logEvent('kill-switch', 'detonation latched off book-' + state.book);
       save();
       setStatus('detonation off (kill switch latched); resume point kept at step ' + state.nextStep);
@@ -1465,11 +2072,12 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     }
     state.detonationLatchedOff = false; state.detonationLatchScope = '';
     state.detonationExpiresAt = Date.now() + 12 * 60 * 60 * 1000;
+    if (activeTab === 'mission' && (els.mission.value || '').trim()) { missionDeliveryRetries = 0; save(); sendMission(); return; }
     { const pf = preflight(total() ? 'step' : 'intake').filter(r => !r.startsWith('exercise mode') && !r.startsWith('exercise acceptance'));
-      if (pf.length && state.threatState === 'lockdown') { state.detonation=false; save(); setStatus('hold: ' + pf.join('; ')); return; }
+      if (pf.length && state.threatState === 'lockdown') { state.detonation=false; logEvent('detonation-blocked', 'lockdown: ' + pf.join('; '), 'high'); save(); setStatus('hold: ' + pf.join('; ')); return; }
       if (pf.length) logEvent('preflight-warning', pf.join('; '), 'high'); }
     if (state.phase === 'done') {
-      state.detonation = false; save();
+      state.detonation = false; logEvent('detonation-blocked', 'phase done: book already complete; use New run', 'high'); save();
       setStatus('book already complete; use New run');
       return;
     }
@@ -1492,6 +2100,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   $('#newRun').addEventListener('click', () => {
     const nextBook = (state.completedEvents.length === 0 && state.lastCompletedStep === 0 && !state.totalPages) ? state.book : state.book + 1;
     if (!confirm('Archive current run state, reset to Step 1 and clear Book, Total pages and Next step inputs? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
+    cancelRateWait();
     try { localStorage.setItem(KEY + '.archive.' + Date.now(), JSON.stringify(state)); } catch {}
     const keep = {
       // revision must carry over: save() refuses a state whose revision is
@@ -1503,6 +2112,12 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     const archivedKpi = { at: nowIso(), book: state.book, kpi: kpi(), telemetry: { ...state.telemetry }, holdReasons: { ...state.holdReasons } };
     state = { ...defaults(), runId: newRunId(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
     els.book.value = ''; els.pages.value = ''; els.next.value = '';
+    els.mission.value = ''; missionPending = false; missionBaselineHash = '';
+    missionEventMode = false; missionEvent = 0; missionEventTotal = 0; missionLastDone = 0; missionEvidenceRetries = 0;
+    missionDeliveryRetries = 0; missionDeliveryBaselineCount = 0; missionDeliveryBaselineEls = []; missionDeliveryPendingKey = ''; missionDeliveryPendingSince = 0;
+    missionScope = 'chat'; renderMissionScope();
+    missionFreshRead = false; els.freshRead.checked = false;
+    try { localStorage.removeItem(MISSION_KEY); localStorage.removeItem(WINDOWS_KEY); localStorage.removeItem(SCOPE_KEY); localStorage.removeItem(FRESH_READ_KEY); } catch {}
     logEvent('new-run', 'book-' + state.book);
     save();
     render();
@@ -1510,6 +2125,8 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   });
 
   render();
+  renderConsole();
+  consoleLine('panel ready: phase=' + state.phase + ' threat=' + state.threatState + ' detonation=' + state.detonation + ' book-' + state.book + ' step ' + state.nextStep + '/' + (total() || '?'));
   setStatus(state.phase === 'blocked'
     ? 'blocked at step ' + state.nextStep + '; detonate to resume same step'
     : state.phase === 'done' ? 'book complete' : 'watching; resume point step ' + state.nextStep);
@@ -1525,7 +2142,10 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       pendingHash = '';
       pendingText = '';
       ensurePanel();
-      if (onRunRoute()) {
+      if (missionPending || (activeTab === 'mission' && state.detonation && (els.mission.value || '').trim())) {
+        adoptRoute();
+        scan();
+      } else if (onRunRoute()) {
         adoptRoute();
         setStatus(state.phase === 'blocked'
           ? 'blocked at step ' + state.nextStep + '; detonate to resume same step'
@@ -1557,7 +2177,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   }
   window.addEventListener('event-routechange', () => onRouteChange('history'));
   window.addEventListener('storage', (event) => {
-    if (event.key === 'eventLeader') {
+    if (event.key === 'eventLeaderShell2') {
       try { const leader = JSON.parse(event.newValue || 'null'); if (leader && leader.tab !== tabId && state.detonation) setStatus('hold: another tab took leadership'); } catch {}
     }
     if (event.key === KEY) {
@@ -1604,7 +2224,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     if (routeKey() !== lastRoute) onRouteChange('interval');
     else scan();
   }, 2000);
-  window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, exerciseAcceptanceCurrent, attachmentGate, domInventory, verifierSelfTest, effectiveSessionCap, computeThreatState, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+  window.__eventRunnerShell2 = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
+    parseIntake, validateIntake, parseEventReply, markerOf, universalMarkerOf, missionEvidenceOf, missionNeedsEvidenceOf, missionEventTotalOf, missionGrowthSigOf, deliveryAlertKindOf, deliveryAlerts, rateWaitMs, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, exerciseAcceptanceCurrent, attachmentGate, domInventory, verifierSelfTest, effectiveSessionCap, computeThreatState, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();

@@ -37,5 +37,8 @@ send before the real send continues. The session cap is dynamic:
 the book total events once intake is known. Threat is calculated
 in the backend (elevated on accumulated session holds, lockdown
 only on a broken seal or log chain; no panel selector).
-Lockdown denies every send. Lessons are recorded with the change
+Lockdown denies every send. Send pacing is uniform, at least
+10 seconds between sends from the start, so no burst creates a
+long wait; mission markers advance plain flows, while file
+missions also require collected evidence. Lessons are recorded with the change
 they require and close only after the change is re-measured.

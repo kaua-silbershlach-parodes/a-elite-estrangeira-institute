@@ -23,9 +23,14 @@ Privileges expire after 12 hours: detonation and Concept only.
 Standard behavior has no panel toggle: intake discovery, cash
 sound, backend self-validation and the bounded safe-option text;
 posting userscript or use case stays off without explicit order.
-The panel keeps only fields, mode, backend threat, one executive
-status line, concise discovery, detonation, Concept only below
-it, New run and last event. KPI detail stays in the backend.
+The panel keeps two tabs, Mission and Book. Mission keeps the
+mission box, Fresh read, Windows, Chat only and Dual scope;
+Book keeps fields, mode, backend threat, one executive status
+line and concise discovery. Concept only, the Detonation button
+beside New run, last event and the backend console are shared.
+KPI detail stays in the backend. Sends are uniformly paced at
+least 10 seconds apart from the start; no burst builds a long
+wait and six sends per minute is never crossed.
 New run archives the current state and clears the book, total
 pages and next step inputs; the backend keeps the next book and
 Step 1 for intake until discovery fills the fields.
@@ -65,6 +70,9 @@ no host name is written in the code; the first gate enforces it.
 | Near-miss unrecorded | record | nonconformity lifecycle, absolute counts beside KPI |
 | Intake attachment | one only | MD/PDF gate, executable blocked, names never published |
 | KPI outside thresholds | record | backend telemetry only; never blocks detonation activation by itself |
+| Burst send builds long wait | pace | uniform 10-second spacing from the first send |
+| Delivery not confirmed | resend bounded | same event resent, never advanced |
+| Empty mission reply | reject | file mission requires file, size and lines evidence |
 
 ## Log and evidence
 
