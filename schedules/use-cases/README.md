@@ -7,14 +7,14 @@ holds the use cases for its mode.
 
 - [training/](training/) - Illuminati Mission Control executable only.
 - [power_training/](power_training/) - Illuminati Mission Control executable only.
-- [farming/book-3.md](farming/book-3.md) - verified value and Budget exactness.
+- [farming/book-3.md](farming/book-3.md) - disabled in the extension; first event use case.
 - [boss_raid/](boss_raid/) - Illuminati Mission Control executable only.
 - [arena/](arena/) - Illuminati Mission Control executable only.
 - [guild/](guild/) - Illuminati Mission Control executable only.
 - [party/](party/) - Illuminati Mission Control executable only.
-- [defense/](defense/) - hardening first, strict KPI.
-- [recovery/](recovery/) - repair and resume only, no new scope.
-- [mission/](mission/) - balanced default.
+- [defense/](defense/) - disabled in the extension.
+- [recovery/](recovery/) - disabled in the extension.
+- [mission/](mission/) - only mode enabled in the extension; balanced default.
 
 ## Registry
 
@@ -22,13 +22,13 @@ holds the use cases for its mode.
 |---|---:|---:|---|
 | Training | disabled | disabled | Illuminati Mission Control executable only |
 | Power Training | disabled | disabled | Illuminati Mission Control executable only |
-| Farming | 60 | 0ms | verified value and Budget exactness |
+| Farming | disabled | disabled | disabled in the extension |
 | Boss Raid | disabled | disabled | Illuminati Mission Control executable only |
 | Arena | disabled | disabled | Illuminati Mission Control executable only |
 | Guild | disabled | disabled | Illuminati Mission Control executable only |
 | Party | disabled | disabled | Illuminati Mission Control executable only |
-| Defense | 20 | 0ms | hardening first, strict KPI |
-| Recovery | 10 | 0ms | repair and resume only, no new scope |
+| Defense | disabled | disabled | disabled in the extension |
+| Recovery | disabled | disabled | disabled in the extension |
 | Mission | 60 | 0ms | balanced default |
 
-Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, Recovery, and Mission enabled; disabled falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.
+Mission is the only mode enabled in the extension. Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, and Recovery are disabled in the extension; any saved or requested mode falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.

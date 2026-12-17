@@ -9,7 +9,7 @@ Single entry point for the Institute schedules. Every block is an event. Times a
 - [matrix/matrix.md](matrix/matrix.md) - external actions outside a book.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
 - [policy/policy.md](policy/policy.md) - owner, authority, risk, inventory, baseline, acceptance.
-- [use-cases/README.md](use-cases/README.md) - operating modes, session caps, intervals, disabled modes.
+- [use-cases/README.md](use-cases/README.md) - operating modes; Mission only in the extension, other modes disabled.
 - [maturity/maturity.md](maturity/maturity.md) - target by domain, KPI thresholds, exercise, lessons.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
 - [userscripts/control.js](userscripts/control.js) - event userscript.

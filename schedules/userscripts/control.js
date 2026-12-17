@@ -90,13 +90,10 @@
     return `${p.year}-${p.month}-${p.day}`;
   };
 
-  const MODES = ['Farming Mode','Defense Mode','Recovery Mode','Mission Mode'];
+  const MODES = ['Mission Mode'];
   const ENABLED_MODES = MODES;
   const enabledMode = m => ENABLED_MODES.includes(m) ? m : 'Mission Mode';
   const MODE_PROFILES = {
-    'Farming Mode': { cap: 60, interval: 0, strictKpi: false, directive: 'Farming: maximize verified value per event; capture the calculated Budget of every event and keep the census and budget totals exact.' },
-    'Defense Mode': { cap: 20, interval: 0, strictKpi: true, directive: 'Defense: hardening first. Strictest gates and no protection is weakened; KPI is backend telemetry and never blocks detonation by itself.' },
-    'Recovery Mode': { cap: 10, interval: 0, strictKpi: false, directive: 'Recovery: repair and resume only. Idempotency first, no new scope, restore the exact resume point before any new event.' },
     'Mission Mode': { cap: 60, interval: 0, strictKpi: false, directive: 'Mission: balanced execution of the objective, one verified event at a time.' }
   };
   const modeProfile = () => MODE_PROFILES[enabledMode(state.mode)] || MODE_PROFILES['Mission Mode'];
@@ -251,7 +248,7 @@
       s.exerciseContext = /^[0-9a-f]{16}$/.test(String(s.exerciseContext||'')) ? s.exerciseContext : '';
       s.sessionHolds = clampInt(s.sessionHolds, 0, 100000, 0);
       s.sealBroken = false;
-      if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfPrevious(s) && parsed.stateSeal !== sealOfLegacy(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
+      if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfPrevious(s) && parsed.stateSeal !== sealOfLegacy(s) && parsed.stateSeal !== sealOf({ ...s, mode: parsed.mode }) && parsed.stateSeal !== sealOfPrevious({ ...s, mode: parsed.mode })) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       if (parsed && Number(parsed.version) > 3) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       if (!s.sealBroken) s.threatState = (s.sessionHolds >= 6) ? 'elevated' : 'normal'; // backend-calculated; legacy manual selector value is ignored
       // Forced migration: legacy state predates inputsCleared, and a finished
@@ -661,7 +658,7 @@
       'Concept only pré-autorizado nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem detonar de novo e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
     ] : [];
     return [
-      'Mode: ' + state.mode + '. ' + modeProfile().directive + ' To change mode for the next event, include [MODE: <mode>] once in the reply, using exactly one of: ' + ENABLED_MODES.join(', ') + '.',
+      'Mode: Mission Mode. ' + modeProfile().directive,
       `Book-${b}, Step ${step} de ${t}, páginas ${r.start}-${r.end} de ${state.totalPages || '?'} (último bloco com ${lastBlockPages()} páginas): leia esse bloco do livro anexado e o repositório inteiro antes de aplicar, respeitando a read blacklist de schedules/evolution/evolution.md, sem deixar nada para trás.`,
       `Idempotencia (chave book-${b}+step-${step}+paginas ${r.start}-${r.end}): antes de aplicar, confira o estado publicado. Se a linha deste Step ja existe no runbook e o census ja contou, nao duplique nada e responda concluido. Se o commit do codigo existe mas a linha nao, nao reaplique codigo: recupere o SHA e escreva so a linha. Se houver divergencia entre runbook, census e budget, pare e mostre a divergencia. O Step desta mensagem e o Step real; ignore qualquer numeracao antiga do chat.`,
       'Aplique o conteúdo direto no código onde couber no código existente, modo direto sem dryrun, sem inventar recurso, sem copiar texto do livro, sem citar fonte, título, autor, editora, curso, serviço ou marca, e sem comentários no código. Se nada couber sem invenção, não force commit: reporte o mapa avaliado e pare para decisão.',
@@ -708,8 +705,6 @@
     ${field('bookNumber', 'Book number', 'number', 'min="1"')}
     ${field('totalPages', 'Total pages (from intake)', 'number', 'min="0"')}
     ${field('nextStep', 'Next step (resume point)', 'number', 'min="1"')}
-    <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></label>
-    <div id="modeStatus" style="opacity:.85;margin-bottom:8px">Mode: Mission Mode</div>
     <div id="threatState" style="opacity:.85;margin-bottom:8px">Threat state: normal</div>
     <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">Status: pronto · selo ok · sem incidentes</div>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: aguardando intake</div>
@@ -736,7 +731,7 @@
     status: $('#panelStatus'), last: $('#lastReply'),
     book: $('#bookNumber'), pages: $('#totalPages'), next: $('#nextStep'), conceptOnly: $('#conceptOnly'),
     detonation: $('#detonationAutoSend'), event: $('#lastEvent'), discovery: $('#discoveryStatus'),
-    mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus'), console: $('#backendConsole'), mission: $('#missionText'), windows: $('#missionWindows'), chatOnly: $('#missionChatOnly'), dual: $('#missionDual'), freshRead: $('#missionFreshRead'), missionEvent: $('#missionEventStatus'), tabMission: $('#tabMission'), tabBook: $('#tabBook'), missionSection: $('#missionSection'), bookSection: $('#bookSection'), tabHelp: $('#tabHelp')
+    threatState: $('#threatState'), kpi: $('#kpiStatus'), console: $('#backendConsole'), mission: $('#missionText'), windows: $('#missionWindows'), chatOnly: $('#missionChatOnly'), dual: $('#missionDual'), freshRead: $('#missionFreshRead'), missionEvent: $('#missionEventStatus'), tabMission: $('#tabMission'), tabBook: $('#tabBook'), missionSection: $('#missionSection'), bookSection: $('#bookSection'), tabHelp: $('#tabHelp')
   };
   // Mission text lives outside the sealed run state: free-form flow
   // description from the operator, persisted locally across reloads.
@@ -891,8 +886,7 @@
       if (document.activeElement !== els.next) els.next.value = state.nextStep;
     }
     els.conceptOnly.checked = !!state.safeOption;
-    state.mode = enabledMode(state.mode); els.mode.value = state.mode;
-    els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · cap ' + effectiveSessionCap() + ' events';
+    state.mode = enabledMode(state.mode);
     els.threatState.textContent = 'Threat state: ' + computeThreatState();
     { const open = state.incidents.filter(i => i.status === 'open').length;
       // Executive line only; KPI/seal/log detail stays in backend telemetry.
@@ -941,7 +935,7 @@
     const fieldEdited = [els.book, els.pages, els.next].includes(document.activeElement);
     if (fieldEdited) {
       // Only a real edit in one of the three inputs ends the cleared state;
-      // toggling Mode/Concept/Threat must never resurrect stale values.
+      // toggling Concept/Threat must never resurrect stale values.
       state.inputsCleared = [els.book.value, els.pages.value, els.next.value].every(v => String(v).trim() === '');
     }
     if (!state.inputsCleared) {
@@ -952,13 +946,13 @@
     }
     state.pagesPerEvent = STANDARD.pagesPerEvent;
     state.safeOption = els.conceptOnly.checked;
-    state.mode = enabledMode(els.mode.value);
+    state.mode = enabledMode(state.mode);
     computeThreatState();
     if (state.safeOption) grantPrivilege();
     if (state.threatState === 'lockdown') state.detonation = false;
     save();
   }
-  [els.book, els.pages, els.next, els.conceptOnly, els.mode]
+  [els.book, els.pages, els.next, els.conceptOnly]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
 
   const CASH_SOUND_URL = 'https://dropmotion.io/sound-effects/cash-register/cash-register-sound-effect.mp3';
@@ -1867,11 +1861,6 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     }
     state.lastHash = identity;
     state.lastReplyCount = found.count;
-    const modeMatch = String(found.text || '').match(/\[MODE:\s*([^\]]+)\]/);
-    if (modeMatch && ENABLED_MODES.includes(modeMatch[1].trim()) && modeMatch[1].trim() !== state.mode) {
-      state.mode = modeMatch[1].trim();
-      logEvent('mode-change', state.mode);
-    }
     const step = state.pendingStep || state.nextStep;
     
 

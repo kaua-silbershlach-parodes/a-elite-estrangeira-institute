@@ -60,7 +60,7 @@ expire after 12 hours, one leader tab fails closed, drift is a
 hold, three holds with one cause open an incident, and the log
 carries sequence and hash chain with counted truncation.
 
-Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, Recovery, and Mission enabled; disabled falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.
+Mission is the only mode enabled in the extension. Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, and Recovery are disabled in the extension; any saved or requested mode falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.
 
 State integrity: every run carries a lineage id; authoritative fields
 (step, pages per event, census projection, completed lineage) are

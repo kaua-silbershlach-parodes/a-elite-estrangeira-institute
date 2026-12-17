@@ -25,7 +25,7 @@ sound, backend self-validation and the bounded safe-option text;
 posting userscript or use case stays off without explicit order.
 The panel keeps two tabs, Mission and Book. Mission keeps the
 mission box, Fresh read, Windows, Chat only and Dual scope;
-Book keeps fields, mode, backend threat, one executive status
+Book keeps fields, backend threat, one executive status
 line and concise discovery. Concept only, the Detonation button
 beside New run, last event and the backend console are shared.
 KPI detail stays in the backend. Sends are uniformly paced at
@@ -44,9 +44,10 @@ state, backup and archive keys, cash sound with synthesized
 fallback first and external audio second.
 Baseline: encoded host gate first, strict chat route, one panel,
 textarea composer, 20 pages per event, dynamic session cap equal
-to the book total events once intake is known (mode cap only
-before intake). Threat is backend-calculated, never selected. Drift in host, route, panel, composer or pages per event
-is a hold, never an advance. The userscript match stays broad so
+to the book total events once intake is known (Mission cap
+only before intake; Mission is the only mode enabled in the
+extension). Threat is backend-calculated, never selected. Drift
+in host, route, panel, composer or pages per event is a hold, never an advance. The userscript match stays broad so
 no host name is written in the code; the first gate enforces it.
 
 ## Risk register
