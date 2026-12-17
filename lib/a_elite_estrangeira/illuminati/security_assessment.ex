@@ -1178,6 +1178,62 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :legacy_remote_management_restricted, false),
           :legacy_remote_management_unrestricted
         )
+        |> add_if(
+          not flag(request, :remote_management_changes_monitored, false),
+          :remote_management_changes_unmonitored
+        )
+        |> add_if(
+          not flag(request, :script_discovery_telemetry_collected, false),
+          :script_discovery_telemetry_missing
+        )
+        |> add_if(
+          not flag(request, :privilege_paths_mapped, false),
+          :privilege_paths_unmapped
+        )
+        |> add_if(
+          not flag(request, :local_admin_rights_inventoried, false),
+          :local_admin_rights_uninventoried
+        )
+        |> add_if(
+          not flag(request, :active_session_exposure_reviewed, false),
+          :active_session_exposure_unreviewed
+        )
+        |> add_if(
+          not flag(request, :nested_group_membership_reviewed, false),
+          :nested_group_membership_unreviewed
+        )
+        |> add_if(
+          not flag(request, :domain_trust_enumeration_monitored, false),
+          :domain_trust_enumeration_unmonitored
+        )
+        |> add_if(
+          not flag(request, :privilege_escalation_detection_defined, false),
+          :privilege_escalation_detection_undefined
+        )
+        |> add_if(
+          not flag(request, :privilege_misconfiguration_audit_scheduled, false),
+          :privilege_misconfiguration_audit_unscheduled
+        )
+        |> add_if(
+          not flag(request, :unquoted_privileged_paths_audited, false),
+          :unquoted_privileged_paths_unaudited
+        )
+        |> add_if(
+          not flag(request, :privileged_service_permissions_audited, false),
+          :privileged_service_permissions_unaudited
+        )
+        |> add_if(
+          not flag(request, :privileged_task_permissions_audited, false),
+          :privileged_task_permissions_unaudited
+        )
+        |> add_if(
+          not flag(request, :elevation_consent_integrity_monitored, false),
+          :elevation_consent_integrity_unmonitored
+        )
+        |> add_if(
+          not flag(request, :auto_elevating_binaries_inventoried, false),
+          :auto_elevating_binaries_uninventoried
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1339,6 +1395,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :network_enumeration_unmonitored,
                :directory_privilege_queries_unmonitored,
                :legacy_remote_management_unrestricted
+             ],
+             &(&1 in gaps)
+           ),
+         privilege_escalation_ready:
+           not Enum.any?(
+             [
+               :remote_management_changes_unmonitored,
+               :script_discovery_telemetry_missing,
+               :privilege_paths_unmapped,
+               :local_admin_rights_uninventoried,
+               :active_session_exposure_unreviewed,
+               :nested_group_membership_unreviewed,
+               :domain_trust_enumeration_unmonitored,
+               :privilege_escalation_detection_undefined,
+               :privilege_misconfiguration_audit_unscheduled,
+               :unquoted_privileged_paths_unaudited,
+               :privileged_service_permissions_unaudited,
+               :privileged_task_permissions_unaudited,
+               :elevation_consent_integrity_unmonitored,
+               :auto_elevating_binaries_uninventoried
              ],
              &(&1 in gaps)
            ),

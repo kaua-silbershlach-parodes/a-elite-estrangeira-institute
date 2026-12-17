@@ -1143,7 +1143,21 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       security_controls_inventory_current: true,
       network_enumeration_monitored: true,
       directory_privilege_queries_monitored: true,
-      legacy_remote_management_restricted: true
+      legacy_remote_management_restricted: true,
+      remote_management_changes_monitored: true,
+      script_discovery_telemetry_collected: true,
+      privilege_paths_mapped: true,
+      local_admin_rights_inventoried: true,
+      active_session_exposure_reviewed: true,
+      nested_group_membership_reviewed: true,
+      domain_trust_enumeration_monitored: true,
+      privilege_escalation_detection_defined: true,
+      privilege_misconfiguration_audit_scheduled: true,
+      unquoted_privileged_paths_audited: true,
+      privileged_service_permissions_audited: true,
+      privileged_task_permissions_audited: true,
+      elevation_consent_integrity_monitored: true,
+      auto_elevating_binaries_inventoried: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1158,6 +1172,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.delivery_vector_ready
     assert result.initial_access_ready
     assert result.propagation_discovery_ready
+    assert result.privilege_escalation_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1317,9 +1332,24 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :network_enumeration_unmonitored in result.gaps
     assert :directory_privilege_queries_unmonitored in result.gaps
     assert :legacy_remote_management_unrestricted in result.gaps
+    assert :remote_management_changes_unmonitored in result.gaps
+    assert :script_discovery_telemetry_missing in result.gaps
+    assert :privilege_paths_unmapped in result.gaps
+    assert :local_admin_rights_uninventoried in result.gaps
+    assert :active_session_exposure_unreviewed in result.gaps
+    assert :nested_group_membership_unreviewed in result.gaps
+    assert :domain_trust_enumeration_unmonitored in result.gaps
+    assert :privilege_escalation_detection_undefined in result.gaps
+    assert :privilege_misconfiguration_audit_unscheduled in result.gaps
+    assert :unquoted_privileged_paths_unaudited in result.gaps
+    assert :privileged_service_permissions_unaudited in result.gaps
+    assert :privileged_task_permissions_unaudited in result.gaps
+    assert :elevation_consent_integrity_unmonitored in result.gaps
+    assert :auto_elevating_binaries_uninventoried in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
     refute result.propagation_discovery_ready
+    refute result.privilege_escalation_ready
   end
 end
