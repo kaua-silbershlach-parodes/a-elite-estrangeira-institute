@@ -6,6 +6,8 @@ Regression: every checkpoint counted, none collapsed.
 Census sums books, checkpoints, blocks and total time.
 Four readers count the book first, 20 pages per checkpoint.
 The whole repository is read before applying, nothing left behind.
+Read blacklist: named folders and files are skipped, never read.
+
 Current operation: Illuminati Mission Control on the web, as
 userscripts/control.js, until the executable is finished.
 The script version is always 6.6.6; updates change only the code.
@@ -22,10 +24,16 @@ authorization for the same step, bounded per step: concept only, no
 watermark, no source named or revealed. Approval required stops.
 Each checkpoint is idempotent by book, step and page range: an
 existing row is never duplicated, and divergence stops the run.
-The run file follows the Brasilia date at completion, indexed with
-the book in the schedules index.
-From book-3, every checkpoint Note ends with its commit hyperlink in parentheses.
-Read blacklist: named folders and files are skipped, never read.
 Modes: direct is the default so the script can advance; dryrun when ordered.
 The userscript and use cases post only on explicit order.
+
+Posting order, every checkpoint: the code commit posts first and is
+verified on main. The schedule row posts after, in its own commit,
+and never links the commit containing it; from book-3, every Note
+ends with its code commit hyperlink in parentheses.
+Census increments exactly +1 per checkpoint.
+Rows are inserted immediately after the last table row, with no blank
+lines inside the table and exactly one blank line before the closing.
+The run file follows the Brasilia date at completion, indexed with
+the book in the schedules index.
 Windows syncs after the schedule commit: 0 commits missing, home 200.

@@ -12,10 +12,4 @@ Every block is a checkpoint, every 20 pages. Times are Brasilia time.
 | Budget | 6 | $0.00 |
 | Note | 7 | code commit subject, commit hyperlink in parentheses at the end |
 
-The code commit posts first and is verified on main. The schedule row
-posts after, in its own commit, and never links the commit containing it.
-Census increments exactly +1 per checkpoint.
-Rows are inserted immediately after the last table row, with no blank
-lines inside the table and exactly one blank line before the closing.
-
 RON: A Elite Estrangeira Institute
