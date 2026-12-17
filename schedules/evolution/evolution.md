@@ -36,9 +36,9 @@ The row columns are Time, Event, Location, Project Officer, Press,
 Budget and Note. Rows are inserted immediately after the last table row,
 with no blank lines inside the table and exactly one blank line before
 the closing.
-The run file follows the Brasilia date at completion and is indexed
+The runbook file follows the Brasilia date at completion and is indexed
 in the schedules index.
-Days are the only book schedule files; no book file is written. Runs record book events only; external actions outside a book are recorded in matrix/matrix.md without budget or value, never in a run, census or budget registry.
+Days are the only book schedule files; no book file is written. Runbooks record book events only; external actions outside a book are recorded in matrix/matrix.md without budget or value, never in a runbook, census or budget registry.
 Windows syncs after the schedule commit: 0 commits missing, home 200.
 Budget is the value of each event, calculated and totaled in
 budget/budget.md; the census sums the budget of every day.
