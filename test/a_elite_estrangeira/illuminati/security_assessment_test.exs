@@ -1075,12 +1075,34 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       oversight_group_defined: true,
       backups_recovery_tested: true,
       external_notification_hold_defined: true,
-      regulatory_basis_defined: true
+      regulatory_basis_defined: true,
+      communication_plan_defined: true,
+      pre_exercise_briefing_defined: true,
+      daily_sync_defined: true,
+      daily_situation_report_defined: true,
+      post_exercise_notice_defined: true,
+      defender_normal_process_defined: true,
+      deconfliction_process_defined: true,
+      deconfliction_ledger_defined: true,
+      deconfliction_training_completed: true,
+      deconfliction_query_limits_defined: true,
+      pause_on_real_incident_defined: true,
+      blocked_technique_policy_defined: true,
+      notification_inject_policy_defined: true,
+      infrastructure_baseline_defined: true,
+      infrastructure_reputation_checked: true,
+      infrastructure_single_use: true,
+      provider_permission_verified: true,
+      cloud_trust_not_inherited: true,
+      infrastructure_redundancy_planned: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
     assert result.ready_to_run
     assert result.planning_complete
+    assert result.communication_ready
+    assert result.deconfliction_ready
+    assert result.infrastructure_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1156,5 +1178,38 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
 
     assert {:error, :invalid_request} =
              SecurityAssessment.adversary_emulation_plan(%{request | triggers: [:unknown]})
+  end
+
+  test "emulation plan requires communication deconfliction and infrastructure readiness" do
+    request = %{
+      mode: :adversary_emulation,
+      authorization_hash: "auth-hash",
+      adversary_profile_hash: "profile-hash",
+      technique_count: 4,
+      planned_technique_count: 4,
+      objective_count: 1,
+      triggers: [:new_threat_intelligence],
+      assigned_roles: SecurityAssessment.exercise_roles()
+    }
+
+    assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
+    refute result.ready_to_run
+    refute result.communication_ready
+    refute result.deconfliction_ready
+    refute result.infrastructure_ready
+    assert :communication_plan_missing in result.gaps
+    assert :daily_situation_report_missing in result.gaps
+    assert :defender_normal_process_missing in result.gaps
+    assert :deconfliction_ledger_missing in result.gaps
+    assert :deconfliction_query_limits_missing in result.gaps
+    assert :pause_on_real_incident_missing in result.gaps
+    assert :blocked_technique_policy_missing in result.gaps
+    assert :notification_inject_policy_missing in result.gaps
+    assert :infrastructure_baseline_missing in result.gaps
+    assert :infrastructure_reputation_unchecked in result.gaps
+    assert :infrastructure_reuse_risk in result.gaps
+    assert :provider_permission_unverified in result.gaps
+    assert :cloud_trust_inherited in result.gaps
+    assert :infrastructure_redundancy_missing in result.gaps
   end
 end

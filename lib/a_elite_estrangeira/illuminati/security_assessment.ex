@@ -887,6 +887,76 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
             not flag(request, :prior_finding_linked, false),
           :prior_finding_unlinked
         )
+        |> add_if(
+          not flag(request, :communication_plan_defined, false),
+          :communication_plan_missing
+        )
+        |> add_if(
+          not flag(request, :pre_exercise_briefing_defined, false),
+          :pre_exercise_briefing_missing
+        )
+        |> add_if(not flag(request, :daily_sync_defined, false), :daily_sync_missing)
+        |> add_if(
+          not flag(request, :daily_situation_report_defined, false),
+          :daily_situation_report_missing
+        )
+        |> add_if(
+          not flag(request, :post_exercise_notice_defined, false),
+          :post_exercise_notice_missing
+        )
+        |> add_if(
+          not flag(request, :defender_normal_process_defined, false),
+          :defender_normal_process_missing
+        )
+        |> add_if(
+          not flag(request, :deconfliction_process_defined, false),
+          :deconfliction_process_missing
+        )
+        |> add_if(
+          not flag(request, :deconfliction_ledger_defined, false),
+          :deconfliction_ledger_missing
+        )
+        |> add_if(
+          not flag(request, :deconfliction_training_completed, false),
+          :deconfliction_training_incomplete
+        )
+        |> add_if(
+          not flag(request, :deconfliction_query_limits_defined, false),
+          :deconfliction_query_limits_missing
+        )
+        |> add_if(
+          not flag(request, :pause_on_real_incident_defined, false),
+          :pause_on_real_incident_missing
+        )
+        |> add_if(
+          not flag(request, :blocked_technique_policy_defined, false),
+          :blocked_technique_policy_missing
+        )
+        |> add_if(
+          not flag(request, :notification_inject_policy_defined, false),
+          :notification_inject_policy_missing
+        )
+        |> add_if(
+          not flag(request, :infrastructure_baseline_defined, false),
+          :infrastructure_baseline_missing
+        )
+        |> add_if(
+          not flag(request, :infrastructure_reputation_checked, false),
+          :infrastructure_reputation_unchecked
+        )
+        |> add_if(
+          not flag(request, :infrastructure_single_use, false),
+          :infrastructure_reuse_risk
+        )
+        |> add_if(
+          not flag(request, :provider_permission_verified, false),
+          :provider_permission_unverified
+        )
+        |> add_if(not flag(request, :cloud_trust_not_inherited, false), :cloud_trust_inherited)
+        |> add_if(
+          not flag(request, :infrastructure_redundancy_planned, false),
+          :infrastructure_redundancy_missing
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -925,6 +995,44 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :regulatory_basis_missing,
                :change_scope_undefined,
                :prior_finding_unlinked
+             ],
+             &(&1 in gaps)
+           ),
+         communication_ready:
+           not Enum.any?(
+             [
+               :communication_plan_missing,
+               :pre_exercise_briefing_missing,
+               :daily_sync_missing,
+               :daily_situation_report_missing,
+               :post_exercise_notice_missing,
+               :defender_normal_process_missing
+             ],
+             &(&1 in gaps)
+           ),
+         deconfliction_ready:
+           not Enum.any?(
+             [
+               :deconfliction_process_missing,
+               :deconfliction_ledger_missing,
+               :deconfliction_training_incomplete,
+               :deconfliction_query_limits_missing,
+               :pause_on_real_incident_missing,
+               :blocked_technique_policy_missing,
+               :notification_inject_policy_missing
+             ],
+             &(&1 in gaps)
+           ),
+         infrastructure_ready:
+           not Enum.any?(
+             [
+               :infrastructure_unvalidated,
+               :infrastructure_baseline_missing,
+               :infrastructure_reputation_unchecked,
+               :infrastructure_reuse_risk,
+               :provider_permission_unverified,
+               :cloud_trust_inherited,
+               :infrastructure_redundancy_missing
              ],
              &(&1 in gaps)
            ),
