@@ -114,7 +114,7 @@
     pagesPerEvent: STANDARD.pagesPerEvent,
     totalEvents: 0,
     nextStep: 1,
-    inputsCleared: false,
+    inputsCleared: true,
     lastCompletedStep: 0,
     pendingStep: 0,
     phase: 'idle',
@@ -252,6 +252,11 @@
       s.sealBroken = false;
       if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfPrevious(s) && parsed.stateSeal !== sealOfLegacy(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       if (parsed && Number(parsed.version) > 3) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
+      // Forced migration: legacy state predates inputsCleared, and a finished
+      // run must never resurrect Book/Total pages/Next step values in the
+      // panel. Applied after seal validation so the migration itself cannot
+      // trip the seal; the next save reseals with the cleared flag.
+      if (parsed && (parsed.inputsCleared === undefined || s.phase === 'done' || (s.totalEvents > 0 && s.nextStep > s.totalEvents))) s.inputsCleared = true;
       return s;
     } catch (e) {
       try {
@@ -660,12 +665,19 @@
     render();
   }
   function readPanel() {
-    if ([els.book.value, els.pages.value, els.next.value].some(v => String(v).trim() !== '')) state.inputsCleared = false;
-    state.book = clampInt(els.book.value, 1, 9999, state.book);
-    state.totalPages = clampInt(els.pages.value, 0, 100000, 0);
+    const fieldEdited = [els.book, els.pages, els.next].includes(document.activeElement);
+    if (fieldEdited) {
+      // Only a real edit in one of the three inputs ends the cleared state;
+      // toggling Mode/Concept/Threat must never resurrect stale values.
+      state.inputsCleared = [els.book.value, els.pages.value, els.next.value].every(v => String(v).trim() === '');
+    }
+    if (!state.inputsCleared) {
+      state.book = clampInt(els.book.value, 1, 9999, state.book);
+      state.totalPages = clampInt(els.pages.value, 0, 100000, 0);
+      state.totalEvents = state.totalPages > 0 ? Math.ceil(state.totalPages / state.pagesPerEvent) : 0;
+      state.nextStep = clampInt(els.next.value, 1, 5001, state.nextStep);
+    }
     state.pagesPerEvent = STANDARD.pagesPerEvent;
-    state.totalEvents = state.totalPages > 0 ? Math.ceil(state.totalPages / state.pagesPerEvent) : 0;
-    state.nextStep = clampInt(els.next.value, 1, 5001, state.nextStep);
     state.safeOption = els.conceptOnly.checked;
     state.mode = enabledMode(els.mode.value);
     state.threatState = ['normal','elevated','lockdown'].includes(els.threatState.value) ? els.threatState.value : 'normal';
@@ -1467,13 +1479,18 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     if (!confirm('Archive current run state, reset to Step 1 and clear Book, Total pages and Next step inputs? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
     try { localStorage.setItem(KEY + '.archive.' + Date.now(), JSON.stringify(state)); } catch {}
     const keep = {
-      book: nextBook, inputsCleared: true, safeOption: state.safeOption, privilegeExpiresAt: state.privilegeExpiresAt||0,
+      // revision must carry over: save() refuses a state whose revision is
+      // older than the stored one, which silently ate the whole reset.
+      book: nextBook, inputsCleared: true, revision: state.revision || 0,
+      safeOption: state.safeOption, privilegeExpiresAt: state.privilegeExpiresAt||0,
       detonationExpiresAt: state.detonationExpiresAt||0, holdReasons: state.holdReasons||{}
     };
     const archivedKpi = { at: nowIso(), book: state.book, kpi: kpi(), telemetry: { ...state.telemetry }, holdReasons: { ...state.holdReasons } };
     state = { ...defaults(), runId: newRunId(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
+    els.book.value = ''; els.pages.value = ''; els.next.value = '';
     logEvent('new-run', 'book-' + state.book);
     save();
+    render();
     setStatus('new run ready: inputs cleared; attach book and detonate intake');
   });
 
