@@ -436,6 +436,182 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
     assert :privacy_owner_absent in privacy.reasons
   end
 
+  test "forensic policy is decided before collection" do
+    ready =
+      ok!(%{
+        kind: :forensic_policy,
+        investigation_goal: :prosecution,
+        forensic_policy_defined: true,
+        analysis_after_compromise_decided: true,
+        in_house_decided: true,
+        expectations_set: true,
+        response_limits_impact: true,
+        investigation_proves_artifacts: true,
+        need_to_know_bounded: true,
+        rigor_applied: true,
+        disclosure_duty_reviewed: true,
+        breach_factors_weighed: true
+      })
+
+    assert ready.decision == :allow
+
+    destroyed = ok!(%{kind: :forensic_policy, reimage_before_collection: true})
+    assert destroyed.decision == :deny
+    assert :reimage_before_collection in destroyed.reasons
+    assert :forensic_policy_absent in destroyed.reasons
+  end
+
+  test "forensic collection follows volatility and hashes" do
+    ready =
+      ok!(%{
+        kind: :forensic_collection,
+        collection_forensically_sound: true,
+        unnecessary_change_avoided: true,
+        volatility_order_followed: true,
+        binary_image_taken: true,
+        hash_at_acquisition: true,
+        hash_after_analysis: true,
+        analysis_on_copy: true,
+        original_preserved: true
+      })
+
+    assert ready.decision == :allow
+
+    open = ok!(%{kind: :forensic_collection})
+    assert :volatility_order_ignored in open.reasons
+    assert :binary_image_absent in open.reasons
+    assert :analysis_on_original in open.reasons
+  end
+
+  test "evidence admissibility needs custody and relevance" do
+    ready =
+      ok!(%{
+        kind: :evidence_admissibility,
+        evidence_type: :disk_image,
+        best_evidence_used: true,
+        custody_time_recorded: true,
+        custody_location_recorded: true,
+        custody_manner_recorded: true,
+        custody_controller_named: true,
+        tamper_resistant_storage: true,
+        custody_attested: true,
+        custody_reviewable: true,
+        relevance_shown: true,
+        reliability_demonstrated: true,
+        hash_at_acquisition: true
+      })
+
+    assert ready.decision == :allow
+
+    hearsay = ok!(%{kind: :evidence_admissibility, evidence_type: :hearsay})
+    assert :hearsay_without_exception in hearsay.reasons
+    assert :custody_controller_absent in hearsay.reasons
+
+    record =
+      ok!(%{kind: :evidence_admissibility, evidence_type: :business_record})
+
+    refute :hearsay_without_exception in record.reasons
+  end
+
+  test "search and seizure needs a documented basis" do
+    ready =
+      ok!(%{
+        kind: :search_seizure,
+        seizure_basis: :warrant,
+        seizure_basis_documented: true,
+        warrant_names_system: true,
+        warrant_names_role: true,
+        serial_numbers_recorded: true,
+        sealed_storage_used: true
+      })
+
+    assert ready.decision == :allow
+
+    baseless = ok!(%{kind: :search_seizure})
+    assert baseless.decision == :deny
+    assert :seizure_without_basis in baseless.reasons
+  end
+
+  test "discovery holds inventory and production together" do
+    ready =
+      ok!(%{
+        kind: :discovery,
+        legal_hold_applied: true,
+        production_timely: true,
+        production_format_ready: true,
+        electronic_inventory_ready: true,
+        relevant_data_findable: true,
+        asset_control_tracked: true,
+        physical_media_controlled: true,
+        recovery_format_readable: true
+      })
+
+    assert ready.decision == :allow
+
+    destroyed = ok!(%{kind: :discovery, held_data_destroyed: true})
+    assert destroyed.decision == :deny
+    assert :legal_hold_data_destroyed in destroyed.reasons
+    assert :electronic_inventory_absent in destroyed.reasons
+  end
+
+  test "retention ownership and handling protect held data" do
+    ready =
+      ok!(%{
+        kind: :retention_ownership,
+        retention_period_defined: true,
+        destruction_policy_defined: true,
+        custodians_tracked: true,
+        ownership_tracked: true
+      })
+
+    assert ready.decision == :allow
+
+    held =
+      ok!(%{
+        kind: :retention_ownership,
+        legal_hold_applied: true,
+        destruction_on_schedule: true
+      })
+
+    assert :held_data_scheduled_for_destruction in held.reasons
+
+    handling =
+      ok!(%{
+        kind: :evidence_handling,
+        privileged_culled: true,
+        trade_secrets_culled: true,
+        hashes_preserved: true,
+        original_timestamps_preserved: true,
+        custody_reviewable: true,
+        original_preserved: true
+      })
+
+    assert handling.decision == :allow
+
+    open = ok!(%{kind: :evidence_handling})
+    assert :privileged_not_culled in open.reasons
+    assert :hashes_not_preserved in open.reasons
+  end
+
+  test "raid fault tolerance needs redundancy and backup" do
+    ready =
+      ok!(%{
+        kind: :raid_fault_tolerance,
+        raid_level: :raid6,
+        fault_tolerance_claimed: true,
+        backup_separate_from_array: true,
+        array_monitored: true
+      })
+
+    assert ready.decision == :allow
+
+    striped =
+      ok!(%{kind: :raid_fault_tolerance, raid_level: :raid0, fault_tolerance_claimed: true})
+
+    assert :fault_tolerance_without_redundancy in striped.reasons
+    assert :array_treated_as_backup in striped.reasons
+  end
+
   test "invalid records are rejected" do
     assert MonitoringOperations.evaluate(%{kind: :unknown}) == {:error, :invalid_request}
 

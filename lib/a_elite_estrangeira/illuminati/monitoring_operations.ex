@@ -203,6 +203,57 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
   detecting faster, preventing the attack elements
   and responding faster and more completely feed
   preparation for the next incident.
+
+  Investigations and forensics are decided before they
+  are needed. Policy answers in advance whether analysis
+  follows a potential compromise, whether it runs in
+  house, and whether the goal is root cause, prosecution,
+  civil litigation, regulatory duty or internal review.
+  Reimaging or rebuilding before collection destroys the
+  chance to learn scope and cause, so destruction before
+  collection is denied. Response limits operational
+  impact now; investigation proves what happened with
+  artifacts that may reach a legal forum. Need to know
+  bounds who is informed. Disclosure can be compelled by
+  industry, public safety, shareholder and regulatory
+  duties, and breach disclosure weighs data type,
+  jurisdiction, citizen impact and mitigating encryption.
+
+  Collection is forensically sound: unnecessary change
+  is avoided, acquisition follows volatility with memory
+  before disk, binary images capture deleted data that
+  file copies miss, hashes at acquisition and after
+  prove the image did not change, and analysis runs on
+  copies while the original stays preserved. Evidence is
+  named by type: physical, direct, circumstantial and
+  expert testimony, documentary and corroborating proof,
+  and hearsay that is generally inadmissible unless an
+  exception such as routinely kept business records
+  applies; disk and memory images stand as duplicates.
+  Best evidence is preferred over secondary copies.
+  Chain of custody documents time, location, manner and
+  the controlling individual, uses tamper resistant
+  storage, collects attestation and stays reviewable;
+  hashing proves integrity, custody speaks to
+  authenticity, relevance is required and reliability
+  is demonstrated rather than asserted.
+
+  Search and seizure needs a basis: consent, arrest
+  with property in plain sight, explicit employment
+  policy, subpoena or a warrant naming the system and
+  its role. Seizure without basis is denied. Discovery
+  exchanges relevant evidence before trial; electronic
+  discovery adds legal hold, timely production in the
+  requested format, electronic inventory, asset control
+  over physical media and recovery that can read old
+  formats. Destroying held data is denied. Retention
+  and destruction policies decide what exists, custodians
+  and ownership are tracked, privileged material is
+  culled, and handling preserves hashes and original
+  timestamps under custody. Disk fault tolerance is
+  named by level: mirroring and parity survive disk
+  failure, striping alone does not, and no array
+  replaces backup against other failures.
   """
 
   @kinds [
@@ -222,8 +273,30 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :incident_containment,
     :incident_reporting,
     :incident_recovery,
-    :incident_lessons
+    :incident_lessons,
+    :forensic_policy,
+    :forensic_collection,
+    :evidence_admissibility,
+    :search_seizure,
+    :discovery,
+    :retention_ownership,
+    :evidence_handling,
+    :raid_fault_tolerance
   ]
+  @investigation_goals [:root_cause, :prosecution, :civil, :regulatory, :internal]
+  @evidence_types [
+    :physical,
+    :direct_testimony,
+    :circumstantial_testimony,
+    :expert_testimony,
+    :documentary,
+    :corroborating,
+    :hearsay,
+    :business_record,
+    :disk_image
+  ]
+  @seizure_bases [:consent, :arrest_plain_sight, :employment_policy, :subpoena, :warrant, :none]
+  @raid_levels [:raid0, :raid1, :raid5, :raid6, :raid10, :none]
   @placements [:public, :internal]
   @incident_types [:criminal, :privacy, :termination, :operational]
   @origins [:external, :internal, :pivoted, :unknown]
@@ -371,7 +444,63 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :detect_faster_defined,
     :prevent_defined,
     :respond_faster_defined,
-    :blame_free_review
+    :blame_free_review,
+    :analysis_after_compromise_decided,
+    :analysis_on_copy,
+    :array_monitored,
+    :asset_control_tracked,
+    :backup_separate_from_array,
+    :best_evidence_used,
+    :binary_image_taken,
+    :breach_factors_weighed,
+    :collection_forensically_sound,
+    :custodians_tracked,
+    :custody_attested,
+    :custody_controller_named,
+    :custody_location_recorded,
+    :custody_manner_recorded,
+    :custody_reviewable,
+    :custody_time_recorded,
+    :destruction_on_schedule,
+    :destruction_policy_defined,
+    :disclosure_duty_reviewed,
+    :electronic_inventory_ready,
+    :expectations_set,
+    :fault_tolerance_claimed,
+    :forensic_policy_defined,
+    :hash_after_analysis,
+    :hash_at_acquisition,
+    :hashes_preserved,
+    :hearsay_exception_applies,
+    :held_data_destroyed,
+    :in_house_decided,
+    :investigation_proves_artifacts,
+    :legal_hold_applied,
+    :need_to_know_bounded,
+    :original_preserved,
+    :original_timestamps_preserved,
+    :ownership_tracked,
+    :physical_media_controlled,
+    :privileged_culled,
+    :production_format_ready,
+    :production_timely,
+    :recovery_format_readable,
+    :reimage_before_collection,
+    :relevance_shown,
+    :relevant_data_findable,
+    :reliability_demonstrated,
+    :response_limits_impact,
+    :retention_period_defined,
+    :rigor_applied,
+    :sealed_storage_used,
+    :seizure_basis_documented,
+    :serial_numbers_recorded,
+    :tamper_resistant_storage,
+    :trade_secrets_culled,
+    :unnecessary_change_avoided,
+    :volatility_order_followed,
+    :warrant_names_role,
+    :warrant_names_system
   ]
 
   def evaluate(%{} = request) do
@@ -421,6 +550,10 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       Map.get(record, :origin, :unknown) in @origins and
       Map.get(record, :isolation_decision, :undecided) in @isolation_decisions and
       Map.get(record, :severity, :medium) in @severities and
+      Map.get(record, :investigation_goal, :root_cause) in @investigation_goals and
+      Map.get(record, :evidence_type, :documentary) in @evidence_types and
+      Map.get(record, :seizure_basis, :none) in @seizure_bases and
+      Map.get(record, :raid_level, :none) in @raid_levels and
       level?(Map.get(record, :review_age_days, 0), 3650) and
       level?(Map.get(record, :replicas, 1), 100) and
       level?(Map.get(record, :clock_skew_seconds, 0), 86_400)
@@ -450,6 +583,14 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       |> reporting_reasons(record)
       |> recovery_reasons(record)
       |> lessons_reasons(record)
+      |> forensic_policy_reasons(record)
+      |> forensic_collection_reasons(record)
+      |> evidence_admissibility_reasons(record)
+      |> search_seizure_reasons(record)
+      |> discovery_reasons(record)
+      |> retention_ownership_reasons(record)
+      |> evidence_handling_reasons(record)
+      |> raid_reasons(record)
 
     %{
       kind: record.kind,
@@ -774,6 +915,144 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
 
   defp incident_type_reasons(reasons, _record), do: reasons
 
+  defp forensic_policy_reasons(reasons, %{kind: :forensic_policy} = record) do
+    goal = Map.get(record, :investigation_goal, :root_cause)
+
+    reasons
+    |> add_unless(flag(record, :forensic_policy_defined), :forensic_policy_absent)
+    |> add_unless(flag(record, :analysis_after_compromise_decided), :analysis_decision_absent)
+    |> add_unless(flag(record, :in_house_decided), :in_house_undecided)
+    |> add_unless(flag(record, :expectations_set), :expectations_unset)
+    |> add_unless(flag(record, :response_limits_impact), :impact_not_limited)
+    |> add_unless(flag(record, :need_to_know_bounded), :need_to_know_unbounded)
+    |> add_unless(flag(record, :rigor_applied), :investigation_not_rigorous)
+    |> add_unless(flag(record, :disclosure_duty_reviewed), :disclosure_duty_unreviewed)
+    |> add_unless(flag(record, :breach_factors_weighed), :breach_factors_unweighed)
+    |> add_if(flag(record, :reimage_before_collection), :reimage_before_collection)
+    |> add_if(
+      goal in [:prosecution, :civil, :regulatory] and
+        not flag(record, :investigation_proves_artifacts),
+      :artifacts_unproven
+    )
+  end
+
+  defp forensic_policy_reasons(reasons, _record), do: reasons
+
+  defp forensic_collection_reasons(reasons, %{kind: :forensic_collection} = record) do
+    reasons
+    |> add_unless(
+      flag(record, :collection_forensically_sound),
+      :collection_not_forensically_sound
+    )
+    |> add_unless(flag(record, :unnecessary_change_avoided), :unnecessary_change_made)
+    |> add_unless(flag(record, :volatility_order_followed), :volatility_order_ignored)
+    |> add_unless(flag(record, :binary_image_taken), :binary_image_absent)
+    |> add_unless(flag(record, :hash_at_acquisition), :acquisition_hash_absent)
+    |> add_unless(flag(record, :hash_after_analysis), :post_analysis_hash_absent)
+    |> add_unless(flag(record, :analysis_on_copy), :analysis_on_original)
+    |> add_unless(flag(record, :original_preserved), :original_not_preserved)
+  end
+
+  defp forensic_collection_reasons(reasons, _record), do: reasons
+
+  defp evidence_admissibility_reasons(reasons, %{kind: :evidence_admissibility} = record) do
+    type = Map.get(record, :evidence_type, :documentary)
+
+    reasons
+    |> add_unless(flag(record, :best_evidence_used), :best_evidence_not_used)
+    |> add_unless(flag(record, :custody_time_recorded), :custody_time_absent)
+    |> add_unless(flag(record, :custody_location_recorded), :custody_location_absent)
+    |> add_unless(flag(record, :custody_manner_recorded), :custody_manner_absent)
+    |> add_unless(flag(record, :custody_controller_named), :custody_controller_absent)
+    |> add_unless(flag(record, :tamper_resistant_storage), :storage_not_tamper_resistant)
+    |> add_unless(flag(record, :custody_attested), :custody_unattested)
+    |> add_unless(flag(record, :custody_reviewable), :custody_not_reviewable)
+    |> add_unless(flag(record, :relevance_shown), :relevance_unshown)
+    |> add_unless(flag(record, :reliability_demonstrated), :reliability_undemonstrated)
+    |> add_unless(flag(record, :hash_at_acquisition), :integrity_hash_absent)
+    |> add_if(
+      type == :hearsay and not flag(record, :hearsay_exception_applies),
+      :hearsay_without_exception
+    )
+  end
+
+  defp evidence_admissibility_reasons(reasons, _record), do: reasons
+
+  defp search_seizure_reasons(reasons, %{kind: :search_seizure} = record) do
+    basis = Map.get(record, :seizure_basis, :none)
+
+    reasons
+    |> add_unless(flag(record, :seizure_basis_documented), :seizure_basis_undocumented)
+    |> add_unless(flag(record, :serial_numbers_recorded), :serial_numbers_unrecorded)
+    |> add_unless(flag(record, :sealed_storage_used), :seized_storage_unsealed)
+    |> add_if(basis == :none, :seizure_without_basis)
+    |> add_if(
+      basis == :warrant and not flag(record, :warrant_names_system),
+      :warrant_system_unnamed
+    )
+    |> add_if(basis == :warrant and not flag(record, :warrant_names_role), :warrant_role_unnamed)
+  end
+
+  defp search_seizure_reasons(reasons, _record), do: reasons
+
+  defp discovery_reasons(reasons, %{kind: :discovery} = record) do
+    reasons
+    |> add_unless(flag(record, :legal_hold_applied), :legal_hold_absent)
+    |> add_unless(flag(record, :production_timely), :production_untimely)
+    |> add_unless(flag(record, :production_format_ready), :production_format_unready)
+    |> add_unless(flag(record, :electronic_inventory_ready), :electronic_inventory_absent)
+    |> add_unless(flag(record, :relevant_data_findable), :relevant_data_unfindable)
+    |> add_unless(flag(record, :asset_control_tracked), :asset_control_untracked)
+    |> add_unless(flag(record, :physical_media_controlled), :physical_media_uncontrolled)
+    |> add_unless(flag(record, :recovery_format_readable), :recovery_format_unreadable)
+    |> add_if(flag(record, :held_data_destroyed), :legal_hold_data_destroyed)
+  end
+
+  defp discovery_reasons(reasons, _record), do: reasons
+
+  defp retention_ownership_reasons(reasons, %{kind: :retention_ownership} = record) do
+    reasons
+    |> add_unless(flag(record, :retention_period_defined), :retention_period_undefined)
+    |> add_unless(flag(record, :destruction_policy_defined), :destruction_policy_undefined)
+    |> add_unless(flag(record, :custodians_tracked), :custodians_untracked)
+    |> add_unless(flag(record, :ownership_tracked), :ownership_untracked)
+    |> add_if(
+      flag(record, :legal_hold_applied) and flag(record, :destruction_on_schedule),
+      :held_data_scheduled_for_destruction
+    )
+  end
+
+  defp retention_ownership_reasons(reasons, _record), do: reasons
+
+  defp evidence_handling_reasons(reasons, %{kind: :evidence_handling} = record) do
+    reasons
+    |> add_unless(flag(record, :privileged_culled), :privileged_not_culled)
+    |> add_unless(flag(record, :trade_secrets_culled), :trade_secrets_not_culled)
+    |> add_unless(flag(record, :hashes_preserved), :hashes_not_preserved)
+    |> add_unless(
+      flag(record, :original_timestamps_preserved),
+      :original_timestamps_not_preserved
+    )
+    |> add_unless(flag(record, :custody_reviewable), :handling_custody_not_reviewable)
+    |> add_unless(flag(record, :original_preserved), :handled_original_not_preserved)
+  end
+
+  defp evidence_handling_reasons(reasons, _record), do: reasons
+
+  defp raid_reasons(reasons, %{kind: :raid_fault_tolerance} = record) do
+    level = Map.get(record, :raid_level, :none)
+
+    reasons
+    |> add_unless(flag(record, :backup_separate_from_array), :array_treated_as_backup)
+    |> add_unless(flag(record, :array_monitored), :array_unmonitored)
+    |> add_if(
+      flag(record, :fault_tolerance_claimed) and level in [:raid0, :none],
+      :fault_tolerance_without_redundancy
+    )
+  end
+
+  defp raid_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :attack_missed,
     :decoy_has_business_purpose,
@@ -784,7 +1063,10 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :unqualified_privileged_use,
     :modification_before_clean_backup,
     :return_before_vector_closed,
-    :return_without_owner_approval
+    :return_without_owner_approval,
+    :reimage_before_collection,
+    :seizure_without_basis,
+    :legal_hold_data_destroyed
   ]
 
   defp decide(reasons) do
