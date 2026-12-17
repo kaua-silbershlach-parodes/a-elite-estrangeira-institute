@@ -5,7 +5,7 @@ Every block is a checkpoint, every 20 pages. Times are Brasilia time.
 | Field | Order | Vocabulary |
 |---|---|---|
 | Time | 1 | h:mm AM/PM, at completion |
-| Checkpoint | 2 | uppercase name of what the cycle did |
+| Event | 2 | uppercase name of what the cycle did |
 | Location | 3 | A Elite Estrangeira Institute |
 | Project Officer | 4 | Kauã Silbershlach Parodes |
 | Press | 5 | Closed, Open only on the final checkpoint |

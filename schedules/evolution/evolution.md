@@ -32,8 +32,10 @@ verified on main. The schedule row posts after, in its own commit,
 and never links the commit containing it; every Note ends with
 its code commit hyperlink in parentheses.
 Census increments exactly +1 per checkpoint.
-Rows are inserted immediately after the last table row, with no blank
-lines inside the table and exactly one blank line before the closing.
+The row columns are Time, Event, Location, Project Officer, Press,
+Budget and Note. Rows are inserted immediately after the last table row,
+with no blank lines inside the table and exactly one blank line before
+the closing.
 The run file follows the Brasilia date at completion and is indexed
 in the schedules index. Each day opens with the exact title
 # SCHEDULE OF THE PRESIDENT and the date in full below it.
