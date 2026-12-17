@@ -24,17 +24,50 @@ Standard behavior has no panel toggle: intake discovery, cash
 sound, backend self-validation and the bounded safe-option text;
 posting userscript or use case stays off without explicit order.
 The panel keeps two tabs, Mission and Book. Mission keeps the
-mission box, Fresh read, Windows, Chat only and Dual scope;
+mission box, Skipped box with Get structure, Fresh read,
+Windows, Chat only, Dual and GitHub scope;
 Book keeps fields, backend threat, one executive status
 line and concise discovery. Concept only, the Detonation button
 beside New run, last event and the backend console are shared.
 KPI detail stays in the backend. Sends are uniformly paced at
 least 10 seconds apart from the start; no burst builds a long
 wait and six sends per minute is never crossed.
+Skipped paths are never read: a folder blocks everything
+inside it, a file blocks only itself. Get structure loads
+the expanded repository in parts and unchecks itself only
+at the total. GitHub checked publishes with matrix record
+and Windows sync; unchecked stays local by hash.
+
 New run archives the current state and clears the book, total
 pages and next step inputs; the backend keeps the next book and
 Step 1 for intake until discovery fills the fields.
 Expiry never advances a step; the resume point is kept.
+
+## Skipped paths
+
+Paths written in the Skipped box are the read blacklist for
+the mission: they are never read and never opened. A folder
+path blocks everything inside it, at every depth; a file path
+blocks only that file, and the rest of its folder is still
+read. Get structure loads the expanded repository in parts so
+the operator can see the real folders and files before naming
+what is skipped, and it unchecks itself only when the loaded
+total is complete.
+
+| Skipped path | Kind | Effect | Proof |
+|---|---|---|---|
+| `assets/css/` | folder | everything inside is skipped | never read or opened |
+| `schedules/policy/` | folder | everything inside is skipped | never read or opened |
+| `schedules/userscripts/control.js` | file | only this file is skipped | rest of the folder still read |
+
+Copy the block below and paste it into the Skipped box in
+control.js before detonation:
+
+```text
+assets/css/
+schedules/policy/
+schedules/userscripts/control.js
+```
 
 ## Inventory and baseline
 

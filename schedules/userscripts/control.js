@@ -628,6 +628,97 @@
     }
     return { verdict: reasons.length ? 'hold' : 'allow', reasons };
   }
+
+  // Skipped paths: one text box below Mission, one path per line (comma
+  // or semicolon also separates). A folder path blocks everything inside
+  // it; a file path blocks only that file. The repository root prefix
+  // is stripped, so a-elite-estrangeira-institute/schedules/policy/
+  // and schedules/policy/ mean the same skipped folder.
+  function skippedPathsOf(text) {
+    const seen = new Set();
+    const paths = [];
+    for (const raw of String(text || '').split(/[\n,;]+/)) {
+      let path = raw.trim().replace(/^[-*•]\s*/, '').replace(/^["'`]+|["'`]+$/g, '').trim();
+      path = path.replace(/\\/g, '/').replace(/^\.\//, '');
+      path = path.replace(/^a-elite-estrangeira-institute\//, '');
+      if (!path || path === 'a-elite-estrangeira-institute' || path.length > 500) continue;
+      if (path.split('/').some(seg => seg === '..')) continue;
+      if (seen.has(path)) continue;
+      seen.add(path);
+      paths.push(path);
+      if (paths.length >= 200) break;
+    }
+    return paths;
+  }
+  function missionPromptLines(publishGithub, skippedText) {
+    const lines = [publishGithub
+      ? 'GitHub: publish this work on GitHub, register it in schedules/matrix/matrix.md, and sync Windows after publishing.'
+      : 'GitHub: local only — do not publish to GitHub; keep the work in the Muse workspace and on Windows, synchronized by the same hash.'];
+    const skipped = skippedPathsOf(skippedText);
+    if (skipped.length) lines.push('Skipped (read blacklist — never read or open these paths; a folder path blocks everything inside it, a file path blocks only that file): ' + skipped.join(', ') + '.');
+    return lines;
+  }
+  // Get structure: one checkbox beside Skipped asks the chat for the
+  // whole expanded repository structure in accumulated parts. One
+  // reply carries ONE part (150 file paths), the panel validates and
+  // accumulates it, then asks the next part by itself until every
+  // tracked file arrived; only then the checkbox unchecks itself.
+  // A single block with all paths is too large for one chat reply,
+  // and counted folders are not the structure: entries are always
+  // real file path strings, folder by folder, file by file.
+  const STRUCTURE_PART_SIZE = 150;
+  function structureRequestText(part, known) {
+    const n = Math.max(1, parseInt(part, 10) || 1);
+    const start = (n - 1) * STRUCTURE_PART_SIZE + 1;
+    const end = n * STRUCTURE_PART_SIZE;
+    const lines = [
+      'manda a estrutura do repo — parte ' + n + (known && known.parts ? ' de ' + known.parts : ''),
+      '',
+      'Responda SÓ com a parte ' + n + ' da estrutura INTEIRA do repositório do Institute, já expandida: os arquivos rastreados de número ' + start + ' a ' + end + ' na ordem alfabética de git ls-files' + (known && known.total ? ' (total ' + known.total + ' arquivos, commit ' + known.commit + ')' : ' (conte o total primeiro: parts = teto(total/' + STRUCTURE_PART_SIZE + '))') + '.',
+      'Um único bloco cercado repo-tree-part com JSON compacto exatamente neste formato: {"root":"a-elite-estrangeira-institute","commit":"<commit completo>","part":' + n + ',"parts":<total de partes>,"total":<total de arquivos>,"entries":["caminho/arquivo.ext", "..."]}.',
+      'entries traz cada caminho de arquivo desta parte como string, com pastas e subpastas no caminho, sem resumir por pasta, sem objeto de pasta, sem contagem no lugar dos arquivos, sem anexo e sem link no lugar do bloco. Parte que não é a última traz exatamente ' + STRUCTURE_PART_SIZE + ' caminhos; a última traz o resto. O painel acumula as partes, valida a soma contra o total e pede a próxima parte sozinho.'
+    ];
+    return lines.join('\n');
+  }
+  function parseStructureParts(text) {
+    const t = String(text || '');
+    const out = [];
+    const re = /\{[^{}]*"root"\s*:\s*"a-elite-estrangeira-institute"[^{}]*"entries"\s*:\s*\[[^\]]*\]\s*\}/g;
+    let m;
+    while ((m = re.exec(t))) {
+      try { out.push(JSON.parse(m[0])); } catch {}
+    }
+    return out;
+  }
+  // Accumulate one part into acc (null starts a new structure).
+  // Pure and strict: sequential part, same commit/parts/total, exact
+  // slice size, string paths only, no traversal, no duplicates.
+  function accumulateStructurePart(acc, part) {
+    const fail = (reason) => ({ ok: false, reason, acc, complete: false });
+    if (!part || part.root !== 'a-elite-estrangeira-institute') return fail('root mismatch');
+    if (!/^[0-9a-f]{7,64}$/i.test(String(part.commit || ''))) return fail('commit missing');
+    const total = parseInt(part.total, 10), parts = parseInt(part.parts, 10), n = parseInt(part.part, 10);
+    if (!(total > 0) || !(parts > 0) || !(n > 0)) return fail('part/parts/total missing');
+    if (parts !== Math.ceil(total / STRUCTURE_PART_SIZE)) return fail('parts does not match total');
+    if (!Array.isArray(part.entries) || part.entries.some(e => typeof e !== 'string')) return fail('entries must be file path strings, not counted folders');
+    const want = n < parts ? STRUCTURE_PART_SIZE : total - STRUCTURE_PART_SIZE * (parts - 1);
+    if (part.entries.length !== want) return fail('part ' + n + ' has ' + part.entries.length + ' entries, expected ' + want);
+    const cur = acc || { commit: part.commit, parts, total, entries: [], nextPart: 1 };
+    if (cur.commit !== part.commit || cur.parts !== parts || cur.total !== total) return fail('commit/parts/total changed between parts');
+    if (n !== cur.nextPart) return fail('expected part ' + cur.nextPart + ', got part ' + n);
+    const seen = new Set(cur.entries);
+    for (const e of part.entries) {
+      const path = e.replace(/\\/g, '/');
+      if (!path || path.startsWith('/') || path.split('/').some(seg => seg === '..')) return fail('bad path ' + e);
+      if (seen.has(path)) return fail('duplicate path ' + path);
+      seen.add(path);
+    }
+    const next = { commit: cur.commit, parts, total, entries: cur.entries.concat(part.entries.map(e => e.replace(/\\/g, '/'))), nextPart: n + 1 };
+    return { ok: true, reason: '', acc: next, complete: n === parts && next.entries.length === total };
+  }
+  function structureReplyOf(text) {
+    return parseStructureParts(text).some(part => Array.isArray(part.entries) && part.entries.every(e => typeof e === 'string'));
+  }
   // __PARSER_END__
 
   function intakeMessage() {
@@ -694,10 +785,13 @@
     <div id="missionSection">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span>Mission</span><label style="display:flex;gap:6px;align-items:center"><input id="missionFreshRead" type="checkbox"> Fresh read</label></div>
     <label style="display:block;margin-bottom:8px"><textarea id="missionText" rows="4" placeholder="Cole a missão aqui. Detonation envia exatamente este texto." style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box;resize:vertical"></textarea></label>
-    <div style="display:flex;gap:14px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
-      <label style="display:flex;gap:6px;align-items:center"><input id="missionWindows" type="checkbox"> Windows</label>
-      <label style="display:flex;gap:6px;align-items:center"><input id="missionChatOnly" type="checkbox" checked> Chat only</label>
-      <label style="display:flex;gap:6px;align-items:center"><input id="missionDual" type="checkbox"> Dual</label>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span>Skipped</span><label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input id="getStructure" type="checkbox"> Get structure</label></div>
+    <label style="display:block;margin-bottom:8px"><textarea id="missionSkipped" rows="3" placeholder="schedules/policy/&#10;schedules/userscripts/control.js" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box;resize:vertical"></textarea></label>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:nowrap;font-size:12px">
+      <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="missionWindows" type="checkbox"> Windows</label>
+      <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="missionChatOnly" type="checkbox" checked> Chat only</label>
+      <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="missionDual" type="checkbox"> Dual</label>
+      <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="publishGithub" type="checkbox"> GitHub</label>
     </div>
     <div id="missionEventStatus" style="opacity:.85;margin-bottom:8px">Mission event: none yet</div>
     </div>
@@ -709,7 +803,7 @@
     <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">Status: pronto · selo ok · sem incidentes</div>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: aguardando intake</div>
     </div>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="conceptOnly" type="checkbox"> Concept only, no watermark/source</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><input id="conceptOnly" type="checkbox"> Concept only, no watermark/source</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="detonationAutoSend" type="button" aria-pressed="false" style="flex:1;padding:9px 10px;border-radius:8px;border:1px solid #a33;background:#7a1f1f;color:#fff;font-weight:800;cursor:pointer">▶ Detonation</button>
       <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
@@ -731,7 +825,7 @@
     status: $('#panelStatus'), last: $('#lastReply'),
     book: $('#bookNumber'), pages: $('#totalPages'), next: $('#nextStep'), conceptOnly: $('#conceptOnly'),
     detonation: $('#detonationAutoSend'), event: $('#lastEvent'), discovery: $('#discoveryStatus'),
-    threatState: $('#threatState'), kpi: $('#kpiStatus'), console: $('#backendConsole'), mission: $('#missionText'), windows: $('#missionWindows'), chatOnly: $('#missionChatOnly'), dual: $('#missionDual'), freshRead: $('#missionFreshRead'), missionEvent: $('#missionEventStatus'), tabMission: $('#tabMission'), tabBook: $('#tabBook'), missionSection: $('#missionSection'), bookSection: $('#bookSection'), tabHelp: $('#tabHelp')
+    threatState: $('#threatState'), kpi: $('#kpiStatus'), console: $('#backendConsole'), mission: $('#missionText'), windows: $('#missionWindows'), chatOnly: $('#missionChatOnly'), dual: $('#missionDual'), freshRead: $('#missionFreshRead'), github: $('#publishGithub'), skipped: $('#missionSkipped'), structure: $('#getStructure'), missionEvent: $('#missionEventStatus'), tabMission: $('#tabMission'), tabBook: $('#tabBook'), missionSection: $('#missionSection'), bookSection: $('#bookSection'), tabHelp: $('#tabHelp')
   };
   // Mission text lives outside the sealed run state: free-form flow
   // description from the operator, persisted locally across reloads.
@@ -759,6 +853,26 @@
   let missionDeliveryBaselineEls = [];
   let missionDeliveryPendingKey = '';
   let missionDeliveryPendingSince = 0;
+  let structurePending = false;
+  let structureBaselineHash = '';
+  let structureBaselineCount = 0;
+  let structureRequestedAt = 0;
+  let structureAcc = null;
+  let structureRetries = 0;
+  const STRUCTURE_KEY = 'eventRepoTreePartsShell2';
+  function saveStructureAcc() {
+    try {
+      if (structureAcc) localStorage.setItem(STRUCTURE_KEY, JSON.stringify(structureAcc));
+      else localStorage.removeItem(STRUCTURE_KEY);
+    } catch {}
+  }
+  function loadStructureAcc() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STRUCTURE_KEY) || 'null');
+      if (saved && saved.commit && saved.total > 0 && Array.isArray(saved.entries) && saved.nextPart >= 1 && saved.entries.length < saved.total) return saved;
+    } catch {}
+    return null;
+  }
   try { els.mission.value = localStorage.getItem(MISSION_KEY) || ''; } catch {}
   els.mission.addEventListener('input', () => { try { localStorage.setItem(MISSION_KEY, els.mission.value); } catch {} });
   // Two simple tabs so Mission and Book never mix: only the open tab
@@ -820,6 +934,43 @@
   els.windows.addEventListener('change', () => setMissionScope('windows'));
   els.chatOnly.addEventListener('change', () => setMissionScope('chat'));
   els.dual.addEventListener('change', () => setMissionScope(els.dual.checked ? 'dual' : 'chat'));
+  // GitHub publish toggle: checked publishes, unchecked is local only
+  // (Muse workspace + Windows synchronized by hash). Default unchecked.
+  const GITHUB_KEY = 'eventPublishGithubShell2';
+  const SKIPPED_KEY = 'eventMissionSkippedShell2';
+  let publishGithub = false;
+  try { publishGithub = localStorage.getItem(GITHUB_KEY) === '1'; } catch {}
+  els.github.checked = publishGithub;
+  els.github.addEventListener('change', () => {
+    publishGithub = !!els.github.checked;
+    try { localStorage.setItem(GITHUB_KEY, publishGithub ? '1' : '0'); } catch {}
+    logEvent('publish-github', publishGithub ? 'on; checked publishes to GitHub + matrix + Windows sync' : 'off; local only, workspace + Windows by hash');
+  });
+  // Skipped box: paths the mission must never read, one per line.
+  // Persisted across reloads; New run clears it with the mission.
+  try { els.skipped.value = localStorage.getItem(SKIPPED_KEY) || ''; } catch {}
+  els.skipped.addEventListener('input', () => { try { localStorage.setItem(SKIPPED_KEY, els.skipped.value); } catch {} });
+  els.skipped.addEventListener('change', () => {
+    const paths = skippedPathsOf(els.skipped.value);
+    logEvent('mission-skipped', paths.length ? paths.length + ' skipped path(s): ' + paths.join(', ') : 'none; whole scope may be read');
+  });
+  // Get structure checkbox: checking it fills and sends the structure
+  // request by itself; it stays checked while waiting and unchecks
+  // itself when the expanded structure block arrives in the chat.
+  // Unchecking by hand cancels the wait. Never persisted: a reload
+  // starts unchecked, so it never fires on its own.
+  els.structure.addEventListener('change', () => {
+    if (els.structure.checked) {
+      if (!structureAcc) structureAcc = loadStructureAcc();
+      structureRetries = 0;
+      logEvent('get-structure', structureAcc ? 'on; resuming accumulated structure at part ' + structureAcc.nextPart + '/' + structureAcc.parts + ' (' + structureAcc.entries.length + '/' + structureAcc.total + ' files)' : 'on; filling and sending structure part 1 request');
+      sendStructureRequest();
+    } else if (structurePending) {
+      structurePending = false;
+      logEvent('get-structure', 'off by operator; wait cancelled, accumulated parts kept for resume');
+      setStatus('get structure cancelled; accumulated parts kept');
+    }
+  });
   // Total events named in the mission text: "3 eventos", "tres primeiros",
   // "first 3 documents", or a final [EVENT_3_DONE] marker.
   function missionEventTotalOf(text) {
@@ -886,6 +1037,7 @@
       if (document.activeElement !== els.next) els.next.value = state.nextStep;
     }
     els.conceptOnly.checked = !!state.safeOption;
+    if (els.github) els.github.checked = publishGithub;
     state.mode = enabledMode(state.mode);
     els.threatState.textContent = 'Threat state: ' + computeThreatState();
     { const open = state.incidents.filter(i => i.status === 'open').length;
@@ -1102,6 +1254,19 @@
       if (rateWaitMs([0], 10025, 0) !== 0) failures.push('uniform pacing canary spaced send waited');
       if (rateWaitMs([0, 10025, 20050, 30075, 40100, 50125], 52125, 0) !== 8025) failures.push('uniform pacing canary never long wait wrong');
       if (rateWaitMs([10000], 10500, 1000) !== 9525) failures.push('uniform pacing canary interval wrong');
+      const skippedCanary = skippedPathsOf('a-elite-estrangeira-institute/schedules/policy/\nschedules/userscripts/control.js, schedules/policy/');
+      if (skippedCanary.join(',') !== 'schedules/policy/,schedules/userscripts/control.js') failures.push('skipped paths canary failed');
+      if (skippedPathsOf('../outside').length) failures.push('skipped traversal canary accepted');
+      if (!missionPromptLines(false, 'schedules/policy/').join(' ').includes('local only')) failures.push('github local-only canary failed');
+      if (!missionPromptLines(false, 'schedules/policy/').join(' ').includes('Skipped (read blacklist')) failures.push('skipped prompt canary failed');
+      if (!missionPromptLines(true, '')[0].includes('publish this work on GitHub')) failures.push('github publish canary failed');
+      if (missionPromptLines(true, '').length !== 1) failures.push('skipped empty canary failed');
+      if (!structureRequestText(2, { parts: 8, total: 1079, commit: 'abc1234' }).includes('repo-tree-part') || !structureRequestText(2).includes('151 a 300')) failures.push('get structure part request canary failed');
+      const partCanary = parseStructureParts('```repo-tree-part\n{"root":"a-elite-estrangeira-institute","commit":"abc1234","part":1,"parts":1,"total":2,"entries":["README.md","schedules/matrix/matrix.md"]}\n```');
+      if (partCanary.length !== 1 || !accumulateStructurePart(null, partCanary[0]).complete) failures.push('get structure part accumulate canary failed');
+      if (accumulateStructurePart(null, { root: 'a-elite-estrangeira-institute', commit: 'abc1234', part: 1, parts: 1, total: 2, entries: [{ path: 'lib', type: 'dir', count: 288 }] }).ok) failures.push('get structure counted folder canary accepted');
+      if (accumulateStructurePart(null, { root: 'a-elite-estrangeira-institute', commit: 'abc1234', part: 2, parts: 1, total: 2, entries: ['README.md', 'README.md'] }).ok) failures.push('get structure wrong part canary accepted');
+      if (structureReplyOf('Gerando estrutura, Kauã.')) failures.push('get structure reply canary interim accepted');
       if (sha256Hex('abc') !== 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad') failures.push('sha256 canary failed');
       const vGood = verdictContinue({ step: 1, rangeStart: 1, rangeEnd: 20, census: 130, budget: '1.00', pressOpen: false }, 'https://github.com/a/b/commit/' + 'a'.repeat(64), 1, { start: 1, end: 20 }, 129, false);
       if (vGood.verdict !== 'allow') failures.push('verdict canary good held');
@@ -1239,7 +1404,7 @@
       rateTimer = null;
       if (rateCountdown) { clearInterval(rateCountdown); rateCountdown = null; }
       rateWaitingLabel = '';
-      if (!state.detonation && label !== 'end message') { logEvent('rate-pacing-cancelled', label + ' slot opened but detonation is off; not sent'); save(); return; }
+      if (!state.detonation && label !== 'end message' && label !== 'repo tree request') { logEvent('rate-pacing-cancelled', label + ' slot opened but detonation is off; not sent'); save(); return; }
       logEvent('rate-pacing-resume', label + ' slot opened; sending now');
       retry();
     }, wait);
@@ -1368,6 +1533,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     // the mission into a chained event run: one event per reply, the marker
     // in the output is what fires the next event automatically.
     const needsEvidence = missionNeedsEvidenceOf(missionText);
+    const scopeLines = missionPromptLines(publishGithub, els.skipped.value);
     if (!missionPending && missionCycleHash && missionCycleHash !== hashText(missionText)) {
       missionEventMode = false; missionEvent = 0; missionLastDone = 0; missionEvidenceRetries = 0; missionBlockRetries = 0; missionDeliveryRetries = 0;
     }
@@ -1400,12 +1566,14 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
           needsEvidence
             ? 'Evidence gate (enforced by the extension): before the marker, this reply MUST contain one evidence line collected in this event, exactly in this form: Evidence: file=<actual file name with extension>; size=<number> bytes; lines=<number>. A marker without file + size + lines is rejected as empty, the event does NOT advance, and the same event is resent. Never send the marker alone.'
             : 'Show the real aggregate output collected in this event before the marker; never send the marker alone.',
+          ...scopeLines,
           'End the reply with the exact last line, alone: [EVENT_' + missionEvent + '_DONE]',
           'The extension identifies that marker, shows the event in the interface and automatically sends the next event.'
         ].join('\n')
-      : missionText + '\n\n' + (needsEvidence && missionFreshRead
+      : missionText + '\n\n' + [(needsEvidence && missionFreshRead
           ? 'Fresh read: collect this reading NOW at the source named above. Do not reuse chat context, memory, or workspace copies, and do not claim a reading you did not collect now. Show evidence collected now: the actual name plus a verifiable detail (size, line/page count, or timestamp).'
-          : 'Context allowed: you may reuse what is already identified in this chat or the workspace; if you reuse it, say so instead of claiming a new reading.');
+          : 'Context allowed: you may reuse what is already identified in this chat or the workspace; if you reuse it, say so instead of claiming a new reading.'),
+          ...scopeLines].join('\n');
     if (sending) { setStatus('mission send already in flight'); return true; }
     // A mission starts in the chat the operator is looking at: adopt this
     // route instead of holding for a previous run's route.
@@ -1423,7 +1591,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     missionGrowthSig = ''; missionGrowthBlocks = before.count || 0;
     if ((state.phase === 'intake' || state.phase === 'blocked') && !total()) state.phase = 'idle';
     bump('sends');
-    logEvent('mission-send-intent', 'chars ' + text.length + ' hash ' + state.lastPreparedHash + ' freshRead=' + missionFreshRead);
+    logEvent('mission-send-intent', 'chars ' + text.length + ' hash ' + state.lastPreparedHash + ' freshRead=' + missionFreshRead + ' github=' + publishGithub + ' skipped=' + skippedPathsOf(els.skipped.value).length);
     save();
     logEvent('mission-direct-send', 'exercise/route gates skipped; real send follows');
     const authorization = authorizeSend('mission', 0);
@@ -1446,6 +1614,114 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
         setStatus('mission send failed; text kept, click Detonation to retry');
       }
     }, authorization.authorization);
+    return true;
+  }
+  function sendStructureRequest() {
+    if (!els.structure.checked || structurePending) return;
+    if (sending || missionPending) { setStatus('mission in flight; get structure waits its turn'); setTimeout(sendStructureRequest, 1000); return; }
+    if (paceSend('repo tree request', sendStructureRequest)) return;
+    const before = findLastReply();
+    structureBaselineHash = before.text ? hashText(before.text) : '';
+    structureBaselineCount = before.count || 0;
+    if (isChatRoute(routeKey())) state.chatPath = routeKey();
+    const part = structureAcc ? structureAcc.nextPart : 1;
+    if (!setComposer(structureRequestText(part, structureAcc))) {
+      els.structure.checked = false;
+      logEvent('get-structure-blocked-composer', 'composer has user text; structure request not sent', 'high');
+      setStatus('composer has your text; clear it, then check Get structure again');
+      return;
+    }
+    bump('sends');
+    logEvent('get-structure-send-intent', 'structure part ' + part + (structureAcc ? '/' + structureAcc.parts + ' (' + structureAcc.entries.length + '/' + structureAcc.total + ' files accumulated)' : '') + '; checkbox stays on until every part arrives');
+    save();
+    const authorization = authorizeSend('mission', 0);
+    if (!authorization.ok) {
+      els.structure.checked = false;
+      save(); render();
+      logEvent('get-structure-hold', authorization.reasons.join('; '), 'high');
+      setStatus('hold: ' + authorization.reasons.join('; '));
+      return;
+    }
+    sending = true;
+    clickSend((ok) => {
+      sending = false;
+      if (ok) {
+        structurePending = true;
+        structureRequestedAt = Date.now();
+        logEvent('get-structure-request-sent', 'waiting for repo-tree-part ' + part + '; panel accumulates it and asks the next part by itself');
+        save(); render();
+        setStatus('structure part ' + part + ' requested; waiting here');
+      } else {
+        els.structure.checked = false;
+        bump('sendFailures');
+        logEvent('get-structure-send-failed', 'request text kept in composer; check Get structure to retry', 'high');
+        save(); render();
+        setStatus('structure request send failed; check Get structure to retry');
+      }
+    }, authorization.authorization);
+  }
+  // While Get structure waits, scan() routes here first: an interim
+  // reply without a complete part block keeps waiting (output still
+  // growing). Each valid part is accumulated and the next part is
+  // requested by itself; an invalid part (counted folders, wrong
+  // slice, duplicates) is rejected and the same part re-requested,
+  // bounded. The checkbox unchecks itself only when the accumulated
+  // entries reach the declared total. 180s without a part unchecks
+  // it too, keeping accumulated parts for resume.
+  function retryStructurePart(reason) {
+    structureRetries++;
+    if (structureRetries > 3) {
+      structurePending = false;
+      els.structure.checked = false;
+      logEvent('get-structure-hold', 'part rejected 3 times: ' + reason + '; accumulated parts kept, check Get structure to resume', 'high');
+      save(); render();
+      setStatus('structure part rejected: ' + reason + '; Get structure off');
+      return true;
+    }
+    logEvent('get-structure-part-rejected', reason + '; re-requesting same part ' + structureRetries + '/3, no advance', 'high');
+    setStatus('structure part rejected: ' + reason + '; re-requesting same part');
+    structurePending = false;
+    sendStructureRequest();
+    return true;
+  }
+  function handleStructureReply() {
+    if (!structurePending) return false;
+    const found = findLastReply();
+    const isNew = found.count > structureBaselineCount || (found.text && hashText(found.text) !== structureBaselineHash);
+    if (isNew) {
+      const tail = findReplyTail(structureBaselineCount) || found.raw || found.text;
+      const parts = parseStructureParts(tail);
+      if (parts.length) {
+        for (const part of parts) {
+          const result = accumulateStructurePart(structureAcc, part);
+          if (!result.ok) return retryStructurePart(result.reason);
+          structureAcc = result.acc;
+          structureRetries = 0;
+          saveStructureAcc();
+          logEvent('get-structure-part-received', 'part ' + part.part + '/' + part.parts + ' accumulated: ' + structureAcc.entries.length + '/' + structureAcc.total + ' files, commit ' + String(structureAcc.commit).slice(0, 7));
+          if (result.complete) {
+            structurePending = false;
+            els.structure.checked = false;
+            logEvent('get-structure-received', 'complete expanded structure accumulated: ' + structureAcc.entries.length + ' files in ' + structureAcc.parts + ' parts, commit ' + structureAcc.commit + '; checkbox unchecked itself');
+            save(); render();
+            setStatus('structure complete: ' + structureAcc.entries.length + ' files in ' + structureAcc.parts + ' parts; Get structure off');
+            return true;
+          }
+        }
+        structurePending = false;
+        setStatus('structure part accumulated: ' + structureAcc.entries.length + '/' + structureAcc.total + ' files; asking part ' + structureAcc.nextPart + '/' + structureAcc.parts);
+        sendStructureRequest();
+        return true;
+      }
+    }
+    if (Date.now() - structureRequestedAt > 180000) {
+      structurePending = false;
+      els.structure.checked = false;
+      logEvent('get-structure-timeout', 'no structure part in 180s; checkbox unchecked itself, accumulated parts kept for resume', 'high');
+      save(); render();
+      setStatus('no structure part in 180s; Get structure off, accumulated parts kept');
+      return true;
+    }
     return true;
   }
   // A delivery alert on the mission message just sent means the chat
@@ -1896,6 +2172,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   let lastShown = '';
   function scan() { document.querySelectorAll('#eventPanel-m4R8tQ2').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=effectiveSessionCap()&&state.detonation&&state.totalEvents>0&&state.nextStep<=state.totalEvents){state.detonation=false;state.phase='blocked';save();setStatus('hold: session cap ' + effectiveSessionCap() + ' events (book total); detonate manually to reconfirm');return;}
     if (!panel.isConnected) ensurePanel();
+    if (structurePending && handleStructureReply()) return;
     // Event mode keeps watching even after a no-marker declaration: the
     // evidence + marker block can land later (background handoff), and it
     // must still advance the chain by itself. Kill switch / completion
@@ -2106,7 +2383,10 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     missionDeliveryRetries = 0; missionDeliveryBaselineCount = 0; missionDeliveryBaselineEls = []; missionDeliveryPendingKey = ''; missionDeliveryPendingSince = 0;
     missionScope = 'chat'; renderMissionScope();
     missionFreshRead = false; els.freshRead.checked = false;
-    try { localStorage.removeItem(MISSION_KEY); localStorage.removeItem(WINDOWS_KEY); localStorage.removeItem(SCOPE_KEY); localStorage.removeItem(FRESH_READ_KEY); } catch {}
+    publishGithub = false; els.github.checked = false;
+    els.skipped.value = '';
+    structurePending = false; els.structure.checked = false; structureAcc = null; structureRetries = 0;
+    try { localStorage.removeItem(STRUCTURE_KEY); localStorage.removeItem(MISSION_KEY); localStorage.removeItem(WINDOWS_KEY); localStorage.removeItem(SCOPE_KEY); localStorage.removeItem(FRESH_READ_KEY); localStorage.removeItem(GITHUB_KEY); localStorage.removeItem(SKIPPED_KEY); } catch {}
     logEvent('new-run', 'book-' + state.book);
     save();
     render();
@@ -2214,6 +2494,6 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     else scan();
   }, 2000);
   window.__eventRunnerShell2 = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, universalMarkerOf, missionEvidenceOf, missionNeedsEvidenceOf, missionEventTotalOf, missionGrowthSigOf, deliveryAlertKindOf, deliveryAlerts, rateWaitMs, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, exerciseAcceptanceCurrent, attachmentGate, domInventory, verifierSelfTest, effectiveSessionCap, computeThreatState, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, universalMarkerOf, missionEvidenceOf, missionNeedsEvidenceOf, missionEventTotalOf, missionGrowthSigOf, skippedPathsOf, missionPromptLines, structureRequestText, structureReplyOf, parseStructureParts, accumulateStructurePart, STRUCTURE_PART_SIZE, deliveryAlertKindOf, deliveryAlerts, rateWaitMs, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, exerciseAcceptanceCurrent, attachmentGate, domInventory, verifierSelfTest, effectiveSessionCap, computeThreatState, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();

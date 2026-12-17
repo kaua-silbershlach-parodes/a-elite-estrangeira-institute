@@ -40,5 +40,7 @@ only on a broken seal or log chain; no panel selector).
 Lockdown denies every send. Send pacing is uniform, at least
 10 seconds between sends from the start, so no burst creates a
 long wait; mission markers advance plain flows, while file
-missions also require collected evidence. Lessons are recorded with the change
+missions also require collected evidence. Skipped paths are
+never read, and Get structure evidence is the accumulated
+file count reaching the declared total. Lessons are recorded with the change
 they require and close only after the change is re-measured.

@@ -26,4 +26,4 @@ Daily schedule, presidential form.
 
 ## Operation
 
-[Illuminati Mission Control](../docs/products/illuminati_mission_control.md). Events every 20 pages, each posting its own commit to GitHub automatically.
+[Illuminati Mission Control](../docs/products/illuminati_mission_control.md). Events every 20 pages, each posting its own commit to GitHub automatically. Mission Skipped paths are never read; Get structure loads the expanded repository in parts; GitHub unchecked stays local.
