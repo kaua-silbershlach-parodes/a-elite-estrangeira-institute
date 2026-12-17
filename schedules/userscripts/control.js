@@ -14,19 +14,19 @@
   const HOST = atob('bXVzZS5haQ==');
   if (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST)) return;
   try {
-    const legacyPrefixes = [atob('bXVzZUluZHVzdHJpYWwudjMu'), atob('Y29udHJvbDY2Ni4=')];
-    const legacyPanels = [atob('bXVzZS1pbmR1c3RyaWFsLXJlc3BvbnNlLXYz'), atob('Y29udHJvbC02NjY=')];
-    legacyPanels.forEach(id => document.querySelectorAll('#' + id).forEach(el => el.remove()));
-    const renamedKey = (suffix) => {
+    const storedCheckpointHeads = [atob('bXVzZUluZHVzdHJpYWwudjMu'), atob('Y29udHJvbDY2Ni4=')];
+    const panelIdsToClear = [atob('bXVzZS1pbmR1c3RyaWFsLXJlc3BvbnNlLXYz'), atob('Y29udHJvbC02NjY=')];
+    panelIdsToClear.forEach(id => document.querySelectorAll('#' + id).forEach(el => el.remove()));
+    const checkpointKey = (suffix) => {
       if (suffix === 'state') return 'checkpointState';
       if (suffix === 'panelPos') return 'checkpointPanelPosition';
       if (suffix.startsWith('state.')) return 'checkpointState.' + suffix.slice(6);
       return 'checkpoint' + suffix.charAt(0).toUpperCase() + suffix.slice(1);
     };
-    legacyPrefixes.forEach(prefix => {
-      Object.keys(localStorage).filter(k => k.startsWith(prefix)).forEach(k => {
-        const nk = renamedKey(k.slice(prefix.length));
-        if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+    storedCheckpointHeads.forEach(keyHead => {
+      Object.keys(localStorage).filter(k => k.startsWith(keyHead)).forEach(k => {
+        const checkpointKeyName = checkpointKey(k.slice(keyHead.length));
+        if (localStorage.getItem(checkpointKeyName) === null) localStorage.setItem(checkpointKeyName, localStorage.getItem(k));
         localStorage.removeItem(k);
       });
     });
@@ -129,9 +129,9 @@
       Object.keys(s.blockReplies).forEach(k => {
         s.blockReplies[k] = clampInt(s.blockReplies[k], 0, 100, 0);
       });
-      const oldCountKey = 'last' + atob('UmVzcG9uc2U=') + 'Count';
-      if (!Number.isFinite(s.lastReplyCount) && Number.isFinite(s[oldCountKey])) s.lastReplyCount = s[oldCountKey];
-      delete s[oldCountKey];
+      const storedCountKey = 'last' + atob('UmVzcG9uc2U=') + 'Count';
+      if (!Number.isFinite(s.lastReplyCount) && Number.isFinite(s[storedCountKey])) s.lastReplyCount = s[storedCountKey];
+      delete s[storedCountKey];
       s.chatPath = String(s.chatPath || '').slice(0, 300);
       s.autoDiscover = s.autoDiscover !== false;
       s.autoArm = s.autoArm !== false;
@@ -139,9 +139,9 @@
       s.censusBefore = clampInt(s.censusBefore, 0, 1000000, 0);
       s.censusProjected = clampInt(s.censusProjected, 0, 1000000, 0);
       if (!s.telemetry || typeof s.telemetry !== 'object') s.telemetry = defaults().telemetry;
-      const oldTelKey = atob('cmVzcG9uc2Vz');
-      if (!Number.isFinite(s.telemetry.replies) && Number.isFinite(s.telemetry[oldTelKey])) s.telemetry.replies = s.telemetry[oldTelKey];
-      delete s.telemetry[oldTelKey];
+      const storedTelemetryKey = atob('cmVzcG9uc2Vz');
+      if (!Number.isFinite(s.telemetry.replies) && Number.isFinite(s.telemetry[storedTelemetryKey])) s.telemetry.replies = s.telemetry[storedTelemetryKey];
+      delete s.telemetry[storedTelemetryKey];
       Object.keys(defaults().telemetry).forEach(k => { s.telemetry[k] = clampInt(s.telemetry[k], 0, 1000000000, 0); });
       if (s.discovery && typeof s.discovery !== 'object') s.discovery = null;
       if (!Array.isArray(s.checkpoints)) s.checkpoints = [];
@@ -175,10 +175,10 @@
   function save() {
     state.updatedAt = nowIso();
     try {
-      const prev = localStorage.getItem(KEY);
-      if (prev && Date.now() - lastBackupAt > 5000) {
-        JSON.parse(prev);
-        localStorage.setItem(KEY + '.backup', prev);
+      const storedState = localStorage.getItem(KEY);
+      if (storedState && Date.now() - lastBackupAt > 5000) {
+        JSON.parse(storedState);
+        localStorage.setItem(KEY + '.backup', storedState);
         lastBackupAt = Date.now();
       }
       localStorage.setItem(KEY, JSON.stringify(state));
@@ -1066,17 +1066,17 @@
   $('#downloadSchedule').addEventListener('click', () => {
     const log = [...state.checkpoints].sort((a, b) => a.step - b.step);
     const lines = [['Date', 'Time', 'Duration', 'Checkpoint', 'Location', 'Project Officer', 'Press', 'Budget', 'Note'].map(csvCell).join(',')];
-    let prev = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
+    let lastCheckpointAt = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
     log.forEach(entry => {
       const end = new Date(entry.savedAt).getTime();
       const note = entry.commitUrl
         ? `Step ${entry.step} completed ([commit ${entry.commitSha.slice(0, 7)}](${entry.commitUrl}))`
         : `Step ${entry.step} completed`;
       lines.push([
-        brasiliaDate(entry.savedAt), brasiliaClock(entry.savedAt), fmtDur(end - prev),
+        brasiliaDate(entry.savedAt), brasiliaClock(entry.savedAt), fmtDur(end - lastCheckpointAt),
         'STEP ' + entry.step, entry.location, entry.officer, entry.press, '$0.00', note
       ].map(csvCell).join(','));
-      prev = end;
+      lastCheckpointAt = end;
     });
     if (log.length) {
       const start = state.runStartedAt ? new Date(state.runStartedAt).getTime() : new Date(log[0].savedAt).getTime();
