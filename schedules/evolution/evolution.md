@@ -10,7 +10,7 @@ Read blacklist: named folders and files are skipped, never read.
 
 Current operation: Illuminati Mission Control on the web, as
 userscripts/control.js, until the executable is finished.
-The script version is always 6.6.6; updates change only the code.
+The script version is always 6.6.6; updates change only the code. The operator names the target of each event; when the target is control.js only, no Institute code changes.
 Any book: fill the intake, attach the converted MD or PDF, and detonate.
 Detonation sends the intake; the reply returns the four-reader count as
 structured JSON, the panel validates pages, events, last block
