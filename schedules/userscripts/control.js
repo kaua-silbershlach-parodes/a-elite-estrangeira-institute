@@ -66,6 +66,9 @@
   };
 
   const MODES = ['Training Mode','Power Training Mode','Farming Mode','Boss Raid Mode','Arena Mode','Guild Mode','Party Mode','Defense Mode','Recovery Mode','Mission Mode'];
+  const DISABLED_MODES = ['Boss Raid Mode','Guild Mode','Party Mode'];
+  const ENABLED_MODES = MODES.filter(m => !DISABLED_MODES.includes(m));
+  const enabledMode = m => ENABLED_MODES.includes(m) ? m : 'Mission Mode';
   const MODE_PROFILES = {
     'Training Mode': { cap: 20, interval: 3000, strictKpi: false, directive: 'Training: skill before level. Prioritize fundamentals, tests and small verified gains; do not chase throughput, and report what was learned in the result.' },
     'Power Training Mode': { cap: 60, interval: 1200, strictKpi: false, directive: 'Power Training: intensive skill gain at full pace, same verdict and independent verification; no step is skipped for speed.' },
@@ -78,7 +81,7 @@
     'Recovery Mode': { cap: 10, interval: 3000, strictKpi: false, directive: 'Recovery: repair and resume only. Idempotency first, no new scope, restore the exact resume point before any new event.' },
     'Mission Mode': { cap: 60, interval: 1200, strictKpi: false, directive: 'Mission: balanced execution of the objective, one verified event at a time.' }
   };
-  const modeProfile = () => MODE_PROFILES[state.mode] || MODE_PROFILES['Mission Mode'];
+  const modeProfile = () => MODE_PROFILES[enabledMode(state.mode)] || MODE_PROFILES['Mission Mode'];
 
   const defaults = () => ({
     version: 3,
@@ -204,7 +207,7 @@
       s.autoDetonation = s.autoDetonation === true;
     s.cashSound = s.cashSound !== false;
     s.exerciseMode = s.exerciseMode === true;
-    s.mode = MODES.includes(s.mode) ? s.mode : 'Mission Mode';
+    s.mode = enabledMode(s.mode);
     s.threatState = ['normal','elevated','lockdown'].includes(s.threatState) ? s.threatState : 'normal';
     s.privilegeExpiresAt = Number.isFinite(s.privilegeExpiresAt) ? s.privilegeExpiresAt : 0;
     s.detonationExpiresAt = Number.isFinite(s.detonationExpiresAt) ? s.detonationExpiresAt : 0;
@@ -487,7 +490,7 @@
       'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem detonar de novo e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
     ] : [];
     return [
-      'Mode: ' + state.mode + '. ' + modeProfile().directive + ' To change mode for the next event, include [MODE: <mode>] once in the reply, using exactly one of: ' + MODES.join(', ') + '.',
+      'Mode: ' + state.mode + '. ' + modeProfile().directive + ' To change mode for the next event, include [MODE: <mode>] once in the reply, using exactly one of: ' + ENABLED_MODES.join(', ') + '. Boss Raid Mode, Guild Mode and Party Mode are disabled in this extension; they run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready.',
       `Book-${b}, Step ${step} de ${t}, páginas ${r.start}-${r.end} de ${state.totalPages || '?'} (último bloco com ${lastBlockPages()} páginas): leia esse bloco do livro anexado e o repositório inteiro antes de aplicar, respeitando a read blacklist de schedules/evolution/evolution.md, sem deixar nada para trás.`,
       `Idempotencia (chave book-${b}+step-${step}+paginas ${r.start}-${r.end}): antes de aplicar, confira o estado publicado. Se a linha deste Step ja existe no runbook e o census ja contou, nao duplique nada e responda concluido. Se o commit do codigo existe mas a linha nao, nao reaplique codigo: recupere o SHA e escreva so a linha. Se houver divergencia entre runbook, census e budget, pare e mostre a divergencia. O Step desta mensagem e o Step real; ignore qualquer numeracao antiga do chat.`,
       'Aplique o conteúdo direto no código onde couber no código existente, modo direto sem dryrun, sem inventar recurso, sem copiar texto do livro, sem citar fonte, título, autor, editora, curso, serviço ou marca, e sem comentários no código. Se nada couber sem invenção, não force commit: reporte o mapa avaliado e pare para decisão.',
@@ -531,7 +534,8 @@
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoDetonation" type="checkbox"> Auto-detonation after valid intake</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="cashSound" type="checkbox"> Cash sound on completed event (verdict allow)</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="exerciseMode" type="checkbox"> Exercise mode (never sends)</label>
-    <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></label>
+    <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}"${DISABLED_MODES.includes(m) ? ' disabled' : ''}>${m}${DISABLED_MODES.includes(m) ? ' (disabled)' : ''}</option>`).join('')}</select></label>
+    <div style="opacity:.85;margin-bottom:8px">Boss Raid, Guild and Party are disabled in this extension. They run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready.</div>
     <div id="modeStatus" style="opacity:.85;margin-bottom:8px">Mode: Mission Mode</div>
     <label style="display:block;margin-bottom:8px">Threat state<select id="threatState" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"><option value="normal">normal</option><option value="elevated">elevated</option><option value="lockdown">lockdown</option></select></label>
     <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">KPI: —</div>
@@ -613,7 +617,7 @@
     els.autoDetonation.checked = !!state.autoDetonation;
     els.cashSound.checked = state.cashSound !== false;
     els.exerciseMode.checked = !!state.exerciseMode;
-    els.mode.value = MODES.includes(state.mode) ? state.mode : 'Mission Mode';
+    state.mode = enabledMode(state.mode); els.mode.value = state.mode;
     els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · interval ' + modeProfile().interval + 'ms' + (modeProfile().strictKpi ? ' · strict KPI' : '');
     els.threatState.value = state.threatState || 'normal';
     { const k = kpi(); const open = state.incidents.filter(i => i.status === 'open').length;
@@ -671,7 +675,7 @@
     state.postScript = els.postScript.checked;
     state.postUseCase = els.postCase.checked;
     state.exerciseMode = els.exerciseMode.checked;
-    state.mode = MODES.includes(els.mode.value) ? els.mode.value : 'Mission Mode';
+    state.mode = enabledMode(els.mode.value);
     state.threatState = ['normal','elevated','lockdown'].includes(els.threatState.value) ? els.threatState.value : 'normal';
     if (state.safeOption || state.blockReplyEnabled || state.postScript || state.postUseCase || state.autoDetonation) grantPrivilege();
     if (state.threatState === 'lockdown') state.detonation = false;
@@ -1225,7 +1229,7 @@
     state.lastHash = identity;
     state.lastReplyCount = found.count;
     const modeMatch = String(found.text || '').match(/\[MODE:\s*([^\]]+)\]/);
-    if (modeMatch && MODES.includes(modeMatch[1].trim()) && modeMatch[1].trim() !== state.mode) {
+    if (modeMatch && ENABLED_MODES.includes(modeMatch[1].trim()) && modeMatch[1].trim() !== state.mode) {
       state.mode = modeMatch[1].trim();
       logEvent('mode-change', state.mode);
     }
@@ -1529,6 +1533,6 @@
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, MODES, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();

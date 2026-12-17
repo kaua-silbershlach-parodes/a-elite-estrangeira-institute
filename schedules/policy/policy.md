@@ -105,12 +105,12 @@ recorded decision.
 | Training | 20 | 3000ms | skill before level, fundamentals and tests |
 | Power Training | 60 | 1200ms | intensive pace, same verdict |
 | Farming | 60 | 1200ms | verified value and Budget exactness |
-| Boss Raid | 5 | 5000ms | high impact, strict KPI, smallest blast radius |
+| Boss Raid | disabled | disabled | Illuminati Mission Control executable only |
 | Arena | 20 | 3000ms | adversarial defensive testing, strict KPI |
-| Guild | 40 | 2000ms | 4 readers, shared registries exact |
-| Party | 40 | 2000ms | parallel readers, sequential commits |
+| Guild | disabled | disabled | Illuminati Mission Control executable only |
+| Party | disabled | disabled | Illuminati Mission Control executable only |
 | Defense | 20 | 5000ms | hardening first, strict KPI |
 | Recovery | 10 | 3000ms | repair and resume only, no new scope |
 | Mission | 60 | 1200ms | balanced default |
 
-The owner sets the mode in the panel; a reply may request the next mode with [MODE: <mode>]. No mode raises privilege, extends expiry, or bypasses verdict, independent verification, exercise, lockdown or kill switch.
+Boss Raid, Guild and Party are disabled in this extension; they run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready. A stored or requested disabled mode falls back to Mission. The owner sets an enabled mode in the panel; a reply may request the next enabled mode with [MODE: <mode>]. No mode raises privilege, extends expiry, or bypasses verdict, independent verification, exercise, lockdown or kill switch.
