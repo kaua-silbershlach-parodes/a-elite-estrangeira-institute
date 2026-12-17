@@ -7,7 +7,7 @@ holds the use cases for its mode.
 
 - [training/](training/) - Illuminati Mission Control executable only.
 - [power_training/](power_training/) - Illuminati Mission Control executable only.
-- [farming/](farming/) - verified value and Budget exactness.
+- [farming/](farming/) - verified value and Budget exactness. Latest: [book-3.md](farming/book-3.md).
 - [boss_raid/](boss_raid/) - Illuminati Mission Control executable only.
 - [arena/](arena/) - Illuminati Mission Control executable only.
 - [guild/](guild/) - Illuminati Mission Control executable only.
