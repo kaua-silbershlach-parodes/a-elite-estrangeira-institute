@@ -1,6 +1,6 @@
 # First Event Use Case
 
-Wednesday, December 16, 2026 (Brasilia time)
+Wednesday, December 16, 2026
 
 | Field | Detail |
 |---|---|
