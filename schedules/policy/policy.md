@@ -102,15 +102,15 @@ recorded decision.
 
 | Mode | Session cap | Interval | Behavior |
 |---|---:|---:|---|
-| Training | disabled | disabled | until real use |
-| Power Training | disabled | disabled | until real use |
+| Training | disabled | disabled | Illuminati Mission Control executable only |
+| Power Training | disabled | disabled | Illuminati Mission Control executable only |
 | Farming | 60 | 1200ms | verified value and Budget exactness |
 | Boss Raid | disabled | disabled | Illuminati Mission Control executable only |
-| Arena | disabled | disabled | until real use |
+| Arena | disabled | disabled | Illuminati Mission Control executable only |
 | Guild | disabled | disabled | Illuminati Mission Control executable only |
 | Party | disabled | disabled | Illuminati Mission Control executable only |
 | Defense | 20 | 5000ms | hardening first, strict KPI |
 | Recovery | 10 | 3000ms | repair and resume only, no new scope |
 | Mission | 60 | 1200ms | balanced default |
 
-Training, Power Training and Arena are disabled until they have real use. Boss Raid, Guild and Party are disabled in this extension; they run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready. Farming, Defense, Recovery and Mission are the enabled modes. A stored or requested disabled mode falls back to Mission. The owner sets an enabled mode in the panel; a reply may request the next enabled mode with [MODE: <mode>]. No mode raises privilege, extends expiry, or bypasses verdict, independent verification, exercise, lockdown or kill switch.
+Training, Power Training, Boss Raid, Arena, Guild and Party are disabled in this extension; Illuminati Mission Control executable only, when the A Elite Estrangeira Institute executable is ready. Farming, Defense, Recovery and Mission are the enabled modes. A stored or requested disabled mode falls back to Mission. The owner sets an enabled mode in the panel; a reply may request the next enabled mode with [MODE: <mode>]. No mode raises privilege, extends expiry, or bypasses verdict, independent verification, exercise, lockdown or kill switch.
