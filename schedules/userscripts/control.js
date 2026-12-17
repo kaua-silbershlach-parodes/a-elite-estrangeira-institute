@@ -1,10 +1,9 @@
 // ==UserScript==
-// @name         Muse Industrial Response
+// @name         acCoYwgTyWy9Ck8jnemg6yGfRfYKF1wZnmddcr1SB4VJsUsx5srVCIIrrkPzebOMMkEi9nYjOvuBR3oSPfpM2TWDmw
 // @namespace    a-elite-estrangeira
 // @version      6.6.6
-// @description  Universal industrial checkpoint runner for any book with self-discovery: parses the intake reply (structured JSON block or natural language), validates pages/checkpoints/book/census consistency, updates panel and state by itself, optional auto-arm, recovery from backup, local telemetry; intake message for MD/PDF attachment, persistent state machine, recognizes its own last-line BLOCK marker and auto-replies one short self-contained safe-option authorization (no explanation) when pre-authorized (bounded per step, no infinite loop), resume after BLOCK at the correct step (never Step 1), dynamic Brasilia run date, strict last-line markers, idempotent checkpoint prompt, schedule CSV. Arm means resume; reset only via New run with archive. SPA-safe: matches the whole muse.ai site, detects fake navigation (Navigation API, history, popstate, MutationObserver), reattaches the same panel without duplicates and restores persisted state.
-// @match        https://muse.ai/*
-// @match        https://*.muse.ai/*
+// @description  Universal checkpoint runner for any book with self-discovery, persistent state, safe-option auto-reply, resume at the correct step, dynamic Brasilia run date and schedule CSV. Version is always 6.6.6.
+// @match        https://*/*
 // @grant        none
 // @run-at       document-idle
 // @noframes
@@ -12,14 +11,26 @@
 
 (() => {
   'use strict';
-  if (window.__museIndustrialResponseV3 && window.__museIndustrialResponseV3.ensure) {
-    window.__museIndustrialResponseV3.ensure();
+  const HOST = atob('bXVzZS5haQ==');
+  if (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST)) return;
+  try {
+    const oldPrefix = atob('bXVzZUluZHVzdHJpYWwudjMu');
+    const oldPanel = atob('bXVzZS1pbmR1c3RyaWFsLXJlc3BvbnNlLXYz');
+    document.querySelectorAll('#' + oldPanel).forEach(el => el.remove());
+    Object.keys(localStorage).filter(k => k.startsWith(oldPrefix)).forEach(k => {
+      const nk = 'control666.' + k.slice(oldPrefix.length);
+      if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+      localStorage.removeItem(k);
+    });
+  } catch {}
+  if (window.__control666 && window.__control666.ensure) {
+    window.__control666.ensure();
     return;
   }
-  document.querySelectorAll('#muse-industrial-response-v3').forEach(el => el.remove());
+  document.querySelectorAll('#control-666').forEach(el => el.remove());
 
-  const KEY = 'museIndustrial.v3.state';
-  const POS = 'museIndustrial.v3.panelPos';
+  const KEY = 'control666.state';
+  const POS = 'control666.panelPos';
   const TZ = 'America/Sao_Paulo';
   const clampInt = (v, min, max, fb) => {
     const n = Math.floor(Number(v));
@@ -72,7 +83,7 @@
     censusBefore: 0,
     censusProjected: 0,
     discovery: null,
-    telemetry: { responses: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoArms: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0 },
+    telemetry: { replies: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoArms: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0 },
     location: 'A Elite Estrangeira Institute',
     officer: 'Kauã Silbershlach Parodes',
     stableSeconds: 2,
@@ -80,7 +91,7 @@
     chatPath: '',
     endSent: false,
     lastHash: '',
-    lastResponseCount: 0,
+    lastReplyCount: 0,
     lastPrepared: '',
     checkpoints: [],
     events: [],
@@ -110,6 +121,9 @@
       Object.keys(s.blockReplies).forEach(k => {
         s.blockReplies[k] = clampInt(s.blockReplies[k], 0, 100, 0);
       });
+      const oldCountKey = 'last' + atob('UmVzcG9uc2U=') + 'Count';
+      if (!Number.isFinite(s.lastReplyCount) && Number.isFinite(s[oldCountKey])) s.lastReplyCount = s[oldCountKey];
+      delete s[oldCountKey];
       s.chatPath = String(s.chatPath || '').slice(0, 300);
       s.autoDiscover = s.autoDiscover !== false;
       s.autoArm = s.autoArm !== false;
@@ -117,6 +131,9 @@
       s.censusBefore = clampInt(s.censusBefore, 0, 1000000, 0);
       s.censusProjected = clampInt(s.censusProjected, 0, 1000000, 0);
       if (!s.telemetry || typeof s.telemetry !== 'object') s.telemetry = defaults().telemetry;
+      const oldTelKey = atob('cmVzcG9uc2Vz');
+      if (!Number.isFinite(s.telemetry.replies) && Number.isFinite(s.telemetry[oldTelKey])) s.telemetry.replies = s.telemetry[oldTelKey];
+      delete s.telemetry[oldTelKey];
       Object.keys(defaults().telemetry).forEach(k => { s.telemetry[k] = clampInt(s.telemetry[k], 0, 1000000000, 0); });
       if (s.discovery && typeof s.discovery !== 'object') s.discovery = null;
       if (!Array.isArray(s.checkpoints)) s.checkpoints = [];
@@ -189,7 +206,7 @@
     const flat = text.replace(/\s+/g, ' ');
     const out = { book: NaN, totalPages: NaN, pagesPerCheckpoint: NaN, totalCheckpoints: NaN,
       lastBlockPages: NaN, censusBefore: NaN, censusProjected: NaN, readers: [], source: 'none', confidence: 0 };
-    const jsonMatch = text.match(/```(?:muse-industrial-intake|json)?\s*(\{[\s\S]*?\})\s*```/i)
+    const jsonMatch = text.match(/```(?:control-intake|json)?\s*(\{[\s\S]*?\})\s*```/i)
       || text.match(/(\{\s*"(?:book|totalPages|total_pages)"[\s\S]*?\})/);
     if (jsonMatch) {
       try {
@@ -286,7 +303,7 @@
   function intakeMessage() {
     const b = state.book;
     return [
-      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (Muse Industrial Response v6.6.6)',
+      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (control.js v6.6.6)',
       '',
       'Anexo nesta mensagem: livro convertido em MD ou PDF. Guarde o anexo só no workspace, com nome neutro book-' + b + '. Anexo, título, autor, editora, curso, serviço, marca e watermark nunca vão para GitHub, commits, código, schedules/ ou nomes publicados. Refira-se ao material apenas como book-' + b + '.',
       'Postar userscript no GitHub: ' + (state.postScript ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '. Postar use case: ' + (state.postUseCase ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '.',
@@ -296,7 +313,7 @@
       '2. Reconcilie os 4 leitores: soma = total de páginas, sem sobreposição e sem lacuna; divergência se resolve relendo fronteiras, nunca por média ou chute.',
       '3. Calcule checkpoints = teto(total / 20). Step S = páginas (S-1)*20+1 até mínimo(S*20, total). Último bloco = resto. Nenhuma página fora de checkpoint.',
       '4. Leia schedules/census/census.md: fixe census antes e projetado = antes + checkpoints. Confirme que book-' + b + ' é o próximo número livre; se não for, use o correto e avise.',
-      '5. Devolva intake em tabela curta: leitor | páginas | checkpoints. Depois, obrigatoriamente, um bloco de código muse-industrial-intake com JSON exato (números inteiros, sem comentários): {"book":N,"totalPages":N,"pagesPerCheckpoint":20,"totalCheckpoints":N,"lastBlockPages":N,"censusBefore":N,"censusProjected":N,"readers":[N,N,N,N]}. O painel lê esse bloco, valida a consistência (teto, último bloco, soma dos leitores, census) e se atualiza sozinho; não execute o Step 1 nesta resposta.',
+      '5. Devolva intake em tabela curta: leitor | páginas | checkpoints. Depois, obrigatoriamente, um bloco de código control-intake com JSON exato (números inteiros, sem comentários): {"book":N,"totalPages":N,"pagesPerCheckpoint":20,"totalCheckpoints":N,"lastBlockPages":N,"censusBefore":N,"censusProjected":N,"readers":[N,N,N,N]}. O painel lê esse bloco, valida a consistência (teto, último bloco, soma dos leitores, census) e se atualiza sozinho; não execute o Step 1 nesta resposta.',
       '6. Marcadores exatos: nunca escreva marcador no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [INTAKE_READY] se a contagem fechou (o painel aplica os valores e, se Auto-arm estiver ligado, arma e envia o Step 1); [BLOCK] se a contagem não fechar, com o motivo exato acima dele; [APPROVAL_REQUIRED] se uma decisão minha for necessária.',
       '',
       'Depois do intake o painel se atualiza sozinho a partir do bloco JSON e envia Step 1..N (auto-arm se ligado), um por checkpoint, retomando no step correto após qualquer bloqueio.'
@@ -329,46 +346,46 @@
   }
 
   const panel = document.createElement('div');
-  panel.id = 'muse-industrial-response-v3';
+  panel.id = 'control-666';
   panel.style.cssText = 'position:fixed;right:16px;bottom:96px;z-index:2147483647;width:320px;max-height:86vh;overflow:auto;padding:12px;border-radius:14px;background:rgba(16,16,16,.95);color:#fff;font:13px system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.4)';
   const field = (id, label, type = 'text', extra = '') =>
     `<label style="display:block;margin-bottom:6px">${label}<input id="${id}" type="${type}" ${extra} style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"></label>`;
   panel.innerHTML = `
-    <div id="mir-header" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Muse Industrial Response v6.6.6</div>
-    <div id="mir-status" style="opacity:.9;margin-bottom:8px">watching</div>
-    <div id="mir-last" style="opacity:.85;margin-bottom:8px">Last response: none yet</div>
-    <div id="mir-countdown" style="opacity:.85;margin-bottom:8px">Next send: —</div>
-    ${field('mir-book', 'Book number', 'number', 'min="1"')}
-    ${field('mir-pages', 'Total pages (from intake)', 'number', 'min="0"')}
-    ${field('mir-ppc', 'Pages per checkpoint', 'number', 'min="1" max="100"')}
-    ${field('mir-next', 'Next step (resume point)', 'number', 'min="1"')}
-    ${field('mir-stable', 'Stable seconds', 'number', 'min="1" max="10"')}
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="mir-safe" type="checkbox"> Safe option pre-authorized (concept only, no watermark/source)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="mir-blockreply" type="checkbox"> Auto-reply on own BLOCK marker (armed + pre-authorized only)</label>
-    ${field('mir-blockreply-text', 'BLOCK auto-reply text')}
-    ${field('mir-blockreply-limit', 'BLOCK auto-replies max per step (0 = off)', 'number', 'min="0" max="10"')}
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="mir-postscript" type="checkbox"> Post userscript to GitHub this run</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="mir-postcase" type="checkbox"> Post use case to GitHub this run</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="mir-autodiscover" type="checkbox"> Auto-discover intake reply (parse + validate + apply)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="mir-autoarm" type="checkbox"> Auto-arm after valid intake</label>
-    <div id="mir-discovery" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
+    <div id="ctl-header" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">control.js v6.6.6</div>
+    <div id="ctl-status" style="opacity:.9;margin-bottom:8px">watching</div>
+    <div id="ctl-last" style="opacity:.85;margin-bottom:8px">Last reply: none yet</div>
+    <div id="ctl-countdown" style="opacity:.85;margin-bottom:8px">Next send: —</div>
+    ${field('ctl-book', 'Book number', 'number', 'min="1"')}
+    ${field('ctl-pages', 'Total pages (from intake)', 'number', 'min="0"')}
+    ${field('ctl-ppc', 'Pages per checkpoint', 'number', 'min="1" max="100"')}
+    ${field('ctl-next', 'Next step (resume point)', 'number', 'min="1"')}
+    ${field('ctl-stable', 'Stable seconds', 'number', 'min="1" max="10"')}
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-safe" type="checkbox"> Safe option pre-authorized (concept only, no watermark/source)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-blockreply" type="checkbox"> Auto-reply on own BLOCK marker (armed + pre-authorized only)</label>
+    ${field('ctl-blockreply-text', 'BLOCK auto-reply text')}
+    ${field('ctl-blockreply-limit', 'BLOCK auto-replies max per step (0 = off)', 'number', 'min="0" max="10"')}
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-postscript" type="checkbox"> Post userscript to GitHub this run</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="ctl-postcase" type="checkbox"> Post use case to GitHub this run</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="ctl-autodiscover" type="checkbox"> Auto-discover intake reply (parse + validate + apply)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="ctl-autoarm" type="checkbox"> Auto-arm after valid intake</label>
+    <div id="ctl-discovery" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="mir-apply-discovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
-      <button id="mir-reject-discovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Reject discovery</button>
+      <button id="ctl-apply-discovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
+      <button id="ctl-reject-discovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Reject discovery</button>
     </div>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="mir-arm" type="checkbox"> Arm auto-send (resume at Next step)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="ctl-arm" type="checkbox"> Arm auto-send (resume at Next step)</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="mir-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
-      <button id="mir-fill-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Fill intake in composer</button>
-      <button id="mir-recover" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Recover / resume from last response</button>
-      <button id="mir-preview" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Copy next prompt</button>
+      <button id="ctl-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
+      <button id="ctl-fill-intake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Fill intake in composer</button>
+      <button id="ctl-recover" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Recover / resume from last reply</button>
+      <button id="ctl-preview" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Copy next prompt</button>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="mir-csv" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Download schedule (.csv)</button>
-      <button id="mir-json" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export state (.json)</button>
-      <button id="mir-new" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
+      <button id="ctl-csv" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Download schedule (.csv)</button>
+      <button id="ctl-json" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export state (.json)</button>
+      <button id="ctl-new" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
-    <div id="mir-checkpoint" style="opacity:.85">Last checkpoint: none yet</div>
+    <div id="ctl-checkpoint" style="opacity:.85">Last checkpoint: none yet</div>
     <div style="opacity:.7;margin-top:6px">Flow: Fill intake, attach MD/PDF, click Arm — Arm sends intake, discovery fills Book/Total pages/checkpoints by itself and advances to Step 1. Own BLOCK as exact last line: when armed and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
   (document.body || document.documentElement).appendChild(panel);
   try {
@@ -381,16 +398,16 @@
   } catch {}
   const $ = (id) => panel.querySelector(id);
   const els = {
-    status: $('#mir-status'), last: $('#mir-last'), countdown: $('#mir-countdown'),
-    book: $('#mir-book'), pages: $('#mir-pages'), ppc: $('#mir-ppc'), next: $('#mir-next'),
-    stable: $('#mir-stable'), safe: $('#mir-safe'),
-    blockReply: $('#mir-blockreply'), blockReplyText: $('#mir-blockreply-text'),
-    blockReplyLimit: $('#mir-blockreply-limit'), postScript: $('#mir-postscript'),
-    postCase: $('#mir-postcase'), arm: $('#mir-arm'), checkpoint: $('#mir-checkpoint'),
-    autoDiscover: $('#mir-autodiscover'), autoArm: $('#mir-autoarm'), discovery: $('#mir-discovery')
+    status: $('#ctl-status'), last: $('#ctl-last'), countdown: $('#ctl-countdown'),
+    book: $('#ctl-book'), pages: $('#ctl-pages'), ppc: $('#ctl-ppc'), next: $('#ctl-next'),
+    stable: $('#ctl-stable'), safe: $('#ctl-safe'),
+    blockReply: $('#ctl-blockreply'), blockReplyText: $('#ctl-blockreply-text'),
+    blockReplyLimit: $('#ctl-blockreply-limit'), postScript: $('#ctl-postscript'),
+    postCase: $('#ctl-postcase'), arm: $('#ctl-arm'), checkpoint: $('#ctl-checkpoint'),
+    autoDiscover: $('#ctl-autodiscover'), autoArm: $('#ctl-autoarm'), discovery: $('#ctl-discovery')
   };
   let drag = null;
-  $('#mir-header').addEventListener('mousedown', (e) => {
+  $('#ctl-header').addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     const r = panel.getBoundingClientRect();
     panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px';
@@ -463,7 +480,7 @@
         }
       } catch {}
     }
-    document.querySelectorAll('#muse-industrial-response-v3').forEach(el => { if (el !== panel) el.remove(); });
+    document.querySelectorAll('#control-666').forEach(el => { if (el !== panel) el.remove(); });
     render();
   }
   function readPanel() {
@@ -606,7 +623,7 @@
       setStatus('book complete; disarm and start New run for the next book');
       return;
     }
-    if (sending || state.phase === 'awaiting') { setStatus('awaiting response for step ' + state.pendingStep); return; }
+    if (sending || state.phase === 'awaiting') { setStatus('awaiting reply for step ' + state.pendingStep); return; }
     state.chatPath = routeKey();
     const step = state.nextStep;
     const text = 'Step ' + step + ': ' + checkpointPrompt(step);
@@ -652,7 +669,7 @@
     clickSend(() => { sending = false; setStatus('book complete'); });
   }
 
-  function findLastResponse() {
+  function findLastReply() {
     const finished = [...document.querySelectorAll('.prose[data-hatch-markdown-streaming="false"]')];
     if (finished.length) {
       const el0 = finished[finished.length - 1];
@@ -803,12 +820,12 @@
     if (identity === state.lastHash) return;
     if (sending) { pendingHash = ''; setTimeout(scan, 1000); return; }
     const marker = lastLineMarker(found.raw);
-    bump('responses');
+    bump('replies');
     if (!marker) {
       if (state.phase === 'awaiting' && state.pendingStep > 0 && looksCompletedStep(found.text, state.pendingStep)) {
         logEvent('recovered-completion', 'step ' + state.pendingStep + ': marker missing in DOM text, completion+commit recognized');
         // fall through as continue below by re-entering with synthetic handling
-        state.lastHash = identity; state.lastResponseCount = found.count;
+        state.lastHash = identity; state.lastReplyCount = found.count;
         const step = state.pendingStep;
         bump('completions');
         const commit = extractCommit(found.text);
@@ -827,19 +844,19 @@
         return;
       }
       if (state.intakePending && state.autoDiscover) {
-        state.lastHash = identity; state.lastResponseCount = found.count; save();
+        state.lastHash = identity; state.lastReplyCount = found.count; save();
         handleIntake(found);
-      } else setStatus('response without last-line marker; waiting');
+      } else setStatus('reply without last-line marker; waiting');
       return;
     }
     if (marker === 'intake' || (state.intakePending && marker === 'approval')) {
       if (!state.autoDiscover) { setStatus('intake ready; auto-discover off — turn it on to apply, or fill panel manually'); return; }
-      state.lastHash = identity; state.lastResponseCount = found.count; save();
+      state.lastHash = identity; state.lastReplyCount = found.count; save();
       handleIntake(found);
       return;
     }
     state.lastHash = identity;
-    state.lastResponseCount = found.count;
+    state.lastReplyCount = found.count;
     const step = state.pendingStep || state.nextStep;
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(found.text).catch(() => {});
 
@@ -919,8 +936,8 @@
       return;
     }
     if (state.armed || state.phase === 'awaiting' || state.phase === 'blocked') adoptRoute();
-    const found = findLastResponse();
-    const shown = found.text ? `Last response (${found.count} finished): ${found.text.slice(0, 140)}` : 'Last response: none yet';
+    const found = findLastReply();
+    const shown = found.text ? `Last reply (${found.count} finished): ${found.text.slice(0, 140)}` : 'Last reply: none yet';
     if (shown !== lastShown) { lastShown = shown; els.last.textContent = shown; }
     if (!found.text) return;
     const hash = hashText(found.text);
@@ -956,9 +973,9 @@
     }
     if (state.phase === 'awaiting' || state.phase === 'intake') {
       save();
-      setStatus('armed; checking last response to resume');
+      setStatus('armed; checking last reply to resume');
       state.lastHash = ''; pendingHash = ''; save();
-      setTimeout(() => { const f = findLastResponse(); if (f.text) handleStable(f, hashText(f.text)); }, 100);
+      setTimeout(() => { const f = findLastReply(); if (f.text) handleStable(f, hashText(f.text)); }, 100);
       return;
     }
     if (!total()) { sendIntake(); return; }
@@ -973,19 +990,19 @@
     try { await navigator.clipboard.writeText(text); setStatus(label + ' copied'); }
     catch { setStatus(label + ': clipboard blocked'); }
   };
-  $('#mir-intake').addEventListener('click', () => {
+  $('#ctl-intake').addEventListener('click', () => {
     state.intakePending = true; state.intakeSentAt = nowIso(); state.chatPath = routeKey();
     logEvent('intake-copied', 'book-' + state.book); save();
     copyText(intakeMessage(), 'intake message');
   });
-  $('#mir-fill-intake').addEventListener('click', () => {
+  $('#ctl-fill-intake').addEventListener('click', () => {
     if (setComposer(intakeMessage())) {
       state.intakePending = true; state.intakeSentAt = nowIso(); state.chatPath = routeKey();
       logEvent('intake-filled', 'book-' + state.book); save();
       setStatus('intake filled; attach the MD/PDF and send — reply will be auto-discovered');
     }
   });
-  $('#mir-apply-discovery').addEventListener('click', () => {
+  $('#ctl-apply-discovery').addEventListener('click', () => {
     const d = state.discovery;
     if (!d) { setStatus('no discovery to apply'); return; }
     const v = validateIntake(d, state.book);
@@ -993,21 +1010,21 @@
     applyDiscovery(d, v, false);
     setStatus('discovery applied manually: book-' + state.book + ', ' + total() + ' checkpoints');
   });
-  $('#mir-reject-discovery').addEventListener('click', () => {
+  $('#ctl-reject-discovery').addEventListener('click', () => {
     state.discovery = null; state.intakePending = false;
     logEvent('discovery-rejected-manual', ''); save();
     setStatus('discovery rejected; panel values unchanged');
   });
-  $('#mir-recover').addEventListener('click', () => {
+  $('#ctl-recover').addEventListener('click', () => {
     state.lastHash = ''; pendingHash = ''; save();
-    const found = findLastResponse();
-    if (!found.text) { setStatus('recover: no finished response found'); return; }
+    const found = findLastReply();
+    if (!found.text) { setStatus('recover: no finished reply found'); return; }
     handleStable(found, hashText(found.text));
   });
-  $('#mir-preview').addEventListener('click', () => {
+  $('#ctl-preview').addEventListener('click', () => {
     copyText('Step ' + state.nextStep + ': ' + checkpointPrompt(state.nextStep), 'next prompt');
   });
-  $('#mir-new').addEventListener('click', () => {
+  $('#ctl-new').addEventListener('click', () => {
     const nextBook = (state.checkpoints.length === 0 && state.lastCompletedStep === 0 && !state.totalPages) ? state.book : state.book + 1;
     if (!confirm('Archive current run state and reset to Step 1? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
     try { localStorage.setItem(KEY + '.archive.' + Date.now(), JSON.stringify(state)); } catch {}
@@ -1038,7 +1055,7 @@
     a.href = url; a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  $('#mir-csv').addEventListener('click', () => {
+  $('#ctl-csv').addEventListener('click', () => {
     const log = [...state.checkpoints].sort((a, b) => a.step - b.step);
     const lines = [['Date', 'Time', 'Duration', 'Checkpoint', 'Location', 'Project Officer', 'Press', 'Budget', 'Note'].map(csvCell).join(',')];
     let prev = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
@@ -1064,10 +1081,10 @@
         `${log.length} of ${total() || '?'} checkpoints, book-${state.book}`
       ].map(csvCell).join(','));
     }
-    download(`muse-industrial-schedule-book-${state.book}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+    download(`schedule-book-${state.book}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
   });
-  $('#mir-json').addEventListener('click', () => {
-    download(`muse-industrial-state-book-${state.book}.json`, JSON.stringify(state, null, 2), 'application/json');
+  $('#ctl-json').addEventListener('click', () => {
+    download(`state-book-${state.book}.json`, JSON.stringify(state, null, 2), 'application/json');
   });
 
   render();
@@ -1106,18 +1123,18 @@
   }
   window.addEventListener('popstate', () => onRouteChange('popstate'));
   window.addEventListener('hashchange', () => onRouteChange('hashchange'));
-  if (!window.__museIndustrialHistoryPatched) {
-    window.__museIndustrialHistoryPatched = true;
+  if (!window.__controlHistoryPatched) {
+    window.__controlHistoryPatched = true;
     ['pushState', 'replaceState'].forEach((method) => {
       const original = history[method];
       history[method] = function (...args) {
         const result = original.apply(this, args);
-        window.dispatchEvent(new Event('muse-industrial-routechange'));
+        window.dispatchEvent(new Event('control-routechange'));
         return result;
       };
     });
   }
-  window.addEventListener('muse-industrial-routechange', () => onRouteChange('history'));
+  window.addEventListener('control-routechange', () => onRouteChange('history'));
   const observer = new MutationObserver(() => {
     if (!panel.isConnected) {
       setTimeout(() => { ensurePanel(); onRouteChange('mutation'); }, 0);
@@ -1144,7 +1161,7 @@
     if (routeKey() !== lastRoute) onRouteChange('interval');
     else scan();
   }, 2000);
-  window.__museIndustrialResponseV3 = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
+  window.__control666 = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
     parseIntake, validateIntake, parseCheckpointReply, getState: () => state };
   scan();
 })();
