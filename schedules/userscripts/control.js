@@ -66,7 +66,7 @@
   };
 
   const MODES = ['Training Mode','Power Training Mode','Farming Mode','Boss Raid Mode','Arena Mode','Guild Mode','Party Mode','Defense Mode','Recovery Mode','Mission Mode'];
-  const DISABLED_MODES = ['Boss Raid Mode','Guild Mode','Party Mode'];
+  const DISABLED_MODES = ['Training Mode','Power Training Mode','Boss Raid Mode','Arena Mode','Guild Mode','Party Mode'];
   const ENABLED_MODES = MODES.filter(m => !DISABLED_MODES.includes(m));
   const enabledMode = m => ENABLED_MODES.includes(m) ? m : 'Mission Mode';
   const MODE_PROFILES = {
@@ -490,7 +490,7 @@
       'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem detonar de novo e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
     ] : [];
     return [
-      'Mode: ' + state.mode + '. ' + modeProfile().directive + ' To change mode for the next event, include [MODE: <mode>] once in the reply, using exactly one of: ' + ENABLED_MODES.join(', ') + '. Boss Raid Mode, Guild Mode and Party Mode are disabled in this extension; they run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready.',
+      'Mode: ' + state.mode + '. ' + modeProfile().directive + ' To change mode for the next event, include [MODE: <mode>] once in the reply, using exactly one of: ' + ENABLED_MODES.join(', ') + '. Training Mode, Power Training Mode and Arena Mode are disabled until they have real use. Boss Raid Mode, Guild Mode and Party Mode are disabled in this extension; they run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready.',
       `Book-${b}, Step ${step} de ${t}, páginas ${r.start}-${r.end} de ${state.totalPages || '?'} (último bloco com ${lastBlockPages()} páginas): leia esse bloco do livro anexado e o repositório inteiro antes de aplicar, respeitando a read blacklist de schedules/evolution/evolution.md, sem deixar nada para trás.`,
       `Idempotencia (chave book-${b}+step-${step}+paginas ${r.start}-${r.end}): antes de aplicar, confira o estado publicado. Se a linha deste Step ja existe no runbook e o census ja contou, nao duplique nada e responda concluido. Se o commit do codigo existe mas a linha nao, nao reaplique codigo: recupere o SHA e escreva so a linha. Se houver divergencia entre runbook, census e budget, pare e mostre a divergencia. O Step desta mensagem e o Step real; ignore qualquer numeracao antiga do chat.`,
       'Aplique o conteúdo direto no código onde couber no código existente, modo direto sem dryrun, sem inventar recurso, sem copiar texto do livro, sem citar fonte, título, autor, editora, curso, serviço ou marca, e sem comentários no código. Se nada couber sem invenção, não force commit: reporte o mapa avaliado e pare para decisão.',
@@ -535,7 +535,7 @@
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="cashSound" type="checkbox"> Cash sound on completed event (verdict allow)</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="exerciseMode" type="checkbox"> Exercise mode (never sends)</label>
     <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}"${DISABLED_MODES.includes(m) ? ' disabled' : ''}>${m}${DISABLED_MODES.includes(m) ? ' (disabled)' : ''}</option>`).join('')}</select></label>
-    <div style="opacity:.85;margin-bottom:8px">Boss Raid, Guild and Party are disabled in this extension. They run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready.</div>
+    <div style="opacity:.85;margin-bottom:8px">Training, Power Training and Arena are disabled until they have real use. Boss Raid, Guild and Party run only in Illuminati Mission Control when the A Elite Estrangeira Institute executable is ready.</div>
     <div id="modeStatus" style="opacity:.85;margin-bottom:8px">Mode: Mission Mode</div>
     <label style="display:block;margin-bottom:8px">Threat state<select id="threatState" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"><option value="normal">normal</option><option value="elevated">elevated</option><option value="lockdown">lockdown</option></select></label>
     <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">KPI: —</div>
