@@ -75,6 +75,40 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
   safe functions, checked arithmetic, reviewed privileged
   helpers and memory protections close the classic
   privilege-escalation and overflow paths.
+
+  Memory faults are bounded before they become control
+  flow. Input that exceeds its destination is rejected,
+  arithmetic that exceeds its width is an error rather
+  than a wrapped value, and steady memory growth is a
+  leak signal against availability and confidentiality.
+  A canary guards the return path: corruption found
+  before return ends the operation instead of trusting
+  a smashed frame, and safe library functions remove
+  the unbounded copy at its source.
+
+  Application controls cover input, processing and
+  output together. Range and logic checks, self-checking
+  digits, counts, hash totals and cross footing catch
+  invalid work early; rejected work is revalidated on
+  resubmission, processing limits and audit trails hold
+  during execution, and reconciliation plus authorization
+  verify what leaves. Preventive, detective and
+  corrective controls layer across data, interfaces,
+  interprocess communication and access. A sandbox keeps
+  each process inside its own resource boundary, so one
+  compromised unit cannot reach another unit or the
+  system behind it.
+
+  Configuration is a known baseline, shared from one
+  repository base and audited for drift; without that
+  baseline no change can be judged. Every code change
+  is authorized, tested, recorded and reversible, with
+  security review before implementation, separation of
+  duties, and production data reached only through
+  programs that log access. Static analysis finds the
+  flaws that live in source patterns, while dynamic
+  testing, quality assurance and user acceptance cover
+  the behavior source alone cannot prove.
   """
 
   @phases [
@@ -233,8 +267,62 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
     :dep_enabled,
     :aslr_enabled,
     :stack_canaries,
-    :input_length_validated
+    :input_length_validated,
+    :range_tests,
+    :logical_checks,
+    :self_checking_digits,
+    :transaction_counts,
+    :hash_totals,
+    :cross_footing,
+    :errors_logged,
+    :rejection_revalidated,
+    :processing_limits_enforced,
+    :audit_trail,
+    :output_reconciled,
+    :output_authorized,
+    :printed_output_handled,
+    :preventive_controls,
+    :detective_controls,
+    :corrective_controls,
+    :ipc_controls,
+    :interface_controls,
+    :data_controls,
+    :process_isolation,
+    :resource_boundary_enforced,
+    :cross_process_access_blocked,
+    :least_privilege_sandbox,
+    :layered_sandbox_defense,
+    :direct_system_resource_access,
+    :bounds_safe_library,
+    :unsafe_functions_replaced,
+    :random_canary,
+    :canary_checked_before_return,
+    :heap_canary,
+    :exit_on_canary_corruption,
+    :baseline_documented,
+    :shared_repository_base,
+    :known_starting_configuration,
+    :drift_detected,
+    :configuration_audited,
+    :change_authorized,
+    :change_tested,
+    :change_recorded,
+    :backout_plan,
+    :retest_after_change,
+    :security_review_before_implementation,
+    :separation_of_duties,
+    :production_data_through_programs,
+    :developer_direct_production_change,
+    :static_analysis_patterns,
+    :qa_acceptance_testing,
+    :user_acceptance_testing,
+    :static_findings_triaged,
+    :authentication_tested_dynamically,
+    :session_management_tested
   ]
+
+  @control_stages [:input, :processing, :output]
+  @canary_kinds [:terminator, :null, :random, :heap]
 
   def lifecycle_phases, do: @phases
   def methodologies, do: @methodologies
@@ -242,6 +330,98 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
   def architectures, do: @architectures
   def source_models, do: @source_models
   def vulnerability_classes, do: @vulnerability_classes
+  def control_stages, do: @control_stages
+  def canary_kinds, do: @canary_kinds
+
+  def bounded_input(input, capacity)
+      when is_binary(input) and is_integer(capacity) and capacity >= 0 do
+    if byte_size(input) <= capacity do
+      {:ok, input}
+    else
+      {:error, :input_exceeds_capacity}
+    end
+  end
+
+  def bounded_input(_input, _capacity), do: {:error, :invalid_request}
+
+  def checked_add(left, right, bits)
+      when is_integer(left) and is_integer(right) and bits in [8, 16, 32, 64] and
+             left >= 0 and right >= 0 do
+    limit = Integer.pow(2, bits)
+
+    cond do
+      left >= limit or right >= limit -> {:error, :operand_exceeds_width}
+      left + right >= limit -> {:error, :integer_overflow}
+      true -> {:ok, left + right}
+    end
+  end
+
+  def checked_add(_left, _right, _bits), do: {:error, :invalid_request}
+
+  def memory_leak_signal(samples) when is_list(samples) and length(samples) >= 3 do
+    if Enum.all?(samples, &(is_number(&1) and &1 >= 0)) do
+      strictly_growing =
+        samples
+        |> Enum.chunk_every(2, 1, :discard)
+        |> Enum.all?(fn [earlier, later] -> later > earlier end)
+
+      first = hd(samples)
+      last = List.last(samples)
+      growth = last - first
+
+      signal =
+        cond do
+          not strictly_growing -> :stable
+          first > 0 and last >= first * 2 -> :suspected_leak
+          growth > 0 -> :growing
+          true -> :stable
+        end
+
+      {:ok, %{signal: signal, growth: growth, samples: length(samples)}}
+    else
+      {:error, :invalid_request}
+    end
+  end
+
+  def memory_leak_signal(_samples), do: {:error, :invalid_request}
+
+  def canary_intact?(expected, observed)
+      when is_binary(expected) and is_binary(observed) and byte_size(expected) > 0 do
+    expected == observed
+  end
+
+  def canary_intact?(_expected, _observed), do: false
+
+  def control_stage_profile(:input),
+    do: %{
+      checks: [:range, :logic, :self_checking_digits, :completeness],
+      failure: :reject_and_revalidate
+    }
+
+  def control_stage_profile(:processing),
+    do: %{checks: [:limits, :valid_transactions, :audit_trail], failure: :hold}
+
+  def control_stage_profile(:output),
+    do: %{
+      checks: [:reconciliation, :authorization, :physical_handling],
+      failure: :withhold_release
+    }
+
+  def control_stage_profile(_stage), do: nil
+
+  def canary_profile(:terminator),
+    do: %{placement: :before_return_pointer, strength: :standard, checked: :before_return}
+
+  def canary_profile(:null),
+    do: %{placement: :before_return_pointer, strength: :basic, checked: :before_return}
+
+  def canary_profile(:random),
+    do: %{placement: :before_return_pointer, strength: :strongest, checked: :before_return}
+
+  def canary_profile(:heap),
+    do: %{placement: :heap_allocation, strength: :standard, checked: :before_use}
+
+  def canary_profile(_kind), do: nil
 
   def practice_phase(practice) do
     case List.keyfind(@sdl_practices, practice, 0) do
@@ -844,6 +1024,117 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurity do
       ],
       [],
       [:bounds_unchecked, :unsafe_functions_retained]
+    )
+  end
+
+  def evaluate(%{kind: :application_controls} = request) do
+    gated_decision(
+      request,
+      [
+        {:range_tests, :range_tests_absent},
+        {:logical_checks, :logical_checks_absent},
+        {:self_checking_digits, :self_checking_digits_absent},
+        {:transaction_counts, :transaction_counts_absent},
+        {:hash_totals, :hash_totals_absent},
+        {:cross_footing, :cross_footing_absent},
+        {:errors_logged, :errors_unlogged},
+        {:rejection_revalidated, :rejection_not_revalidated},
+        {:processing_limits_enforced, :processing_limits_unenforced},
+        {:audit_trail, :audit_trail_absent},
+        {:output_reconciled, :output_unreconciled},
+        {:output_authorized, :output_unauthorized},
+        {:printed_output_handled, :printed_output_unhandled},
+        {:preventive_controls, :preventive_controls_absent},
+        {:detective_controls, :detective_controls_absent},
+        {:corrective_controls, :corrective_controls_absent},
+        {:ipc_controls, :ipc_controls_absent},
+        {:interface_controls, :interface_controls_absent},
+        {:data_controls, :data_controls_absent}
+      ],
+      [],
+      [:range_tests_absent, :output_unauthorized]
+    )
+  end
+
+  def evaluate(%{kind: :sandbox_isolation} = request) do
+    gated_decision(
+      request,
+      [
+        {:process_isolation, :process_not_isolated},
+        {:resource_boundary_enforced, :resource_boundary_unenforced},
+        {:cross_process_access_blocked, :cross_process_access_open},
+        {:least_privilege_sandbox, :sandbox_privilege_excessive},
+        {:layered_sandbox_defense, :sandbox_defense_not_layered}
+      ],
+      [{:direct_system_resource_access, :direct_system_resource_access}],
+      [:resource_boundary_unenforced, :direct_system_resource_access]
+    )
+  end
+
+  def evaluate(%{kind: :secure_libraries} = request) do
+    gated_decision(
+      request,
+      [
+        {:bounds_safe_library, :bounds_safe_library_absent},
+        {:unsafe_functions_replaced, :unsafe_functions_not_replaced},
+        {:random_canary, :random_canary_absent},
+        {:canary_checked_before_return, :canary_unchecked_before_return},
+        {:heap_canary, :heap_canary_absent},
+        {:exit_on_canary_corruption, :canary_corruption_tolerated}
+      ],
+      [],
+      [:unsafe_functions_not_replaced, :canary_unchecked_before_return]
+    )
+  end
+
+  def evaluate(%{kind: :configuration_baseline} = request) do
+    gated_decision(
+      request,
+      [
+        {:baseline_documented, :baseline_undocumented},
+        {:shared_repository_base, :repository_base_unshared},
+        {:known_starting_configuration, :starting_configuration_unknown},
+        {:drift_detected, :drift_undetected},
+        {:configuration_audited, :configuration_unaudited}
+      ],
+      [],
+      [:starting_configuration_unknown]
+    )
+  end
+
+  def evaluate(%{kind: :code_change_control} = request) do
+    gated_decision(
+      request,
+      [
+        {:change_authorized, :change_unauthorized},
+        {:change_tested, :change_untested},
+        {:change_recorded, :change_unrecorded},
+        {:backout_plan, :backout_plan_absent},
+        {:retest_after_change, :retest_absent},
+        {:security_review_before_implementation, :security_review_absent},
+        {:separation_of_duties, :duties_not_separated},
+        {:production_data_through_programs, :production_data_direct}
+      ],
+      [{:developer_direct_production_change, :developer_direct_production_change}],
+      [:change_unauthorized, :developer_direct_production_change, :production_data_direct]
+    )
+  end
+
+  def evaluate(%{kind: :software_security_testing} = request) do
+    gated_decision(
+      request,
+      [
+        {:static_analysis, :static_analysis_absent},
+        {:static_analysis_patterns, :static_patterns_absent},
+        {:static_findings_triaged, :static_findings_untriaged},
+        {:dynamic_analysis, :dynamic_analysis_absent},
+        {:authentication_tested_dynamically, :authentication_not_tested_dynamically},
+        {:session_management_tested, :session_management_untested},
+        {:qa_acceptance_testing, :qa_acceptance_absent},
+        {:user_acceptance_testing, :user_acceptance_absent}
+      ],
+      [],
+      [:static_analysis_absent, :dynamic_analysis_absent]
     )
   end
 

@@ -436,4 +436,149 @@ defmodule AEliteEstrangeira.Illuminati.SoftwareDevelopmentSecurityTest do
     assert :bounds_unchecked in reasons
     assert :unsafe_functions_retained in reasons
   end
+
+  test "bounded input and checked arithmetic refuse overflow" do
+    assert {:ok, "operator"} = SoftwareDevelopmentSecurity.bounded_input("operator", 20)
+
+    assert {:error, :input_exceeds_capacity} =
+             SoftwareDevelopmentSecurity.bounded_input(String.duplicate("a", 21), 20)
+
+    assert {:ok, 255} = SoftwareDevelopmentSecurity.checked_add(254, 1, 8)
+    assert {:error, :integer_overflow} = SoftwareDevelopmentSecurity.checked_add(255, 1, 8)
+    assert {:error, :operand_exceeds_width} = SoftwareDevelopmentSecurity.checked_add(256, 0, 8)
+    assert {:error, :invalid_request} = SoftwareDevelopmentSecurity.checked_add(1, 1, 7)
+  end
+
+  test "memory growth and canary integrity are measured" do
+    assert {:ok, %{signal: :suspected_leak, growth: 150}} =
+             SoftwareDevelopmentSecurity.memory_leak_signal([100, 160, 250])
+
+    assert {:ok, %{signal: :stable}} =
+             SoftwareDevelopmentSecurity.memory_leak_signal([100, 120, 110])
+
+    assert SoftwareDevelopmentSecurity.canary_intact?(<<0, 10, 255>>, <<0, 10, 255>>)
+    refute SoftwareDevelopmentSecurity.canary_intact?(<<0, 10, 255>>, <<0, 10, 0>>)
+    assert SoftwareDevelopmentSecurity.canary_profile(:random).strength == :strongest
+
+    assert SoftwareDevelopmentSecurity.control_stage_profile(:output).failure ==
+             :withhold_release
+  end
+
+  test "application controls cover input processing and output" do
+    request = %{
+      kind: :application_controls,
+      range_tests: true,
+      logical_checks: true,
+      self_checking_digits: true,
+      transaction_counts: true,
+      hash_totals: true,
+      cross_footing: true,
+      errors_logged: true,
+      rejection_revalidated: true,
+      processing_limits_enforced: true,
+      audit_trail: true,
+      output_reconciled: true,
+      output_authorized: true,
+      printed_output_handled: true,
+      preventive_controls: true,
+      detective_controls: true,
+      corrective_controls: true,
+      ipc_controls: true,
+      interface_controls: true,
+      data_controls: true
+    }
+
+    assert {:ok, %{decision: :allow}} = SoftwareDevelopmentSecurity.evaluate(request)
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :application_controls})
+
+    assert :range_tests_absent in reasons
+    assert :output_unauthorized in reasons
+  end
+
+  test "sandbox and secure libraries isolate and bound execution" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :sandbox_isolation,
+               process_isolation: true,
+               resource_boundary_enforced: true,
+               cross_process_access_blocked: true,
+               least_privilege_sandbox: true,
+               layered_sandbox_defense: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :sandbox_isolation,
+               direct_system_resource_access: true
+             })
+
+    assert :direct_system_resource_access in reasons
+
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :secure_libraries,
+               bounds_safe_library: true,
+               unsafe_functions_replaced: true,
+               random_canary: true,
+               canary_checked_before_return: true,
+               heap_canary: true,
+               exit_on_canary_corruption: true
+             })
+  end
+
+  test "configuration baseline and change control stay recorded" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :configuration_baseline,
+               baseline_documented: true,
+               shared_repository_base: true,
+               known_starting_configuration: true,
+               drift_detected: true,
+               configuration_audited: true
+             })
+
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :code_change_control,
+               change_authorized: true,
+               change_tested: true,
+               change_recorded: true,
+               backout_plan: true,
+               retest_after_change: true,
+               security_review_before_implementation: true,
+               separation_of_duties: true,
+               production_data_through_programs: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :code_change_control,
+               developer_direct_production_change: true
+             })
+
+    assert :developer_direct_production_change in reasons
+  end
+
+  test "software security testing pairs static patterns with behavior" do
+    assert {:ok, %{decision: :allow}} =
+             SoftwareDevelopmentSecurity.evaluate(%{
+               kind: :software_security_testing,
+               static_analysis: true,
+               static_analysis_patterns: true,
+               static_findings_triaged: true,
+               dynamic_analysis: true,
+               authentication_tested_dynamically: true,
+               session_management_tested: true,
+               qa_acceptance_testing: true,
+               user_acceptance_testing: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             SoftwareDevelopmentSecurity.evaluate(%{kind: :software_security_testing})
+
+    assert :static_analysis_absent in reasons
+    assert :dynamic_analysis_absent in reasons
+  end
 end
