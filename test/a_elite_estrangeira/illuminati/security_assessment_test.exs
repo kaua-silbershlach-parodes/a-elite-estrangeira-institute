@@ -1218,7 +1218,24 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       remediation_owner_accepted: true,
       remediation_milestones_dated: true,
       closure_retest_required: true,
-      temporary_access_removed_verified: true
+      temporary_access_removed_verified: true,
+      remediation_retest_scope_defined: true,
+      people_process_retest_defined: true,
+      retest_cases_mapped_to_techniques: true,
+      continuous_simulation_cadence_defined: true,
+      endpoint_detection_retested: true,
+      network_detection_retested: true,
+      monitoring_response_validated: true,
+      technique_tests_decomposed: true,
+      detection_blind_spots_recorded: true,
+      simulation_safety_bounds_defined: true,
+      simulation_scenario_catalog_reviewed: true,
+      simulation_deployment_model_declared: true,
+      simulation_technical_report_ingestible: true,
+      simulation_executive_summary_defined: true,
+      simulation_results_correlated_with_assessment: true,
+      index_coverage_mapped: true,
+      index_references_resolved: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1238,6 +1255,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.credential_exposure_ready
     assert result.lateral_movement_objective_ready
     assert result.exercise_closure_ready
+    assert result.retest_automation_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1472,6 +1490,23 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :remediation_milestones_undated in result.gaps
     assert :closure_retest_not_required in result.gaps
     assert :temporary_access_residue_unverified in result.gaps
+    assert :remediation_retest_scope_undefined in result.gaps
+    assert :people_process_retest_undefined in result.gaps
+    assert :retest_cases_unmapped in result.gaps
+    assert :continuous_simulation_cadence_undefined in result.gaps
+    assert :endpoint_detection_untested in result.gaps
+    assert :network_detection_untested in result.gaps
+    assert :monitoring_response_unvalidated in result.gaps
+    assert :technique_tests_not_decomposed in result.gaps
+    assert :detection_blind_spots_unrecorded in result.gaps
+    assert :simulation_safety_bounds_undefined in result.gaps
+    assert :simulation_scenario_catalog_unreviewed in result.gaps
+    assert :simulation_deployment_model_undeclared in result.gaps
+    assert :simulation_technical_report_not_ingestible in result.gaps
+    assert :simulation_executive_summary_undefined in result.gaps
+    assert :simulation_results_uncorrelated in result.gaps
+    assert :index_coverage_unmapped in result.gaps
+    assert :index_references_unresolved in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1481,5 +1516,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.credential_exposure_ready
     refute result.lateral_movement_objective_ready
     refute result.exercise_closure_ready
+    refute result.retest_automation_ready
   end
 end

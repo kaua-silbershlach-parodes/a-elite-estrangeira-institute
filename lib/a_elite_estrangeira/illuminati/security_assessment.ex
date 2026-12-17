@@ -1478,6 +1478,74 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :temporary_access_removed_verified, false),
           :temporary_access_residue_unverified
         )
+        |> add_if(
+          not flag(request, :remediation_retest_scope_defined, false),
+          :remediation_retest_scope_undefined
+        )
+        |> add_if(
+          not flag(request, :people_process_retest_defined, false),
+          :people_process_retest_undefined
+        )
+        |> add_if(
+          not flag(request, :retest_cases_mapped_to_techniques, false),
+          :retest_cases_unmapped
+        )
+        |> add_if(
+          not flag(request, :continuous_simulation_cadence_defined, false),
+          :continuous_simulation_cadence_undefined
+        )
+        |> add_if(
+          not flag(request, :endpoint_detection_retested, false),
+          :endpoint_detection_untested
+        )
+        |> add_if(
+          not flag(request, :network_detection_retested, false),
+          :network_detection_untested
+        )
+        |> add_if(
+          not flag(request, :monitoring_response_validated, false),
+          :monitoring_response_unvalidated
+        )
+        |> add_if(
+          not flag(request, :technique_tests_decomposed, false),
+          :technique_tests_not_decomposed
+        )
+        |> add_if(
+          not flag(request, :detection_blind_spots_recorded, false),
+          :detection_blind_spots_unrecorded
+        )
+        |> add_if(
+          not flag(request, :simulation_safety_bounds_defined, false),
+          :simulation_safety_bounds_undefined
+        )
+        |> add_if(
+          not flag(request, :simulation_scenario_catalog_reviewed, false),
+          :simulation_scenario_catalog_unreviewed
+        )
+        |> add_if(
+          not flag(request, :simulation_deployment_model_declared, false),
+          :simulation_deployment_model_undeclared
+        )
+        |> add_if(
+          not flag(request, :simulation_technical_report_ingestible, false),
+          :simulation_technical_report_not_ingestible
+        )
+        |> add_if(
+          not flag(request, :simulation_executive_summary_defined, false),
+          :simulation_executive_summary_undefined
+        )
+        |> add_if(
+          not flag(request, :simulation_results_correlated_with_assessment, false),
+          :simulation_results_uncorrelated
+        )
+        |> add_if(
+          not flag(request, :index_coverage_mapped, false),
+          :index_coverage_unmapped
+        )
+        |> add_if(
+          not flag(request, :index_references_resolved, false),
+          :index_references_unresolved
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1744,6 +1812,29 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :remediation_milestones_undated,
                :closure_retest_not_required,
                :temporary_access_residue_unverified
+             ],
+             &(&1 in gaps)
+           ),
+         retest_automation_ready:
+           not Enum.any?(
+             [
+               :remediation_retest_scope_undefined,
+               :people_process_retest_undefined,
+               :retest_cases_unmapped,
+               :continuous_simulation_cadence_undefined,
+               :endpoint_detection_untested,
+               :network_detection_untested,
+               :monitoring_response_unvalidated,
+               :technique_tests_not_decomposed,
+               :detection_blind_spots_unrecorded,
+               :simulation_safety_bounds_undefined,
+               :simulation_scenario_catalog_unreviewed,
+               :simulation_deployment_model_undeclared,
+               :simulation_technical_report_not_ingestible,
+               :simulation_executive_summary_undefined,
+               :simulation_results_uncorrelated,
+               :index_coverage_unmapped,
+               :index_references_unresolved
              ],
              &(&1 in gaps)
            ),
