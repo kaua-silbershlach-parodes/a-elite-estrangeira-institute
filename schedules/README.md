@@ -8,7 +8,7 @@ Intelligence Cycle. Times are Brasilia time.
 - [census/census.md](census/census.md) - books, checkpoints, blocks, total time.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
-- [userscripts/book-3.js](userscripts/book-3.js) - userscript version used per book.
+- [userscripts/control.js](userscripts/control.js) - userscript version used per book.
 - [use-cases/book-3.md](use-cases/book-3.md) - first checkpoint use case.
 
 ## Runs
