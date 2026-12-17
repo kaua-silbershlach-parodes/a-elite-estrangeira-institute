@@ -7,6 +7,7 @@ Intelligence Cycle. Times are Brasilia time.
 
 - [census/census.md](census/census.md) - days, events, blocks, total time.
 - [budget/budget.md](budget/budget.md) - value formula, factors, day and general totals.
+- [matrix/matrix.md](matrix/matrix.md) - external actions outside a book.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
 - [userscripts/control.js](userscripts/control.js) - event userscript.
