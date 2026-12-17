@@ -1116,4 +1116,265 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :transmission_method, transmission_method: :unknown}])
   end
+
+  test "topology media access and wide area catalogues are complete" do
+    assert NetworkCryptographyDefense.physical_topologies() == [
+             :bus,
+             :tree,
+             :single_ring,
+             :dual_ring,
+             :star,
+             :full_mesh,
+             :partial_mesh
+           ]
+
+    assert NetworkCryptographyDefense.logical_topologies() == [
+             :ethernet,
+             :atm,
+             :hdlc,
+             :isdn,
+             :x25
+           ]
+
+    assert NetworkCryptographyDefense.media_access_methods() == [
+             :csma_persistent,
+             :csma_nonpersistent,
+             :csma_cd,
+             :csma_ca,
+             :polling
+           ]
+
+    assert NetworkCryptographyDefense.switching_methods() == [:circuit, :packet]
+    assert NetworkCryptographyDefense.virtual_circuit_types() == [:permanent, :switched]
+    assert NetworkCryptographyDefense.leased_line_types() == [:t1, :t3, :e1, :e3]
+    assert NetworkCryptographyDefense.data_link_protocols() == [:sdlc, :hdlc]
+
+    assert NetworkCryptographyDefense.data_link_modes() == [
+             :normal_response,
+             :asynchronous_response,
+             :asynchronous_balanced
+           ]
+
+    assert :shdsl in NetworkCryptographyDefense.dsl_types()
+    assert NetworkCryptographyDefense.topology_link_count(:full_mesh, 5) == 10
+    assert NetworkCryptographyDefense.topology_link_count(:dual_ring, 5) == 10
+    assert NetworkCryptographyDefense.topology_link_count(:star, 5) == 4
+    assert NetworkCryptographyDefense.topology_link_count(:single_ring, 5) == 5
+    assert NetworkCryptographyDefense.topology_link_count(:bus, 5) == 1
+    assert NetworkCryptographyDefense.topology_link_count(:partial_mesh, 5) == nil
+    assert NetworkCryptographyDefense.topology_link_count(:full_mesh, 1) == nil
+
+    assert NetworkCryptographyDefense.topology_failure_scope(:bus, :shared_medium) ==
+             :whole_segment
+
+    assert NetworkCryptographyDefense.topology_failure_scope(:single_ring, :link) == :whole_ring
+    assert NetworkCryptographyDefense.topology_failure_scope(:dual_ring, :link) == :rerouted_path
+
+    assert NetworkCryptographyDefense.topology_failure_scope(:star, :central_device) ==
+             :whole_star
+
+    assert NetworkCryptographyDefense.topology_failure_scope(:star, :link) == :single_endpoint
+
+    assert NetworkCryptographyDefense.topology_failure_scope(:full_mesh, :link) ==
+             :direct_path_only
+
+    assert NetworkCryptographyDefense.topology_failure_scope(:unknown, :link) == nil
+
+    assert NetworkCryptographyDefense.media_access_collision_handling(:csma_cd) ==
+             :detection_and_jam
+
+    assert NetworkCryptographyDefense.media_access_collision_handling(:csma_ca) == :avoidance
+
+    assert NetworkCryptographyDefense.media_access_collision_handling(:polling) ==
+             :scheduled_turns
+
+    assert NetworkCryptographyDefense.media_access_collision_handling(:unknown) == nil
+    assert NetworkCryptographyDefense.leased_line_rate_mbps(:t1) == 1.544
+    assert NetworkCryptographyDefense.leased_line_rate_mbps(:t3) == 44.736
+    assert NetworkCryptographyDefense.leased_line_rate_mbps(:e1) == 2.048
+    assert NetworkCryptographyDefense.leased_line_rate_mbps(:e3) == 34.368
+    assert NetworkCryptographyDefense.leased_line_rate_mbps(:unknown) == nil
+    assert NetworkCryptographyDefense.dsl_symmetry(:vdsl2) == :asymmetric
+    assert NetworkCryptographyDefense.dsl_symmetry(:shdsl) == :symmetric
+    assert NetworkCryptographyDefense.dsl_symmetry(:unknown) == nil
+    assert NetworkCryptographyDefense.symmetric_dsl_max_rate_mbps(:sdsl) == 1.544
+    assert NetworkCryptographyDefense.symmetric_dsl_max_rate_mbps(:hdsl) == 2.048
+    assert NetworkCryptographyDefense.symmetric_dsl_max_rate_mbps(:shdsl) == 5.696
+    assert NetworkCryptographyDefense.symmetric_dsl_max_rate_mbps(:vdsl2) == nil
+  end
+
+  test "complete topology media access and wide area records allow" do
+    assert {:ok, %{summary: %{allowed: 10, preferred: 6, legacy: 1}}} =
+             evaluate([
+               %{
+                 kind: :physical_topology,
+                 physical_topology: :full_mesh,
+                 topology_inventoried: true,
+                 failure_impact_defined: true,
+                 expansion_cost_reviewed: true
+               },
+               %{
+                 kind: :logical_topology,
+                 logical_topology: :ethernet,
+                 logical_rules_defined: true,
+                 physical_logical_mapped: true
+               },
+               %{
+                 kind: :media_access,
+                 media_access: :csma_ca,
+                 carrier_sense_defined: true,
+                 collision_handling_defined: true,
+                 medium_availability_checked: true
+               },
+               %{
+                 kind: :ethernet_segment,
+                 collision_domain_scoped: true,
+                 single_transmitter_enforced: true,
+                 shared_media_acknowledged: true,
+                 switch_isolation_defined: true
+               },
+               %{
+                 kind: :wan_switching,
+                 switching_method: :packet,
+                 encryption_enabled: true,
+                 packet_sequence_tracked: true,
+                 reassembly_defined: true,
+                 alternate_path_defined: true
+               },
+               %{
+                 kind: :virtual_circuit,
+                 virtual_circuit_type: :switched,
+                 virtual_path_defined: true,
+                 session_duration_defined: true,
+                 circuit_teardown_defined: true,
+                 encryption_enabled: true
+               },
+               %{
+                 kind: :leased_line,
+                 leased_line_type: :t3,
+                 dedicated_capacity_justified: true,
+                 line_rate_verified: true,
+                 provider_sla_defined: true,
+                 encryption_enabled: true
+               },
+               %{
+                 kind: :data_link_protocol,
+                 data_link_protocol: :hdlc,
+                 data_link_mode: :asynchronous_balanced,
+                 flow_control_defined: true,
+                 error_correction_defined: true,
+                 synchronous_link_defined: true,
+                 station_roles_defined: true
+               },
+               %{
+                 kind: :isdn_access,
+                 cost_reviewed: true,
+                 speed_requirement_met: true,
+                 replacement_defined: true,
+                 encryption_enabled: true
+               },
+               %{
+                 kind: :digital_subscriber_line,
+                 dsl_type: :vdsl2,
+                 loop_length_reviewed: true,
+                 symmetry_fit_defined: true,
+                 line_rate_verified: true,
+                 provider_equipment_secured: true,
+                 encryption_enabled: true
+               }
+             ])
+  end
+
+  test "shared path unscoped domain and unencrypted wide area lines deny" do
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: bus_reasons}]}} =
+             evaluate([%{kind: :physical_topology, physical_topology: :bus}])
+
+    assert :shared_path_without_redundancy in bus_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: ethernet_reasons}]}} =
+             evaluate([%{kind: :ethernet_segment}])
+
+    assert :collision_domain_unscoped in ethernet_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: wan_reasons}]}} =
+             evaluate([%{kind: :wan_switching, switching_method: :packet}])
+
+    assert :wan_traffic_unencrypted in wan_reasons
+    assert :packet_sequence_untracked in wan_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: leased_reasons}]}} =
+             evaluate([%{kind: :leased_line, leased_line_type: :e1}])
+
+    assert :leased_line_unencrypted in leased_reasons
+  end
+
+  test "star centre polling schedule and unsupported mode hold" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: star_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :physical_topology,
+                 physical_topology: :star,
+                 topology_inventoried: true,
+                 failure_impact_defined: true
+               }
+             ])
+
+    assert :star_central_device_single_point in star_reasons
+    assert :star_traffic_not_isolated in star_reasons
+
+    assert {:ok, %{records: [%{decision: :hold, reasons: polling_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :media_access,
+                 media_access: :polling,
+                 collision_handling_defined: true
+               }
+             ])
+
+    assert :polling_schedule_undefined in polling_reasons
+    assert :polling_priority_undefined in polling_reasons
+
+    assert {:ok, %{records: [%{decision: :hold, status: :legacy, reasons: sdlc_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :data_link_protocol,
+                 data_link_protocol: :sdlc,
+                 data_link_mode: :asynchronous_balanced,
+                 flow_control_defined: true,
+                 error_correction_defined: true,
+                 synchronous_link_defined: true,
+                 station_roles_defined: true
+               }
+             ])
+
+    assert :sdlc_mode_unsupported in sdlc_reasons
+  end
+
+  test "invalid topology media access and wide area values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :physical_topology, physical_topology: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :logical_topology, logical_topology: :unknown}])
+
+    assert {:error, :invalid_request} = evaluate([%{kind: :media_access, media_access: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :wan_switching, switching_method: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :virtual_circuit, virtual_circuit_type: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :leased_line, leased_line_type: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :data_link_protocol, data_link_protocol: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :data_link_protocol, data_link_mode: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :digital_subscriber_line, dsl_type: :unknown}])
+  end
 end

@@ -300,6 +300,79 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   multicast or every host on the segment by
   broadcast, and the wider the audience the tighter
   the scope, rate limit and justification required.
+
+  Physical topology names the wiring and logical
+  topology names the communication rules running over
+  that wiring, and the two are inventoried separately
+  because either can change without the other. A bus
+  shares one medium with every node, a tree joins
+  shared branches, and a single ring passes traffic
+  node to node, so one break can silence the whole
+  segment or ring. A second ring reroutes around a
+  failure. A star gives each endpoint its own link to
+  a central device: one cable failure isolates one
+  endpoint, the centre is a single point of failure,
+  wiring alone never guarantees traffic isolation,
+  and every added endpoint costs its own cable run.
+  A full mesh links every node to every other node
+  for the highest redundancy at the highest wiring
+  cost, while a partial mesh links selected pairs and
+  balances redundancy against cost. Link counts,
+  failure scope and expansion cost are computed from
+  the layout, never assumed.
+
+  Logical topologies such as ethernet, asynchronous
+  transfer, high level data link control, integrated
+  services and packet switched legacy rules define
+  how signals move over the wiring. Media access
+  decides who may transmit on a shared medium.
+  Carrier sense listens first: persistent access
+  retries at once when no acknowledgement returns,
+  non persistent access waits a random interval, and
+  collision detection monitors while sending, jams
+  every station quiet on a collision and backs off
+  randomly before retrying. Wireless cannot detect
+  collisions the same way, so collision avoidance
+  transmits only when the medium is judged free.
+  Polling removes contention by schedule: a primary
+  grants each secondary its turn, skips silent
+  stations and polls priority stations more often.
+  Ethernet is baseband shared media, one transmitter
+  at a time inside one collision domain, and that
+  domain stays scoped and switch isolated.
+
+  Wide area links choose circuit or packet
+  switching. A circuit reserves a dedicated path for
+  the session and suits constant connections, while
+  packets carry sequence numbers over the best
+  available route, reroute around failures and
+  reassemble in order at the destination, suiting
+  bursty traffic. Virtual circuits keep one path for
+  the session: permanent circuits stay connected and
+  skip setup overhead, switched circuits establish,
+  transfer and terminate on demand. Leased lines
+  reserve point to point capacity whether used or
+  not, at verified rates, and still encrypt because
+  dedicated never means private. Data link protocols
+  run at layer two over synchronous serial links:
+  the older synchronous protocol polls under a
+  primary station in normal response mode only,
+  while its successor adds flow control, error
+  correction and asynchronous response and balanced
+  modes where stations share responsibility.
+
+  Integrated services lines carried data over
+  telephone wiring at high cost and low speed, so
+  cost, proven speed and a replacement path decide
+  whether one stays. Digital subscriber lines run
+  broadband over the same wiring: asymmetric
+  varieties download faster than they upload,
+  symmetric varieties match both directions at
+  leased line equivalent rates, and distance from
+  the provider equipment decides the speed actually
+  achieved, so loop length, symmetry fit and the
+  verified rate are recorded before the line is
+  trusted.
   """
 
   @kinds [
@@ -363,7 +436,17 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :wireless_security,
     :network_zone,
     :network_scope,
-    :transmission_method
+    :transmission_method,
+    :physical_topology,
+    :logical_topology,
+    :media_access,
+    :ethernet_segment,
+    :wan_switching,
+    :virtual_circuit,
+    :leased_line,
+    :data_link_protocol,
+    :isdn_access,
+    :digital_subscriber_line
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -415,6 +498,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @network_zone [:internet, :intranet, :extranet]
   @network_scope [:pan, :lan, :can, :man, :wan, :gan]
   @transmission_method [:unicast, :multicast, :broadcast]
+  @physical_topology [:bus, :tree, :single_ring, :dual_ring, :star, :full_mesh, :partial_mesh]
+  @logical_topology [:ethernet, :atm, :hdlc, :isdn, :x25]
+  @media_access [:csma_persistent, :csma_nonpersistent, :csma_cd, :csma_ca, :polling]
+  @switching_method [:circuit, :packet]
+  @virtual_circuit_type [:permanent, :switched]
+  @leased_line_type [:t1, :t3, :e1, :e3]
+  @data_link_protocol [:sdlc, :hdlc]
+  @data_link_mode [:normal_response, :asynchronous_response, :asynchronous_balanced]
+  @dsl_type [:adsl, :adsl2, :adsl2_plus, :vdsl, :vdsl2, :sdsl, :hdsl, :shdsl]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
   @mode [:tunnel, :transport]
   @hash [:sha512, :sha384, :sha256, :sha1, :md5]
@@ -675,7 +767,50 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :scope_owner_defined,
     :transmission_audience_scoped,
     :broadcast_rate_limited,
-    :multicast_group_scoped
+    :multicast_group_scoped,
+    :topology_inventoried,
+    :failure_impact_defined,
+    :central_device_redundant,
+    :traffic_isolation_defined,
+    :expansion_cost_reviewed,
+    :redundant_path_defined,
+    :logical_rules_defined,
+    :physical_logical_mapped,
+    :legacy_protocol_reviewed,
+    :carrier_sense_defined,
+    :collision_handling_defined,
+    :jam_signal_defined,
+    :random_backoff_defined,
+    :acknowledgement_checked,
+    :polling_priority_defined,
+    :polling_schedule_defined,
+    :medium_availability_checked,
+    :collision_domain_scoped,
+    :single_transmitter_enforced,
+    :shared_media_acknowledged,
+    :switch_isolation_defined,
+    :dedicated_circuit_justified,
+    :packet_sequence_tracked,
+    :reassembly_defined,
+    :alternate_path_defined,
+    :constant_connection_justified,
+    :virtual_path_defined,
+    :session_duration_defined,
+    :setup_overhead_reviewed,
+    :circuit_teardown_defined,
+    :dedicated_capacity_justified,
+    :line_rate_verified,
+    :provider_sla_defined,
+    :flow_control_defined,
+    :error_correction_defined,
+    :primary_station_defined,
+    :synchronous_link_defined,
+    :station_roles_defined,
+    :cost_reviewed,
+    :speed_requirement_met,
+    :loop_length_reviewed,
+    :symmetry_fit_defined,
+    :provider_equipment_secured
   ]
   @max_records 64
 
@@ -823,6 +958,33 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec transmission_methods() :: [atom()]
   def transmission_methods, do: @transmission_method
 
+  @spec physical_topologies() :: [atom()]
+  def physical_topologies, do: @physical_topology
+
+  @spec logical_topologies() :: [atom()]
+  def logical_topologies, do: @logical_topology
+
+  @spec media_access_methods() :: [atom()]
+  def media_access_methods, do: @media_access
+
+  @spec switching_methods() :: [atom()]
+  def switching_methods, do: @switching_method
+
+  @spec virtual_circuit_types() :: [atom()]
+  def virtual_circuit_types, do: @virtual_circuit_type
+
+  @spec leased_line_types() :: [atom()]
+  def leased_line_types, do: @leased_line_type
+
+  @spec data_link_protocols() :: [atom()]
+  def data_link_protocols, do: @data_link_protocol
+
+  @spec data_link_modes() :: [atom()]
+  def data_link_modes, do: @data_link_mode
+
+  @spec dsl_types() :: [atom()]
+  def dsl_types, do: @dsl_type
+
   @spec wireless_security_status(atom()) :: atom()
   def wireless_security_status(level) when level in [:wpa3, :wpa2_aes_ccmp], do: :preferred
   def wireless_security_status(:wpa_tkip), do: :interim
@@ -834,6 +996,63 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   def transmission_audience(:multicast), do: :selected_group
   def transmission_audience(:broadcast), do: :whole_segment
   def transmission_audience(_method), do: nil
+
+  @spec topology_link_count(atom(), integer()) :: non_neg_integer() | nil
+  def topology_link_count(_topology, nodes) when not is_integer(nodes) or nodes < 2, do: nil
+  def topology_link_count(:bus, _nodes), do: 1
+  def topology_link_count(topology, nodes) when topology in [:tree, :star], do: nodes - 1
+  def topology_link_count(:single_ring, nodes), do: nodes
+  def topology_link_count(:dual_ring, nodes), do: 2 * nodes
+  def topology_link_count(:full_mesh, nodes), do: div(nodes * (nodes - 1), 2)
+  def topology_link_count(_topology, _nodes), do: nil
+
+  @spec topology_failure_scope(atom(), atom()) :: atom() | nil
+  def topology_failure_scope(:bus, element) when element in [:shared_medium, :link],
+    do: :whole_segment
+
+  def topology_failure_scope(:bus, :node), do: :single_node
+  def topology_failure_scope(:tree, :link), do: :branch_segment
+
+  def topology_failure_scope(:single_ring, element) when element in [:link, :node],
+    do: :whole_ring
+
+  def topology_failure_scope(:dual_ring, :link), do: :rerouted_path
+  def topology_failure_scope(:star, :central_device), do: :whole_star
+
+  def topology_failure_scope(:star, element) when element in [:link, :node],
+    do: :single_endpoint
+
+  def topology_failure_scope(:full_mesh, :link), do: :direct_path_only
+  def topology_failure_scope(:partial_mesh, :link), do: :path_dependent
+  def topology_failure_scope(_topology, _element), do: nil
+
+  @spec media_access_collision_handling(atom()) :: atom() | nil
+  def media_access_collision_handling(:csma_persistent), do: :immediate_retry
+  def media_access_collision_handling(:csma_nonpersistent), do: :random_wait
+  def media_access_collision_handling(:csma_cd), do: :detection_and_jam
+  def media_access_collision_handling(:csma_ca), do: :avoidance
+  def media_access_collision_handling(:polling), do: :scheduled_turns
+  def media_access_collision_handling(_method), do: nil
+
+  @spec leased_line_rate_mbps(atom()) :: float() | nil
+  def leased_line_rate_mbps(:t1), do: 1.544
+  def leased_line_rate_mbps(:t3), do: 44.736
+  def leased_line_rate_mbps(:e1), do: 2.048
+  def leased_line_rate_mbps(:e3), do: 34.368
+  def leased_line_rate_mbps(_type), do: nil
+
+  @spec dsl_symmetry(atom()) :: atom() | nil
+  def dsl_symmetry(type) when type in [:adsl, :adsl2, :adsl2_plus, :vdsl, :vdsl2],
+    do: :asymmetric
+
+  def dsl_symmetry(type) when type in [:sdsl, :hdsl, :shdsl], do: :symmetric
+  def dsl_symmetry(_type), do: nil
+
+  @spec symmetric_dsl_max_rate_mbps(atom()) :: float() | nil
+  def symmetric_dsl_max_rate_mbps(:sdsl), do: 1.544
+  def symmetric_dsl_max_rate_mbps(:hdsl), do: 2.048
+  def symmetric_dsl_max_rate_mbps(:shdsl), do: 5.696
+  def symmetric_dsl_max_rate_mbps(_type), do: nil
 
   @spec storage_service_ports() :: %{atom() => pos_integer()}
   def storage_service_ports, do: %{block_storage: 3260}
@@ -950,6 +1169,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :network_zone, :intranet) in @network_zone and
       Map.get(record, :network_scope, :lan) in @network_scope and
       Map.get(record, :transmission_method, :unicast) in @transmission_method and
+      Map.get(record, :physical_topology, :star) in @physical_topology and
+      Map.get(record, :logical_topology, :ethernet) in @logical_topology and
+      Map.get(record, :media_access, :csma_cd) in @media_access and
+      Map.get(record, :switching_method, :packet) in @switching_method and
+      Map.get(record, :virtual_circuit_type, :switched) in @virtual_circuit_type and
+      Map.get(record, :leased_line_type, :t1) in @leased_line_type and
+      Map.get(record, :data_link_protocol, :hdlc) in @data_link_protocol and
+      Map.get(record, :data_link_mode, :asynchronous_balanced) in @data_link_mode and
+      Map.get(record, :dsl_type, :vdsl2) in @dsl_type and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -1020,6 +1248,16 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> network_zone_reasons(record)
       |> network_scope_reasons(record)
       |> transmission_method_reasons(record)
+      |> physical_topology_reasons(record)
+      |> logical_topology_reasons(record)
+      |> media_access_reasons(record)
+      |> ethernet_segment_reasons(record)
+      |> wan_switching_reasons(record)
+      |> virtual_circuit_reasons(record)
+      |> leased_line_reasons(record)
+      |> data_link_protocol_reasons(record)
+      |> isdn_access_reasons(record)
+      |> digital_subscriber_line_reasons(record)
 
     %{
       kind: record.kind,
@@ -1090,6 +1328,29 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp status(%{kind: :wireless_security, wireless_security: level})
        when level in [:wep, :open],
+       do: :legacy
+
+  defp status(%{kind: :physical_topology, physical_topology: :full_mesh}), do: :preferred
+
+  defp status(%{kind: :physical_topology, physical_topology: topology})
+       when topology in [:bus, :tree, :single_ring],
+       do: :legacy
+
+  defp status(%{kind: :logical_topology, logical_topology: :ethernet}), do: :preferred
+
+  defp status(%{kind: :logical_topology, logical_topology: topology})
+       when topology in [:atm, :isdn, :x25],
+       do: :legacy
+
+  defp status(%{kind: :media_access, media_access: :csma_ca}), do: :preferred
+  defp status(%{kind: :wan_switching, switching_method: :packet}), do: :preferred
+  defp status(%{kind: :data_link_protocol, data_link_protocol: :hdlc}), do: :preferred
+  defp status(%{kind: :data_link_protocol, data_link_protocol: :sdlc}), do: :legacy
+  defp status(%{kind: :isdn_access}), do: :legacy
+  defp status(%{kind: :digital_subscriber_line, dsl_type: :vdsl2}), do: :preferred
+
+  defp status(%{kind: :digital_subscriber_line, dsl_type: type})
+       when type in [:sdsl, :hdsl],
        do: :legacy
 
   defp status(_record), do: :standard
@@ -1877,6 +2138,198 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp transmission_method_reasons(reasons, _record), do: reasons
 
+  defp physical_topology_reasons(reasons, %{kind: :physical_topology} = record) do
+    topology = Map.get(record, :physical_topology, :star)
+
+    reasons
+    |> add_unless(flag(record, :topology_inventoried), :topology_uninventoried)
+    |> add_unless(flag(record, :failure_impact_defined), :topology_failure_impact_undefined)
+    |> add_if(
+      topology in [:bus, :tree, :single_ring] and not flag(record, :redundant_path_defined),
+      :shared_path_without_redundancy
+    )
+    |> add_if(
+      topology == :dual_ring and not flag(record, :redundant_path_defined),
+      :dual_ring_path_unproven
+    )
+    |> add_if(
+      topology == :star and not flag(record, :central_device_redundant),
+      :star_central_device_single_point
+    )
+    |> add_if(
+      topology == :star and not flag(record, :traffic_isolation_defined),
+      :star_traffic_not_isolated
+    )
+    |> add_if(
+      topology in [:full_mesh, :partial_mesh] and not flag(record, :expansion_cost_reviewed),
+      :mesh_expansion_cost_unreviewed
+    )
+  end
+
+  defp physical_topology_reasons(reasons, _record), do: reasons
+
+  defp logical_topology_reasons(reasons, %{kind: :logical_topology} = record) do
+    topology = Map.get(record, :logical_topology, :ethernet)
+
+    reasons
+    |> add_unless(flag(record, :logical_rules_defined), :logical_rules_undefined)
+    |> add_unless(flag(record, :physical_logical_mapped), :physical_logical_unmapped)
+    |> add_if(
+      topology in [:atm, :isdn, :x25] and not flag(record, :legacy_protocol_reviewed),
+      :legacy_logical_protocol_unreviewed
+    )
+  end
+
+  defp logical_topology_reasons(reasons, _record), do: reasons
+
+  defp media_access_reasons(reasons, %{kind: :media_access} = record) do
+    method = Map.get(record, :media_access, :csma_cd)
+
+    reasons
+    |> add_if(
+      method != :polling and not flag(record, :carrier_sense_defined),
+      :carrier_sense_undefined
+    )
+    |> add_unless(flag(record, :collision_handling_defined), :collision_handling_undefined)
+    |> add_if(
+      method == :csma_cd and not flag(record, :jam_signal_defined),
+      :collision_jam_undefined
+    )
+    |> add_if(
+      method in [:csma_cd, :csma_nonpersistent] and not flag(record, :random_backoff_defined),
+      :collision_backoff_undefined
+    )
+    |> add_if(
+      method == :csma_persistent and not flag(record, :acknowledgement_checked),
+      :persistent_retry_unacknowledged
+    )
+    |> add_if(
+      method == :csma_ca and not flag(record, :medium_availability_checked),
+      :collision_avoidance_unchecked
+    )
+    |> add_if(
+      method == :polling and not flag(record, :polling_schedule_defined),
+      :polling_schedule_undefined
+    )
+    |> add_if(
+      method == :polling and not flag(record, :polling_priority_defined),
+      :polling_priority_undefined
+    )
+  end
+
+  defp media_access_reasons(reasons, _record), do: reasons
+
+  defp ethernet_segment_reasons(reasons, %{kind: :ethernet_segment} = record) do
+    reasons
+    |> add_unless(flag(record, :collision_domain_scoped), :collision_domain_unscoped)
+    |> add_unless(flag(record, :single_transmitter_enforced), :ethernet_transmitter_uncontrolled)
+    |> add_unless(flag(record, :shared_media_acknowledged), :shared_media_unacknowledged)
+    |> add_unless(flag(record, :switch_isolation_defined), :ethernet_traffic_not_isolated)
+  end
+
+  defp ethernet_segment_reasons(reasons, _record), do: reasons
+
+  defp wan_switching_reasons(reasons, %{kind: :wan_switching} = record) do
+    method = Map.get(record, :switching_method, :packet)
+
+    reasons
+    |> add_unless(flag(record, :encryption_enabled), :wan_traffic_unencrypted)
+    |> add_if(
+      method == :circuit and not flag(record, :dedicated_circuit_justified),
+      :dedicated_circuit_unjustified
+    )
+    |> add_if(
+      method == :circuit and not flag(record, :constant_connection_justified),
+      :constant_connection_unjustified
+    )
+    |> add_if(
+      method == :packet and not flag(record, :packet_sequence_tracked),
+      :packet_sequence_untracked
+    )
+    |> add_if(
+      method == :packet and not flag(record, :reassembly_defined),
+      :packet_reassembly_undefined
+    )
+    |> add_if(
+      method == :packet and not flag(record, :alternate_path_defined),
+      :packet_alternate_path_undefined
+    )
+  end
+
+  defp wan_switching_reasons(reasons, _record), do: reasons
+
+  defp virtual_circuit_reasons(reasons, %{kind: :virtual_circuit} = record) do
+    type = Map.get(record, :virtual_circuit_type, :switched)
+
+    reasons
+    |> add_unless(flag(record, :virtual_path_defined), :virtual_path_undefined)
+    |> add_unless(flag(record, :session_duration_defined), :virtual_circuit_duration_undefined)
+    |> add_if(
+      type == :permanent and not flag(record, :setup_overhead_reviewed),
+      :permanent_circuit_overhead_unreviewed
+    )
+    |> add_if(
+      type == :switched and not flag(record, :circuit_teardown_defined),
+      :switched_circuit_teardown_undefined
+    )
+    |> add_unless(flag(record, :encryption_enabled), :virtual_circuit_unencrypted)
+  end
+
+  defp virtual_circuit_reasons(reasons, _record), do: reasons
+
+  defp leased_line_reasons(reasons, %{kind: :leased_line} = record) do
+    reasons
+    |> add_unless(flag(record, :dedicated_capacity_justified), :leased_capacity_unjustified)
+    |> add_unless(flag(record, :line_rate_verified), :leased_rate_unverified)
+    |> add_unless(flag(record, :provider_sla_defined), :leased_sla_undefined)
+    |> add_unless(flag(record, :encryption_enabled), :leased_line_unencrypted)
+  end
+
+  defp leased_line_reasons(reasons, _record), do: reasons
+
+  defp data_link_protocol_reasons(reasons, %{kind: :data_link_protocol} = record) do
+    protocol = Map.get(record, :data_link_protocol, :hdlc)
+    mode = Map.get(record, :data_link_mode, :asynchronous_balanced)
+
+    reasons
+    |> add_if(protocol == :sdlc and mode != :normal_response, :sdlc_mode_unsupported)
+    |> add_unless(flag(record, :flow_control_defined), :data_link_flow_uncontrolled)
+    |> add_unless(flag(record, :error_correction_defined), :data_link_errors_uncorrected)
+    |> add_if(
+      mode in [:normal_response, :asynchronous_response] and
+        not flag(record, :primary_station_defined),
+      :primary_station_undefined
+    )
+    |> add_unless(flag(record, :synchronous_link_defined), :synchronous_link_undefined)
+    |> add_unless(flag(record, :station_roles_defined), :station_roles_undefined)
+  end
+
+  defp data_link_protocol_reasons(reasons, _record), do: reasons
+
+  defp isdn_access_reasons(reasons, %{kind: :isdn_access} = record) do
+    reasons
+    |> add_unless(flag(record, :cost_reviewed), :isdn_cost_unreviewed)
+    |> add_unless(flag(record, :speed_requirement_met), :isdn_speed_unproven)
+    |> add_unless(flag(record, :replacement_defined), :isdn_replacement_undefined)
+    |> add_unless(flag(record, :encryption_enabled), :isdn_traffic_unencrypted)
+  end
+
+  defp isdn_access_reasons(reasons, _record), do: reasons
+
+  defp digital_subscriber_line_reasons(reasons, %{kind: :digital_subscriber_line} = record) do
+    reasons
+    |> add_unless(flag(record, :loop_length_reviewed), :dsl_loop_length_unreviewed)
+    |> add_unless(flag(record, :symmetry_fit_defined), :dsl_symmetry_unfit)
+    |> add_unless(flag(record, :line_rate_verified), :dsl_rate_unverified)
+    |> add_unless(
+      flag(record, :provider_equipment_secured),
+      :dsl_provider_equipment_unsecured
+    )
+    |> add_unless(flag(record, :encryption_enabled), :dsl_traffic_unencrypted)
+  end
+
+  defp digital_subscriber_line_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -1959,7 +2412,13 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :wireless_open,
     :wireless_network_unsegmented,
     :extranet_partner_unscoped,
-    :transmission_audience_unscoped
+    :transmission_audience_unscoped,
+    :shared_path_without_redundancy,
+    :collision_domain_unscoped,
+    :wan_traffic_unencrypted,
+    :packet_sequence_untracked,
+    :virtual_circuit_unencrypted,
+    :leased_line_unencrypted
   ]
 
   defp decide(reasons) do
