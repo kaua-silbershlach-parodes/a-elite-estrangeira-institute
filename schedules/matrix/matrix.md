@@ -29,4 +29,6 @@ External actions outside a book.
 | 2026-12-17 | 2:34 PM | CONTROL SCHEDULE DATE FORMAT GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Remove Brasilia time suffix from schedule dates ([commit d12c299](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/d12c299703fd349432e78a90609ea34bbf3531e1eaf56e1f7cdf17afd8ebaa12)) |
 | 2026-12-17 | 2:41 PM | CONTROL CLEAN PANEL STANDARD GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Clean control panel standard gates ([commit 37d2b42](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/37d2b42bb759ab4239efbf6a82125a4bbeb38d68c8d822daba97659aadcb8a57)) |
 
+| 2026-12-17 | 3:38 PM | MATRIX BRASILIA TIME LINE REMOVAL GATE | A Elite Estrangeira Institute | Kauã Silbershlach Parodes | Open | Remove Brasilia time line from matrix ([commit c07d1f8](https://github.com/kaua-silbershlach-parodes/a-elite-estrangeira-institute/commit/c07d1f8c2fcf94d0f2355e262e85389de361b5e747d7ba708d4ed5f11d3fd222)) |
+
 RON: A Elite Estrangeira Institute
