@@ -1377,4 +1377,178 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :digital_subscriber_line, dsl_type: :unknown}])
   end
+
+  test "wan devices cabling and signal catalogues are exact" do
+    assert :mpls in NetworkCryptographyDefense.wan_technologies()
+    assert :csu_dsu in NetworkCryptographyDefense.device_types()
+    assert NetworkCryptographyDefense.device_layer(:hub) == :physical
+    assert NetworkCryptographyDefense.device_layer(:switch) == :data_link
+    assert NetworkCryptographyDefense.device_layer(:router) == :network
+
+    assert NetworkCryptographyDefense.asymmetric_dsl_max_rates(:adsl2_plus) == %{
+             download_mbps: 24,
+             upload_mbps: 3.5
+           }
+
+    assert NetworkCryptographyDefense.atm_cell_bytes() == %{payload: 48, header: 5, total: 53}
+    assert NetworkCryptographyDefense.mpls_provides_encryption() == false
+    assert NetworkCryptographyDefense.vlan_broadcast_visible(:same_vlan) == true
+    assert NetworkCryptographyDefense.vlan_broadcast_visible(:different_vlan) == false
+    assert NetworkCryptographyDefense.coaxial_impedance_ohms(:digital) == 50
+    assert NetworkCryptographyDefense.coaxial_impedance_ohms(:analog) == 75
+    assert NetworkCryptographyDefense.cable_category_capacity_mbps(:category_6) == 1000
+    assert NetworkCryptographyDefense.signal_noise_immunity(:digital) == :high
+  end
+
+  test "scoped wan edge devices vlan firewall and media allow" do
+    assert {:ok, %{records: records}} =
+             evaluate([
+               %{
+                 kind: :asymmetric_dsl,
+                 dsl_type: :adsl2_plus,
+                 distance_to_provider_reviewed: true,
+                 download_upload_fit_defined: true,
+                 line_rate_verified: true,
+                 encryption_enabled: true
+               },
+               %{
+                 kind: :cable_modem,
+                 shared_medium_acknowledged: true,
+                 concurrent_load_reviewed: true,
+                 operating_range_reviewed: true,
+                 encryption_enabled: true
+               },
+               %{
+                 kind: :mpls_network,
+                 label_path_defined: true,
+                 quality_of_service_defined: true,
+                 separate_encryption_defined: true,
+                 encryption_enabled: true
+               },
+               %{
+                 kind: :wan_edge,
+                 demarcation_defined: true,
+                 ownership_split_defined: true,
+                 clock_source_defined: true,
+                 provider_equipment_secured: true,
+                 encryption_enabled: true
+               },
+               %{
+                 kind: :switch,
+                 switch_forwarding: :store_and_forward,
+                 mac_table_monitored: true,
+                 port_isolation_defined: true,
+                 mac_spoofing_monitored: true
+               },
+               %{
+                 kind: :vlan,
+                 default_vlan_disabled: true,
+                 trunk_secured: true,
+                 broadcast_scope_defined: true,
+                 inter_vlan_routing_controlled: true
+               },
+               %{
+                 kind: :firewall,
+                 firewall_type: :next_generation,
+                 default_deny_defined: true,
+                 spoofed_source_blocked: true,
+                 services_minimized: true,
+                 rule_review_defined: true,
+                 perimeter_defined: true
+               },
+               %{
+                 kind: :fiber_optic_cable,
+                 physical_protection_defined: true,
+                 termination_verified: true,
+                 segment_length_reviewed: true
+               },
+               %{
+                 kind: :cable_category,
+                 cable_category: :category_6,
+                 capacity_fit_defined: true
+               },
+               %{
+                 kind: :signal,
+                 signal_type: :digital,
+                 noise_immunity_defined: true,
+                 conversion_validated: true
+               }
+             ])
+
+    assert Enum.all?(records, &(&1.decision == :allow))
+  end
+
+  test "unencrypted label switching hub default vlan and open firewall deny" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: mpls_reasons}]}} =
+             evaluate([%{kind: :mpls_network}])
+
+    assert :mpls_without_encryption in mpls_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: hub_reasons}]}} =
+             evaluate([%{kind: :hub}])
+
+    assert :hub_sniffing_exposure in hub_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: vlan_reasons}]}} =
+             evaluate([%{kind: :vlan}])
+
+    assert :default_vlan_enabled in vlan_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: firewall_reasons}]}} =
+             evaluate([%{kind: :firewall}])
+
+    assert :firewall_default_allow in firewall_reasons
+    assert :firewall_spoofed_source_allowed in firewall_reasons
+  end
+
+  test "cut through analog signal and legacy cable category hold or deny" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: switch_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :switch,
+                 switch_forwarding: :cut_through,
+                 mac_table_monitored: true,
+                 port_isolation_defined: true,
+                 mac_spoofing_monitored: true
+               }
+             ])
+
+    assert :cut_through_integrity_unverified in switch_reasons
+
+    assert {:ok, %{records: [%{decision: :hold, status: :legacy, reasons: signal_reasons}]}} =
+             evaluate([
+               %{
+                 kind: :signal,
+                 signal_type: :analog,
+                 noise_immunity_defined: true,
+                 conversion_validated: true
+               }
+             ])
+
+    assert :analog_sampling_undefined in signal_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: cable_reasons}]}} =
+             evaluate([
+               %{kind: :cable_category, cable_category: :category_2, capacity_fit_defined: true}
+             ])
+
+    assert :cable_category_legacy_data in cable_reasons
+  end
+
+  test "invalid wan device firewall cable and signal values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :mpls_network, wan_technology: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :network_device, device_type: :unknown}])
+
+    assert {:error, :invalid_request} = evaluate([%{kind: :switch, switch_forwarding: :unknown}])
+    assert {:error, :invalid_request} = evaluate([%{kind: :firewall, firewall_type: :unknown}])
+    assert {:error, :invalid_request} = evaluate([%{kind: :twisted_pair, cable_type: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :cable_category, cable_category: :unknown}])
+
+    assert {:error, :invalid_request} = evaluate([%{kind: :signal, signal_type: :unknown}])
+  end
 end

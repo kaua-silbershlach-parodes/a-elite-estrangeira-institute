@@ -373,6 +373,31 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   achieved, so loop length, symmetry fit and the
   verified rate are recorded before the line is
   trusted.
+
+  Asymmetric subscriber lines favour download over
+  upload and lose speed with distance, cable modems
+  share one coaxial segment among neighbours so load
+  decides rate, and legacy packet networks built in
+  error correction that modern transports repeat.
+  Fixed size cells trade overhead for predictable
+  quality, label switching forwards by label without
+  encrypting anything, and the demarcation point
+  splits provider duty from customer duty at the
+  wide area edge, with clocking owned by the
+  provider side. Repeaters and hubs repeat without
+  intelligence and expose every frame to every port,
+  bridges learn hardware addresses per segment,
+  switches learn them per port and isolate traffic,
+  virtual networks isolate broadcast logically with
+  the default network disabled, routers forward
+  between logical networks by network address, and
+  firewalls between networks deny by default, block
+  spoofed sources and expose only needed services.
+  Coaxial, twisted pair and fibre media differ in
+  interference immunity, impedance, category
+  capacity and reach, crossover wiring joins exactly
+  two devices, and sampled digital signals resist
+  the noise and distortion that degrade analog ones.
   """
 
   @kinds [
@@ -446,7 +471,27 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :leased_line,
     :data_link_protocol,
     :isdn_access,
-    :digital_subscriber_line
+    :digital_subscriber_line,
+    :asymmetric_dsl,
+    :cable_modem,
+    :legacy_packet_network,
+    :atm_network,
+    :mpls_network,
+    :wan_edge,
+    :network_device,
+    :repeater,
+    :hub,
+    :bridge,
+    :switch,
+    :vlan,
+    :router,
+    :firewall,
+    :coaxial_cable,
+    :twisted_pair,
+    :fiber_optic_cable,
+    :crossover_cable,
+    :cable_category,
+    :signal
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -506,7 +551,30 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @leased_line_type [:t1, :t3, :e1, :e3]
   @data_link_protocol [:sdlc, :hdlc]
   @data_link_mode [:normal_response, :asynchronous_response, :asynchronous_balanced]
-  @dsl_type [:adsl, :adsl2, :adsl2_plus, :vdsl, :vdsl2, :sdsl, :hdsl, :shdsl]
+  @dsl_type [:adsl, :adsl2, :adsl2_plus, :vdsl, :vdsl2, :sdsl, :hdsl, :shdsl, :vdsl3, :vdsl_plus]
+  @wan_technology [:asymmetric_dsl, :cable_modem, :x25, :frame_relay, :atm, :mpls]
+  @device_type [:repeater, :hub, :bridge, :switch, :router, :firewall, :modem, :csu_dsu]
+  @switch_forwarding [:store_and_forward, :cut_through]
+  @firewall_type [:packet_filtering, :stateful, :proxy, :next_generation]
+  @cable_type [
+    :coaxial,
+    :unshielded_twisted_pair,
+    :shielded_twisted_pair,
+    :fiber_optic,
+    :crossover
+  ]
+  @cable_category [
+    :category_1,
+    :category_2,
+    :category_3,
+    :category_4,
+    :category_5,
+    :category_5e,
+    :category_6
+  ]
+  @signal_type [:analog, :digital]
+  @transmission_scheme [:baseband, :broadband]
+  @edge_role [:dte, :dce]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
   @mode [:tunnel, :transport]
   @hash [:sha512, :sha384, :sha256, :sha1, :md5]
@@ -810,7 +878,55 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :speed_requirement_met,
     :loop_length_reviewed,
     :symmetry_fit_defined,
-    :provider_equipment_secured
+    :provider_equipment_secured,
+    :distance_to_provider_reviewed,
+    :download_upload_fit_defined,
+    :shared_medium_acknowledged,
+    :concurrent_load_reviewed,
+    :operating_range_reviewed,
+    :overhead_reviewed,
+    :replacement_defined,
+    :quality_of_service_defined,
+    :label_path_defined,
+    :separate_encryption_defined,
+    :demarcation_defined,
+    :ownership_split_defined,
+    :clock_source_defined,
+    :device_inventoried,
+    :device_layer_defined,
+    :management_secured,
+    :signal_regeneration_defined,
+    :segment_length_reviewed,
+    :tap_use_approved,
+    :mac_table_monitored,
+    :unknown_flood_scoped,
+    :same_segment_exposure_reviewed,
+    :port_isolation_defined,
+    :frame_integrity_verified,
+    :mac_spoofing_monitored,
+    :default_vlan_disabled,
+    :trunk_secured,
+    :broadcast_scope_defined,
+    :inter_vlan_routing_controlled,
+    :route_policy_defined,
+    :anti_spoofing_defined,
+    :perimeter_defined,
+    :default_deny_defined,
+    :spoofed_source_blocked,
+    :services_minimized,
+    :rule_review_defined,
+    :impedance_matched,
+    :interference_reviewed,
+    :termination_verified,
+    :shielding_defined,
+    :physical_protection_defined,
+    :two_devices_only,
+    :transmit_receive_crossed,
+    :temporary_use_scoped,
+    :capacity_fit_defined,
+    :sampling_defined,
+    :noise_immunity_defined,
+    :conversion_validated
   ]
   @max_records 64
 
@@ -1054,6 +1170,72 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   def symmetric_dsl_max_rate_mbps(:shdsl), do: 5.696
   def symmetric_dsl_max_rate_mbps(_type), do: nil
 
+  @spec wan_technologies() :: [atom()]
+  def wan_technologies, do: @wan_technology
+
+  @spec device_types() :: [atom()]
+  def device_types, do: @device_type
+
+  @spec switch_forwarding_modes() :: [atom()]
+  def switch_forwarding_modes, do: @switch_forwarding
+
+  @spec firewall_types() :: [atom()]
+  def firewall_types, do: @firewall_type
+
+  @spec cable_types() :: [atom()]
+  def cable_types, do: @cable_type
+
+  @spec cable_categories() :: [atom()]
+  def cable_categories, do: @cable_category
+
+  @spec signal_types() :: [atom()]
+  def signal_types, do: @signal_type
+
+  @spec device_layer(atom()) :: atom() | nil
+  def device_layer(device) when device in [:repeater, :hub, :modem, :csu_dsu], do: :physical
+  def device_layer(device) when device in [:bridge, :switch], do: :data_link
+  def device_layer(:router), do: :network
+  def device_layer(:firewall), do: :perimeter
+  def device_layer(_device), do: nil
+
+  @spec asymmetric_dsl_max_rates(atom()) :: map() | nil
+  def asymmetric_dsl_max_rates(:adsl2), do: %{download_mbps: 12, upload_mbps: 3.5}
+  def asymmetric_dsl_max_rates(:adsl2_plus), do: %{download_mbps: 24, upload_mbps: 3.5}
+  def asymmetric_dsl_max_rates(:vdsl3), do: %{download_mbps: 52, upload_mbps: 16}
+  def asymmetric_dsl_max_rates(_type), do: nil
+
+  @spec atm_cell_bytes() :: map()
+  def atm_cell_bytes, do: %{payload: 48, header: 5, total: 53}
+
+  @spec mpls_provides_encryption() :: boolean()
+  def mpls_provides_encryption, do: false
+
+  @spec vlan_broadcast_visible(atom()) :: boolean() | nil
+  def vlan_broadcast_visible(:same_vlan), do: true
+  def vlan_broadcast_visible(:different_vlan), do: false
+  def vlan_broadcast_visible(_relation), do: nil
+
+  @spec coaxial_impedance_ohms(atom()) :: pos_integer() | nil
+  def coaxial_impedance_ohms(:digital), do: 50
+  def coaxial_impedance_ohms(:analog), do: 75
+  def coaxial_impedance_ohms(_signal), do: nil
+
+  @spec cable_category_capacity_mbps(atom()) :: number() | nil
+  def cable_category_capacity_mbps(:category_2), do: 4
+  def cable_category_capacity_mbps(:category_3), do: 10
+  def cable_category_capacity_mbps(:category_4), do: 16
+  def cable_category_capacity_mbps(:category_5), do: 100
+
+  def cable_category_capacity_mbps(category) when category in [:category_5e, :category_6],
+    do: 1000
+
+  def cable_category_capacity_mbps(_category), do: nil
+
+  @spec signal_noise_immunity(atom()) :: atom() | nil
+  def signal_noise_immunity(:digital), do: :high
+  def signal_noise_immunity(:analog), do: :low
+  def signal_noise_immunity(_signal), do: nil
+
   @spec storage_service_ports() :: %{atom() => pos_integer()}
   def storage_service_ports, do: %{block_storage: 3260}
 
@@ -1178,6 +1360,15 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :data_link_protocol, :hdlc) in @data_link_protocol and
       Map.get(record, :data_link_mode, :asynchronous_balanced) in @data_link_mode and
       Map.get(record, :dsl_type, :vdsl2) in @dsl_type and
+      Map.get(record, :wan_technology, :mpls) in @wan_technology and
+      Map.get(record, :device_type, :switch) in @device_type and
+      Map.get(record, :switch_forwarding, :store_and_forward) in @switch_forwarding and
+      Map.get(record, :firewall_type, :stateful) in @firewall_type and
+      Map.get(record, :cable_type, :fiber_optic) in @cable_type and
+      Map.get(record, :cable_category, :category_6) in @cable_category and
+      Map.get(record, :signal_type, :digital) in @signal_type and
+      Map.get(record, :transmission_scheme, :baseband) in @transmission_scheme and
+      Map.get(record, :edge_role, :dte) in @edge_role and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -1258,6 +1449,26 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> data_link_protocol_reasons(record)
       |> isdn_access_reasons(record)
       |> digital_subscriber_line_reasons(record)
+      |> asymmetric_dsl_reasons(record)
+      |> cable_modem_reasons(record)
+      |> legacy_packet_network_reasons(record)
+      |> atm_network_reasons(record)
+      |> mpls_network_reasons(record)
+      |> wan_edge_reasons(record)
+      |> network_device_reasons(record)
+      |> repeater_reasons(record)
+      |> hub_reasons(record)
+      |> bridge_reasons(record)
+      |> switch_reasons(record)
+      |> vlan_reasons(record)
+      |> router_reasons(record)
+      |> firewall_reasons(record)
+      |> coaxial_cable_reasons(record)
+      |> twisted_pair_reasons(record)
+      |> fiber_optic_cable_reasons(record)
+      |> crossover_cable_reasons(record)
+      |> cable_category_reasons(record)
+      |> signal_reasons(record)
 
     %{
       kind: record.kind,
@@ -1351,6 +1562,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp status(%{kind: :digital_subscriber_line, dsl_type: type})
        when type in [:sdsl, :hdsl],
+       do: :legacy
+
+  defp status(%{kind: kind})
+       when kind in [:legacy_packet_network, :repeater, :hub, :bridge],
+       do: :legacy
+
+  defp status(%{kind: :switch, switch_forwarding: :store_and_forward}), do: :preferred
+  defp status(%{kind: :firewall, firewall_type: :next_generation}), do: :preferred
+  defp status(%{kind: :firewall, firewall_type: :packet_filtering}), do: :legacy
+  defp status(%{kind: :fiber_optic_cable}), do: :preferred
+  defp status(%{kind: :signal, signal_type: :digital}), do: :preferred
+  defp status(%{kind: :signal, signal_type: :analog}), do: :legacy
+
+  defp status(%{kind: :cable_category, cable_category: category})
+       when category in [:category_1, :category_2],
        do: :legacy
 
   defp status(_record), do: :standard
@@ -2330,6 +2556,225 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp digital_subscriber_line_reasons(reasons, _record), do: reasons
 
+  defp asymmetric_dsl_reasons(reasons, %{kind: :asymmetric_dsl} = record) do
+    reasons
+    |> add_unless(flag(record, :distance_to_provider_reviewed), :dsl_distance_unreviewed)
+    |> add_unless(flag(record, :download_upload_fit_defined), :dsl_asymmetry_unfit)
+    |> add_unless(flag(record, :line_rate_verified), :dsl_rate_unverified)
+    |> add_unless(flag(record, :encryption_enabled), :asymmetric_dsl_unencrypted)
+  end
+
+  defp asymmetric_dsl_reasons(reasons, _record), do: reasons
+
+  defp cable_modem_reasons(reasons, %{kind: :cable_modem} = record) do
+    reasons
+    |> add_unless(flag(record, :shared_medium_acknowledged), :shared_cable_unacknowledged)
+    |> add_unless(flag(record, :concurrent_load_reviewed), :cable_load_unreviewed)
+    |> add_unless(flag(record, :operating_range_reviewed), :cable_range_unreviewed)
+    |> add_unless(flag(record, :encryption_enabled), :shared_cable_unencrypted)
+  end
+
+  defp cable_modem_reasons(reasons, _record), do: reasons
+
+  defp legacy_packet_network_reasons(reasons, %{kind: :legacy_packet_network} = record) do
+    reasons
+    |> add_unless(flag(record, :legacy_protocol_reviewed), :legacy_packet_unreviewed)
+    |> add_unless(flag(record, :overhead_reviewed), :legacy_packet_overhead_unreviewed)
+    |> add_unless(flag(record, :replacement_defined), :legacy_packet_replacement_undefined)
+    |> add_unless(flag(record, :encryption_enabled), :legacy_packet_unencrypted)
+  end
+
+  defp legacy_packet_network_reasons(reasons, _record), do: reasons
+
+  defp atm_network_reasons(reasons, %{kind: :atm_network} = record) do
+    reasons
+    |> add_unless(flag(record, :virtual_path_defined), :atm_virtual_circuit_undefined)
+    |> add_unless(flag(record, :quality_of_service_defined), :atm_quality_undefined)
+    |> add_unless(flag(record, :overhead_reviewed), :atm_overhead_unreviewed)
+    |> add_unless(flag(record, :circuit_teardown_defined), :atm_teardown_undefined)
+    |> add_unless(flag(record, :encryption_enabled), :atm_traffic_unencrypted)
+  end
+
+  defp atm_network_reasons(reasons, _record), do: reasons
+
+  defp mpls_network_reasons(reasons, %{kind: :mpls_network} = record) do
+    reasons
+    |> add_unless(flag(record, :label_path_defined), :mpls_label_path_undefined)
+    |> add_unless(flag(record, :quality_of_service_defined), :mpls_quality_undefined)
+    |> add_unless(flag(record, :separate_encryption_defined), :mpls_without_encryption)
+    |> add_unless(flag(record, :encryption_enabled), :mpls_traffic_unencrypted)
+  end
+
+  defp mpls_network_reasons(reasons, _record), do: reasons
+
+  defp wan_edge_reasons(reasons, %{kind: :wan_edge} = record) do
+    reasons
+    |> add_unless(flag(record, :demarcation_defined), :demarcation_undefined)
+    |> add_unless(flag(record, :ownership_split_defined), :edge_ownership_undefined)
+    |> add_unless(flag(record, :clock_source_defined), :edge_clock_undefined)
+    |> add_unless(flag(record, :provider_equipment_secured), :edge_equipment_unsecured)
+    |> add_unless(flag(record, :encryption_enabled), :wan_edge_unencrypted)
+  end
+
+  defp wan_edge_reasons(reasons, _record), do: reasons
+
+  defp network_device_reasons(reasons, %{kind: :network_device} = record) do
+    reasons
+    |> add_unless(flag(record, :device_inventoried), :device_uninventoried)
+    |> add_unless(flag(record, :device_layer_defined), :device_layer_undefined)
+    |> add_unless(flag(record, :management_secured), :device_management_unsecured)
+  end
+
+  defp network_device_reasons(reasons, _record), do: reasons
+
+  defp repeater_reasons(reasons, %{kind: :repeater} = record) do
+    reasons
+    |> add_unless(flag(record, :signal_regeneration_defined), :repeater_regeneration_undefined)
+    |> add_unless(flag(record, :segment_length_reviewed), :repeater_segment_unreviewed)
+    |> add_unless(flag(record, :replacement_defined), :repeater_replacement_undefined)
+  end
+
+  defp repeater_reasons(reasons, _record), do: reasons
+
+  defp hub_reasons(reasons, %{kind: :hub} = record) do
+    reasons
+    |> add_unless(flag(record, :encryption_enabled), :hub_sniffing_exposure)
+    |> add_unless(flag(record, :collision_domain_scoped), :hub_collision_domain_unscoped)
+    |> add_unless(
+      flag(record, :tap_use_approved) or flag(record, :replacement_defined),
+      :hub_use_unjustified
+    )
+  end
+
+  defp hub_reasons(reasons, _record), do: reasons
+
+  defp bridge_reasons(reasons, %{kind: :bridge} = record) do
+    reasons
+    |> add_unless(flag(record, :mac_table_monitored), :bridge_mac_table_unmonitored)
+    |> add_unless(flag(record, :unknown_flood_scoped), :bridge_unknown_flood_unscoped)
+    |> add_unless(
+      flag(record, :same_segment_exposure_reviewed),
+      :bridge_segment_exposure_unreviewed
+    )
+    |> add_unless(flag(record, :replacement_defined), :bridge_replacement_undefined)
+  end
+
+  defp bridge_reasons(reasons, _record), do: reasons
+
+  defp switch_reasons(reasons, %{kind: :switch} = record) do
+    reasons
+    |> add_unless(flag(record, :mac_table_monitored), :switch_cam_unmonitored)
+    |> add_unless(flag(record, :port_isolation_defined), :switch_port_isolation_undefined)
+    |> add_unless(flag(record, :mac_spoofing_monitored), :switch_mac_spoofing_unmonitored)
+    |> add_if(
+      Map.get(record, :switch_forwarding, :store_and_forward) == :cut_through and
+        not flag(record, :frame_integrity_verified),
+      :cut_through_integrity_unverified
+    )
+  end
+
+  defp switch_reasons(reasons, _record), do: reasons
+
+  defp vlan_reasons(reasons, %{kind: :vlan} = record) do
+    reasons
+    |> add_unless(flag(record, :default_vlan_disabled), :default_vlan_enabled)
+    |> add_unless(flag(record, :trunk_secured), :vlan_trunk_unsecured)
+    |> add_unless(flag(record, :broadcast_scope_defined), :vlan_broadcast_unscoped)
+    |> add_unless(
+      flag(record, :inter_vlan_routing_controlled),
+      :inter_vlan_routing_uncontrolled
+    )
+  end
+
+  defp vlan_reasons(reasons, _record), do: reasons
+
+  defp router_reasons(reasons, %{kind: :router} = record) do
+    reasons
+    |> add_unless(flag(record, :route_policy_defined), :route_policy_undefined)
+    |> add_unless(flag(record, :anti_spoofing_defined), :router_anti_spoofing_undefined)
+    |> add_unless(flag(record, :management_secured), :router_management_unsecured)
+    |> add_unless(flag(record, :perimeter_defined), :router_perimeter_undefined)
+  end
+
+  defp router_reasons(reasons, _record), do: reasons
+
+  defp firewall_reasons(reasons, %{kind: :firewall} = record) do
+    reasons
+    |> add_unless(flag(record, :default_deny_defined), :firewall_default_allow)
+    |> add_unless(flag(record, :spoofed_source_blocked), :firewall_spoofed_source_allowed)
+    |> add_unless(flag(record, :services_minimized), :firewall_services_unminimized)
+    |> add_unless(flag(record, :rule_review_defined), :firewall_rules_unreviewed)
+    |> add_unless(flag(record, :perimeter_defined), :firewall_perimeter_undefined)
+  end
+
+  defp firewall_reasons(reasons, _record), do: reasons
+
+  defp coaxial_cable_reasons(reasons, %{kind: :coaxial_cable} = record) do
+    reasons
+    |> add_unless(flag(record, :impedance_matched), :coaxial_impedance_unmatched)
+    |> add_unless(flag(record, :interference_reviewed), :coaxial_interference_unreviewed)
+    |> add_unless(flag(record, :segment_length_reviewed), :coaxial_length_unreviewed)
+    |> add_unless(flag(record, :termination_verified), :coaxial_termination_unverified)
+  end
+
+  defp coaxial_cable_reasons(reasons, _record), do: reasons
+
+  defp twisted_pair_reasons(reasons, %{kind: :twisted_pair} = record) do
+    reasons
+    |> add_unless(flag(record, :capacity_fit_defined), :twisted_pair_capacity_unfit)
+    |> add_unless(flag(record, :interference_reviewed), :twisted_pair_interference_unreviewed)
+    |> add_unless(flag(record, :termination_verified), :twisted_pair_termination_unverified)
+    |> add_if(
+      Map.get(record, :cable_type, :unshielded_twisted_pair) ==
+        :shielded_twisted_pair and not flag(record, :shielding_defined),
+      :twisted_pair_shielding_undefined
+    )
+  end
+
+  defp twisted_pair_reasons(reasons, _record), do: reasons
+
+  defp fiber_optic_cable_reasons(reasons, %{kind: :fiber_optic_cable} = record) do
+    reasons
+    |> add_unless(flag(record, :physical_protection_defined), :fiber_physical_unprotected)
+    |> add_unless(flag(record, :termination_verified), :fiber_termination_unverified)
+    |> add_unless(flag(record, :segment_length_reviewed), :fiber_length_unreviewed)
+  end
+
+  defp fiber_optic_cable_reasons(reasons, _record), do: reasons
+
+  defp crossover_cable_reasons(reasons, %{kind: :crossover_cable} = record) do
+    reasons
+    |> add_unless(flag(record, :two_devices_only), :crossover_device_count_unscoped)
+    |> add_unless(flag(record, :transmit_receive_crossed), :crossover_pairs_uncrossed)
+    |> add_unless(flag(record, :temporary_use_scoped), :crossover_use_unscoped)
+  end
+
+  defp crossover_cable_reasons(reasons, _record), do: reasons
+
+  defp cable_category_reasons(reasons, %{kind: :cable_category} = record) do
+    reasons
+    |> add_unless(flag(record, :capacity_fit_defined), :cable_category_capacity_unfit)
+    |> add_if(
+      Map.get(record, :cable_category, :category_6) in [:category_1, :category_2],
+      :cable_category_legacy_data
+    )
+  end
+
+  defp cable_category_reasons(reasons, _record), do: reasons
+
+  defp signal_reasons(reasons, %{kind: :signal} = record) do
+    reasons
+    |> add_unless(flag(record, :noise_immunity_defined), :signal_noise_unreviewed)
+    |> add_unless(flag(record, :conversion_validated), :signal_conversion_unvalidated)
+    |> add_if(
+      Map.get(record, :signal_type, :digital) == :analog and
+        not flag(record, :sampling_defined),
+      :analog_sampling_undefined
+    )
+  end
+
+  defp signal_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -2418,7 +2863,20 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :wan_traffic_unencrypted,
     :packet_sequence_untracked,
     :virtual_circuit_unencrypted,
-    :leased_line_unencrypted
+    :leased_line_unencrypted,
+    :asymmetric_dsl_unencrypted,
+    :shared_cable_unencrypted,
+    :legacy_packet_unencrypted,
+    :atm_traffic_unencrypted,
+    :mpls_without_encryption,
+    :mpls_traffic_unencrypted,
+    :wan_edge_unencrypted,
+    :hub_sniffing_exposure,
+    :default_vlan_enabled,
+    :firewall_default_allow,
+    :firewall_spoofed_source_allowed,
+    :crossover_device_count_unscoped,
+    :cable_category_legacy_data
   ]
 
   defp decide(reasons) do
