@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Muse Industrial Response
 // @namespace    a-elite-estrangeira
-// @version      4.4.0
+// @version      6.6.6
 // @description  Universal industrial checkpoint runner for any book with self-discovery: parses the intake reply (structured JSON block or natural language), validates pages/checkpoints/book/census consistency, updates panel and state by itself, optional auto-arm, recovery from backup, local telemetry; intake message for MD/PDF attachment, persistent state machine, recognizes its own last-line BLOCK marker and auto-replies one short self-contained safe-option authorization (no explanation) when pre-authorized (bounded per step, no infinite loop), resume after BLOCK at the correct step (never Step 1), dynamic Brasilia run date, strict last-line markers, idempotent checkpoint prompt, schedule CSV. Arm means resume; reset only via New run with archive. SPA-safe: matches the whole muse.ai site, detects fake navigation (Navigation API, history, popstate, MutationObserver), reattaches the same panel without duplicates and restores persisted state.
 // @match        https://muse.ai/*
 // @match        https://*.muse.ai/*
@@ -286,7 +286,7 @@
   function intakeMessage() {
     const b = state.book;
     return [
-      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (Muse Industrial Response v4.4.0)',
+      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (Muse Industrial Response v6.6.6)',
       '',
       'Anexo nesta mensagem: livro convertido em MD ou PDF. Guarde o anexo só no workspace, com nome neutro book-' + b + '. Anexo, título, autor, editora, curso, serviço, marca e watermark nunca vão para GitHub, commits, código, schedules/ ou nomes publicados. Refira-se ao material apenas como book-' + b + '.',
       'Postar userscript no GitHub: ' + (state.postScript ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '. Postar use case: ' + (state.postUseCase ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '.',
@@ -334,7 +334,7 @@
   const field = (id, label, type = 'text', extra = '') =>
     `<label style="display:block;margin-bottom:6px">${label}<input id="${id}" type="${type}" ${extra} style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"></label>`;
   panel.innerHTML = `
-    <div id="mir-header" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Muse Industrial Response v4.4.0</div>
+    <div id="mir-header" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Muse Industrial Response v6.6.6</div>
     <div id="mir-status" style="opacity:.9;margin-bottom:8px">watching</div>
     <div id="mir-last" style="opacity:.85;margin-bottom:8px">Last response: none yet</div>
     <div id="mir-countdown" style="opacity:.85;margin-bottom:8px">Next send: —</div>
