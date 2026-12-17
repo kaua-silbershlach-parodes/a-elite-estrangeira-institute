@@ -1254,7 +1254,24 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       emulation_plan_reviewed: true,
       execution_manual_reviewed: true,
       lab_environment_configured: true,
-      lab_scope_and_rules_acknowledged: true
+      lab_scope_and_rules_acknowledged: true,
+      lab_network_mode_selected: true,
+      lab_single_interface_authorized: true,
+      lab_addresses_unique: true,
+      lab_address_inventory_recorded: true,
+      lab_connectivity_verified: true,
+      default_credentials_rotated: true,
+      admin_elevation_reviewed: true,
+      remote_access_identity_bound: true,
+      tunnel_monitoring_interface_bound: true,
+      engagement_scope_defined: true,
+      prohibited_actions_defined: true,
+      contact_and_comms_defined: true,
+      public_exposure_reviewed: true,
+      targeted_message_controls_ready: true,
+      egress_beacon_detection_ready: true,
+      control_tamper_alerting_ready: true,
+      isolated_validation_recorded: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1276,6 +1293,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.exercise_closure_ready
     assert result.retest_automation_ready
     assert result.threat_intelligence_scenario_ready
+    assert result.lab_isolation_engagement_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1546,6 +1564,23 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :execution_manual_unreviewed in result.gaps
     assert :lab_environment_unconfigured in result.gaps
     assert :lab_scope_and_rules_unacknowledged in result.gaps
+    assert :lab_network_mode_unselected in result.gaps
+    assert :lab_single_interface_unauthorized in result.gaps
+    assert :lab_addresses_duplicated in result.gaps
+    assert :lab_address_inventory_unrecorded in result.gaps
+    assert :lab_connectivity_unverified in result.gaps
+    assert :default_credentials_unrotated in result.gaps
+    assert :admin_elevation_unreviewed in result.gaps
+    assert :remote_access_identity_unbound in result.gaps
+    assert :tunnel_monitoring_interface_unbound in result.gaps
+    assert :engagement_scope_undefined in result.gaps
+    assert :prohibited_actions_undefined in result.gaps
+    assert :contact_and_comms_undefined in result.gaps
+    assert :public_exposure_unreviewed in result.gaps
+    assert :targeted_message_controls_unready in result.gaps
+    assert :egress_beacon_detection_unready in result.gaps
+    assert :control_tamper_alerting_unready in result.gaps
+    assert :isolated_validation_unrecorded in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1557,5 +1592,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.exercise_closure_ready
     refute result.retest_automation_ready
     refute result.threat_intelligence_scenario_ready
+    refute result.lab_isolation_engagement_ready
   end
 end

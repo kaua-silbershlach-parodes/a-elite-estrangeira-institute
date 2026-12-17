@@ -1622,6 +1622,74 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :lab_scope_and_rules_acknowledged, false),
           :lab_scope_and_rules_unacknowledged
         )
+        |> add_if(
+          not flag(request, :lab_network_mode_selected, false),
+          :lab_network_mode_unselected
+        )
+        |> add_if(
+          not flag(request, :lab_single_interface_authorized, false),
+          :lab_single_interface_unauthorized
+        )
+        |> add_if(
+          not flag(request, :lab_addresses_unique, false),
+          :lab_addresses_duplicated
+        )
+        |> add_if(
+          not flag(request, :lab_address_inventory_recorded, false),
+          :lab_address_inventory_unrecorded
+        )
+        |> add_if(
+          not flag(request, :lab_connectivity_verified, false),
+          :lab_connectivity_unverified
+        )
+        |> add_if(
+          not flag(request, :default_credentials_rotated, false),
+          :default_credentials_unrotated
+        )
+        |> add_if(
+          not flag(request, :admin_elevation_reviewed, false),
+          :admin_elevation_unreviewed
+        )
+        |> add_if(
+          not flag(request, :remote_access_identity_bound, false),
+          :remote_access_identity_unbound
+        )
+        |> add_if(
+          not flag(request, :tunnel_monitoring_interface_bound, false),
+          :tunnel_monitoring_interface_unbound
+        )
+        |> add_if(
+          not flag(request, :engagement_scope_defined, false),
+          :engagement_scope_undefined
+        )
+        |> add_if(
+          not flag(request, :prohibited_actions_defined, false),
+          :prohibited_actions_undefined
+        )
+        |> add_if(
+          not flag(request, :contact_and_comms_defined, false),
+          :contact_and_comms_undefined
+        )
+        |> add_if(
+          not flag(request, :public_exposure_reviewed, false),
+          :public_exposure_unreviewed
+        )
+        |> add_if(
+          not flag(request, :targeted_message_controls_ready, false),
+          :targeted_message_controls_unready
+        )
+        |> add_if(
+          not flag(request, :egress_beacon_detection_ready, false),
+          :egress_beacon_detection_unready
+        )
+        |> add_if(
+          not flag(request, :control_tamper_alerting_ready, false),
+          :control_tamper_alerting_unready
+        )
+        |> add_if(
+          not flag(request, :isolated_validation_recorded, false),
+          :isolated_validation_unrecorded
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1936,6 +2004,29 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :execution_manual_unreviewed,
                :lab_environment_unconfigured,
                :lab_scope_and_rules_unacknowledged
+             ],
+             &(&1 in gaps)
+           ),
+         lab_isolation_engagement_ready:
+           not Enum.any?(
+             [
+               :lab_network_mode_unselected,
+               :lab_single_interface_unauthorized,
+               :lab_addresses_duplicated,
+               :lab_address_inventory_unrecorded,
+               :lab_connectivity_unverified,
+               :default_credentials_unrotated,
+               :admin_elevation_unreviewed,
+               :remote_access_identity_unbound,
+               :tunnel_monitoring_interface_unbound,
+               :engagement_scope_undefined,
+               :prohibited_actions_undefined,
+               :contact_and_comms_undefined,
+               :public_exposure_unreviewed,
+               :targeted_message_controls_unready,
+               :egress_beacon_detection_unready,
+               :control_tamper_alerting_unready,
+               :isolated_validation_unrecorded
              ],
              &(&1 in gaps)
            ),
