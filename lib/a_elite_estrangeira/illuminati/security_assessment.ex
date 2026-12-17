@@ -57,6 +57,17 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   are tracked by metadata, capability categories are
   classified for severity, and simulated exfiltration is
   separated from real data loss.
+  Delivery vectors are gated separately: navigation,
+  download and execution are distinct decisions, link
+  destinations are verified in isolation, removable media
+  is denied by default, device class changes alert, and
+  unknown media is inspected away from production.
+  Indicators are registered typed and hash-only, and the
+  defender outcome is recorded per case. Initial access
+  vectors are declared with detection mapped per vector;
+  exploitation is a justified means, never the objective,
+  with crash risk assessed, instability monitored, and
+  external exposure inventoried before execution.
 
   Only metadata enters this module: kinds, counts, flags,
   scores and hashes. No raw identifier, credential, payload or
@@ -1059,6 +1070,58 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :simulated_exfiltration_separated, false),
           :simulated_exfiltration_mixed
         )
+        |> add_if(
+          not flag(request, :download_execution_separated, false),
+          :download_execution_mixed
+        )
+        |> add_if(
+          not flag(request, :link_destination_verified, false),
+          :link_destination_unverified
+        )
+        |> add_if(
+          not flag(request, :removable_media_denied_by_default, false),
+          :removable_media_allowed
+        )
+        |> add_if(
+          not flag(request, :device_class_change_alerted, false),
+          :device_class_change_silent
+        )
+        |> add_if(
+          not flag(request, :unknown_media_inspected_isolated, false),
+          :unknown_media_uninspected
+        )
+        |> add_if(
+          not flag(request, :ioc_registry_typed_hash_only, false),
+          :ioc_registry_untyped
+        )
+        |> add_if(
+          not flag(request, :blue_outcome_recorded, false),
+          :blue_outcome_unrecorded
+        )
+        |> add_if(
+          not flag(request, :initial_access_vectors_declared, false),
+          :initial_access_vectors_undeclared
+        )
+        |> add_if(
+          not flag(request, :initial_access_detection_mapped, false),
+          :initial_access_detection_unmapped
+        )
+        |> add_if(
+          not flag(request, :exploitation_justified_as_means, false),
+          :exploitation_unjustified
+        )
+        |> add_if(
+          not flag(request, :crash_risk_assessed, false),
+          :crash_risk_unassessed
+        )
+        |> add_if(
+          not flag(request, :instability_monitoring_defined, false),
+          :instability_monitoring_undefined
+        )
+        |> add_if(
+          not flag(request, :external_exposure_inventoried, false),
+          :external_exposure_uninventoried
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1175,6 +1238,31 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :session_lifecycle_untracked,
                :capability_categories_unclassified,
                :simulated_exfiltration_mixed
+             ],
+             &(&1 in gaps)
+           ),
+         delivery_vector_ready:
+           not Enum.any?(
+             [
+               :download_execution_mixed,
+               :link_destination_unverified,
+               :removable_media_allowed,
+               :device_class_change_silent,
+               :unknown_media_uninspected,
+               :ioc_registry_untyped,
+               :blue_outcome_unrecorded
+             ],
+             &(&1 in gaps)
+           ),
+         initial_access_ready:
+           not Enum.any?(
+             [
+               :initial_access_vectors_undeclared,
+               :initial_access_detection_unmapped,
+               :exploitation_unjustified,
+               :crash_risk_unassessed,
+               :instability_monitoring_undefined,
+               :external_exposure_uninventoried
              ],
              &(&1 in gaps)
            ),

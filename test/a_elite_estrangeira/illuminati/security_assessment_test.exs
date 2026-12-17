@@ -1116,7 +1116,20 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       beacon_periodicity_monitored: true,
       session_lifecycle_tracked: true,
       capability_categories_classified: true,
-      simulated_exfiltration_separated: true
+      simulated_exfiltration_separated: true,
+      download_execution_separated: true,
+      link_destination_verified: true,
+      removable_media_denied_by_default: true,
+      device_class_change_alerted: true,
+      unknown_media_inspected_isolated: true,
+      ioc_registry_typed_hash_only: true,
+      blue_outcome_recorded: true,
+      initial_access_vectors_declared: true,
+      initial_access_detection_mapped: true,
+      exploitation_justified_as_means: true,
+      crash_risk_assessed: true,
+      instability_monitoring_defined: true,
+      external_exposure_inventoried: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1128,6 +1141,8 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.execution_recon_ready
     assert result.social_engineering_ready
     assert result.delivery_chain_ready
+    assert result.delivery_vector_ready
+    assert result.initial_access_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1260,6 +1275,21 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :capability_categories_unclassified in result.gaps
     assert :simulated_exfiltration_mixed in result.gaps
     refute result.social_engineering_ready
+    assert :download_execution_mixed in result.gaps
+    assert :link_destination_unverified in result.gaps
+    assert :removable_media_allowed in result.gaps
+    assert :device_class_change_silent in result.gaps
+    assert :unknown_media_uninspected in result.gaps
+    assert :ioc_registry_untyped in result.gaps
+    assert :blue_outcome_unrecorded in result.gaps
+    assert :initial_access_vectors_undeclared in result.gaps
+    assert :initial_access_detection_unmapped in result.gaps
+    assert :exploitation_unjustified in result.gaps
+    assert :crash_risk_unassessed in result.gaps
+    assert :instability_monitoring_undefined in result.gaps
+    assert :external_exposure_uninventoried in result.gaps
     refute result.delivery_chain_ready
+    refute result.delivery_vector_ready
+    refute result.initial_access_ready
   end
 end
