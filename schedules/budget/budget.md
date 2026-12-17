@@ -58,10 +58,4 @@ xychart-beta
     line [1174.39, 4685.69, 33902.68, 43295.21]
 ```
 
-Average/event is the day budget divided by its events, Share is
-the day budget over the general total, and Total time is copied
-from the census, which remains its source. Each event updates
-its day row, the census and this registry
-together: the day total, the cumulative total and the general
-total move by exactly the value of the event, and the chart
-below the table carries the same day and cumulative numbers.
+Average/event is day's budget over events, Share is day over general total, Total time copied from census. Each event updates day rows, census and registry: day, cumulative and general totals move by its value, chart carrying the same numbers.
