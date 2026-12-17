@@ -1271,7 +1271,24 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       targeted_message_controls_ready: true,
       egress_beacon_detection_ready: true,
       control_tamper_alerting_ready: true,
-      isolated_validation_recorded: true
+      isolated_validation_recorded: true,
+      callback_tls_profile_reviewed: true,
+      callback_certificate_anomaly_checked: true,
+      callback_destination_rarity_checked: true,
+      callback_transport_inventory_recorded: true,
+      beacon_interval_statistics_ready: true,
+      beacon_jitter_tolerance_defined: true,
+      callback_expiration_guardrail_checked: true,
+      client_fingerprint_mismatch_checked: true,
+      encoded_staging_entropy_checked: true,
+      encoded_field_bounds_defined: true,
+      stager_container_inventory_recorded: true,
+      stager_content_mismatch_checked: true,
+      delivery_chain_correlation_ready: true,
+      process_lineage_evidence_required: true,
+      agent_session_inventory_recorded: true,
+      agent_session_expiry_defined: true,
+      callback_evidence_log_recorded: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1294,6 +1311,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.retest_automation_ready
     assert result.threat_intelligence_scenario_ready
     assert result.lab_isolation_engagement_ready
+    assert result.callback_stager_detection_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1581,6 +1599,23 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :egress_beacon_detection_unready in result.gaps
     assert :control_tamper_alerting_unready in result.gaps
     assert :isolated_validation_unrecorded in result.gaps
+    assert :callback_tls_profile_unreviewed in result.gaps
+    assert :callback_certificate_anomaly_unchecked in result.gaps
+    assert :callback_destination_rarity_unchecked in result.gaps
+    assert :callback_transport_inventory_unrecorded in result.gaps
+    assert :beacon_interval_statistics_unready in result.gaps
+    assert :beacon_jitter_tolerance_undefined in result.gaps
+    assert :callback_expiration_guardrail_unchecked in result.gaps
+    assert :client_fingerprint_mismatch_unchecked in result.gaps
+    assert :encoded_staging_entropy_unchecked in result.gaps
+    assert :encoded_field_bounds_undefined in result.gaps
+    assert :stager_container_inventory_unrecorded in result.gaps
+    assert :stager_content_mismatch_unchecked in result.gaps
+    assert :delivery_chain_correlation_unready in result.gaps
+    assert :process_lineage_evidence_not_required in result.gaps
+    assert :agent_session_inventory_unrecorded in result.gaps
+    assert :agent_session_expiry_undefined in result.gaps
+    assert :callback_evidence_log_unrecorded in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1593,5 +1628,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.retest_automation_ready
     refute result.threat_intelligence_scenario_ready
     refute result.lab_isolation_engagement_ready
+    refute result.callback_stager_detection_ready
   end
 end

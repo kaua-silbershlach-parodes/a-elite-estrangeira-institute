@@ -1690,6 +1690,74 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :isolated_validation_recorded, false),
           :isolated_validation_unrecorded
         )
+        |> add_if(
+          not flag(request, :callback_tls_profile_reviewed, false),
+          :callback_tls_profile_unreviewed
+        )
+        |> add_if(
+          not flag(request, :callback_certificate_anomaly_checked, false),
+          :callback_certificate_anomaly_unchecked
+        )
+        |> add_if(
+          not flag(request, :callback_destination_rarity_checked, false),
+          :callback_destination_rarity_unchecked
+        )
+        |> add_if(
+          not flag(request, :callback_transport_inventory_recorded, false),
+          :callback_transport_inventory_unrecorded
+        )
+        |> add_if(
+          not flag(request, :beacon_interval_statistics_ready, false),
+          :beacon_interval_statistics_unready
+        )
+        |> add_if(
+          not flag(request, :beacon_jitter_tolerance_defined, false),
+          :beacon_jitter_tolerance_undefined
+        )
+        |> add_if(
+          not flag(request, :callback_expiration_guardrail_checked, false),
+          :callback_expiration_guardrail_unchecked
+        )
+        |> add_if(
+          not flag(request, :client_fingerprint_mismatch_checked, false),
+          :client_fingerprint_mismatch_unchecked
+        )
+        |> add_if(
+          not flag(request, :encoded_staging_entropy_checked, false),
+          :encoded_staging_entropy_unchecked
+        )
+        |> add_if(
+          not flag(request, :encoded_field_bounds_defined, false),
+          :encoded_field_bounds_undefined
+        )
+        |> add_if(
+          not flag(request, :stager_container_inventory_recorded, false),
+          :stager_container_inventory_unrecorded
+        )
+        |> add_if(
+          not flag(request, :stager_content_mismatch_checked, false),
+          :stager_content_mismatch_unchecked
+        )
+        |> add_if(
+          not flag(request, :delivery_chain_correlation_ready, false),
+          :delivery_chain_correlation_unready
+        )
+        |> add_if(
+          not flag(request, :process_lineage_evidence_required, false),
+          :process_lineage_evidence_not_required
+        )
+        |> add_if(
+          not flag(request, :agent_session_inventory_recorded, false),
+          :agent_session_inventory_unrecorded
+        )
+        |> add_if(
+          not flag(request, :agent_session_expiry_defined, false),
+          :agent_session_expiry_undefined
+        )
+        |> add_if(
+          not flag(request, :callback_evidence_log_recorded, false),
+          :callback_evidence_log_unrecorded
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -2027,6 +2095,29 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :egress_beacon_detection_unready,
                :control_tamper_alerting_unready,
                :isolated_validation_unrecorded
+             ],
+             &(&1 in gaps)
+           ),
+         callback_stager_detection_ready:
+           not Enum.any?(
+             [
+               :callback_tls_profile_unreviewed,
+               :callback_certificate_anomaly_unchecked,
+               :callback_destination_rarity_unchecked,
+               :callback_transport_inventory_unrecorded,
+               :beacon_interval_statistics_unready,
+               :beacon_jitter_tolerance_undefined,
+               :callback_expiration_guardrail_unchecked,
+               :client_fingerprint_mismatch_unchecked,
+               :encoded_staging_entropy_unchecked,
+               :encoded_field_bounds_undefined,
+               :stager_container_inventory_unrecorded,
+               :stager_content_mismatch_unchecked,
+               :delivery_chain_correlation_unready,
+               :process_lineage_evidence_not_required,
+               :agent_session_inventory_unrecorded,
+               :agent_session_expiry_undefined,
+               :callback_evidence_log_unrecorded
              ],
              &(&1 in gaps)
            ),
