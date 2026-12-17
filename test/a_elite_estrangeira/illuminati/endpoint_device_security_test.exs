@@ -445,4 +445,50 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurityTest do
     assert {:ok, %{records: [%{decision: :hold, reasons: [:resident_code_unhunted]}]}} =
              evaluate([cash_terminal(%{memory_disk_hunting: false})])
   end
+
+  defp terminal_fleet(overrides \\ %{}) do
+    Map.merge(
+      %{
+        kind: :terminal_fleet_defense,
+        dispenser_interface_authenticated: true,
+        direct_interface_access_blocked: true,
+        diagnostic_tooling_governed: true,
+        segmented: true,
+        encrypted_channel: true,
+        remote_access_monitored: true,
+        transaction_anomaly_monitored: true,
+        cashout_pattern_hunting: true,
+        fleet_alerting_centralized: true,
+        physical_inspection_scheduled: true,
+        patch_applied: true,
+        incident_response_ready: true
+      },
+      overrides
+    )
+  end
+
+  test "defended terminal fleet is allowed" do
+    assert {:ok, %{records: [%{decision: :allow, reasons: []}]}} =
+             evaluate([terminal_fleet()])
+  end
+
+  test "open direct dispenser interface denies terminal fleet" do
+    assert {:ok, %{records: [%{decision: :deny, reasons: reasons}]}} =
+             evaluate([
+               terminal_fleet(%{
+                 direct_interface_access_blocked: false,
+                 dispenser_interface_authenticated: false,
+                 segmented: false
+               })
+             ])
+
+    assert :direct_interface_access_open in reasons
+    assert :dispenser_interface_unauthenticated in reasons
+    assert :terminal_network_unsegmented in reasons
+  end
+
+  test "unhunted cashout pattern holds terminal fleet" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: [:cashout_pattern_unhunted]}]}} =
+             evaluate([terminal_fleet(%{cashout_pattern_hunting: false})])
+  end
 end

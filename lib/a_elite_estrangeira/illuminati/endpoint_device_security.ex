@@ -105,7 +105,8 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :malware_detonation,
     :application_allowlisting,
     :endpoint_protection,
-    :cash_terminal
+    :cash_terminal,
+    :terminal_fleet_defense
   ]
   @ownership [:corporate, :personal]
   @patch_source [:upstream, :vendor_variant]
@@ -191,7 +192,16 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :unauthorized_software_blocked,
     :memory_disk_hunting,
     :operator_authentication_strong,
-    :cash_reconciliation_monitored
+    :cash_reconciliation_monitored,
+    :dispenser_interface_authenticated,
+    :direct_interface_access_blocked,
+    :diagnostic_tooling_governed,
+    :remote_access_monitored,
+    :transaction_anomaly_monitored,
+    :fleet_alerting_centralized,
+    :physical_inspection_scheduled,
+    :incident_response_ready,
+    :cashout_pattern_hunting
   ]
   @max_records 64
   @max_patch_lag_days 30
@@ -250,6 +260,7 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
       |> allowlisting_reasons(record)
       |> endpoint_protection_reasons(record)
       |> cash_terminal_reasons(record)
+      |> terminal_fleet_reasons(record)
 
     %{
       kind: record.kind,
@@ -473,6 +484,33 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
 
   defp cash_terminal_reasons(reasons, _record), do: reasons
 
+  defp terminal_fleet_reasons(reasons, %{kind: :terminal_fleet_defense} = record) do
+    reasons
+    |> add_unless(
+      flag(record, :dispenser_interface_authenticated),
+      :dispenser_interface_unauthenticated
+    )
+    |> add_unless(
+      flag(record, :direct_interface_access_blocked),
+      :direct_interface_access_open
+    )
+    |> add_unless(flag(record, :diagnostic_tooling_governed), :diagnostic_tooling_ungoverned)
+    |> add_unless(flag(record, :segmented), :terminal_network_unsegmented)
+    |> add_unless(flag(record, :encrypted_channel), :terminal_channel_unencrypted)
+    |> add_unless(flag(record, :remote_access_monitored), :remote_access_unmonitored)
+    |> add_unless(
+      flag(record, :transaction_anomaly_monitored),
+      :transaction_anomaly_unmonitored
+    )
+    |> add_unless(flag(record, :cashout_pattern_hunting), :cashout_pattern_unhunted)
+    |> add_unless(flag(record, :fleet_alerting_centralized), :fleet_alerting_decentralized)
+    |> add_unless(flag(record, :physical_inspection_scheduled), :physical_inspection_unscheduled)
+    |> add_unless(flag(record, :patch_applied), :terminal_patch_stale)
+    |> add_unless(flag(record, :incident_response_ready), :incident_response_unready)
+  end
+
+  defp terminal_fleet_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :data_not_central,
     :local_storage_excessive,
@@ -507,7 +545,10 @@ defmodule AEliteEstrangeira.Illuminati.EndpointDeviceSecurity do
     :housing_access_uncontrolled,
     :removable_media_unblocked,
     :unauthorized_software_allowed,
-    :dispenser_commands_unauthorized
+    :dispenser_commands_unauthorized,
+    :dispenser_interface_unauthenticated,
+    :direct_interface_access_open,
+    :terminal_network_unsegmented
   ]
 
   defp decide(reasons) do
