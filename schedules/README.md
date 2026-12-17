@@ -18,6 +18,7 @@ Daily schedule, presidential form.
 - [runs/2026/12/07.md](runs/2026/12/07.md)
 - [runs/2026/12/09.md](runs/2026/12/09.md)
 - [runs/2026/12/16.md](runs/2026/12/16.md)
+- [runs/2026/12/17.md](runs/2026/12/17.md)
 
 ## Books
 
@@ -27,6 +28,7 @@ One checkpoint file per book, every 20 pages.
 - [books/book-2.md](books/book-2.md)
 - [books/book-3.md](books/book-3.md)
 - [books/book-4.md](books/book-4.md)
+- [books/book-5.md](books/book-5.md)
 
 ## Operation
 
