@@ -65,6 +65,21 @@
     return `${p.year}-${p.month}-${p.day}`;
   };
 
+  const MODES = ['Training Mode','Power Training Mode','Farming Mode','Boss Raid Mode','Arena Mode','Guild Mode','Party Mode','Defense Mode','Recovery Mode','Mission Mode'];
+  const MODE_PROFILES = {
+    'Training Mode': { cap: 20, interval: 3000, strictKpi: false, directive: 'Training: skill before level. Prioritize fundamentals, tests and small verified gains; do not chase throughput, and report what was learned in the result.' },
+    'Power Training Mode': { cap: 60, interval: 1200, strictKpi: false, directive: 'Power Training: intensive skill gain at full pace, same verdict and independent verification; no step is skipped for speed.' },
+    'Farming Mode': { cap: 60, interval: 1200, strictKpi: false, directive: 'Farming: maximize verified value per event; capture the calculated Budget of every event and keep the census and budget totals exact.' },
+    'Boss Raid Mode': { cap: 5, interval: 5000, strictKpi: true, directive: 'Boss Raid: one high-impact target per event, deepest verification, smallest blast radius; any divergence is a hold, never a push-through.' },
+    'Arena Mode': { cap: 20, interval: 3000, strictKpi: true, directive: 'Arena: adversarial defensive testing of what this event touches; prove the gate holds before advancing, no offensive pattern.' },
+    'Guild Mode': { cap: 40, interval: 2000, strictKpi: false, directive: 'Guild: coordinated work with 4 readers and the shared registries kept exact; no reader result is applied uncrossed.' },
+    'Party Mode': { cap: 40, interval: 2000, strictKpi: false, directive: 'Party: parallel readers with named roles, sequential commits; party speed never parallelizes posting.' },
+    'Defense Mode': { cap: 20, interval: 5000, strictKpi: true, directive: 'Defense: hardening first. Strictest gates, KPI outside thresholds holds even in normal state, and no protection is weakened.' },
+    'Recovery Mode': { cap: 10, interval: 3000, strictKpi: false, directive: 'Recovery: repair and resume only. Idempotency first, no new scope, restore the exact resume point before any new event.' },
+    'Mission Mode': { cap: 60, interval: 1200, strictKpi: false, directive: 'Mission: balanced execution of the objective, one verified event at a time.' }
+  };
+  const modeProfile = () => MODE_PROFILES[state.mode] || MODE_PROFILES['Mission Mode'];
+
   const defaults = () => ({
     version: 3,
     book: 6,
@@ -89,6 +104,7 @@
     autoDetonation: false,
     cashSound: true,
     exerciseMode: false,
+    mode: 'Mission Mode',
     threatState: 'normal',
     privilegeExpiresAt: 0,
     detonationExpiresAt: 0,
@@ -188,6 +204,7 @@
       s.autoDetonation = s.autoDetonation === true;
     s.cashSound = s.cashSound !== false;
     s.exerciseMode = s.exerciseMode === true;
+    s.mode = MODES.includes(s.mode) ? s.mode : 'Mission Mode';
     s.threatState = ['normal','elevated','lockdown'].includes(s.threatState) ? s.threatState : 'normal';
     s.privilegeExpiresAt = Number.isFinite(s.privilegeExpiresAt) ? s.privilegeExpiresAt : 0;
     s.detonationExpiresAt = Number.isFinite(s.detonationExpiresAt) ? s.detonationExpiresAt : 0;
@@ -470,6 +487,7 @@
       'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem detonar de novo e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
     ] : [];
     return [
+      'Mode: ' + state.mode + '. ' + modeProfile().directive + ' To change mode for the next event, include [MODE: <mode>] once in the reply, using exactly one of: ' + MODES.join(', ') + '.',
       `Book-${b}, Step ${step} de ${t}, páginas ${r.start}-${r.end} de ${state.totalPages || '?'} (último bloco com ${lastBlockPages()} páginas): leia esse bloco do livro anexado e o repositório inteiro antes de aplicar, respeitando a read blacklist de schedules/evolution/evolution.md, sem deixar nada para trás.`,
       `Idempotencia (chave book-${b}+step-${step}+paginas ${r.start}-${r.end}): antes de aplicar, confira o estado publicado. Se a linha deste Step ja existe no runbook e o census ja contou, nao duplique nada e responda concluido. Se o commit do codigo existe mas a linha nao, nao reaplique codigo: recupere o SHA e escreva so a linha. Se houver divergencia entre runbook, census e budget, pare e mostre a divergencia. O Step desta mensagem e o Step real; ignore qualquer numeracao antiga do chat.`,
       'Aplique o conteúdo direto no código onde couber no código existente, modo direto sem dryrun, sem inventar recurso, sem copiar texto do livro, sem citar fonte, título, autor, editora, curso, serviço ou marca, e sem comentários no código. Se nada couber sem invenção, não force commit: reporte o mapa avaliado e pare para decisão.',
@@ -513,6 +531,8 @@
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoDetonation" type="checkbox"> Auto-detonation after valid intake</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="cashSound" type="checkbox"> Cash sound on completed event (verdict allow)</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="exerciseMode" type="checkbox"> Exercise mode (never sends)</label>
+    <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></label>
+    <div id="modeStatus" style="opacity:.85;margin-bottom:8px">Mode: Mission Mode</div>
     <label style="display:block;margin-bottom:8px">Threat state<select id="threatState" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"><option value="normal">normal</option><option value="elevated">elevated</option><option value="lockdown">lockdown</option></select></label>
     <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">KPI: —</div>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
@@ -554,7 +574,7 @@
     blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
     blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
     postCase: $('#postUseCase'), detonation: $('#detonationAutoSend'), event: $('#lastEvent'),
-    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus'), exerciseMode: $('#exerciseMode'), threatState: $('#threatState'), kpi: $('#kpiStatus')
+    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus'), exerciseMode: $('#exerciseMode'), mode: $('#mode'), modeStatus: $('#modeStatus'), threatState: $('#threatState'), kpi: $('#kpiStatus')
   };
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
@@ -577,7 +597,7 @@
   });
 
   function setStatus(t) {
-    els.status.textContent = `${t} · book-${state.book} step ${state.nextStep}/${total() || '?'} · ${state.phase}${state.detonation ? ' · detonating' : ''}`;
+    els.status.textContent = `${t} · ${state.mode} · book-${state.book} step ${state.nextStep}/${total() || '?'} · ${state.phase}${state.detonation ? ' · detonating' : ''}`;
   }
   function render() {
     if (document.activeElement !== els.book) els.book.value = state.book;
@@ -593,6 +613,8 @@
     els.autoDetonation.checked = !!state.autoDetonation;
     els.cashSound.checked = state.cashSound !== false;
     els.exerciseMode.checked = !!state.exerciseMode;
+    els.mode.value = MODES.includes(state.mode) ? state.mode : 'Mission Mode';
+    els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · interval ' + modeProfile().interval + 'ms' + (modeProfile().strictKpi ? ' · strict KPI' : '');
     els.threatState.value = state.threatState || 'normal';
     { const k = kpi(); const open = state.incidents.filter(i => i.status === 'open').length;
       els.kpi.textContent = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${k.within ? 'within thresholds' : 'OUTSIDE THRESHOLDS'}`; }
@@ -649,13 +671,14 @@
     state.postScript = els.postScript.checked;
     state.postUseCase = els.postCase.checked;
     state.exerciseMode = els.exerciseMode.checked;
+    state.mode = MODES.includes(els.mode.value) ? els.mode.value : 'Mission Mode';
     state.threatState = ['normal','elevated','lockdown'].includes(els.threatState.value) ? els.threatState.value : 'normal';
     if (state.safeOption || state.blockReplyEnabled || state.postScript || state.postUseCase || state.autoDetonation) grantPrivilege();
     if (state.threatState === 'lockdown') state.detonation = false;
     save();
   }
   [els.book, els.pages, els.ppc, els.next, els.stable, els.safe, els.blockReply,
-   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation, els.cashSound, els.exerciseMode, els.threatState]
+   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation, els.cashSound, els.exerciseMode, els.mode, els.threatState]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
 
   const CASH_SOUND_URL = 'https://dropmotion.io/sound-effects/cash-register/cash-register-sound-effect.mp3';
@@ -793,7 +816,7 @@
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
     if (state.exerciseMode) reasons.push('exercise mode: send simulated only');
     if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
-    if (!kpi().within && state.threatState !== 'normal') reasons.push('KPI outside thresholds in elevated state');
+    if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
     return reasons;
   }
   function authorizeSend(kind, step) {
@@ -808,13 +831,14 @@
     if (navigator.onLine === false) reasons.push('offline hold');
     const recentSends = (state.sendTimes || []).filter(t => Date.now() - t < 60000);
     if (recentSends.length >= 6) reasons.push('send anomaly hold: rate limit');
-    if (recentSends.length && Date.now() - recentSends[recentSends.length - 1] < 1200) reasons.push('send anomaly hold: interval too short');
+    if (recentSends.length && Date.now() - recentSends[recentSends.length - 1] < modeProfile().interval) reasons.push('send anomaly hold: interval too short for ' + state.mode);
     if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
     reasons.push(...baselineCheck());
     expirePrivileges();
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
     if (state.exerciseMode) { bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
-    if (state.threatState === 'elevated' && state.sessionEvents >= BASELINE.elevatedCap) reasons.push('elevated session cap 20; manual reconfirmation required');
+    const sessionCap = Math.min(modeProfile().cap, state.threatState === 'elevated' ? BASELINE.elevatedCap : modeProfile().cap);
+    if (state.sessionEvents >= sessionCap) reasons.push(state.mode + ' session cap ' + sessionCap + '; manual reconfirmation required');
     if (reasons.length) { recordHold(reasons[0]); return { ok: false, reasons }; }
     const authorization = { kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), nonce: Math.random().toString(36).slice(2), expiresAt: Date.now() + 15000 };
     state.sendAuthorization = authorization;
@@ -910,7 +934,7 @@
     if (sending || state.phase === 'awaiting') { setStatus('awaiting reply for step ' + state.pendingStep); return; }
     if(state.chatPath && state.chatPath!==routeKey()){state.phase='blocked';state.detonation=false;save();setStatus('hold: wrong chat route; return to the adopted chat');return;} state.chatPath=routeKey();
     const step = state.nextStep;
-    const text = 'Step ' + step + ': ' + eventPrompt(step);
+    const text = 'Step ' + step + ' [' + state.mode + ']: ' + eventPrompt(step);
     if (!setComposer(text)) {
       state.detonation = false; state.phase = 'blocked'; state.pendingStep = 0; state.nextStep = step;
       logEvent('send-blocked-composer', 'step ' + step + ': composer has user text');
@@ -1140,7 +1164,7 @@
     playCashSound();
     bump('completions'); state.sessionEvents = (state.sessionEvents || 0) + 1;
     if (state.eventStartedAt) { const ms = Date.now() - new Date(state.eventStartedAt).getTime(); if (ms > 0 && ms < 86400000) { state.telemetry.durationMsTotal += ms; state.telemetry.durationCount += 1; } state.eventStartedAt = ''; }
-    const entry = { step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha, press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: '', budget: parsedReply.budget || '', recovered: !!recovered, independent: true };
+    const entry = { step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha, press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: '', budget: parsedReply.budget || '', mode: state.mode, recovered: !!recovered, independent: true };
     const idx = state.completedEvents.findIndex(c => c.step === step);
     if (idx >= 0) state.completedEvents[idx] = entry; else state.completedEvents.push(entry);
     state.completedEvents.sort((a, b) => a.step - b.step);
@@ -1200,6 +1224,11 @@
     }
     state.lastHash = identity;
     state.lastReplyCount = found.count;
+    const modeMatch = String(found.text || '').match(/\[MODE:\s*([^\]]+)\]/);
+    if (modeMatch && MODES.includes(modeMatch[1].trim()) && modeMatch[1].trim() !== state.mode) {
+      state.mode = modeMatch[1].trim();
+      logEvent('mode-change', state.mode);
+    }
     const step = state.pendingStep || state.nextStep;
     
 
@@ -1233,7 +1262,7 @@
   }
 
   let lastShown = '';
-  function scan() { document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=60&&state.detonation){state.detonation=false;state.phase='blocked';save();setStatus('hold: session cap 60 events; detonate manually to reconfirm');return;}
+  function scan() { document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=modeProfile().cap&&state.detonation){state.detonation=false;state.phase='blocked';save();setStatus('hold: ' + state.mode + ' session cap ' + modeProfile().cap + ' events; detonate manually to reconfirm');return;}
     if (!panel.isConnected) ensurePanel();
     if (!onRunRoute()) {
       clearTimeout(stableTimer);
@@ -1500,6 +1529,6 @@
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, MODES, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();

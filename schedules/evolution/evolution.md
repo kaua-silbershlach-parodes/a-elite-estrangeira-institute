@@ -52,3 +52,5 @@ against the published commit, runbook and census. Privileges
 expire after 12 hours, one leader tab fails closed, drift is a
 hold, three holds with one cause open an incident, and the log
 carries sequence and hash chain with counted truncation.
+
+Modes: Training, Power Training, Farming, Boss Raid, Arena, Guild, Party, Defense, Recovery and Mission (default). The panel select and a [MODE: <mode>] line in a reply set the mode; it enters the Step text and the completed entry. Each mode carries behavior, not only a name: a session cap, a minimum send interval and a prompt directive, and Boss Raid, Arena and Defense hold on KPI outside thresholds even in normal state. Mode never weakens verdict, independent verification, kill switch or hold.
