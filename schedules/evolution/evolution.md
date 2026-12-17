@@ -3,7 +3,7 @@
 New checkpoint types enter as recognized, never invented.
 Subdivision comes later, by form.
 Regression: every checkpoint counted, none collapsed.
-Census sums books, checkpoints, blocks and total time.
+Census sums days, checkpoints, blocks and total time.
 Four readers count the book first, 20 pages per checkpoint.
 The whole repository is read before applying, nothing left behind.
 Read blacklist: named folders and files are skipped, never read.
@@ -29,11 +29,12 @@ The userscript and use cases post only on explicit order.
 
 Posting order, every checkpoint: the code commit posts first and is
 verified on main. The schedule row posts after, in its own commit,
-and never links the commit containing it; from book-3, every Note
-ends with its code commit hyperlink in parentheses.
+and never links the commit containing it; every Note ends with
+its code commit hyperlink in parentheses.
 Census increments exactly +1 per checkpoint.
 Rows are inserted immediately after the last table row, with no blank
 lines inside the table and exactly one blank line before the closing.
-The run file follows the Brasilia date at completion, indexed with
-the book in the schedules index.
+The run file follows the Brasilia date at completion and is indexed
+in the schedules index. Days are the only schedule files; no book
+file is written.
 Windows syncs after the schedule commit: 0 commits missing, home 200.
