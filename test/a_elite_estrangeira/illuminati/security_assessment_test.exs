@@ -1308,7 +1308,27 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       credential_memory_access_alerted: true,
       pivot_path_session_correlated: true,
       agent_last_seen_freshness_checked: true,
-      stale_agent_escalation_defined: true
+      stale_agent_escalation_defined: true,
+      pivot_relay_listener_monitored: true,
+      hash_reuse_lateral_auth_alerted: true,
+      admin_share_access_monitored: true,
+      per_host_discovery_repeated: true,
+      timestamped_technique_log_complete: true,
+      hardening_variance_mapped: true,
+      privileged_group_path_monitored: true,
+      outbound_port_surface_enumerated: true,
+      egress_probe_sequence_correlated: true,
+      archive_creation_before_egress_alerted: true,
+      alternative_protocol_egress_monitored: true,
+      clipboard_access_monitored: true,
+      long_interval_callback_monitored: true,
+      dormant_agent_inventory_recorded: true,
+      reboot_reactivation_monitored: true,
+      machine_hive_custom_key_changes_monitored: true,
+      autostart_value_name_masquerade_checked: true,
+      compromise_topology_recorded: true,
+      assessment_record_hierarchy_defined: true,
+      detection_outcome_per_case_recorded: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1333,6 +1353,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.lab_isolation_engagement_ready
     assert result.callback_stager_detection_ready
     assert result.host_discovery_pivot_evidence_ready
+    assert result.pivot_egress_record_closure_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1657,6 +1678,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :pivot_path_session_uncorrelated in result.gaps
     assert :agent_last_seen_freshness_unchecked in result.gaps
     assert :stale_agent_escalation_undefined in result.gaps
+    assert :pivot_relay_listener_unmonitored in result.gaps
+    assert :hash_reuse_lateral_auth_silent in result.gaps
+    assert :admin_share_access_unmonitored in result.gaps
+    assert :per_host_discovery_not_repeated in result.gaps
+    assert :timestamped_technique_log_incomplete in result.gaps
+    assert :hardening_variance_unmapped in result.gaps
+    assert :privileged_group_path_unmonitored in result.gaps
+    assert :outbound_port_surface_unenumerated in result.gaps
+    assert :egress_probe_sequence_uncorrelated in result.gaps
+    assert :archive_creation_before_egress_silent in result.gaps
+    assert :alternative_protocol_egress_unmonitored in result.gaps
+    assert :clipboard_access_unmonitored in result.gaps
+    assert :long_interval_callback_unmonitored in result.gaps
+    assert :dormant_agent_inventory_unrecorded in result.gaps
+    assert :reboot_reactivation_unmonitored in result.gaps
+    assert :machine_hive_custom_key_changes_unmonitored in result.gaps
+    assert :autostart_value_name_masquerade_unchecked in result.gaps
+    assert :compromise_topology_unrecorded in result.gaps
+    assert :assessment_record_hierarchy_undefined in result.gaps
+    assert :detection_outcome_per_case_unrecorded in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1671,5 +1712,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.lab_isolation_engagement_ready
     refute result.callback_stager_detection_ready
     refute result.host_discovery_pivot_evidence_ready
+    refute result.pivot_egress_record_closure_ready
   end
 end

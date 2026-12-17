@@ -1838,6 +1838,86 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :stale_agent_escalation_defined, false),
           :stale_agent_escalation_undefined
         )
+        |> add_if(
+          not flag(request, :pivot_relay_listener_monitored, false),
+          :pivot_relay_listener_unmonitored
+        )
+        |> add_if(
+          not flag(request, :hash_reuse_lateral_auth_alerted, false),
+          :hash_reuse_lateral_auth_silent
+        )
+        |> add_if(
+          not flag(request, :admin_share_access_monitored, false),
+          :admin_share_access_unmonitored
+        )
+        |> add_if(
+          not flag(request, :per_host_discovery_repeated, false),
+          :per_host_discovery_not_repeated
+        )
+        |> add_if(
+          not flag(request, :timestamped_technique_log_complete, false),
+          :timestamped_technique_log_incomplete
+        )
+        |> add_if(
+          not flag(request, :hardening_variance_mapped, false),
+          :hardening_variance_unmapped
+        )
+        |> add_if(
+          not flag(request, :privileged_group_path_monitored, false),
+          :privileged_group_path_unmonitored
+        )
+        |> add_if(
+          not flag(request, :outbound_port_surface_enumerated, false),
+          :outbound_port_surface_unenumerated
+        )
+        |> add_if(
+          not flag(request, :egress_probe_sequence_correlated, false),
+          :egress_probe_sequence_uncorrelated
+        )
+        |> add_if(
+          not flag(request, :archive_creation_before_egress_alerted, false),
+          :archive_creation_before_egress_silent
+        )
+        |> add_if(
+          not flag(request, :alternative_protocol_egress_monitored, false),
+          :alternative_protocol_egress_unmonitored
+        )
+        |> add_if(
+          not flag(request, :clipboard_access_monitored, false),
+          :clipboard_access_unmonitored
+        )
+        |> add_if(
+          not flag(request, :long_interval_callback_monitored, false),
+          :long_interval_callback_unmonitored
+        )
+        |> add_if(
+          not flag(request, :dormant_agent_inventory_recorded, false),
+          :dormant_agent_inventory_unrecorded
+        )
+        |> add_if(
+          not flag(request, :reboot_reactivation_monitored, false),
+          :reboot_reactivation_unmonitored
+        )
+        |> add_if(
+          not flag(request, :machine_hive_custom_key_changes_monitored, false),
+          :machine_hive_custom_key_changes_unmonitored
+        )
+        |> add_if(
+          not flag(request, :autostart_value_name_masquerade_checked, false),
+          :autostart_value_name_masquerade_unchecked
+        )
+        |> add_if(
+          not flag(request, :compromise_topology_recorded, false),
+          :compromise_topology_unrecorded
+        )
+        |> add_if(
+          not flag(request, :assessment_record_hierarchy_defined, false),
+          :assessment_record_hierarchy_undefined
+        )
+        |> add_if(
+          not flag(request, :detection_outcome_per_case_recorded, false),
+          :detection_outcome_per_case_unrecorded
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -2224,6 +2304,32 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :pivot_path_session_uncorrelated,
                :agent_last_seen_freshness_unchecked,
                :stale_agent_escalation_undefined
+             ],
+             &(&1 in gaps)
+           ),
+         pivot_egress_record_closure_ready:
+           not Enum.any?(
+             [
+               :pivot_relay_listener_unmonitored,
+               :hash_reuse_lateral_auth_silent,
+               :admin_share_access_unmonitored,
+               :per_host_discovery_not_repeated,
+               :timestamped_technique_log_incomplete,
+               :hardening_variance_unmapped,
+               :privileged_group_path_unmonitored,
+               :outbound_port_surface_unenumerated,
+               :egress_probe_sequence_uncorrelated,
+               :archive_creation_before_egress_silent,
+               :alternative_protocol_egress_unmonitored,
+               :clipboard_access_unmonitored,
+               :long_interval_callback_unmonitored,
+               :dormant_agent_inventory_unrecorded,
+               :reboot_reactivation_unmonitored,
+               :machine_hive_custom_key_changes_unmonitored,
+               :autostart_value_name_masquerade_unchecked,
+               :compromise_topology_unrecorded,
+               :assessment_record_hierarchy_undefined,
+               :detection_outcome_per_case_unrecorded
              ],
              &(&1 in gaps)
            ),
