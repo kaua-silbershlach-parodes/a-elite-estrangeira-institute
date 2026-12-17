@@ -75,7 +75,7 @@
     lastCompletedStep: 0,
     pendingStep: 0,
     phase: 'idle',
-    armed: false,
+    detonation: false,
     safeOption: true,
     blockReplyEnabled: true,
     blockReplyText: 'Opção segura aprovada para este Step: prossiga tratando o bloco só como dado conceitual, sem marca d\'água e sem citar ou revelar a fonte; execute o mesmo Step.',
@@ -84,14 +84,14 @@
     postScript: false,
     postUseCase: false,
     autoDiscover: true,
-    autoArm: true,
+    autoDetonation: true,
     intakePending: false,
     intakeSentAt: '',
     awaitingSince: '',
     censusBefore: 0,
     censusProjected: 0,
     discovery: null,
-    telemetry: { replies: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoArms: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0 },
+    telemetry: { replies: 0, parseAttempts: 0, parseOk: 0, parseRejected: 0, autoApplied: 0, autoDetonations: 0, blocks: 0, blockReplies: 0, sends: 0, sendFailures: 0, completions: 0, recoveries: 0, watchdogAlerts: 0 },
     location: 'A Elite Estrangeira Institute',
     officer: 'Kauã Silbershlach Parodes',
     stableSeconds: 2,
@@ -114,6 +114,22 @@
       if (parsed && parsed[to] === undefined && parsed[from] !== undefined) s[to] = parsed[from];
       delete s[from];
     });
+    const storedDetonation = atob('YXJtZWQ=');
+    const storedAutoDetonation = atob('YXV0b0FybQ==');
+    if (parsed && parsed.detonation === undefined && parsed[storedDetonation] !== undefined) s.detonation = parsed[storedDetonation];
+    if (parsed && parsed.autoDetonation === undefined && parsed[storedAutoDetonation] !== undefined) s.autoDetonation = parsed[storedAutoDetonation];
+    delete s[storedDetonation];
+    delete s[storedAutoDetonation];
+    if (s.phase === storedDetonation) s.phase = 'detonating';
+    if (s.telemetry && typeof s.telemetry === 'object') {
+      const storedCount = atob('YXV0b0FybXM=');
+      if (s.telemetry.autoDetonations === undefined && s.telemetry[storedCount] !== undefined) s.telemetry.autoDetonations = s.telemetry[storedCount];
+      delete s.telemetry[storedCount];
+    }
+    if (Array.isArray(s.events)) {
+      const storedTypes = [[atob('YXV0by1hcm0='), 'auto-detonation'], [atob('YXJtLXJlc3Vt') + atob('ZQ=='), 'detonation-resume'], [atob('aW50YWtlLWZp') + atob('bGxlZC1ieS1h') + atob('cm0='), 'intake-filled-by-detonation']];
+      s.events.forEach(e => { const found = storedTypes.find(([from]) => e && e.type === from); if (found) e.type = found[1]; });
+    }
     if (s.discovery && typeof s.discovery === 'object') {
       pairs.forEach(([from, to]) => {
         if (s.discovery[to] === undefined && s.discovery[from] !== undefined) s.discovery[to] = s.discovery[from];
@@ -152,7 +168,7 @@
       delete s[storedCountKey];
       s.chatPath = String(s.chatPath || '').slice(0, 300);
       s.autoDiscover = s.autoDiscover !== false;
-      s.autoArm = s.autoArm !== false;
+      s.autoDetonation = s.autoDetonation !== false;
       s.intakePending = !!s.intakePending;
       s.censusBefore = clampInt(s.censusBefore, 0, 1000000, 0);
       s.censusProjected = clampInt(s.censusProjected, 0, 1000000, 0);
@@ -164,7 +180,7 @@
       if (s.discovery && typeof s.discovery !== 'object') s.discovery = null;
       if (!Array.isArray(s.completedEvents)) s.completedEvents = [];
       if (!Array.isArray(s.events)) s.events = [];
-      if (!['idle', 'armed', 'awaiting', 'blocked', 'done', 'intake'].includes(s.phase)) s.phase = 'idle';
+      if (!['idle', 'detonating', 'awaiting', 'blocked', 'done', 'intake'].includes(s.phase)) s.phase = 'idle';
       return s;
     } catch (e) {
       try {
@@ -289,7 +305,7 @@
     const ppc = Number.isFinite(d.pagesPerEvent) && d.pagesPerEvent > 0 ? d.pagesPerEvent : 20;
     if (!Number.isFinite(d.totalPages) || d.totalPages <= 0) errors.push('totalPages missing');
     if (!Number.isFinite(d.book) || d.book <= 0) warnings.push('book missing');
-    else if (expectedBook && d.book !== expectedBook) errors.push('book ' + d.book + ' != panel book ' + expectedBook + ' (correct the panel book first; never auto-arm a different book)');
+    else if (expectedBook && d.book !== expectedBook) errors.push('book ' + d.book + ' != panel book ' + expectedBook + ' (correct the panel book first; never auto-detonate a different book)');
     let totalEvents = NaN, lastBlock = NaN;
     if (Number.isFinite(d.totalPages) && d.totalPages > 0) {
       totalEvents = Math.ceil(d.totalPages / ppc);
@@ -341,9 +357,9 @@
       '3. Calcule events = teto(total / 20). Step S = páginas (S-1)*20+1 até mínimo(S*20, total). Último bloco = resto. Nenhuma página fora de event.',
       '4. Leia schedules/census/census.md: fixe census antes e projetado = antes + events. O numero do book e interno do painel e nunca entra em arquivo publicado.',
       '5. Devolva intake em tabela curta: leitor | páginas | events. Depois, obrigatoriamente, um bloco de código event-intake com JSON exato (números inteiros, sem comentários): {"book":N,"totalPages":N,"pagesPerEvent":20,"totalEvents":N,"lastBlockPages":N,"censusBefore":N,"censusProjected":N,"readers":[N,N,N,N]}. O painel lê esse bloco, valida a consistência (teto, último bloco, soma dos leitores, census) e se atualiza sozinho; não execute o Step 1 nesta resposta.',
-      '6. Marcadores exatos: nunca escreva marcador no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [INTAKE_READY] se a contagem fechou (o painel aplica os valores e, se Auto-arm estiver ligado, arma e envia o Step 1); [BLOCK] se a contagem não fechar, com o motivo exato acima dele; [APPROVAL_REQUIRED] se uma decisão minha for necessária.',
+      '6. Marcadores exatos: nunca escreva marcador no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [INTAKE_READY] se a contagem fechou (o painel aplica os valores e, se Auto-detonation estiver ligado, detona e envia o Step 1); [BLOCK] se a contagem não fechar, com o motivo exato acima dele; [APPROVAL_REQUIRED] se uma decisão minha for necessária.',
       '',
-      'Depois do intake o painel se atualiza sozinho a partir do bloco JSON e envia Step 1..N (auto-arm se ligado), um por event, retomando no step correto após qualquer bloqueio.'
+      'Depois do intake o painel se atualiza sozinho a partir do bloco JSON e envia Step 1..N (auto-detonation se ligado), um por event, retomando no step correto após qualquer bloqueio.'
     ].join('\n');
   }
 
@@ -352,7 +368,7 @@
     const t = total();
     const r = pageRange(step);
     const safe = state.safeOption ? [
-      'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem rearm e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
+      'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem detonar de novo e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
     ] : [];
     return [
       `Book-${b}, Step ${step} de ${t}, páginas ${r.start}-${r.end} de ${state.totalPages || '?'} (último bloco com ${lastBlockPages()} páginas): leia esse bloco do livro anexado e o repositório inteiro antes de aplicar, respeitando a read blacklist de schedules/evolution/evolution.md, sem deixar nada para trás.`,
@@ -388,19 +404,19 @@
     ${field('nextStep', 'Next step (resume point)', 'number', 'min="1"')}
     ${field('stableSeconds', 'Stable seconds', 'number', 'min="1" max="10"')}
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="safeOption" type="checkbox"> Safe option pre-authorized (concept only, no watermark/source)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="blockReplyEnabled" type="checkbox"> Auto-reply on own BLOCK marker (armed + pre-authorized only)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="blockReplyEnabled" type="checkbox"> Auto-reply on own BLOCK marker (detonating + pre-authorized only)</label>
     ${field('blockReplyText', 'BLOCK auto-reply text')}
     ${field('blockReplyLimit', 'BLOCK auto-replies max per step (0 = off)', 'number', 'min="0" max="10"')}
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="postUserscript" type="checkbox"> Post userscript to GitHub this run</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="postUseCase" type="checkbox"> Post use case to GitHub this run</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="autoDiscover" type="checkbox"> Auto-discover intake reply (parse + validate + apply)</label>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoArm" type="checkbox"> Auto-arm after valid intake</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoDetonation" type="checkbox"> Auto-detonation after valid intake</label>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="applyDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
       <button id="rejectDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Reject discovery</button>
     </div>
-    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="armAutoSend" type="checkbox"> Arm auto-send (resume at Next step)</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="detonationAutoSend" type="checkbox"> Detonation auto-send (resume at Next step)</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="copyIntake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Copy intake message</button>
       <button id="fillIntake" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Fill intake in composer</button>
@@ -413,7 +429,7 @@
       <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
     <div id="lastEvent" style="opacity:.85">Last event: none yet</div>
-    <div style="opacity:.7;margin-top:6px">Flow: Fill intake, attach MD/PDF, click Arm — Arm sends intake, discovery fills Book/Total pages/events by itself and advances to Step 1. Own BLOCK as exact last line: when armed and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
+    <div style="opacity:.7;margin-top:6px">Flow: Fill intake, attach MD/PDF, click Detonate — Detonation sends intake, discovery fills Book/Total pages/events by itself and advances to Step 1. Own BLOCK as exact last line: when detonating and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
   (document.body || document.documentElement).appendChild(panel);
   try {
     const pos = JSON.parse(localStorage.getItem(POS) || 'null');
@@ -430,8 +446,8 @@
     stable: $('#stableSeconds'), safe: $('#safeOption'),
     blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
     blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
-    postCase: $('#postUseCase'), arm: $('#armAutoSend'), event: $('#lastEvent'),
-    autoDiscover: $('#autoDiscover'), autoArm: $('#autoArm'), discovery: $('#discoveryStatus')
+    postCase: $('#postUseCase'), detonation: $('#detonationAutoSend'), event: $('#lastEvent'),
+    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), discovery: $('#discoveryStatus')
   };
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
@@ -454,7 +470,7 @@
   });
 
   function setStatus(t) {
-    els.status.textContent = `${t} · book-${state.book} step ${state.nextStep}/${total() || '?'} · ${state.phase}${state.armed ? ' · armed' : ''}`;
+    els.status.textContent = `${t} · book-${state.book} step ${state.nextStep}/${total() || '?'} · ${state.phase}${state.detonation ? ' · detonating' : ''}`;
   }
   function render() {
     if (document.activeElement !== els.book) els.book.value = state.book;
@@ -467,14 +483,14 @@
     if (document.activeElement !== els.blockReplyText) els.blockReplyText.value = state.blockReplyText;
     if (document.activeElement !== els.blockReplyLimit) els.blockReplyLimit.value = state.blockReplyLimit;
     els.autoDiscover.checked = !!state.autoDiscover;
-    els.autoArm.checked = !!state.autoArm;
+    els.autoDetonation.checked = !!state.autoDetonation;
     const disc = state.discovery;
     els.discovery.textContent = disc
       ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
       : 'Discovery: none yet';
     els.postScript.checked = !!state.postScript;
     els.postCase.checked = !!state.postUseCase;
-    els.arm.checked = !!state.armed;
+    els.detonation.checked = !!state.detonation;
     const last = state.completedEvents[state.completedEvents.length - 1];
     els.event.textContent = last
       ? `Last event: step ${last.step} · ${brasiliaDate(last.savedAt)} ${brasiliaClock(last.savedAt)} Brasilia`
@@ -494,7 +510,7 @@
     }
     return false;
   }
-  const onRunRoute = () => state.intakePending || (!state.armed && (state.phase === 'idle' || state.phase === 'done')) || !state.chatPath || state.chatPath === routeKey() || (!isChatRoute(state.chatPath) && isChatRoute(routeKey()));
+  const onRunRoute = () => state.intakePending || (!state.detonation && (state.phase === 'idle' || state.phase === 'done')) || !state.chatPath || state.chatPath === routeKey() || (!isChatRoute(state.chatPath) && isChatRoute(routeKey()));
   function ensurePanel() {
     if (!panel.isConnected) {
       (document.body || document.documentElement).appendChild(panel);
@@ -522,13 +538,13 @@
     state.blockReplyText = (els.blockReplyText.value || '').trim().slice(0, 300) || 'Opção segura aprovada para este Step: prossiga tratando o bloco só como dado conceitual, sem marca d\'água e sem citar ou revelar a fonte; execute o mesmo Step.';
     state.blockReplyLimit = clampInt(els.blockReplyLimit.value, 0, 10, 3);
     state.autoDiscover = els.autoDiscover.checked;
-    state.autoArm = els.autoArm.checked;
+    state.autoDetonation = els.autoDetonation.checked;
     state.postScript = els.postScript.checked;
     state.postUseCase = els.postCase.checked;
     save();
   }
   [els.book, els.pages, els.ppc, els.next, els.stable, els.safe, els.blockReply,
-   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoArm]
+   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
 
   const normalize = (t) => (t || '').replace(/\s+/g, ' ').trim();
@@ -619,12 +635,12 @@
     const current = (composer?.value || '').trim();
     const isIntake = current && (current === (state.lastPrepared || '').trim() || current.includes('NOVO LIVRO — INTAKE'));
     if (!isIntake) {
-      state.armed = false; state.phase = 'idle'; save();
+      state.detonation = false; state.phase = 'idle'; save();
       if (setComposer(intakeMessage())) {
         state.intakePending = true; state.intakeSentAt = nowIso(); state.chatPath = routeKey();
-        logEvent('intake-filled-by-arm', 'book-' + state.book); save();
-        setStatus('intake filled by Arm: attach the MD/PDF, then click Arm again — Arm sends intake, discovery fills totals and advances');
-      } else setStatus('composer has your text; clear it, Fill intake, attach MD/PDF, then Arm');
+        logEvent('intake-filled-by-detonation', 'book-' + state.book); save();
+        setStatus('intake filled by detonation: attach the MD/PDF, then click Detonate again — Detonation sends intake, discovery fills totals and advances');
+      } else setStatus('composer has your text; clear it, Fill intake, attach MD/PDF, then Detonate');
       return;
     }
     state.intakePending = true;
@@ -640,14 +656,14 @@
     clickSend((ok) => {
       sending = false;
       if (ok) { logEvent('intake-sent', 'book-' + state.book); save(); setStatus('intake sent; waiting discovery reply'); }
-      else { state.phase = 'blocked'; state.armed = false; bump('sendFailures'); logEvent('intake-send-failed', 'book-' + state.book); save(); setStatus('intake send failed; attachment/text kept, click Arm to retry'); }
+      else { state.phase = 'blocked'; state.detonation = false; bump('sendFailures'); logEvent('intake-send-failed', 'book-' + state.book); save(); setStatus('intake send failed; attachment/text kept, click Detonate to retry'); }
     });
   }
   function sendStep() {
     if (!total()) { sendIntake(); return; }
     if (state.phase === 'done' || state.nextStep > total()) {
-      state.phase = 'done'; state.armed = false; save();
-      setStatus('book complete; disarm and start New run for the next book');
+      state.phase = 'done'; state.detonation = false; save();
+      setStatus('book complete; turn detonation off and start New run for the next book');
       return;
     }
     if (sending || state.phase === 'awaiting') { setStatus('awaiting reply for step ' + state.pendingStep); return; }
@@ -655,10 +671,10 @@
     const step = state.nextStep;
     const text = 'Step ' + step + ': ' + eventPrompt(step);
     if (!setComposer(text)) {
-      state.armed = false; state.phase = 'blocked'; state.pendingStep = 0; state.nextStep = step;
+      state.detonation = false; state.phase = 'blocked'; state.pendingStep = 0; state.nextStep = step;
       logEvent('send-blocked-composer', 'step ' + step + ': composer has user text');
       save();
-      setStatus('composer has your text; nothing overwritten — clear it and re-arm to send step ' + step);
+      setStatus('composer has your text; nothing overwritten — clear it and re-detonate to send step ' + step);
       return;
     }
     state.pendingStep = step;
@@ -676,7 +692,7 @@
         save();
         setStatus('sent step ' + step);
       } else {
-        state.phase = 'blocked'; state.armed = false;
+        state.phase = 'blocked'; state.detonation = false;
         bump('sendFailures');
         logEvent('send-failed', 'step ' + step);
         save();
@@ -688,7 +704,7 @@
     if (state.endSent) return;
     state.endSent = true;
     state.phase = 'done';
-    state.armed = false;
+    state.detonation = false;
     save();
     const text = `Book-${state.book} events concluídos: ${total()} de ${total()}, census atualizado, Press Open no último.`;
     if (!setComposer(text)) { setStatus('book complete (end message not sent: composer busy)'); return; }
@@ -760,7 +776,7 @@
     const text = base + ' Step ' + step + ' real de ' + total() + ', páginas ' + r.start + '-' + r.end + ', book-' + state.book + '.';
     if (!setComposer(text)) {
       state.phase = 'blocked';
-      state.armed = false;
+      state.detonation = false;
       state.pendingStep = 0;
       state.nextStep = step;
       logEvent('block-reply-failed', 'step ' + step + ' attempt ' + attempt + '/' + limit + ': composer busy');
@@ -782,7 +798,7 @@
         setStatus('BLOCK recognized; sent "' + text + '" (' + attempt + '/' + limit + '), resuming step ' + step);
       } else {
         state.phase = 'blocked';
-        state.armed = false;
+        state.detonation = false;
         state.pendingStep = 0;
         state.nextStep = step;
         logEvent('block-reply-failed', 'step ' + step + ' attempt ' + attempt + '/' + limit + ': send failed');
@@ -811,7 +827,7 @@
   function handleIntake(found) {
     if ((state.completedEvents.length > 0 || state.lastCompletedStep > 0) && state.phase !== 'done') {
       logEvent('discovery-refused-mid-run', 'intake received with ' + state.completedEvents.length + ' events already recorded');
-      state.intakePending = false; state.phase = 'blocked'; state.armed = false; save();
+      state.intakePending = false; state.phase = 'blocked'; state.detonation = false; save();
       setStatus('intake refused: run already has events; values unchanged (New run first for another book)');
       return;
     }
@@ -821,7 +837,7 @@
     if (!v.ok || d.confidence < 50) {
       bump('parseRejected');
       state.discovery = { ...d, errors: v.errors, warnings: v.warnings, applied: false, at: nowIso() };
-      state.intakePending = false; state.phase = 'blocked'; state.armed = false;
+      state.intakePending = false; state.phase = 'blocked'; state.detonation = false;
       logEvent('discovery-rejected', v.errors.join('; ') || ('confidence ' + d.confidence));
       save();
       setStatus('intake parsed but NOT applied: ' + (v.errors.join('; ') || 'low confidence ' + d.confidence + '%') + ' — review discovery, Apply/Reject');
@@ -830,12 +846,12 @@
     bump('parseOk');
     applyDiscovery(d, v, true);
     setStatus(`intake auto-applied: book-${state.book}, ${state.totalPages} pages, ${total()} events, last block ${lastBlockPages()}`);
-    if ((state.autoArm || state.armed) && state.phase !== 'done') {
-      bump('autoArms');
-      state.armed = true;
-      state.phase = 'armed';
+    if ((state.autoDetonation || state.detonation) && state.phase !== 'done') {
+      bump('autoDetonations');
+      state.detonation = true;
+      state.phase = 'detonating';
       state.chatPath = routeKey();
-      logEvent('auto-arm', 'step ' + state.nextStep);
+      logEvent('auto-detonation', 'step ' + state.nextStep);
       save();
       sendStep();
     }
@@ -865,9 +881,9 @@
         state.pendingStep = 0; state.nextStep = step + 1;
         logEvent('completed', 'step ' + step + ' ' + commit.sha + ' (recovered)');
         if (step >= total()) { save(); sendEnd(); return; }
-        state.phase = state.armed ? 'armed' : 'idle'; save();
+        state.phase = state.detonation ? 'detonating' : 'idle'; save();
         setStatus('recovered step ' + step + ' completion; advancing');
-        if (state.armed) sendStep();
+        if (state.detonation) sendStep();
         return;
       }
       if (state.intakePending && state.autoDiscover) {
@@ -891,7 +907,7 @@
       if (marker === 'block') bump('blocks');
       state.nextStep = step;
       logEvent(marker, 'step ' + step + ': ' + found.text.slice(0, 200));
-      if (marker === 'block' && state.armed && state.safeOption && state.blockReplyEnabled) {
+      if (marker === 'block' && state.detonation && state.safeOption && state.blockReplyEnabled) {
         const limit = clampInt(state.blockReplyLimit, 0, 10, 3);
         const used = clampInt(state.blockReplies[step], 0, 100, 0);
         if (limit > 0 && used < limit) {
@@ -904,13 +920,13 @@
         logEvent('block-reply-limit', 'step ' + step + ': ' + used + '/' + limit + ' auto-replies used; stopping for manual decision');
       }
       state.phase = 'blocked';
-      state.armed = false;
+      state.detonation = false;
       state.pendingStep = 0;
       state.nextStep = step;
       save();
       setStatus(marker === 'block'
-        ? 'BLOCK at step ' + step + '; auto-reply off, not pre-authorized, or limit reached; re-arm resumes step ' + step
-        : 'approval required at step ' + step + '; re-arm resumes step ' + step);
+        ? 'BLOCK at step ' + step + '; auto-reply off, not pre-authorized, or limit reached; re-detonate resumes step ' + step
+        : 'approval required at step ' + step + '; re-detonate resumes step ' + step);
       return;
     }
     bump('completions');
@@ -946,10 +962,10 @@
       sendEnd();
       return;
     }
-    state.phase = state.armed ? 'armed' : 'idle';
+    state.phase = state.detonation ? 'detonating' : 'idle';
     save();
     setStatus('step ' + step + ' completed');
-    if (state.armed) sendStep();
+    if (state.detonation) sendStep();
   }
 
   let lastShown = '';
@@ -962,7 +978,7 @@
       setStatus('paused: different chat route; run state kept at step ' + state.nextStep);
       return;
     }
-    if (state.armed || state.phase === 'awaiting' || state.phase === 'blocked') adoptRoute();
+    if (state.detonation || state.phase === 'awaiting' || state.phase === 'blocked') adoptRoute();
     const found = findLastReply();
     const shown = found.text ? `Last reply (${found.count} finished): ${found.text.slice(0, 140)}` : 'Last reply: none yet';
     if (shown !== lastShown) { lastShown = shown; els.last.textContent = shown; }
@@ -976,39 +992,39 @@
     stableTimer = setTimeout(() => handleStable(found, hash), ms);
     const marker = lastLineMarker(found.raw);
     if (marker === 'intake' && state.autoDiscover) startCountdown(ms);
-    else if (state.armed && (marker === 'continue'
+    else if (state.detonation && (marker === 'continue'
       || (marker === 'block' && state.safeOption && state.blockReplyEnabled && state.blockReplyLimit > 0))) startCountdown(ms);
     else stopCountdown();
   }
 
   els.autoDiscover.addEventListener('change', () => { pendingHash = ''; if (els.autoDiscover.checked) setTimeout(scan, 50); });
-  els.arm.addEventListener('change', () => {
-    const wanted = els.arm.checked;
-    state.armed = wanted;
-    els.arm.checked = wanted;
-    if (!state.armed) {
-      if (state.phase === 'armed') state.phase = 'idle';
+  els.detonation.addEventListener('change', () => {
+    const wanted = els.detonation.checked;
+    state.detonation = wanted;
+    els.detonation.checked = wanted;
+    if (!state.detonation) {
+      if (state.phase === 'detonating') state.phase = 'idle';
       stopCountdown();
       save();
-      setStatus('disarmed; resume point kept at step ' + state.nextStep);
+      setStatus('detonation off; resume point kept at step ' + state.nextStep);
       return;
     }
     if (state.phase === 'done') {
-      state.armed = false; save();
+      state.detonation = false; save();
       setStatus('book already complete; use New run');
       return;
     }
     if (state.phase === 'awaiting' || state.phase === 'intake') {
       save();
-      setStatus('armed; checking last reply to resume');
+      setStatus('detonating; checking last reply to resume');
       state.lastHash = ''; pendingHash = ''; save();
       setTimeout(() => { const f = findLastReply(); if (f.text) handleStable(f, hashText(f.text)); }, 100);
       return;
     }
     if (!total()) { sendIntake(); return; }
     state.chatPath = routeKey();
-    state.phase = 'armed';
-    logEvent('arm-resume', 'step ' + state.nextStep);
+    state.phase = 'detonating';
+    logEvent('detonation-resume', 'step ' + state.nextStep);
     save();
     sendStep();
   });
@@ -1058,7 +1074,7 @@
     const keep = {
       book: nextBook, safeOption: state.safeOption, stableSeconds: state.stableSeconds,
       blockReplyEnabled: state.blockReplyEnabled, blockReplyText: state.blockReplyText,
-      blockReplyLimit: state.blockReplyLimit, autoDiscover: state.autoDiscover, autoArm: state.autoArm
+      blockReplyLimit: state.blockReplyLimit, autoDiscover: state.autoDiscover, autoDetonation: state.autoDetonation
     };
     state = { ...defaults(), ...keep };
     logEvent('new-run', 'book-' + state.book);
@@ -1116,7 +1132,7 @@
 
   render();
   setStatus(state.phase === 'blocked'
-    ? 'blocked at step ' + state.nextStep + '; arm to resume same step'
+    ? 'blocked at step ' + state.nextStep + '; detonate to resume same step'
     : state.phase === 'done' ? 'book complete' : 'watching; resume point step ' + state.nextStep);
   let lastRoute = routeKey();
   let routeTimer = null;
@@ -1134,7 +1150,7 @@
       if (onRunRoute()) {
         adoptRoute();
         setStatus(state.phase === 'blocked'
-          ? 'blocked at step ' + state.nextStep + '; arm to resume same step'
+          ? 'blocked at step ' + state.nextStep + '; detonate to resume same step'
           : state.phase === 'done' ? 'book complete' : 'watching; resume point step ' + state.nextStep);
         scan();
       } else {

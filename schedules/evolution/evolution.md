@@ -11,13 +11,13 @@ Read blacklist: named folders and files are skipped, never read.
 Current operation: Illuminati Mission Control on the web, as
 userscripts/control.js, until the executable is finished.
 The script version is always 6.6.6; updates change only the code.
-Any book: fill the intake, attach the converted MD or PDF, and arm.
-Arm sends the intake; the reply returns the four-reader count as
+Any book: fill the intake, attach the converted MD or PDF, and detonate.
+Detonation sends the intake; the reply returns the four-reader count as
 structured JSON, the panel validates pages, events, last block
 and census, fills itself, and advances from Step 1.
 Markers count only as the exact last line of a reply: intake ready,
 continue, block, or approval required.
-State persists across reloads and closed tabs. Arming resumes at the
+State persists across reloads and closed tabs. Detonation resumes at the
 correct step, never Step 1. Reset only by a new run, with archive.
 A block reply, when pre-authorized, sends one short safe-option
 authorization for the same step, bounded per step: concept only, no
