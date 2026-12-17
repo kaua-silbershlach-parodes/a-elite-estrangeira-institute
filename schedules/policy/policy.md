@@ -17,14 +17,15 @@ or 30 days since the last review, whichever comes first.
 | Unknown or denied block, approval, denied approval | stop | decide |
 | Post userscript or use case | no | explicit order |
 | Target outside a book | matrix only | name the target |
-| Lockdown, self-validation, kill switch | enforce | set detonation/threat |
+| Lockdown, self-validation, kill switch | enforce | set detonation; threat is backend-calculated |
 
 Privileges expire after 12 hours: detonation and Concept only.
 Standard behavior has no panel toggle: intake discovery, cash
 sound, backend self-validation and the bounded safe-option text;
 posting userscript or use case stays off without explicit order.
-The panel keeps only fields, mode, threat, KPI, discovery,
-detonation, Concept only below it, New run and last event.
+The panel keeps only fields, mode, backend threat, one executive
+status line, concise discovery, detonation, Concept only below
+it, New run and last event. KPI detail stays in the backend.
 New run archives the current state and clears the book, total
 pages and next step inputs; the backend keeps the next book and
 Step 1 for intake until discovery fills the fields.
@@ -37,8 +38,9 @@ chat route, attachment gate, runbook, census and budget paths,
 state, backup and archive keys, cash sound with synthesized
 fallback first and external audio second.
 Baseline: encoded host gate first, strict chat route, one panel,
-textarea composer, 20 pages per event, session cap 60, elevated
-cap 20. Drift in host, route, panel, composer or pages per event
+textarea composer, 20 pages per event, dynamic session cap equal
+to the book total events once intake is known (mode cap only
+before intake). Threat is backend-calculated, never selected. Drift in host, route, panel, composer or pages per event
 is a hold, never an advance. The userscript match stays broad so
 no host name is written in the code; the first gate enforces it.
 
@@ -62,7 +64,7 @@ no host name is written in the code; the first gate enforces it.
 | Clock skew extends authorization | hold | wall/monotonic cross-check, re-anchor never extends |
 | Near-miss unrecorded | record | nonconformity lifecycle, absolute counts beside KPI |
 | Intake attachment | one only | MD/PDF gate, executable blocked, names never published |
-| KPI outside thresholds | warning or hold | warning in Farming/Mission/Recovery normal; hold in Defense or elevated/lockdown |
+| KPI outside thresholds | record | backend telemetry only; never blocks detonation activation by itself |
 
 ## Log and evidence
 
@@ -76,6 +78,6 @@ operator; truncation is counted, never silent.
 
 Leader tab only, adopted route, panel integrity, attachment
 present for intake, baseline without drift, privileges inside
-their 12 hours, threat state set, KPI inside thresholds or the
-deviation accepted by the owner, no open incident without a
+their 12 hours, backend threat not in lockdown, KPI recorded
+in the backend, no open incident without a
 recorded decision, backend self-validation current within 7 days, state seal intact.

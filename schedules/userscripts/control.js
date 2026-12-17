@@ -94,7 +94,7 @@
   const enabledMode = m => ENABLED_MODES.includes(m) ? m : 'Mission Mode';
   const MODE_PROFILES = {
     'Farming Mode': { cap: 60, interval: 0, strictKpi: false, directive: 'Farming: maximize verified value per event; capture the calculated Budget of every event and keep the census and budget totals exact.' },
-    'Defense Mode': { cap: 20, interval: 0, strictKpi: true, directive: 'Defense: hardening first. Strictest gates, KPI outside thresholds holds even in normal state, and no protection is weakened.' },
+    'Defense Mode': { cap: 20, interval: 0, strictKpi: true, directive: 'Defense: hardening first. Strictest gates and no protection is weakened; KPI is backend telemetry and never blocks detonation by itself.' },
     'Recovery Mode': { cap: 10, interval: 0, strictKpi: false, directive: 'Recovery: repair and resume only. Idempotency first, no new scope, restore the exact resume point before any new event.' },
     'Mission Mode': { cap: 60, interval: 0, strictKpi: false, directive: 'Mission: balanced execution of the objective, one verified event at a time.' }
   };
@@ -252,6 +252,7 @@
       s.sealBroken = false;
       if (parsed && parsed.stateSeal && parsed.stateSeal !== sealOf(s) && parsed.stateSeal !== sealOfPrevious(s) && parsed.stateSeal !== sealOfLegacy(s)) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
       if (parsed && Number(parsed.version) > 3) { s.sealBroken = true; s.threatState = 'lockdown'; s.phase = 'blocked'; s.detonation = false; }
+      if (!s.sealBroken) s.threatState = (s.sessionHolds >= 6) ? 'elevated' : 'normal'; // backend-calculated; legacy manual selector value is ignored
       // Forced migration: legacy state predates inputsCleared, and a finished
       // run must never resurrect Book/Total pages/Next step values in the
       // panel. Applied after seal validation so the migration itself cannot
@@ -369,6 +370,16 @@
     if (state.detonationExpiresAt && state.detonationExpiresAt < Date.now()) { state.detonation=false; state.detonationExpiresAt=0; logEvent('detonation-expired', 'detonation privilege expired after 12h', 'high'); }
   }
   const total = () => state.totalEvents;
+  // Dynamic session cap: once intake knows the book, the cap is the book's
+  // total events; before intake the mode cap is only a fallback.
+  const effectiveSessionCap = () => state.totalEvents > 0 ? state.totalEvents : modeProfile().cap;
+  // Threat is backend-calculated, never a panel selector: lockdown only on a
+  // broken seal/log, elevated on accumulated session holds (decays on each
+  // verified completion), normal otherwise.
+  function computeThreatState() {
+    state.threatState = state.sealBroken ? 'lockdown' : ((state.sessionHolds || 0) >= 6 ? 'elevated' : 'normal');
+    return state.threatState;
+  }
   const lastBlockPages = () => state.totalPages > 0
     ? state.totalPages - (total() - 1) * state.pagesPerEvent
     : state.pagesPerEvent;
@@ -567,9 +578,9 @@
     ${field('nextStep', 'Next step (resume point)', 'number', 'min="1"')}
     <label style="display:block;margin-bottom:8px">Mode<select id="mode" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box">${MODES.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></label>
     <div id="modeStatus" style="opacity:.85;margin-bottom:8px">Mode: Mission Mode</div>
-    <label style="display:block;margin-bottom:8px">Threat state<select id="threatState" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"><option value="normal">normal</option><option value="elevated">elevated</option><option value="lockdown">lockdown</option></select></label>
-    <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">KPI: —</div>
-    <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
+    <div id="threatState" style="opacity:.85;margin-bottom:8px">Threat state: normal</div>
+    <div id="kpiStatus" style="opacity:.9;margin-bottom:8px">Status: pronto · selo ok · sem incidentes</div>
+    <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: aguardando intake</div>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px;font-weight:700"><input id="detonationAutoSend" type="checkbox"> Detonation auto-send (resume at Next step)</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="conceptOnly" type="checkbox"> Concept only, no watermark/source</label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
@@ -624,16 +635,20 @@
     }
     els.conceptOnly.checked = !!state.safeOption;
     state.mode = enabledMode(state.mode); els.mode.value = state.mode;
-    els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · session cap ' + modeProfile().cap + ' · immediate send (interval ' + modeProfile().interval + 'ms)' + (modeProfile().strictKpi ? ' · strict KPI' : '');
-    els.threatState.value = state.threatState || 'normal';
-    { const k = kpi(); const open = state.incidents.filter(i => i.status === 'open').length;
-      const kpiGate = k.within ? 'within thresholds' : (modeProfile().strictKpi || state.threatState !== 'normal' ? 'OUTSIDE THRESHOLDS (hold in this mode/state)' : 'OUTSIDE THRESHOLDS (warning only; detonation can start)');
-      const kpiText = `KPI parse ${k.parseRate}% (target >=95) · hold ${k.holdRate}% (<=20) · block ${k.blockRate}% · send fail ${k.sendFailureRate}% (<=5) · avg ${k.avgMinutes}min/event · independent ${k.independentOk}/${k.independentOk + k.independentFail} · incidents open ${open} · near-miss ${state.telemetry.nearMisses || 0} · NC open ${(state.nonconformities || []).filter(x => x.status !== 'closed').length} · selftest ${verifierSelfTest().length ? 'FAILED' : 'ok'} · seal ${state.sealBroken ? 'BROKEN' : 'ok ' + String(state.stateSeal || '').slice(0, 8)} · log ${verifyLogChain() ? 'chain ok' : 'CHAIN BROKEN'}${state.logTruncated ? ' truncated ' + state.logTruncated : ''} · ${kpiGate}`;
-      if (els.kpi.textContent !== kpiText) els.kpi.textContent = kpiText; }
+    els.modeStatus.textContent = 'Mode: ' + els.mode.value + ' · cap ' + effectiveSessionCap() + ' events';
+    els.threatState.textContent = 'Threat state: ' + computeThreatState();
+    { const open = state.incidents.filter(i => i.status === 'open').length;
+      // Executive line only; KPI/seal/log detail stays in backend telemetry.
+      const execText = state.sealBroken || !verifyLogChain()
+        ? 'Status: bloqueado · verificar selo/log'
+        : open
+          ? 'Status: atenção · ' + open + ' incidente(s) aberto(s) · selo ok'
+          : 'Status: pronto · selo ok · sem incidentes';
+      if (els.kpi.textContent !== execText) els.kpi.textContent = execText; }
     const disc = state.discovery;
-    els.discovery.textContent = disc
-      ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
-      : 'Discovery: none yet';
+    els.discovery.textContent = disc && disc.applied
+      ? 'Discovery: book-' + disc.book + ' · ' + disc.totalPages + ' páginas · ' + disc.totalEvents + ' events'
+      : 'Discovery: aguardando intake';
     if (els.detonation.checked !== !!state.detonation) els.detonation.checked = !!state.detonation;
     const last = state.completedEvents[state.completedEvents.length - 1];
     els.event.textContent = last
@@ -680,12 +695,12 @@
     state.pagesPerEvent = STANDARD.pagesPerEvent;
     state.safeOption = els.conceptOnly.checked;
     state.mode = enabledMode(els.mode.value);
-    state.threatState = ['normal','elevated','lockdown'].includes(els.threatState.value) ? els.threatState.value : 'normal';
+    computeThreatState();
     if (state.safeOption) grantPrivilege();
     if (state.threatState === 'lockdown') state.detonation = false;
     save();
   }
-  [els.book, els.pages, els.next, els.conceptOnly, els.mode, els.threatState]
+  [els.book, els.pages, els.next, els.conceptOnly, els.mode]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
 
   const CASH_SOUND_URL = 'https://dropmotion.io/sound-effects/cash-register/cash-register-sound-effect.mp3';
@@ -868,7 +883,7 @@
     if (state.exerciseContext && state.exerciseContext !== exerciseContextOf()) return ['exercise acceptance bound to another run context: detonation self-validation required'];
     return [];
   }
-  const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-k7Qp2Xa', audio: 'fallback-first', pagesPerEvent: STANDARD.pagesPerEvent, sessionCap: 60, elevatedCap: 20 };
+  const BASELINE = { host: HOST, route: '/chat/<id>', composer: 'textarea', panel: 'eventPanel-k7Qp2Xa', audio: 'fallback-first', pagesPerEvent: STANDARD.pagesPerEvent, sessionCap: 'dynamic-total-events' };
   function baselineCheck() {
     const drift = [];
     if (location.hostname !== BASELINE.host && !location.hostname.endsWith('.' + BASELINE.host)) drift.push('host drift');
@@ -883,12 +898,12 @@
     expirePrivileges();
     const reasons = [...baselineCheck()];
     if (!isLeader()) reasons.push('another tab is leader');
-    if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
+    if (computeThreatState() === 'lockdown') reasons.push('lockdown: sends denied');
     if (state.exerciseMode) reasons.push('exercise mode: send simulated only');
     if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
     reasons.push(...authoritativeCheck(kind, state.nextStep));
     if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
-    if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
+    // KPI is backend telemetry only: historical parse/hold rates never block detonation activation.
     return reasons;
   }
   function exerciseAcceptanceCurrent() {
@@ -929,11 +944,11 @@
     if (composerCandidates().length !== 1 || sendButtonCandidates().length !== 1) recordNearMiss('send target ambiguity contained before click');
     { const inv = domInventory(); if (inv.panels !== 1 || inv.composers !== 1 || inv.sendButtons !== 1) reasons.push('DOM inventory cardinality hold ' + JSON.stringify(inv)); }
     if (!state.exerciseMode) reasons.push(...exerciseGateCheck());
-    if (!kpi().within && (state.threatState !== 'normal' || modeProfile().strictKpi)) reasons.push('KPI outside thresholds hold (' + state.mode + ')');
+    // KPI is backend telemetry only: historical parse/hold rates never block detonation activation.
     expirePrivileges();
-    if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
+    if (computeThreatState() === 'lockdown') reasons.push('lockdown: sends denied');
     if (state.exerciseMode) { if (!reasons.length) { state.exercisePassedAt = nowIso(); state.exerciseContext = exerciseContextOf(); logEvent('exercise-acceptance-passed', kind + ' step ' + (step || 0)); } bump('exerciseBlocked'); logEvent('exercise-send-blocked', kind + ' step ' + (step || 0)); reasons.push('exercise mode: send simulated only'); }
-    const sessionCap = Math.min(modeProfile().cap, state.threatState === 'elevated' ? BASELINE.elevatedCap : modeProfile().cap);
+    const sessionCap = effectiveSessionCap();
     if (state.sessionEvents >= sessionCap) reasons.push(state.mode + ' session cap ' + sessionCap + '; manual reconfirmation required');
     if (reasons.length) { recordHold(reasons[0]); return { ok: false, reasons }; }
     const nonceBytes=new Uint8Array(16); (window.crypto||{}).getRandomValues?crypto.getRandomValues(nonceBytes):nonceBytes.forEach((_,i)=>nonceBytes[i]=Math.floor(Math.random()*256)); const authorization = { runId: state.runId, kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), target: targetFingerprint(findSendButton()), attachmentFingerprint, nonce: [...nonceBytes].map(b=>b.toString(16).padStart(2,'0')).join(''), expiresAt: Date.now() + 15000, monotonicExpiresAt: performance.now() + 15000 }; logEvent('send-authorized', kind+' step '+(step||0)+' hash '+state.lastPreparedHash+' route '+routeKey());
@@ -1001,7 +1016,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
         logEvent('intake-filled-by-detonation', 'book-' + state.book); save();
         if (attachmentPresent()) { setStatus('intake filled and file attached; sending intake'); sendIntake(); }
         else setStatus('detonation on, intake filled: attach the MD/PDF and intake sends automatically');
-      } else { state.phase='blocked'; save(); setStatus('composer has your text; clear it, then Detonation fills intake and waits for the attachment'); }
+      } else { state.phase='blocked'; state.detonation=false; save(); render(); setStatus('composer has your text; clear it, then Detonation fills intake and waits for the attachment'); }
       return;
     }
     state.intakePending = true;
@@ -1013,7 +1028,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     logEvent('intake-send-intent', 'book-' + state.book);
     save();
     setStatus('sending intake with attachment; waiting INTAKE_READY to fill totals');
-    if (!runExerciseAcceptance('intake', 0)) { state.phase='blocked'; save(); return; }
+    if (!runExerciseAcceptance('intake', 0)) { state.phase='blocked'; state.detonation=false; save(); render(); return; }
     const authorization = authorizeSend('intake', 0); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
@@ -1048,7 +1063,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
     if (!state.runStartedAt) state.runStartedAt = nowIso();
     logEvent('send-intent', 'step ' + step);
     save();
-    if (!runExerciseAcceptance('step', step)) { state.phase='blocked'; state.pendingStep=0; save(); return; }
+    if (!runExerciseAcceptance('step', step)) { state.phase='blocked'; state.detonation=false; state.pendingStep=0; save(); render(); return; }
     const authorization = authorizeSend('step', step); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; state.pendingStep=0; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
@@ -1412,7 +1427,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
   }
 
   let lastShown = '';
-  function scan() { document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=modeProfile().cap&&state.detonation){state.detonation=false;state.phase='blocked';save();setStatus('hold: ' + state.mode + ' session cap ' + modeProfile().cap + ' events; detonate manually to reconfirm');return;}
+  function scan() { document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); }); if(!isLeader()){setStatus('hold: another tab is leader'); return;} if(state.sessionEvents>=effectiveSessionCap()&&state.detonation&&state.totalEvents>0&&state.nextStep<=state.totalEvents){state.detonation=false;state.phase='blocked';save();setStatus('hold: session cap ' + effectiveSessionCap() + ' events (book total); detonate manually to reconfirm');return;}
     if (!panel.isConnected) ensurePanel();
     if (!onRunRoute()) {
       pendingHash = '';
@@ -1583,13 +1598,13 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       const key = drift.join(';');
       if (drift.length && heartbeatAlertedFor !== key) { heartbeatAlertedFor = key; state.detonation = false; state.phase = 'blocked'; recordHold('heartbeat invariant: ' + drift[0]); logEvent('heartbeat-invariant-hold', key, 'high'); save(); setStatus('hold: heartbeat invariant drift: ' + drift[0]); }
       else if (!drift.length) heartbeatAlertedFor = '';
-      if (heartbeatTick % 15 === 0 && !verifyLogChain()) { state.detonation = false; state.phase = 'blocked'; state.threatState = 'lockdown'; logEvent('heartbeat-log-chain-broken', 'log chain failed periodic revalidation', 'high'); save(); setStatus('lockdown: log chain broken on heartbeat revalidation'); }
+      if (heartbeatTick % 15 === 0 && !verifyLogChain()) { state.detonation = false; state.phase = 'blocked'; state.sealBroken = true; state.threatState = 'lockdown'; logEvent('heartbeat-log-chain-broken', 'log chain failed periodic revalidation', 'high'); save(); setStatus('lockdown: log chain broken on heartbeat revalidation'); }
     }
     if (!panel.isConnected) ensurePanel();
     if (routeKey() !== lastRoute) onRouteChange('interval');
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, exerciseAcceptanceCurrent, attachmentGate, domInventory, verifierSelfTest, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, authoritativeCheck, exerciseGateCheck, exerciseContextOf, runExerciseAcceptance, exerciseAcceptanceCurrent, attachmentGate, domInventory, verifierSelfTest, effectiveSessionCap, computeThreatState, recordNearMiss, protectionInventory, debrief, sha256Hex, sealOf, sealOfLegacy, TOLERANCES, MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();

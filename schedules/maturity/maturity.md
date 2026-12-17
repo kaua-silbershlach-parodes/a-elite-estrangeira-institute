@@ -24,7 +24,8 @@ Parse rate at least 95 percent. Hold rate at most 20 percent of
 verdicts. Send failure rate at most 5 percent. Block rate, average
 minutes per event, independent verification pass count and open
 incidents are tracked every run and archived on new run.
-Outside thresholds in elevated state holds the run. Three holds
+KPI is backend telemetry and never blocks detonation activation
+by itself; the panel shows one executive status line. Three holds
 with the same cause open an incident; closure requires review,
 corrective action and re-measurement on the next run.
 
@@ -32,7 +33,9 @@ corrective action and re-measurement on the next run.
 
 Detonation self-validation never sends; the backend exercise
 simulation authorizes in simulation only and records the blocked
-send before the real send continues. Elevated state caps the
-session at 20 events.
+send before the real send continues. The session cap is dynamic:
+the book total events once intake is known. Threat is calculated
+in the backend (elevated on accumulated session holds, lockdown
+only on a broken seal or log chain; no panel selector).
 Lockdown denies every send. Lessons are recorded with the change
 they require and close only after the change is re-measured.
