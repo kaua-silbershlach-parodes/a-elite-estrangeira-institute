@@ -47,7 +47,7 @@ Cash sound: the panel toggle plays a cash-register sound only when an event comp
 Governance lives in policy/policy.md: owner, authority, risk
 register, inventory, baseline and acceptance. Maturity lives in
 maturity/maturity.md: target by domain, KPI thresholds, exercise
-and lessons. Modes live in modes/modes.md. No advance outside
+and lessons. Modes live in use-cases/modes.md. No advance outside
 the verdict: recovered
 completion passes the same verdict and independent verification
 against the published commit, runbook and census. Privileges

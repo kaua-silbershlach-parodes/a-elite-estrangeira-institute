@@ -10,7 +10,7 @@ Intelligence Cycle. Times are Brasilia time.
 - [matrix/matrix.md](matrix/matrix.md) - external actions outside a book.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
 - [policy/policy.md](policy/policy.md) - owner, authority, risk, inventory, baseline, acceptance.
-- [modes/modes.md](modes/modes.md) - operating modes, session caps, intervals, disabled modes.
+- [use-cases/modes.md](use-cases/modes.md) - operating modes, session caps, intervals, disabled modes.
 - [maturity/maturity.md](maturity/maturity.md) - target by domain, KPI thresholds, exercise, lessons.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
 - [userscripts/control.js](userscripts/control.js) - event userscript.
