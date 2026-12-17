@@ -41,13 +41,13 @@ range, never as a false exact number.
 
 ## Totals
 
-| Date | Events | Budget | Cumulative |
-|---|---:|---:|---:|
-| [2026-12-07](../runs/2026/12/07.md) | 24 | $1,174.39 | $1,174.39 |
-| [2026-12-09](../runs/2026/12/09.md) | 28 | $3,511.30 | $4,685.69 |
-| [2026-12-16](../runs/2026/12/16.md) | 56 | $29,216.99 | $33,902.68 |
-| [2026-12-17](../runs/2026/12/17.md) | 21 | $9,392.53 | **$43,295.21** |
-| **Total** | **129** | **$43,295.21** | |
+| Date | Events | Cumulative events | Budget | Cumulative | Average/event | Share | Total time |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [2026-12-07](../runs/2026/12/07.md) | 24 | 24 | $1,174.39 | $1,174.39 | $48.93 | 2.7% | 1h20min49s |
+| [2026-12-09](../runs/2026/12/09.md) | 28 | 52 | $3,511.30 | $4,685.69 | $125.40 | 8.1% | 2h49min47s |
+| [2026-12-16](../runs/2026/12/16.md) | 56 | 108 | $29,216.99 | $33,902.68 | $521.73 | 67.5% | 5h13min00s |
+| [2026-12-17](../runs/2026/12/17.md) | 21 | 129 | $9,392.53 | **$43,295.21** | $447.26 | 21.7% | 1h45min00s |
+| **Total** | **129** | | **$43,295.21** | | **$335.62** | **100%** | **11h08min36s** |
 
 ```mermaid
 xychart-beta
@@ -58,7 +58,10 @@ xychart-beta
     line [1174.39, 4685.69, 33902.68, 43295.21]
 ```
 
-Each event updates its day row, the census and this registry
+Average/event is the day budget divided by its events, Share is
+the day budget over the general total, and Total time is copied
+from the census, which remains its source. Each event updates
+its day row, the census and this registry
 together: the day total, the cumulative total and the general
 total move by exactly the value of the event, and the chart
 below the table carries the same day and cumulative numbers.
