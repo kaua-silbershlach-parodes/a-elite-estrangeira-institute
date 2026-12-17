@@ -1235,7 +1235,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       simulation_executive_summary_defined: true,
       simulation_results_correlated_with_assessment: true,
       index_coverage_mapped: true,
-      index_references_resolved: true
+      index_references_resolved: true,
+      adversary_sector_geography_matched: true,
+      adversary_intent_opportunity_capability_scored: true,
+      indicator_durability_classified: true,
+      ttp_levels_decomposed: true,
+      tool_technique_links_mapped: true,
+      adversary_profile_phases_structured: true,
+      attribution_confidence_recorded: true,
+      profile_unknowns_marked: true,
+      matrix_coverage_layers_separated: true,
+      technique_coverage_scored: true,
+      scenario_categories_numbered: true,
+      scenario_phases_ordered: true,
+      scenario_goal_and_intent_defined: true,
+      scenario_techniques_sequenced: true,
+      scenario_gaps_reviewed: true,
+      emulation_plan_reviewed: true,
+      execution_manual_reviewed: true,
+      lab_environment_configured: true,
+      lab_scope_and_rules_acknowledged: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1256,6 +1275,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.lateral_movement_objective_ready
     assert result.exercise_closure_ready
     assert result.retest_automation_ready
+    assert result.threat_intelligence_scenario_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1507,6 +1527,25 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :simulation_results_uncorrelated in result.gaps
     assert :index_coverage_unmapped in result.gaps
     assert :index_references_unresolved in result.gaps
+    assert :adversary_sector_geography_unmatched in result.gaps
+    assert :adversary_intent_opportunity_capability_unscored in result.gaps
+    assert :indicator_durability_unclassified in result.gaps
+    assert :ttp_levels_not_decomposed in result.gaps
+    assert :tool_technique_links_unmapped in result.gaps
+    assert :adversary_profile_phases_unstructured in result.gaps
+    assert :attribution_confidence_unrecorded in result.gaps
+    assert :profile_unknowns_unmarked in result.gaps
+    assert :matrix_coverage_layers_not_separated in result.gaps
+    assert :technique_coverage_unscored in result.gaps
+    assert :scenario_categories_unnumbered in result.gaps
+    assert :scenario_phases_unordered in result.gaps
+    assert :scenario_goal_and_intent_undefined in result.gaps
+    assert :scenario_techniques_unsequenced in result.gaps
+    assert :scenario_gaps_unreviewed in result.gaps
+    assert :emulation_plan_unreviewed in result.gaps
+    assert :execution_manual_unreviewed in result.gaps
+    assert :lab_environment_unconfigured in result.gaps
+    assert :lab_scope_and_rules_unacknowledged in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
@@ -1517,5 +1556,6 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     refute result.lateral_movement_objective_ready
     refute result.exercise_closure_ready
     refute result.retest_automation_ready
+    refute result.threat_intelligence_scenario_ready
   end
 end

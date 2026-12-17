@@ -1546,6 +1546,82 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :index_references_resolved, false),
           :index_references_unresolved
         )
+        |> add_if(
+          not flag(request, :adversary_sector_geography_matched, false),
+          :adversary_sector_geography_unmatched
+        )
+        |> add_if(
+          not flag(request, :adversary_intent_opportunity_capability_scored, false),
+          :adversary_intent_opportunity_capability_unscored
+        )
+        |> add_if(
+          not flag(request, :indicator_durability_classified, false),
+          :indicator_durability_unclassified
+        )
+        |> add_if(
+          not flag(request, :ttp_levels_decomposed, false),
+          :ttp_levels_not_decomposed
+        )
+        |> add_if(
+          not flag(request, :tool_technique_links_mapped, false),
+          :tool_technique_links_unmapped
+        )
+        |> add_if(
+          not flag(request, :adversary_profile_phases_structured, false),
+          :adversary_profile_phases_unstructured
+        )
+        |> add_if(
+          not flag(request, :attribution_confidence_recorded, false),
+          :attribution_confidence_unrecorded
+        )
+        |> add_if(
+          not flag(request, :profile_unknowns_marked, false),
+          :profile_unknowns_unmarked
+        )
+        |> add_if(
+          not flag(request, :matrix_coverage_layers_separated, false),
+          :matrix_coverage_layers_not_separated
+        )
+        |> add_if(
+          not flag(request, :technique_coverage_scored, false),
+          :technique_coverage_unscored
+        )
+        |> add_if(
+          not flag(request, :scenario_categories_numbered, false),
+          :scenario_categories_unnumbered
+        )
+        |> add_if(
+          not flag(request, :scenario_phases_ordered, false),
+          :scenario_phases_unordered
+        )
+        |> add_if(
+          not flag(request, :scenario_goal_and_intent_defined, false),
+          :scenario_goal_and_intent_undefined
+        )
+        |> add_if(
+          not flag(request, :scenario_techniques_sequenced, false),
+          :scenario_techniques_unsequenced
+        )
+        |> add_if(
+          not flag(request, :scenario_gaps_reviewed, false),
+          :scenario_gaps_unreviewed
+        )
+        |> add_if(
+          not flag(request, :emulation_plan_reviewed, false),
+          :emulation_plan_unreviewed
+        )
+        |> add_if(
+          not flag(request, :execution_manual_reviewed, false),
+          :execution_manual_unreviewed
+        )
+        |> add_if(
+          not flag(request, :lab_environment_configured, false),
+          :lab_environment_unconfigured
+        )
+        |> add_if(
+          not flag(request, :lab_scope_and_rules_acknowledged, false),
+          :lab_scope_and_rules_unacknowledged
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1835,6 +1911,31 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :simulation_results_uncorrelated,
                :index_coverage_unmapped,
                :index_references_unresolved
+             ],
+             &(&1 in gaps)
+           ),
+         threat_intelligence_scenario_ready:
+           not Enum.any?(
+             [
+               :adversary_sector_geography_unmatched,
+               :adversary_intent_opportunity_capability_unscored,
+               :indicator_durability_unclassified,
+               :ttp_levels_not_decomposed,
+               :tool_technique_links_unmapped,
+               :adversary_profile_phases_unstructured,
+               :attribution_confidence_unrecorded,
+               :profile_unknowns_unmarked,
+               :matrix_coverage_layers_not_separated,
+               :technique_coverage_unscored,
+               :scenario_categories_unnumbered,
+               :scenario_phases_unordered,
+               :scenario_goal_and_intent_undefined,
+               :scenario_techniques_unsequenced,
+               :scenario_gaps_unreviewed,
+               :emulation_plan_unreviewed,
+               :execution_manual_unreviewed,
+               :lab_environment_unconfigured,
+               :lab_scope_and_rules_unacknowledged
              ],
              &(&1 in gaps)
            ),
