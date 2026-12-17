@@ -113,4 +113,4 @@ recorded decision.
 | Recovery | 10 | 3000ms | repair and resume only, no new scope |
 | Mission | 60 | 1200ms | balanced default |
 
-Training, Power Training, Boss Raid, Arena, Guild and Party are disabled in this extension; Illuminati Mission Control executable only, when the A Elite Estrangeira Institute executable is ready. Farming, Defense, Recovery and Mission are the enabled modes. A stored or requested disabled mode falls back to Mission. The owner sets an enabled mode in the panel; a reply may request the next enabled mode with [MODE: <mode>]. No mode raises privilege, extends expiry, or bypasses verdict, independent verification, exercise, lockdown or kill switch.
+Training, Power Training, Boss Raid, Arena, Guild, Party: Illuminati Mission Control executable only. Farming, Defense, Recovery, and Mission enabled; disabled falls back to Mission. No mode bypasses verdict, lockdown, exercise or kill switch.
