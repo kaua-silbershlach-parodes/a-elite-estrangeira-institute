@@ -447,7 +447,7 @@
   }
   function verdictContinue(parsed, commitUrl, step, range, censusBefore, isLast) {
     const reasons = [];
-    if (!/^https:\/\/github\.com\/[^/]+\/[^/]+\/commit\/[0-9a-f]{7,40}$/i.test(commitUrl||'')) reasons.push('valid commit URL missing'); if (parsed.budget && Number(parsed.budget) > 10000) reasons.push('budget anomaly hold'); if(isLast!==undefined && !!parsed.pressOpen!==!!isLast)reasons.push('Press mismatch');
+    if (!/^https:\/\/github\.com\/[^/]+\/[^/]+\/commit\/[0-9a-f]{7,64}$/i.test(commitUrl||'')) reasons.push('valid commit URL missing'); if (parsed.budget && Number(parsed.budget) > 10000) reasons.push('budget anomaly hold'); if(isLast!==undefined && !!parsed.pressOpen!==!!isLast)reasons.push('Press mismatch');
     if (!Number.isFinite(parsed.step)) reasons.push('step missing');
     else if (parsed.step !== step) reasons.push('step ' + parsed.step + ' != pending ' + step);
     if (!Number.isFinite(parsed.rangeStart) || !Number.isFinite(parsed.rangeEnd)) reasons.push('page range missing');
@@ -497,7 +497,7 @@
       ...safe,
       'Poste primeiro o commit do código: mensagem curta em inglês, verbo primeiro, diferente a cada Step, sem nome de fonte ou marca. Verifique o commit no main (SHA ancestral do HEAD, conteúdo presente).',
       `Depois, em commit proprio, atualize juntos ${runPath()}, schedules/census/census.md e schedules/budget/budget.md. Census incrementa exatamente +1 neste event, budget soma o valor calculado do event no total do dia, na coluna Cumulative de todos os dias seguintes e no total geral, incrementa Cumulative events do dia e dos dias seguintes, recalcula Average/event do dia e do total e Share de todos os dias, copia Total time do census (fonte do tempo) para o dia e o total, e atualiza no grafico Mermaid abaixo da tabela os conjuntos bar (valor do dia) e line (cumulative) com os mesmos numeros, elevando o teto do y-axis quando o cumulative passar dele, metricas com todos os events sem colapsar. A linha nunca linka o commit que a contem.`,
-      'Data dinamica: o runbook acima foi calculado agora em Brasilia time; se a conclusao cruzar a meia-noite de Brasilia, use o arquivo do novo dia e indexe no README. Runbook novo abre com o titulo exato \'# SCHEDULE OF THE PRESIDENT\', linha em branco, a data por extenso em ingles (ex.: Thursday, December 17, 2026), linha em branco, antes da tabela. Indexe runbook novo em schedules/README.md se ainda nao estiver la. Nenhum arquivo de book e escrito: schedules guarda apenas dias.',
+      'Data dinamica: o runbook acima foi calculado agora em Brasilia time; se a conclusao cruzar a meia-noite de Brasilia, use o arquivo do novo dia e indexe no README. Runbook novo abre com o titulo exato \'# SCHEDULE OF THE PRESIDENT\', linha em branco, a data por extenso em ingles (ex.: Thursday, December 17, 2026 (Brasilia time)), linha em branco, antes da tabela. Indexe runbook novo em schedules/README.md se ainda nao estiver la. Nenhum arquivo de book e escrito: schedules guarda apenas dias.',
       'Linha exata Time | Event | Location | Project Officer | Press | Budget | Note: Time em Brasilia time no momento da conclusão; Event em caixa alta nomeando o que o ciclo fez, sem termo da fonte; Location A Elite Estrangeira Institute; Project Officer Kauã Silbershlach Parodes; Press ' + (step === t ? 'Open (último event)' : 'Closed') + '; Budget with the calculated value of the event, by the formula and factors in schedules/budget/budget.md, never a fixed price; Note curta, igual ao subject do commit do código, terminando com o hyperlink completo do commit entre parênteses ([commit abc1234](URL)).',
       'Tabela sem blank lines: insira a linha imediatamente apos a ultima linha da tabela, antes do fecho, com zero linhas vazias entre cabecalho, separador e linhas, no runbook e no matrix. Antes do commit de schedule, valide a continuidade da tabela (cabecalho, separador e linhas com zero linhas vazias entre eles) e: linha presente uma vez no runbook, Press correto, link existente, horarios monotonicos; blank lines antigas dentro da tabela: remova so as linhas vazias, sem alterar conteudo, e reporte. Mantenha o fecho exato RON: A Elite Estrangeira Institute, com exatamente uma linha em branco antes dele.',
       'Não poste userscript nem use case sem ordem explícita minha. Sincronize o Windows depois do commit de schedule para o main verificado, 0 commits faltando, home 200; se o sync falhar, registre publicado com sync pendente e não republice nada.',
@@ -1121,8 +1121,79 @@
     }
   }
 
+
+  function moneyOf(s) { const m = String(s || '').replace(/[*$,]/g, '').match(/-?\d+(?:\.\d+)?/); return m ? Number(m[0]) : NaN; }
+  function tableRows(text) {
+    const lines = String(text || '').split('\n'); const rows = []; const reasons = [];
+    let started = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^\|.*\|\s*$/.test(line)) { started = true; rows.push(line); continue; }
+      if (started && line.trim() === '' && /^\|.*\|\s*$/.test(lines[i + 1] || '')) reasons.push('table continuity: blank line inside table');
+      if (started && line.trim() !== '' && !/^\|/.test(line) && rows.length > 1) break;
+    }
+    return { rows, reasons };
+  }
+  function cellsOf(row) { return row.split('|').slice(1, -1).map(c => c.trim()); }
+  function verifyRegistries(runbook, census, budget, sha, step, parsedReply, isLast) {
+    const reasons = [];
+    const rb = tableRows(runbook); reasons.push(...rb.reasons);
+    const data = rb.rows.slice(2).map(cellsOf);
+    if (!data.length) reasons.push('runbook table empty');
+    if (!/\n\nRON: A Elite Estrangeira Institute\s*$/.test(runbook)) reasons.push('runbook RON fecho');
+    let prev = -1;
+    data.forEach(c => { const m = String(c[0]).match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if (!m) { reasons.push('runbook time shape'); return; } let h = Number(m[1]) % 12; if (/PM/i.test(m[3])) h += 12; const mins = h * 60 + Number(m[2]); if (mins < prev) reasons.push('runbook times not monotonic'); prev = mins; });
+    const mine = rb.rows.filter(r => r.includes('/commit/' + sha.slice(0, 7)) || r.includes(sha));
+    if (mine.length !== 1) reasons.push('runbook row for commit count ' + mine.length);
+    else {
+      const c = cellsOf(mine[0]);
+      if (isLast !== undefined && (c[4] === 'Open') !== !!isLast) reasons.push('runbook Press mismatch');
+      if (parsedReply && parsedReply.budget && Math.abs(moneyOf(c[5]) - Number(parsedReply.budget)) > 0.005) reasons.push('runbook Budget != reply budget');
+    }
+    const cen = tableRows(census); reasons.push(...cen.reasons);
+    const cenData = cen.rows.slice(2).map(cellsOf);
+    const cenTotal = cenData.find(c => /Total/.test(c[0]));
+    const cenDays = cenData.filter(c => /2026|20\d\d-/.test(c[0]));
+    if (!cenTotal) reasons.push('census total missing');
+    else {
+      if (state.censusBefore > 0 && moneyOf(cenTotal[1]) !== state.censusBefore + step) reasons.push('census total != expected ' + (state.censusBefore + step));
+      if (cenDays.reduce((a, c) => a + moneyOf(c[1]), 0) !== moneyOf(cenTotal[1])) reasons.push('census events sum mismatch');
+      if (Math.abs(cenDays.reduce((a, c) => a + moneyOf(c[4]), 0) - moneyOf(cenTotal[4])) > 0.01) reasons.push('census budget sum mismatch');
+    }
+    const bud = tableRows(budget); reasons.push(...bud.reasons);
+    const budData = bud.rows.slice(2).map(cellsOf);
+    const budTotal = budData.find(c => /Total/.test(c[0]));
+    const budDays = budData.filter(c => /20\d\d-/.test(c[0]));
+    if (!budTotal || !budDays.length) reasons.push('budget totals missing');
+    else {
+      let cumE = 0, cumB = 0;
+      budDays.forEach(c => { cumE += moneyOf(c[1]); cumB += moneyOf(c[3]);
+        if (moneyOf(c[2]) !== cumE) reasons.push('budget cumulative events mismatch');
+        if (Math.abs(moneyOf(c[4]) - cumB) > 0.01) reasons.push('budget cumulative mismatch');
+        if (Math.abs(moneyOf(c[5]) - moneyOf(c[3]) / moneyOf(c[1])) > 0.01) reasons.push('budget average mismatch');
+        if (Math.abs(moneyOf(c[6]) - 100 * moneyOf(c[3]) / moneyOf(budTotal[3])) > 0.15) reasons.push('budget share mismatch'); });
+      if (moneyOf(budTotal[1]) !== cumE) reasons.push('budget total events mismatch');
+      if (Math.abs(moneyOf(budTotal[3]) - cumB) > 0.01) reasons.push('budget total mismatch');
+      if (cenTotal && Math.abs(moneyOf(budTotal[3]) - moneyOf(cenTotal[4])) > 0.01) reasons.push('budget total != census total');
+      const bar = budget.match(/bar \[([^\]]+)\]/), line = budget.match(/line \[([^\]]+)\]/);
+      if (!bar || !line) reasons.push('budget chart missing');
+      else {
+        const bars = bar[1].split(',').map(Number), lines2 = line[1].split(',').map(Number);
+        budDays.forEach((c, i) => { if (Math.abs(bars[i] - moneyOf(c[3])) > 0.01) reasons.push('budget chart bar mismatch'); if (Math.abs(lines2[i] - moneyOf(c[4])) > 0.01) reasons.push('budget chart line mismatch'); });
+      }
+    }
+    const dayMatch = runPath().match(/(\d{4})\/(\d{2})\/(\d{2})\.md/);
+    if (dayMatch && cenDays.length) {
+      const day = cenDays.find(c => c[0].includes(dayMatch[1] + '-' + dayMatch[2] + '-' + dayMatch[3]));
+      const runSum = data.reduce((a, c) => a + moneyOf(c[5]), 0);
+      if (!day) reasons.push('census day row missing');
+      else if (Math.abs(runSum - moneyOf(day[4])) > 0.01) reasons.push('runbook day budget sum != census day budget');
+      if (day && data.length !== moneyOf(day[1])) reasons.push('runbook rows != census day events');
+    }
+    return reasons;
+  }
   async function verifyIndependent(commitUrl, step, parsedReply) {
-    const m = String(commitUrl || '').match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/commit\/([0-9a-f]{7,40})$/i);
+    const m = String(commitUrl || '').match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/commit\/([0-9a-f]{7,64})$/i);
     if (!m) return { ok: false, reasons: ['independent verification: commit URL shape'] };
     const [, owner, repo, sha] = m;
     try {
@@ -1136,11 +1207,8 @@
         return r.text();
       };
       const [runbook, census, budget] = await Promise.all([raw(runPath()), raw('schedules/census/census.md'), raw('schedules/budget/budget.md')]);
-      const reasons = [];
-      if (!runbook.includes('/commit/' + sha.slice(0, 7)) && !runbook.includes(sha)) reasons.push('independent verification: runbook row link missing');
-      const censusTotal = census.match(/\*\*Total\*\*\s*\|\s*\*\*(\d+)\*\*/);
-      if (state.censusBefore > 0 && (!censusTotal || Number(censusTotal[1]) < state.censusBefore + step)) reasons.push('independent verification: census total below expected');
-      if (parsedReply && parsedReply.budget && !budget.includes('$')) reasons.push('independent verification: budget registry unreadable');
+      const reasons = verifyRegistries(runbook, census, budget, sha, step, parsedReply, step === total())
+        .map(r => 'independent verification: ' + r);
       return { ok: reasons.length === 0, reasons };
     } catch (e) {
       return { ok: false, reasons: ['independent verification unavailable: ' + String(e && e.message || e)] };
@@ -1533,6 +1601,6 @@
     else scan();
   }, 2000);
   window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
+    parseIntake, validateIntake, parseEventReply, markerOf, verdictContinue, verifyRegistries, tableRows, kpi, verifyLogChain, baselineCheck, preflight, classifyBlock, MODES, DISABLED_MODES, ENABLED_MODES, enabledMode, MODE_PROFILES, modeProfile, getState: () => Object.freeze(JSON.parse(JSON.stringify(state))) };
   scan();
 })();

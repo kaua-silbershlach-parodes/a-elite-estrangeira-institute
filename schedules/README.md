@@ -1,7 +1,6 @@
 # Schedules Index
 
-Single entry point for the Institute schedules. Every block is an
-Intelligence Cycle. Times are Brasilia time.
+Single entry point for the Institute schedules. Every block is an event. Times are Brasilia time.
 
 ## Registry
 
