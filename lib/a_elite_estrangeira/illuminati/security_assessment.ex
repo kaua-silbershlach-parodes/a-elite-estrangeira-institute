@@ -262,7 +262,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
       gaps =
         []
         |> add_if(owner == approver, :owner_self_approved)
-        |> add_if(expires_in_days < 0, :acceptance_expired)
+        |> add_if(expires_in_days <= 0, :acceptance_expired)
         |> add_if(not flag(request, :management_approved, false), :management_approval_missing)
         |> add_if(not flag(request, :review_scheduled, false), :review_unscheduled)
 
@@ -744,6 +744,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
         |> add_if(not flag(request, :escalation_contact_defined, false), :escalation_missing)
         |> add_if(tester_skill < 3, :tester_skill_unproven)
         |> add_if(tested < in_scope, :coverage_incomplete)
+        |> add_if(tested > in_scope, :tested_outside_scope)
         |> add_if(
           perspective == :external and not flag(request, :perimeter_in_scope, false),
           :perimeter_out_of_scope
@@ -767,6 +768,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
          contract_hash: contract,
          phases: @penetration_phases,
          coverage_percent: percent(tested, in_scope),
+         out_of_scope_asset_count: max(tested - in_scope, 0),
          timebox_hours: timebox_hours,
          business_process_first: true,
          narrower_than_full_assessment: true,

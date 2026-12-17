@@ -210,6 +210,21 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :owner_self_approved in result.gaps
   end
 
+  test "risk acceptance expiring today is expired" do
+    request = %{
+      owner_hash: "owner",
+      approver_hash: "manager",
+      rationale_hash: "rationale",
+      expires_in_days: 0,
+      management_approved: true,
+      review_scheduled: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.accepted_risk(request)
+    refute result.accepted
+    assert :acceptance_expired in result.gaps
+  end
+
   test "audit plan requires internal external and independence" do
     assert {:ok, result} = SecurityAssessment.audit_plan(audit())
     assert result.ready
@@ -571,6 +586,31 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :tester_legal_review_missing in result.gaps
     assert :perimeter_out_of_scope in result.gaps
     assert :coverage_incomplete in result.gaps
+  end
+
+  test "penetration engagement flags testing outside authorized scope" do
+    request = %{
+      scopes: [:server_side],
+      perspective: :internal,
+      permission_hash: "permission",
+      contract_hash: "contract",
+      tester_skill: 5,
+      timebox_hours: 8,
+      in_scope_asset_count: 10,
+      tested_asset_count: 12,
+      legal_review_tester_side: true,
+      legal_review_client_side: true,
+      rules_of_engagement_defined: true,
+      window_defined: true,
+      stop_conditions_defined: true,
+      data_handling_defined: true,
+      escalation_contact_defined: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.penetration_engagement(request)
+    refute result.ready_to_run
+    assert :tested_outside_scope in result.gaps
+    assert result.out_of_scope_asset_count == 2
   end
 
   test "compromise proves susceptibility but failure proves nothing" do
