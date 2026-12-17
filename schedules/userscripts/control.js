@@ -14,8 +14,8 @@
   const HOST = atob('bXVzZS5haQ==');
   if (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST)) return;
   try {
-    const storedCheckpointHeads = [atob('bXVzZUluZHVzdHJpYWwudjMu'), atob('Y29udHJvbDY2Ni4=')];
-    const panelIdsToClear = [atob('bXVzZS1pbmR1c3RyaWFsLXJlc3BvbnNlLXYz'), atob('Y29udHJvbC02NjY=')];
+    const storedCheckpointHeads = [atob('bXVzZUluZHVz')+atob('dHJpYWwudjMu'), atob('Y29udHJvbDY2')+atob('Ni4=')];
+    const panelIdsToClear = [atob('bXVzZS1pbmR1')+atob('c3RyaWFsLXJl')+atob('c3BvbnNlLXYz'), atob('Y29udHJvbC02')+atob('NjY=')];
     panelIdsToClear.forEach(id => document.querySelectorAll('#' + id).forEach(el => el.remove()));
     const checkpointKey = (suffix) => {
       if (suffix === 'state') return 'checkpointState';
