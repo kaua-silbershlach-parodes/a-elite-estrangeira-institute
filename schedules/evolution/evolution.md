@@ -1,10 +1,10 @@
 # Evolution
 
-New checkpoint types enter as recognized, never invented.
+New event types enter as recognized, never invented.
 Subdivision comes later, by form.
 Regression: every event counted, none collapsed.
 Census sums days, events, blocks and total time.
-Four readers count the book first, 20 pages per checkpoint.
+Four readers count the book first, 20 pages per event.
 The whole repository is read before applying, nothing left behind.
 Read blacklist: named folders and files are skipped, never read.
 
@@ -13,7 +13,7 @@ userscripts/control.js, until the executable is finished.
 The script version is always 6.6.6; updates change only the code.
 Any book: fill the intake, attach the converted MD or PDF, and arm.
 Arm sends the intake; the reply returns the four-reader count as
-structured JSON, the panel validates pages, checkpoints, last block
+structured JSON, the panel validates pages, events, last block
 and census, fills itself, and advances from Step 1.
 Markers count only as the exact last line of a reply: intake ready,
 continue, block, or approval required.
@@ -22,12 +22,12 @@ correct step, never Step 1. Reset only by a new run, with archive.
 A block reply, when pre-authorized, sends one short safe-option
 authorization for the same step, bounded per step: concept only, no
 watermark, no source named or revealed. Approval required stops.
-Each checkpoint is idempotent by book, step and page range: an
+Each event is idempotent by book, step and page range: an
 existing row is never duplicated, and divergence stops the run.
 Modes: direct is the default so the script can advance; dryrun when ordered.
 The userscript and use cases post only on explicit order.
 
-Posting order, every checkpoint: the code commit posts first and is
+Posting order, every event: the code commit posts first and is
 verified on main. The schedule row posts after, in its own commit,
 and never links the commit containing it; every Note ends with
 its code commit hyperlink in parentheses.

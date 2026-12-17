@@ -14,31 +14,31 @@
   const HOST = atob('bXVzZS5haQ==');
   if (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST)) return;
   try {
-    const storedCheckpointHeads = [atob('bXVzZUluZHVz')+atob('dHJpYWwudjMu'), atob('Y29udHJvbDY2')+atob('Ni4=')];
-    const panelIdsToClear = [atob('bXVzZS1pbmR1')+atob('c3RyaWFsLXJl')+atob('c3BvbnNlLXYz'), atob('Y29udHJvbC02')+atob('NjY=')];
+    const storedEventHeads = [atob('bXVzZUluZHVz')+atob('dHJpYWwudjMu'), atob('Y29udHJvbDY2')+atob('Ni4='), atob('Y2hlY2twb2k=')+atob('bnQ=')];
+    const panelIdsToClear = [atob('bXVzZS1pbmR1')+atob('c3RyaWFsLXJl')+atob('c3BvbnNlLXYz'), atob('Y29udHJvbC02')+atob('NjY='), atob('Y2hlY2twb2lu')+atob('dFBhbmVsLWs3')+atob('UXAyWGE=')];
     panelIdsToClear.forEach(id => document.querySelectorAll('#' + id).forEach(el => el.remove()));
-    const checkpointKey = (suffix) => {
-      if (suffix === 'state') return 'checkpointState';
-      if (suffix === 'panelPos') return 'checkpointPanelPosition';
-      if (suffix.startsWith('state.')) return 'checkpointState.' + suffix.slice(6);
-      return 'checkpoint' + suffix.charAt(0).toUpperCase() + suffix.slice(1);
+    const eventKey = (suffix) => {
+      if (suffix === 'state') return 'eventState';
+      if (suffix === 'panelPos') return 'eventPanelPosition';
+      if (suffix.startsWith('state.')) return 'eventState.' + suffix.slice(6);
+      return 'event' + suffix.charAt(0).toUpperCase() + suffix.slice(1);
     };
-    storedCheckpointHeads.forEach(keyHead => {
+    storedEventHeads.forEach(keyHead => {
       Object.keys(localStorage).filter(k => k.startsWith(keyHead)).forEach(k => {
-        const checkpointKeyName = checkpointKey(k.slice(keyHead.length));
-        if (localStorage.getItem(checkpointKeyName) === null) localStorage.setItem(checkpointKeyName, localStorage.getItem(k));
+        const eventKeyName = eventKey(k.slice(keyHead.length));
+        if (localStorage.getItem(eventKeyName) === null) localStorage.setItem(eventKeyName, localStorage.getItem(k));
         localStorage.removeItem(k);
       });
     });
   } catch {}
-  if (window.__checkpointRunner && window.__checkpointRunner.ensure) {
-    window.__checkpointRunner.ensure();
+  if (window.__eventRunner && window.__eventRunner.ensure) {
+    window.__eventRunner.ensure();
     return;
   }
-  document.querySelectorAll('#checkpointPanel-k7Qp2Xa').forEach(el => el.remove());
+  document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => el.remove());
 
-  const KEY = 'checkpointState';
-  const POS = 'checkpointPanelPosition';
+  const KEY = 'eventState';
+  const POS = 'eventPanelPosition';
   const TZ = 'America/Sao_Paulo';
   const clampInt = (v, min, max, fb) => {
     const n = Math.floor(Number(v));
@@ -69,8 +69,8 @@
     version: 3,
     book: 5,
     totalPages: 0,
-    pagesPerCheckpoint: 20,
-    totalCheckpoints: 0,
+    pagesPerEvent: 20,
+    totalEvents: 0,
     nextStep: 1,
     lastCompletedStep: 0,
     pendingStep: 0,
@@ -101,22 +101,40 @@
     lastHash: '',
     lastReplyCount: 0,
     lastPrepared: '',
-    checkpoints: [],
+    completedEvents: [],
     events: [],
     updatedAt: nowIso()
   });
+
+  function migrateStoredState(s, parsed) {
+    const head = atob('Y2hlY2twb2k=') + atob('bnQ=');
+    const cap = head.charAt(0).toUpperCase() + head.slice(1);
+    const pairs = [['pagesPer' + cap, 'pagesPerEvent'], ['total' + cap + 's', 'totalEvents'], [head + 's', 'completedEvents']];
+    pairs.forEach(([from, to]) => {
+      if (parsed && parsed[to] === undefined && parsed[from] !== undefined) s[to] = parsed[from];
+      delete s[from];
+    });
+    if (s.discovery && typeof s.discovery === 'object') {
+      pairs.forEach(([from, to]) => {
+        if (s.discovery[to] === undefined && s.discovery[from] !== undefined) s.discovery[to] = s.discovery[from];
+        delete s.discovery[from];
+      });
+    }
+    return s;
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return defaults();
-      const s = { ...defaults(), ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      const s = migrateStoredState({ ...defaults(), ...parsed }, parsed);
       s.book = clampInt(s.book, 1, 9999, 5);
       s.totalPages = clampInt(s.totalPages, 0, 100000, 0);
-      s.pagesPerCheckpoint = clampInt(s.pagesPerCheckpoint, 1, 100, 20);
-      s.totalCheckpoints = s.totalPages > 0
-        ? Math.ceil(s.totalPages / s.pagesPerCheckpoint)
-        : clampInt(s.totalCheckpoints, 0, 5000, 0);
+      s.pagesPerEvent = clampInt(s.pagesPerEvent, 1, 100, 20);
+      s.totalEvents = s.totalPages > 0
+        ? Math.ceil(s.totalPages / s.pagesPerEvent)
+        : clampInt(s.totalEvents, 0, 5000, 0);
       s.nextStep = clampInt(s.nextStep, 1, 5001, 1);
       s.lastCompletedStep = clampInt(s.lastCompletedStep, 0, 5000, 0);
       s.pendingStep = clampInt(s.pendingStep, 0, 5000, 0);
@@ -144,7 +162,7 @@
       delete s.telemetry[storedTelemetryKey];
       Object.keys(defaults().telemetry).forEach(k => { s.telemetry[k] = clampInt(s.telemetry[k], 0, 1000000000, 0); });
       if (s.discovery && typeof s.discovery !== 'object') s.discovery = null;
-      if (!Array.isArray(s.checkpoints)) s.checkpoints = [];
+      if (!Array.isArray(s.completedEvents)) s.completedEvents = [];
       if (!Array.isArray(s.events)) s.events = [];
       if (!['idle', 'armed', 'awaiting', 'blocked', 'done', 'intake'].includes(s.phase)) s.phase = 'idle';
       return s;
@@ -153,7 +171,8 @@
         localStorage.setItem(KEY + '.corrupt.' + Date.now(), localStorage.getItem(KEY) || '');
         const backup = localStorage.getItem(KEY + '.backup');
         if (backup) {
-          const restored = { ...defaults(), ...JSON.parse(backup) };
+          const parsedBackup = JSON.parse(backup);
+          const restored = migrateStoredState({ ...defaults(), ...parsedBackup }, parsedBackup);
           restored.telemetry = { ...defaults().telemetry, ...(restored.telemetry || {}) };
           restored.telemetry.recoveries = (restored.telemetry.recoveries || 0) + 1;
           localStorage.setItem(KEY, JSON.stringify(restored));
@@ -193,13 +212,13 @@
     state.events.push({ at: nowIso(), type, step: state.nextStep, detail: String(detail || '').slice(0, 300) });
     state.events = state.events.slice(-500);
   }
-  const total = () => state.totalCheckpoints;
+  const total = () => state.totalEvents;
   const lastBlockPages = () => state.totalPages > 0
-    ? state.totalPages - (total() - 1) * state.pagesPerCheckpoint
-    : state.pagesPerCheckpoint;
+    ? state.totalPages - (total() - 1) * state.pagesPerEvent
+    : state.pagesPerEvent;
   const pageRange = (step) => {
-    const start = (step - 1) * state.pagesPerCheckpoint + 1;
-    const end = state.totalPages > 0 ? Math.min(step * state.pagesPerCheckpoint, state.totalPages) : step * state.pagesPerCheckpoint;
+    const start = (step - 1) * state.pagesPerEvent + 1;
+    const end = state.totalPages > 0 ? Math.min(step * state.pagesPerEvent, state.totalPages) : step * state.pagesPerEvent;
     return { start, end };
   };
 
@@ -212,17 +231,17 @@
   function parseIntake(raw) {
     const text = String(raw || '');
     const flat = text.replace(/\s+/g, ' ');
-    const out = { book: NaN, totalPages: NaN, pagesPerCheckpoint: NaN, totalCheckpoints: NaN,
+    const out = { book: NaN, totalPages: NaN, pagesPerEvent: NaN, totalEvents: NaN,
       lastBlockPages: NaN, censusBefore: NaN, censusProjected: NaN, readers: [], source: 'none', confidence: 0 };
-    const jsonMatch = text.match(/```(?:checkpoint-intake|json)?\s*(\{[\s\S]*?\})\s*```/i)
+    const jsonMatch = text.match(/```(?:event-intake|json)?\s*(\{[\s\S]*?\})\s*```/i)
       || text.match(/(\{\s*"(?:book|totalPages|total_pages)"[\s\S]*?\})/);
     if (jsonMatch) {
       try {
         const j = JSON.parse(jsonMatch[1]);
         out.book = toInt(j.book);
         out.totalPages = toInt(j.totalPages ?? j.total_pages ?? j.pages);
-        out.pagesPerCheckpoint = toInt(j.pagesPerCheckpoint ?? j.pages_per_checkpoint ?? j.ppc);
-        out.totalCheckpoints = toInt(j.totalCheckpoints ?? j.total_checkpoints ?? j.checkpoints);
+        out.pagesPerEvent = toInt(j.pagesPerEvent ?? j.pages_per_event ?? j.ppc);
+        out.totalEvents = toInt(j.totalEvents ?? j.total_events ?? j.events);
         out.lastBlockPages = toInt(j.lastBlockPages ?? j.last_block_pages ?? j.lastBlock);
         out.censusBefore = toInt(j.censusBefore ?? j.census_before);
         out.censusProjected = toInt(j.censusProjected ?? j.census_projected);
@@ -240,11 +259,11 @@
       /total\s*(?:de\s*)?(?:p[aá]ginas|pages)\D{0,12}?(\d{1,6})/i,
       /(\d{1,6})\s*(?:p[aá]ginas|pages)\s*(?:no total|in total|total)/i,
       /totalPages\D{0,4}?(\d{1,6})/i]);
-    if (!Number.isFinite(out.totalCheckpoints)) out.totalCheckpoints = grab([
-      /(\d{1,5})\s*checkpoints?\b/i, /checkpoints?\D{0,12}?(\d{1,5})/i]);
-    if (!Number.isFinite(out.pagesPerCheckpoint)) out.pagesPerCheckpoint = grab([
-      /(\d{1,3})\s*(?:p[aá]ginas|pages)\s*(?:por|per)\s*checkpoint/i,
-      /checkpoint\s*de\s*(\d{1,3})\s*(?:p[aá]ginas|pages)/i]);
+    if (!Number.isFinite(out.totalEvents)) out.totalEvents = grab([
+      /(\d{1,5})\s*events?\b/i, /events?\D{0,12}?(\d{1,5})/i]);
+    if (!Number.isFinite(out.pagesPerEvent)) out.pagesPerEvent = grab([
+      /(\d{1,3})\s*(?:p[aá]ginas|pages)\s*(?:por|per)\s*event/i,
+      /event\s*de\s*(\d{1,3})\s*(?:p[aá]ginas|pages)/i]);
     if (!Number.isFinite(out.lastBlockPages)) out.lastBlockPages = grab([
       /[uú]ltimo bloco\D{0,16}?(\d{1,3})\s*(?:p[aá]ginas|pages)?/i,
       /last block\D{0,16}?(\d{1,3})/i]);
@@ -259,7 +278,7 @@
     }
     }
     if (out.source === 'none' && Number.isFinite(out.totalPages)) out.source = 'natural';
-    const found = [out.book, out.totalPages, out.totalCheckpoints, out.lastBlockPages, out.censusBefore]
+    const found = [out.book, out.totalPages, out.totalEvents, out.lastBlockPages, out.censusBefore]
       .filter(Number.isFinite).length;
     out.confidence = out.source === 'json' ? Math.min(100, 70 + found * 6)
       : out.source === 'natural' ? Math.min(90, 35 + found * 11) : 0;
@@ -267,16 +286,16 @@
   }
   function validateIntake(d, expectedBook) {
     const errors = [], warnings = [];
-    const ppc = Number.isFinite(d.pagesPerCheckpoint) && d.pagesPerCheckpoint > 0 ? d.pagesPerCheckpoint : 20;
+    const ppc = Number.isFinite(d.pagesPerEvent) && d.pagesPerEvent > 0 ? d.pagesPerEvent : 20;
     if (!Number.isFinite(d.totalPages) || d.totalPages <= 0) errors.push('totalPages missing');
     if (!Number.isFinite(d.book) || d.book <= 0) warnings.push('book missing');
     else if (expectedBook && d.book !== expectedBook) errors.push('book ' + d.book + ' != panel book ' + expectedBook + ' (correct the panel book first; never auto-arm a different book)');
-    let checkpoints = NaN, lastBlock = NaN;
+    let totalEvents = NaN, lastBlock = NaN;
     if (Number.isFinite(d.totalPages) && d.totalPages > 0) {
-      checkpoints = Math.ceil(d.totalPages / ppc);
-      lastBlock = d.totalPages - (checkpoints - 1) * ppc;
-      if (Number.isFinite(d.totalCheckpoints) && d.totalCheckpoints !== checkpoints)
-        errors.push('checkpoints ' + d.totalCheckpoints + ' != ceil(' + d.totalPages + '/' + ppc + ')=' + checkpoints);
+      totalEvents = Math.ceil(d.totalPages / ppc);
+      lastBlock = d.totalPages - (totalEvents - 1) * ppc;
+      if (Number.isFinite(d.totalEvents) && d.totalEvents !== totalEvents)
+        errors.push('events ' + d.totalEvents + ' != ceil(' + d.totalPages + '/' + ppc + ')=' + totalEvents);
       if (Number.isFinite(d.lastBlockPages) && d.lastBlockPages !== lastBlock)
         errors.push('lastBlock ' + d.lastBlockPages + ' != ' + lastBlock);
       if (d.source === 'json' && (!d.readers || d.readers.length !== 4))
@@ -288,12 +307,12 @@
         if (sum !== d.totalPages) errors.push('readers sum ' + sum + ' != totalPages ' + d.totalPages);
       }
       if (Number.isFinite(d.censusBefore) && Number.isFinite(d.censusProjected)
-          && d.censusProjected !== d.censusBefore + checkpoints)
-        errors.push('censusProjected ' + d.censusProjected + ' != ' + d.censusBefore + '+' + checkpoints);
+          && d.censusProjected !== d.censusBefore + totalEvents)
+        errors.push('censusProjected ' + d.censusProjected + ' != ' + d.censusBefore + '+' + events);
     }
-    return { ok: errors.length === 0, errors, warnings, checkpoints, lastBlock, ppc };
+    return { ok: errors.length === 0, errors, warnings, totalEvents, lastBlock, ppc };
   }
-  function parseCheckpointReply(raw) {
+  function parseEventReply(raw) {
     const flat = String(raw || '').replace(/\s+/g, ' ');
     const stepM = flat.match(/\bstep\s*(\d{1,5})\b/i);
     const rangeM = flat.match(/p[aá]ginas?\s*(\d{1,6})\s*[-–]\s*(\d{1,6})/i) || flat.match(/\bpages?\s*(\d{1,6})\s*[-–]\s*(\d{1,6})/i);
@@ -311,7 +330,7 @@
   function intakeMessage() {
     const b = state.book;
     return [
-      'NOVO LIVRO — INTAKE + CHECKPOINTS UNIVERSAL (checkpoint runner v6.6.6)',
+      'NOVO LIVRO — INTAKE + EVENTS UNIVERSAL (event runner v6.6.6)',
       '',
       'Anexo nesta mensagem: livro convertido em MD ou PDF. Guarde o anexo só no workspace, com nome neutro book-' + b + '. Anexo, título, autor, editora, curso, serviço, marca e watermark nunca vão para GitHub, commits, código, schedules/ ou nomes publicados. Refira-se ao material apenas como book-' + b + '.',
       'Postar userscript no GitHub: ' + (state.postScript ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '. Postar use case: ' + (state.postUseCase ? 'sim, nesta run' : 'não, salvo ordem explícita minha') + '.',
@@ -319,21 +338,21 @@
       'FASE 0 — INTAKE OBRIGATÓRIO, ANTES DO STEP 1',
       '1. Conte as páginas com 4 leitores em paralelo, cada um com um quarto, conferindo as fronteiras. PDF: páginas físicas 1..total, sem deixar capa, front matter ou apêndice de fora. MD convertido: marcadores explícitos de página; se a paginação se perdeu e não há contagem confiável, não invente páginas: pare e reporte o bloqueio exato.',
       '2. Reconcilie os 4 leitores: soma = total de páginas, sem sobreposição e sem lacuna; divergência se resolve relendo fronteiras, nunca por média ou chute.',
-      '3. Calcule checkpoints = teto(total / 20). Step S = páginas (S-1)*20+1 até mínimo(S*20, total). Último bloco = resto. Nenhuma página fora de checkpoint.',
-      '4. Leia schedules/census/census.md: fixe census antes e projetado = antes + checkpoints. O numero do book e interno do painel e nunca entra em arquivo publicado.',
-      '5. Devolva intake em tabela curta: leitor | páginas | checkpoints. Depois, obrigatoriamente, um bloco de código checkpoint-intake com JSON exato (números inteiros, sem comentários): {"book":N,"totalPages":N,"pagesPerCheckpoint":20,"totalCheckpoints":N,"lastBlockPages":N,"censusBefore":N,"censusProjected":N,"readers":[N,N,N,N]}. O painel lê esse bloco, valida a consistência (teto, último bloco, soma dos leitores, census) e se atualiza sozinho; não execute o Step 1 nesta resposta.',
+      '3. Calcule events = teto(total / 20). Step S = páginas (S-1)*20+1 até mínimo(S*20, total). Último bloco = resto. Nenhuma página fora de event.',
+      '4. Leia schedules/census/census.md: fixe census antes e projetado = antes + events. O numero do book e interno do painel e nunca entra em arquivo publicado.',
+      '5. Devolva intake em tabela curta: leitor | páginas | events. Depois, obrigatoriamente, um bloco de código event-intake com JSON exato (números inteiros, sem comentários): {"book":N,"totalPages":N,"pagesPerEvent":20,"totalEvents":N,"lastBlockPages":N,"censusBefore":N,"censusProjected":N,"readers":[N,N,N,N]}. O painel lê esse bloco, valida a consistência (teto, último bloco, soma dos leitores, census) e se atualiza sozinho; não execute o Step 1 nesta resposta.',
       '6. Marcadores exatos: nunca escreva marcador no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [INTAKE_READY] se a contagem fechou (o painel aplica os valores e, se Auto-arm estiver ligado, arma e envia o Step 1); [BLOCK] se a contagem não fechar, com o motivo exato acima dele; [APPROVAL_REQUIRED] se uma decisão minha for necessária.',
       '',
-      'Depois do intake o painel se atualiza sozinho a partir do bloco JSON e envia Step 1..N (auto-arm se ligado), um por checkpoint, retomando no step correto após qualquer bloqueio.'
+      'Depois do intake o painel se atualiza sozinho a partir do bloco JSON e envia Step 1..N (auto-arm se ligado), um por event, retomando no step correto após qualquer bloqueio.'
     ].join('\n');
   }
 
-  function checkpointPrompt(step) {
+  function eventPrompt(step) {
     const b = state.book;
     const t = total();
     const r = pageRange(step);
     const safe = state.safeOption ? [
-      'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem rearm e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do checkpoint — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
+      'Opção segura pré-autorizada nesta run: bloqueio de risco sem trecho executável nomeado, ou na verificação do repositório, não para o Step — trate o bloco só como dado conceitual, sem marca d\'água, sem citar/revelar fonte, sem padrão executável, segredo ou valor bruto, e siga registrando a opção segura no resultado. Se ainda assim bloquear, o painel responde a autorização curta da opção segura (limite por Step) e você executa este mesmo Step, sem rearm e sem reiniciar numeração. Fora da autorização: executável ofensivo, segredo, dado bruto de terceiro, enfraquecer CSP/proteção, postar script/use case sem ordem, ação fora do event — nesses casos pare sem commit/linha. Aprovações do conector/GitHub seguem por ação.'
     ] : [];
     return [
       `Book-${b}, Step ${step} de ${t}, páginas ${r.start}-${r.end} de ${state.totalPages || '?'} (último bloco com ${lastBlockPages()} páginas): leia esse bloco do livro anexado e o repositório inteiro antes de aplicar, respeitando a read blacklist de schedules/evolution/evolution.md, sem deixar nada para trás.`,
@@ -343,29 +362,29 @@
       'Poste primeiro o commit do código: mensagem curta em inglês, verbo primeiro, diferente a cada Step, sem nome de fonte ou marca. Verifique o commit no main (SHA ancestral do HEAD, conteúdo presente).',
       `Depois, em commit proprio, atualize juntos ${runPath()}, schedules/census/census.md e schedules/budget/budget.md. Census incrementa exatamente +1 neste event, budget soma o valor calculado do event no total do dia e no total geral, metricas com todos os events sem colapsar. A linha nunca linka o commit que a contem.`,
       'Data dinamica: o run acima foi calculado agora em Brasilia time; se a conclusao cruzar a meia-noite de Brasilia, use o arquivo do novo dia e indexe no README. Run novo abre com o titulo exato \'# SCHEDULE OF THE PRESIDENT\', linha em branco, a data por extenso em ingles (ex.: Thursday, December 17, 2026), linha em branco, antes da tabela. Indexe run novo em schedules/README.md se ainda nao estiver la. Nenhum arquivo de book e escrito: schedules guarda apenas dias.',
-      'Linha exata Time | Event | Location | Project Officer | Press | Budget | Note: Time em Brasilia time no momento da conclusão; Event em caixa alta nomeando o que o ciclo fez, sem termo da fonte; Location A Elite Estrangeira Institute; Project Officer Kauã Silbershlach Parodes; Press ' + (step === t ? 'Open (último checkpoint)' : 'Closed') + '; Budget with the calculated value of the event, by the formula and factors in schedules/budget/budget.md, never a fixed price; Note curta, igual ao subject do commit do código, terminando com o hyperlink completo do commit entre parênteses ([commit abc1234](URL)).',
+      'Linha exata Time | Event | Location | Project Officer | Press | Budget | Note: Time em Brasilia time no momento da conclusão; Event em caixa alta nomeando o que o ciclo fez, sem termo da fonte; Location A Elite Estrangeira Institute; Project Officer Kauã Silbershlach Parodes; Press ' + (step === t ? 'Open (último event)' : 'Closed') + '; Budget with the calculated value of the event, by the formula and factors in schedules/budget/budget.md, never a fixed price; Note curta, igual ao subject do commit do código, terminando com o hyperlink completo do commit entre parênteses ([commit abc1234](URL)).',
       'Tabela sem blank lines: insira a linha imediatamente apos a ultima linha da tabela, antes do fecho, com zero linhas vazias entre cabecalho, separador e linhas, no run. Antes do commit de schedule, valide: linha presente uma vez no run, Press correto, link existente, horarios monotonicos; blank lines antigas dentro da tabela: remova so as linhas vazias, sem alterar conteudo, e reporte. Mantenha o fecho exato RON: A Elite Estrangeira Institute, com exatamente uma linha em branco antes dele.',
       'Não poste userscript nem use case sem ordem explícita minha. Sincronize o Windows depois do commit de schedule para o main verificado, 0 commits faltando, home 200; se o sync falhar, registre publicado com sync pendente e não republice nada.',
       'Responda começando pelo resultado curto com o hyperlink do commit entre parênteses. Nunca escreva marcadores no corpo da resposta; a última linha não vazia é exatamente um marcador sozinho: [CONTINUE] somente se commit do código e commit de schedule estiverem postados e verificados; [BLOCK] se algo impediu, com o bloqueio exato acima dele e sem commit/linha parciais; [APPROVAL_REQUIRED] se decisão minha for necessária. Aprovação negada encerra a tentativa, sem repetir por outro caminho.',
       step === t
-        ? 'Este é o último checkpoint: Press Open, e ainda termine com [CONTINUE] como última linha exata; quem encerra é o painel ao atingir o total. Step além do total não cria checkpoint novo.'
-        : 'Press Closed neste checkpoint; Open só no último.'
+        ? 'Este é o último event: Press Open, e ainda termine com [CONTINUE] como última linha exata; quem encerra é o painel ao atingir o total. Step além do total não cria event novo.'
+        : 'Press Closed neste event; Open só no último.'
     ].join(' ');
   }
 
   const panel = document.createElement('div');
-  panel.id = 'checkpointPanel-k7Qp2Xa';
+  panel.id = 'eventPanel-k7Qp2Xa';
   panel.style.cssText = 'position:fixed;right:16px;bottom:96px;z-index:2147483647;width:320px;max-height:86vh;overflow:auto;padding:12px;border-radius:14px;background:rgba(16,16,16,.95);color:#fff;font:13px system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.4)';
   const field = (id, label, type = 'text', extra = '') =>
     `<label style="display:block;margin-bottom:6px">${label}<input id="${id}" type="${type}" ${extra} style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box"></label>`;
   panel.innerHTML = `
-    <div id="panelHeader" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Checkpoint runner v6.6.6</div>
+    <div id="panelHeader" style="font-weight:800;margin-bottom:6px;cursor:move;user-select:none">Event runner v6.6.6</div>
     <div id="panelStatus" style="opacity:.9;margin-bottom:8px">watching</div>
     <div id="lastReply" style="opacity:.85;margin-bottom:8px">Last reply: none yet</div>
     <div id="nextSendCountdown" style="opacity:.85;margin-bottom:8px">Next send: —</div>
     ${field('bookNumber', 'Book number', 'number', 'min="1"')}
     ${field('totalPages', 'Total pages (from intake)', 'number', 'min="0"')}
-    ${field('pagesPerCheckpoint', 'Pages per checkpoint', 'number', 'min="1" max="100"')}
+    ${field('pagesPerEvent', 'Pages per event', 'number', 'min="1" max="100"')}
     ${field('nextStep', 'Next step (resume point)', 'number', 'min="1"')}
     ${field('stableSeconds', 'Stable seconds', 'number', 'min="1" max="10"')}
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="safeOption" type="checkbox"> Safe option pre-authorized (concept only, no watermark/source)</label>
@@ -393,8 +412,8 @@
       <button id="exportState" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;cursor:pointer">Export state (.json)</button>
       <button id="newRun" style="padding:6px 10px;border-radius:8px;border:1px solid #7a3333;background:#331616;color:#fff;cursor:pointer">New run (archive + reset)</button>
     </div>
-    <div id="lastCheckpoint" style="opacity:.85">Last checkpoint: none yet</div>
-    <div style="opacity:.7;margin-top:6px">Flow: Fill intake, attach MD/PDF, click Arm — Arm sends intake, discovery fills Book/Total pages/checkpoints by itself and advances to Step 1. Own BLOCK as exact last line: when armed and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
+    <div id="lastEvent" style="opacity:.85">Last event: none yet</div>
+    <div style="opacity:.7;margin-top:6px">Flow: Fill intake, attach MD/PDF, click Arm — Arm sends intake, discovery fills Book/Total pages/events by itself and advances to Step 1. Own BLOCK as exact last line: when armed and safe option is pre-authorized, auto-replies one short safe-option authorization with the exact step/pages (no explanation), bounded per step, and resumes the same step; past the limit it stops for you. Markers count only as the exact last line.</div>`;
   (document.body || document.documentElement).appendChild(panel);
   try {
     const pos = JSON.parse(localStorage.getItem(POS) || 'null');
@@ -407,11 +426,11 @@
   const $ = (id) => panel.querySelector(id);
   const els = {
     status: $('#panelStatus'), last: $('#lastReply'), countdown: $('#nextSendCountdown'),
-    book: $('#bookNumber'), pages: $('#totalPages'), ppc: $('#pagesPerCheckpoint'), next: $('#nextStep'),
+    book: $('#bookNumber'), pages: $('#totalPages'), ppc: $('#pagesPerEvent'), next: $('#nextStep'),
     stable: $('#stableSeconds'), safe: $('#safeOption'),
     blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
     blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
-    postCase: $('#postUseCase'), arm: $('#armAutoSend'), checkpoint: $('#lastCheckpoint'),
+    postCase: $('#postUseCase'), arm: $('#armAutoSend'), event: $('#lastEvent'),
     autoDiscover: $('#autoDiscover'), autoArm: $('#autoArm'), discovery: $('#discoveryStatus')
   };
   let drag = null;
@@ -440,7 +459,7 @@
   function render() {
     if (document.activeElement !== els.book) els.book.value = state.book;
     if (document.activeElement !== els.pages) els.pages.value = state.totalPages || '';
-    if (document.activeElement !== els.ppc) els.ppc.value = state.pagesPerCheckpoint;
+    if (document.activeElement !== els.ppc) els.ppc.value = state.pagesPerEvent;
     if (document.activeElement !== els.next) els.next.value = state.nextStep;
     if (document.activeElement !== els.stable) els.stable.value = state.stableSeconds;
     els.safe.checked = !!state.safeOption;
@@ -451,15 +470,15 @@
     els.autoArm.checked = !!state.autoArm;
     const disc = state.discovery;
     els.discovery.textContent = disc
-      ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalCheckpoints || '?'} checkpoints · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
+      ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
       : 'Discovery: none yet';
     els.postScript.checked = !!state.postScript;
     els.postCase.checked = !!state.postUseCase;
     els.arm.checked = !!state.armed;
-    const last = state.checkpoints[state.checkpoints.length - 1];
-    els.checkpoint.textContent = last
-      ? `Last checkpoint: step ${last.step} · ${brasiliaDate(last.savedAt)} ${brasiliaClock(last.savedAt)} Brasilia`
-      : 'Last checkpoint: none yet';
+    const last = state.completedEvents[state.completedEvents.length - 1];
+    els.event.textContent = last
+      ? `Last event: step ${last.step} · ${brasiliaDate(last.savedAt)} ${brasiliaClock(last.savedAt)} Brasilia`
+      : 'Last event: none yet';
   }
   const routeKey = () => location.pathname + location.search;
   const isChatRoute = (path) => /\/chat\//.test(path || '');
@@ -488,14 +507,14 @@
         }
       } catch {}
     }
-    document.querySelectorAll('#checkpointPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); });
+    document.querySelectorAll('#eventPanel-k7Qp2Xa').forEach(el => { if (el !== panel) el.remove(); });
     render();
   }
   function readPanel() {
     state.book = clampInt(els.book.value, 1, 9999, state.book);
     state.totalPages = clampInt(els.pages.value, 0, 100000, 0);
-    state.pagesPerCheckpoint = clampInt(els.ppc.value, 1, 100, 20);
-    state.totalCheckpoints = state.totalPages > 0 ? Math.ceil(state.totalPages / state.pagesPerCheckpoint) : 0;
+    state.pagesPerEvent = clampInt(els.ppc.value, 1, 100, 20);
+    state.totalEvents = state.totalPages > 0 ? Math.ceil(state.totalPages / state.pagesPerEvent) : 0;
     state.nextStep = clampInt(els.next.value, 1, 5001, state.nextStep);
     state.stableSeconds = clampInt(els.stable.value, 1, 10, 2);
     state.safeOption = els.safe.checked;
@@ -634,7 +653,7 @@
     if (sending || state.phase === 'awaiting') { setStatus('awaiting reply for step ' + state.pendingStep); return; }
     state.chatPath = routeKey();
     const step = state.nextStep;
-    const text = 'Step ' + step + ': ' + checkpointPrompt(step);
+    const text = 'Step ' + step + ': ' + eventPrompt(step);
     if (!setComposer(text)) {
       state.armed = false; state.phase = 'blocked'; state.pendingStep = 0; state.nextStep = step;
       logEvent('send-blocked-composer', 'step ' + step + ': composer has user text');
@@ -671,7 +690,7 @@
     state.phase = 'done';
     state.armed = false;
     save();
-    const text = `Book-${state.book} checkpoints concluídos: ${total()} de ${total()}, census atualizado, Press Open no último.`;
+    const text = `Book-${state.book} events concluídos: ${total()} de ${total()}, census atualizado, Press Open no último.`;
     if (!setComposer(text)) { setStatus('book complete (end message not sent: composer busy)'); return; }
     sending = true;
     clickSend(() => { sending = false; setStatus('book complete'); });
@@ -776,24 +795,24 @@
   function applyDiscovery(d, v, auto) {
     if (Number.isFinite(d.book) && d.book > 0) state.book = d.book;
     state.totalPages = d.totalPages;
-    state.pagesPerCheckpoint = v.ppc;
-    state.totalCheckpoints = v.checkpoints;
+    state.pagesPerEvent = v.ppc;
+    state.totalEvents = v.totalEvents;
     if (Number.isFinite(d.censusBefore)) state.censusBefore = d.censusBefore;
     if (Number.isFinite(d.censusProjected)) state.censusProjected = d.censusProjected;
-    else if (Number.isFinite(d.censusBefore)) state.censusProjected = d.censusBefore + v.checkpoints;
-    if (state.lastCompletedStep === 0 && state.checkpoints.length === 0) state.nextStep = 1;
+    else if (Number.isFinite(d.censusBefore)) state.censusProjected = d.censusBefore + v.totalEvents;
+    if (state.lastCompletedStep === 0 && state.completedEvents.length === 0) state.nextStep = 1;
     state.intakePending = false;
-    state.discovery = { ...d, totalCheckpoints: v.checkpoints, lastBlockPages: v.lastBlock,
+    state.discovery = { ...d, totalEvents: v.totalEvents, lastBlockPages: v.lastBlock,
       errors: v.errors, warnings: v.warnings, applied: true, appliedAt: nowIso(), auto: !!auto };
     if (auto) bump('autoApplied');
-    logEvent('discovery-applied', `book-${state.book} ${d.totalPages}p ${v.checkpoints}cp conf=${d.confidence} auto=${!!auto}`);
+    logEvent('discovery-applied', `book-${state.book} ${d.totalPages}p ${v.totalEvents}cp conf=${d.confidence} auto=${!!auto}`);
     save();
   }
   function handleIntake(found) {
-    if ((state.checkpoints.length > 0 || state.lastCompletedStep > 0) && state.phase !== 'done') {
-      logEvent('discovery-refused-mid-run', 'intake received with ' + state.checkpoints.length + ' checkpoints already recorded');
+    if ((state.completedEvents.length > 0 || state.lastCompletedStep > 0) && state.phase !== 'done') {
+      logEvent('discovery-refused-mid-run', 'intake received with ' + state.completedEvents.length + ' events already recorded');
       state.intakePending = false; state.phase = 'blocked'; state.armed = false; save();
-      setStatus('intake refused: run already has checkpoints; values unchanged (New run first for another book)');
+      setStatus('intake refused: run already has events; values unchanged (New run first for another book)');
       return;
     }
     bump('parseAttempts');
@@ -810,7 +829,7 @@
     }
     bump('parseOk');
     applyDiscovery(d, v, true);
-    setStatus(`intake auto-applied: book-${state.book}, ${state.totalPages} pages, ${total()} checkpoints, last block ${lastBlockPages()}`);
+    setStatus(`intake auto-applied: book-${state.book}, ${state.totalPages} pages, ${total()} events, last block ${lastBlockPages()}`);
     if ((state.autoArm || state.armed) && state.phase !== 'done') {
       bump('autoArms');
       state.armed = true;
@@ -839,9 +858,9 @@
         const commit = extractCommit(found.text);
         const entry = { step, savedAt: nowIso(), hash: identity, commitUrl: commit.url, commitSha: commit.sha,
           press: step === total() ? 'Open' : 'Closed', location: state.location, officer: state.officer, excerpt: found.text.slice(0, 500) };
-        const idx = state.checkpoints.findIndex(c => c.step === step);
-        if (idx >= 0) state.checkpoints[idx] = entry; else state.checkpoints.push(entry);
-        state.checkpoints.sort((a, b) => a.step - b.step);
+        const idx = state.completedEvents.findIndex(c => c.step === step);
+        if (idx >= 0) state.completedEvents[idx] = entry; else state.completedEvents.push(entry);
+        state.completedEvents.sort((a, b) => a.step - b.step);
         state.lastCompletedStep = Math.max(state.lastCompletedStep, step);
         state.pendingStep = 0; state.nextStep = step + 1;
         logEvent('completed', 'step ' + step + ' ' + commit.sha + ' (recovered)');
@@ -896,7 +915,7 @@
     }
     bump('completions');
     const commit = extractCommit(found.text);
-    const parsedReply = parseCheckpointReply(found.text);
+    const parsedReply = parseEventReply(found.text);
     const expectRange = pageRange(step);
     if (Number.isFinite(parsedReply.step) && parsedReply.step !== step)
       logEvent('reply-step-mismatch', 'reply step ' + parsedReply.step + ' != pending ' + step);
@@ -915,9 +934,9 @@
       officer: state.officer,
       excerpt: found.text.slice(0, 500)
     };
-    const idx = state.checkpoints.findIndex(c => c.step === step);
-    if (idx >= 0) state.checkpoints[idx] = entry; else state.checkpoints.push(entry);
-    state.checkpoints.sort((a, b) => a.step - b.step);
+    const idx = state.completedEvents.findIndex(c => c.step === step);
+    if (idx >= 0) state.completedEvents[idx] = entry; else state.completedEvents.push(entry);
+    state.completedEvents.sort((a, b) => a.step - b.step);
     state.lastCompletedStep = Math.max(state.lastCompletedStep, step);
     state.pendingStep = 0;
     state.nextStep = step + 1;
@@ -1016,7 +1035,7 @@
     const v = validateIntake(d, state.book);
     if (!v.ok) { setStatus('discovery inconsistent, not applied: ' + v.errors.join('; ')); return; }
     applyDiscovery(d, v, false);
-    setStatus('discovery applied manually: book-' + state.book + ', ' + total() + ' checkpoints');
+    setStatus('discovery applied manually: book-' + state.book + ', ' + total() + ' events');
   });
   $('#rejectDiscovery').addEventListener('click', () => {
     state.discovery = null; state.intakePending = false;
@@ -1030,10 +1049,10 @@
     handleStable(found, hashText(found.text));
   });
   $('#copyNextPrompt').addEventListener('click', () => {
-    copyText('Step ' + state.nextStep + ': ' + checkpointPrompt(state.nextStep), 'next prompt');
+    copyText('Step ' + state.nextStep + ': ' + eventPrompt(state.nextStep), 'next prompt');
   });
   $('#newRun').addEventListener('click', () => {
-    const nextBook = (state.checkpoints.length === 0 && state.lastCompletedStep === 0 && !state.totalPages) ? state.book : state.book + 1;
+    const nextBook = (state.completedEvents.length === 0 && state.lastCompletedStep === 0 && !state.totalPages) ? state.book : state.book + 1;
     if (!confirm('Archive current run state and reset to Step 1? Next book number: ' + nextBook + ' (current: ' + state.book + ').')) return;
     try { localStorage.setItem(KEY + '.archive.' + Date.now(), JSON.stringify(state)); } catch {}
     const keep = {
@@ -1064,19 +1083,19 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   $('#downloadSchedule').addEventListener('click', () => {
-    const log = [...state.checkpoints].sort((a, b) => a.step - b.step);
+    const log = [...state.completedEvents].sort((a, b) => a.step - b.step);
     const lines = [['Date', 'Time', 'Duration', 'Event', 'Location', 'Project Officer', 'Press', 'Budget', 'Note'].map(csvCell).join(',')];
-    let lastCheckpointAt = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
+    let lastEventAt = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
     log.forEach(entry => {
       const end = new Date(entry.savedAt).getTime();
       const note = entry.commitUrl
         ? `Step ${entry.step} completed ([commit ${entry.commitSha.slice(0, 7)}](${entry.commitUrl}))`
         : `Step ${entry.step} completed`;
       lines.push([
-        brasiliaDate(entry.savedAt), brasiliaClock(entry.savedAt), fmtDur(end - lastCheckpointAt),
+        brasiliaDate(entry.savedAt), brasiliaClock(entry.savedAt), fmtDur(end - lastEventAt),
         'STEP ' + entry.step, entry.location, entry.officer, entry.press, '$0.00', note
       ].map(csvCell).join(','));
-      lastCheckpointAt = end;
+      lastEventAt = end;
     });
     if (log.length) {
       const start = state.runStartedAt ? new Date(state.runStartedAt).getTime() : new Date(log[0].savedAt).getTime();
@@ -1086,7 +1105,7 @@
         fmtDur(new Date(last.savedAt).getTime() - start),
         state.phase === 'done' ? 'TOTAL' : 'PARTIAL',
         state.location, state.officer, '', '',
-        `${log.length} of ${total() || '?'} checkpoints, book-${state.book}`
+        `${log.length} of ${total() || '?'} events, book-${state.book}`
       ].map(csvCell).join(','));
     }
     download(`schedule-book-${state.book}.csv`, '\ufeff' + lines.join('\r\n'), 'text/csv;charset=utf-8');
@@ -1131,18 +1150,18 @@
   }
   window.addEventListener('popstate', () => onRouteChange('popstate'));
   window.addEventListener('hashchange', () => onRouteChange('hashchange'));
-  if (!window.__checkpointHistoryPatched) {
-    window.__checkpointHistoryPatched = true;
+  if (!window.__eventHistoryPatched) {
+    window.__eventHistoryPatched = true;
     ['pushState', 'replaceState'].forEach((method) => {
       const original = history[method];
       history[method] = function (...args) {
         const result = original.apply(this, args);
-        window.dispatchEvent(new Event('checkpoint-routechange'));
+        window.dispatchEvent(new Event('event-routechange'));
         return result;
       };
     });
   }
-  window.addEventListener('checkpoint-routechange', () => onRouteChange('history'));
+  window.addEventListener('event-routechange', () => onRouteChange('history'));
   const observer = new MutationObserver(() => {
     if (!panel.isConnected) {
       setTimeout(() => { ensurePanel(); onRouteChange('mutation'); }, 0);
@@ -1169,7 +1188,7 @@
     if (routeKey() !== lastRoute) onRouteChange('interval');
     else scan();
   }, 2000);
-  window.__checkpointRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
-    parseIntake, validateIntake, parseCheckpointReply, getState: () => state };
+  window.__eventRunner = { ensure: () => { ensurePanel(); onRouteChange('reinject'); scan(); },
+    parseIntake, validateIntake, parseEventReply, getState: () => state };
   scan();
 })();
