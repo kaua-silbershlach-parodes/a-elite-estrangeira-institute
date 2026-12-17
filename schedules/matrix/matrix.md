@@ -1,6 +1,6 @@
 # Matrix
 
-External actions outside a book. Times are Brasilia time.
+External actions outside a book.
 
 | Date | Time | Event | Location | Project Officer | Press | Note |
 |---|---|---|---|---|---|---|
