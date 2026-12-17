@@ -760,6 +760,172 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
     assert :acceptable_risk_undefined in open.reasons
   end
 
+  test "threat assessment prioritizes every category" do
+    ready =
+      ok!(%{
+        kind: :threat_vulnerability_assessment,
+        threat_categories: [:natural, :human, :technology, :infrastructure],
+        natural_threats_identified: true,
+        human_threats_identified: true,
+        technology_threats_identified: true,
+        infrastructure_threats_identified: true,
+        threat_sources_identified: true,
+        likelihood_assessed: true,
+        vulnerability_by_source_assessed: true,
+        threats_prioritized: true
+      })
+
+    assert ready.decision == :allow
+
+    partial =
+      ok!(%{kind: :threat_vulnerability_assessment, threat_categories: [:natural]})
+
+    assert :threat_categories_incomplete in partial.reasons
+    assert :threats_unprioritized in partial.reasons
+  end
+
+  test "impact analysis ranks critical functions with executives" do
+    ready =
+      ok!(%{
+        kind: :business_impact_analysis,
+        critical_functions_identified: true,
+        tolerable_impact_defined: true,
+        outage_effect_over_time_assessed: true,
+        function_priorities_ranked: true,
+        recovery_time_frame_defined: true,
+        resource_requirements_defined: true,
+        executive_agreement: true,
+        cash_flow_impact_assessed: true,
+        service_impact_assessed: true,
+        data_loss_impact_assessed: true,
+        mitigation_side_effects_assessed: true,
+        impact_analysis_refreshed_on_change: true,
+        risk_analysis_feeds_plan: true
+      })
+
+    assert ready.decision == :allow
+
+    open = ok!(%{kind: :business_impact_analysis})
+    assert :critical_functions_unidentified in open.reasons
+    assert :impact_without_executive_agreement in open.reasons
+  end
+
+  test "recovery objectives fit inside tolerable downtime" do
+    assert MonitoringOperations.maximum_tolerable_downtime(240, 120) == 360
+    assert MonitoringOperations.maximum_tolerable_downtime(-1, 120) == nil
+
+    window = MonitoringOperations.recovery_window(480, 240, 120)
+    assert window.required_minutes == 360
+    assert window.slack_minutes == 120
+    assert window.fits
+    assert window.tier == :same_day
+    assert MonitoringOperations.recovery_tier(0) == :immediate
+    assert MonitoringOperations.recovery_tier(240) == :quick
+    assert MonitoringOperations.recovery_tier(1440) == :one_day
+    assert MonitoringOperations.recovery_tier(4320) == :three_day
+    assert MonitoringOperations.recovery_tier(4321) == :extended
+
+    ready =
+      ok!(%{
+        kind: :recovery_objectives,
+        mtd_minutes: 480,
+        rto_minutes: 240,
+        wrt_minutes: 120,
+        rpo_minutes: 60,
+        backup_interval_minutes: 30,
+        backup_interval_within_rpo: true,
+        contingent_work_recovery_planned: true,
+        recovery_cost_balanced: true,
+        resource_requirements_defined: true
+      })
+
+    assert ready.decision == :allow
+
+    over =
+      ok!(%{
+        kind: :recovery_objectives,
+        mtd_minutes: 240,
+        rto_minutes: 240,
+        wrt_minutes: 120,
+        rpo_minutes: 60,
+        backup_interval_minutes: 1440
+      })
+
+    assert over.decision == :deny
+    assert :recovery_window_exceeds_tolerable_downtime in over.reasons
+    assert :backup_interval_exceeds_recovery_point in over.reasons
+  end
+
+  test "recovery strategy names site teams and approval" do
+    assert MonitoringOperations.site_strategy_profile(:hot).response == :immediate
+    assert MonitoringOperations.site_strategy_profile(:cold).equipped == false
+    assert MonitoringOperations.site_strategy_profile(:reciprocal).shared_event_risk
+    assert MonitoringOperations.site_strategy_profile(:none) == nil
+
+    ready =
+      ok!(%{
+        kind: :recovery_strategy,
+        site_strategy: :warm,
+        mtd_minutes: 480,
+        site_response_minutes: 240,
+        space_needs_defined: true,
+        equipment_needs_defined: true,
+        contingent_operations_planned: true,
+        backup_arranged: true,
+        vital_records_covered: true,
+        vendor_agreements_ready: true,
+        declaration_procedure_defined: true,
+        notification_procedure_defined: true,
+        emergency_center_defined: true,
+        senior_management_approval: true,
+        executive_team_named: true,
+        management_team_named: true,
+        response_teams_named: true,
+        business_units_represented: true
+      })
+
+    assert ready.decision == :allow
+
+    cold =
+      ok!(%{kind: :recovery_strategy, site_strategy: :cold, mtd_minutes: 240})
+
+    assert cold.decision == :deny
+    assert :cold_site_for_fast_function in cold.reasons
+    assert :recovery_without_backup in cold.reasons
+    assert :plan_without_senior_approval in cold.reasons
+  end
+
+  test "exercises prove only what they execute" do
+    assert MonitoringOperations.exercise_profile(:checklist).depth == 1
+    assert MonitoringOperations.exercise_profile(:tabletop).scenario_driven
+    assert MonitoringOperations.exercise_profile(:parallel).primary_stays_live
+    assert MonitoringOperations.exercise_profile(:full_interruption).proves_failover
+    assert MonitoringOperations.exercise_profile(:none) == nil
+
+    ready =
+      ok!(%{
+        kind: :continuity_exercise,
+        exercise_type: :full_interruption,
+        plan_validated: true,
+        periodic_review_scheduled: true,
+        change_triggered_review: true,
+        exercise_findings_fixed: true,
+        impact_analysis_refreshed_on_change: true,
+        alternate_site_training: true,
+        emergency_power_training: true,
+        restorative_backup_training: true,
+        trained_substitutes_available: true
+      })
+
+    assert ready.decision == :allow
+
+    paper =
+      ok!(%{kind: :continuity_exercise, exercise_type: :checklist, plan_validated: true})
+
+    assert :paper_exercise_claimed_as_proof in paper.reasons
+    assert :no_trained_substitutes in paper.reasons
+  end
+
   test "invalid records are rejected" do
     assert MonitoringOperations.evaluate(%{kind: :unknown}) == {:error, :invalid_request}
 
@@ -772,6 +938,19 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperationsTest do
            }) == {:error, :invalid_request}
 
     assert MonitoringOperations.evaluate(%{kind: :backup_strategy, backup_type: :guess}) ==
+             {:error, :invalid_request}
+
+    assert MonitoringOperations.evaluate(%{
+             kind: :recovery_strategy,
+             site_strategy: :guess
+           }) == {:error, :invalid_request}
+
+    assert MonitoringOperations.evaluate(%{
+             kind: :threat_vulnerability_assessment,
+             threat_categories: [:guess]
+           }) == {:error, :invalid_request}
+
+    assert MonitoringOperations.evaluate(%{kind: :recovery_objectives, mtd_minutes: -1}) ==
              {:error, :invalid_request}
 
     assert MonitoringOperations.evaluate("nope") == {:error, :invalid_request}

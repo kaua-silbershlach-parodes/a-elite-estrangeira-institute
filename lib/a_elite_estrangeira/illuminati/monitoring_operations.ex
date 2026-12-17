@@ -300,6 +300,57 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
   processes and technology through threat, vulnerability
   and impact, then avoided, accepted, transferred or
   reduced at an acceptable level.
+
+  Impact analysis starts from threats. Natural, human,
+  technology and infrastructure threats are named with
+  their sources, likelihood and vulnerability, then
+  prioritized before recovery money is spent. Critical
+  functions are those whose loss threatens life, stops
+  the mission, breaks cash flow or service, destroys
+  data irretrievably or brings public discredit. The
+  analysis fixes function priority, tolerable impact,
+  recovery time frame and resource requirements, with
+  executive agreement on cost tradeoffs, and repeats
+  when processes or technology change. It is narrower
+  than risk analysis and builds on it.
+
+  Recovery objectives are arithmetic. Maximum tolerable
+  downtime is the point of no return for a function.
+  Recovery time objective restores systems enough to
+  begin recovery work; work recovery time restores data
+  and contingent work until normal operation resumes.
+  Their sum must fit inside tolerable downtime.
+  Recovery point objective bounds acceptable data loss
+  and therefore backup frequency. Recovering faster
+  than the impact warrants wastes prevention and
+  recovery cost; recovering slower crosses tolerable
+  downtime. Immediate, quick, same day, one day, three
+  day and extended tiers name the time frame honestly.
+
+  Recovery strategy follows the objectives. Space,
+  equipment, contingent operations, vital records,
+  vendor help, declaration and notification are planned
+  before disruption. No backup means no recovery.
+  Senior management approves and resources the plan;
+  executive, management and response teams cover the
+  business units, command and each critical function.
+  Site strategy is named: no recovery by decision,
+  self service, reciprocal agreement, hot, warm, cold,
+  hybrid, multiple processing or mobile. A reciprocal
+  partner hit by the same event, a cold shell for an
+  immediate function and a mobile site beyond its
+  response window are mismatches, not strategies.
+
+  A plan is exercised or it is paper. Checklist review,
+  structured walkthrough, tabletop simulation, parallel
+  recovery and full interruption prove increasing
+  amounts, and full interruption is the only proof of
+  actual failover. Reviews repeat on schedule and after
+  process, infrastructure or function changes, with
+  impact analysis refreshed. Training covers alternate
+  site operation, emergency power and restorative
+  backup for enough staff that absence does not break
+  recovery.
   """
 
   @kinds [
@@ -332,7 +383,12 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :data_redundancy,
     :backup_strategy,
     :continuity_plan,
-    :continuity_risk
+    :continuity_risk,
+    :threat_vulnerability_assessment,
+    :business_impact_analysis,
+    :recovery_objectives,
+    :recovery_strategy,
+    :continuity_exercise
   ]
   @investigation_goals [:root_cause, :prosecution, :civil, :regulatory, :internal]
   @evidence_types [
@@ -369,6 +425,20 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :none
   ]
   @risk_treatments [:avoid, :accept, :transfer, :reduce, :none]
+  @threat_categories [:natural, :human, :technology, :infrastructure]
+  @site_strategies [
+    :no_recovery,
+    :self_service,
+    :reciprocal,
+    :hot,
+    :warm,
+    :cold,
+    :hybrid,
+    :multiple_processing,
+    :mobile,
+    :none
+  ]
+  @exercise_types [:checklist, :walkthrough, :tabletop, :parallel, :full_interruption, :none]
   @placements [:public, :internal]
   @incident_types [:criminal, :privacy, :termination, :operational]
   @origins [:external, :internal, :pivoted, :unknown]
@@ -609,7 +679,53 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :impact_assessed,
     :acceptable_level_defined,
     :people_processes_technology_covered,
-    :treatment_owner_named
+    :treatment_owner_named,
+    :natural_threats_identified,
+    :human_threats_identified,
+    :technology_threats_identified,
+    :infrastructure_threats_identified,
+    :threat_sources_identified,
+    :likelihood_assessed,
+    :vulnerability_by_source_assessed,
+    :threats_prioritized,
+    :critical_functions_identified,
+    :tolerable_impact_defined,
+    :outage_effect_over_time_assessed,
+    :function_priorities_ranked,
+    :recovery_time_frame_defined,
+    :resource_requirements_defined,
+    :executive_agreement,
+    :cash_flow_impact_assessed,
+    :service_impact_assessed,
+    :data_loss_impact_assessed,
+    :mitigation_side_effects_assessed,
+    :impact_analysis_refreshed_on_change,
+    :backup_interval_within_rpo,
+    :contingent_work_recovery_planned,
+    :recovery_cost_balanced,
+    :space_needs_defined,
+    :equipment_needs_defined,
+    :contingent_operations_planned,
+    :backup_arranged,
+    :vendor_agreements_ready,
+    :declaration_procedure_defined,
+    :notification_procedure_defined,
+    :emergency_center_defined,
+    :senior_management_approval,
+    :executive_team_named,
+    :management_team_named,
+    :response_teams_named,
+    :business_units_represented,
+    :partner_same_event_risk_assessed,
+    :site_cost_justified,
+    :plan_validated,
+    :periodic_review_scheduled,
+    :change_triggered_review,
+    :exercise_findings_fixed,
+    :alternate_site_training,
+    :emergency_power_training,
+    :restorative_backup_training,
+    :trained_substitutes_available
   ]
 
   def evaluate(%{} = request) do
@@ -731,6 +847,94 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
   def backup_restore_media(:mirroring, _days_since_full), do: 0
   def backup_restore_media(_type, _days_since_full), do: nil
 
+  def maximum_tolerable_downtime(rto_minutes, wrt_minutes)
+      when is_integer(rto_minutes) and rto_minutes >= 0 and is_integer(wrt_minutes) and
+             wrt_minutes >= 0,
+      do: rto_minutes + wrt_minutes
+
+  def maximum_tolerable_downtime(_rto_minutes, _wrt_minutes), do: nil
+
+  def recovery_window(mtd_minutes, rto_minutes, wrt_minutes)
+      when is_integer(mtd_minutes) and mtd_minutes >= 0 and is_integer(rto_minutes) and
+             rto_minutes >= 0 and is_integer(wrt_minutes) and wrt_minutes >= 0 do
+    required = rto_minutes + wrt_minutes
+
+    %{
+      maximum_tolerable_downtime_minutes: mtd_minutes,
+      recovery_time_objective_minutes: rto_minutes,
+      work_recovery_time_minutes: wrt_minutes,
+      required_minutes: required,
+      slack_minutes: mtd_minutes - required,
+      fits: required <= mtd_minutes,
+      tier: recovery_tier(mtd_minutes)
+    }
+  end
+
+  def recovery_window(_mtd_minutes, _rto_minutes, _wrt_minutes), do: nil
+
+  def recovery_tier(0), do: :immediate
+
+  def recovery_tier(minutes) when is_integer(minutes) and minutes > 0 and minutes <= 240,
+    do: :quick
+
+  def recovery_tier(minutes) when is_integer(minutes) and minutes > 240 and minutes <= 480,
+    do: :same_day
+
+  def recovery_tier(minutes) when is_integer(minutes) and minutes > 480 and minutes <= 1440,
+    do: :one_day
+
+  def recovery_tier(minutes) when is_integer(minutes) and minutes > 1440 and minutes <= 4320,
+    do: :three_day
+
+  def recovery_tier(minutes) when is_integer(minutes) and minutes > 4320, do: :extended
+  def recovery_tier(_minutes), do: nil
+
+  def site_strategy_profile(:no_recovery),
+    do: %{equipped: false, staffed: false, response: :none, requires_decision: true}
+
+  def site_strategy_profile(:self_service),
+    do: %{equipped: :own_facilities, staffed: :own_staff, response: :internal}
+
+  def site_strategy_profile(:reciprocal),
+    do: %{equipped: :partner, staffed: :shared, response: :agreed, shared_event_risk: true}
+
+  def site_strategy_profile(:hot),
+    do: %{equipped: true, staffed: true, response: :immediate, cost: :highest}
+
+  def site_strategy_profile(:warm),
+    do: %{equipped: :partial, staffed: false, response: :hours, cost: :middle}
+
+  def site_strategy_profile(:cold),
+    do: %{equipped: false, staffed: false, response: :days, cost: :lowest}
+
+  def site_strategy_profile(:hybrid),
+    do: %{equipped: :mixed, staffed: :mixed, response: :staged}
+
+  def site_strategy_profile(:multiple_processing),
+    do: %{equipped: true, staffed: true, response: :immediate, dispersed: true}
+
+  def site_strategy_profile(:mobile),
+    do: %{equipped: :delivered, staffed: false, response: :half_day_to_three_days}
+
+  def site_strategy_profile(_strategy), do: nil
+
+  def exercise_profile(:checklist),
+    do: %{depth: 1, executes_recovery: false, proves_failover: false}
+
+  def exercise_profile(:walkthrough),
+    do: %{depth: 2, executes_recovery: false, proves_failover: false}
+
+  def exercise_profile(:tabletop),
+    do: %{depth: 3, executes_recovery: false, proves_failover: false, scenario_driven: true}
+
+  def exercise_profile(:parallel),
+    do: %{depth: 4, executes_recovery: true, proves_failover: false, primary_stays_live: true}
+
+  def exercise_profile(:full_interruption),
+    do: %{depth: 5, executes_recovery: true, proves_failover: true}
+
+  def exercise_profile(_type), do: nil
+
   defp percent(_numerator, 0), do: nil
   defp percent(numerator, denominator), do: div(numerator * 100, denominator)
 
@@ -753,16 +957,30 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       Map.get(record, :backup_type, :none) in @backup_types and
       Map.get(record, :plan_type, :none) in @plan_types and
       Map.get(record, :risk_treatment, :none) in @risk_treatments and
+      Map.get(record, :site_strategy, :none) in @site_strategies and
+      Map.get(record, :exercise_type, :none) in @exercise_types and
+      categories?(Map.get(record, :threat_categories, [])) and
       level?(Map.get(record, :review_age_days, 0), 3650) and
       level?(Map.get(record, :replicas, 1), 100) and
       level?(Map.get(record, :clock_skew_seconds, 0), 86_400) and
       level?(Map.get(record, :node_count, 0), 10_000) and
       level?(Map.get(record, :days_since_full, 0), 3650) and
-      level?(Map.get(record, :sustained_days, 0), 3650)
+      level?(Map.get(record, :sustained_days, 0), 3650) and
+      level?(Map.get(record, :mtd_minutes, 0), 525_600) and
+      level?(Map.get(record, :rto_minutes, 0), 525_600) and
+      level?(Map.get(record, :wrt_minutes, 0), 525_600) and
+      level?(Map.get(record, :rpo_minutes, 0), 525_600) and
+      level?(Map.get(record, :backup_interval_minutes, 0), 525_600) and
+      level?(Map.get(record, :site_response_minutes, 0), 525_600)
   end
 
   defp valid_record?(_record), do: false
   defp level?(value, max), do: is_integer(value) and value >= 0 and value <= max
+
+  defp categories?(categories) when is_list(categories),
+    do: Enum.all?(categories, &(&1 in @threat_categories))
+
+  defp categories?(_categories), do: false
   defp flag(record, field), do: Map.get(record, field, false)
 
   defp evaluate_record(record) do
@@ -798,6 +1016,11 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
       |> backup_reasons(record)
       |> continuity_reasons(record)
       |> continuity_risk_reasons(record)
+      |> threat_vulnerability_reasons(record)
+      |> business_impact_reasons(record)
+      |> recovery_objective_reasons(record)
+      |> recovery_strategy_reasons(record)
+      |> continuity_exercise_reasons(record)
 
     %{
       kind: record.kind,
@@ -1394,6 +1617,142 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
 
   defp continuity_risk_reasons(reasons, _record), do: reasons
 
+  defp threat_vulnerability_reasons(
+         reasons,
+         %{kind: :threat_vulnerability_assessment} = record
+       ) do
+    categories = Map.get(record, :threat_categories, [])
+
+    reasons
+    |> add_unless(flag(record, :natural_threats_identified), :natural_threats_unidentified)
+    |> add_unless(flag(record, :human_threats_identified), :human_threats_unidentified)
+    |> add_unless(
+      flag(record, :technology_threats_identified),
+      :technology_threats_unidentified
+    )
+    |> add_unless(
+      flag(record, :infrastructure_threats_identified),
+      :infrastructure_threats_unidentified
+    )
+    |> add_if(
+      categories != [] and length(Enum.uniq(categories)) < length(@threat_categories),
+      :threat_categories_incomplete
+    )
+    |> add_unless(flag(record, :threat_sources_identified), :threat_sources_unidentified)
+    |> add_unless(flag(record, :likelihood_assessed), :threat_likelihood_unassessed)
+    |> add_unless(
+      flag(record, :vulnerability_by_source_assessed),
+      :vulnerability_by_source_unassessed
+    )
+    |> add_unless(flag(record, :threats_prioritized), :threats_unprioritized)
+  end
+
+  defp threat_vulnerability_reasons(reasons, _record), do: reasons
+
+  defp business_impact_reasons(reasons, %{kind: :business_impact_analysis} = record) do
+    reasons
+    |> add_unless(flag(record, :critical_functions_identified), :critical_functions_unidentified)
+    |> add_unless(flag(record, :tolerable_impact_defined), :tolerable_impact_undefined)
+    |> add_unless(
+      flag(record, :outage_effect_over_time_assessed),
+      :outage_effect_over_time_unassessed
+    )
+    |> add_unless(flag(record, :function_priorities_ranked), :function_priorities_unranked)
+    |> add_unless(flag(record, :recovery_time_frame_defined), :recovery_time_frame_undefined)
+    |> add_unless(flag(record, :resource_requirements_defined), :resource_requirements_undefined)
+    |> add_unless(flag(record, :executive_agreement), :impact_without_executive_agreement)
+    |> add_unless(flag(record, :cash_flow_impact_assessed), :cash_flow_impact_unassessed)
+    |> add_unless(flag(record, :service_impact_assessed), :service_impact_unassessed)
+    |> add_unless(flag(record, :data_loss_impact_assessed), :data_loss_impact_unassessed)
+    |> add_unless(
+      flag(record, :mitigation_side_effects_assessed),
+      :mitigation_side_effects_unassessed
+    )
+    |> add_unless(
+      flag(record, :impact_analysis_refreshed_on_change),
+      :impact_analysis_stale_on_change
+    )
+    |> add_unless(flag(record, :risk_analysis_feeds_plan), :impact_without_risk_analysis)
+  end
+
+  defp business_impact_reasons(reasons, _record), do: reasons
+
+  defp recovery_objective_reasons(reasons, %{kind: :recovery_objectives} = record) do
+    mtd = Map.get(record, :mtd_minutes, 0)
+    rto = Map.get(record, :rto_minutes, 0)
+    wrt = Map.get(record, :wrt_minutes, 0)
+    rpo = Map.get(record, :rpo_minutes, 0)
+    interval = Map.get(record, :backup_interval_minutes, 0)
+
+    reasons
+    |> add_if(mtd == 0 and rto + wrt > 0, :tolerable_downtime_undefined)
+    |> add_if(rto > mtd and mtd > 0, :recovery_objective_exceeds_tolerable_downtime)
+    |> add_if(rto + wrt > mtd and mtd > 0, :recovery_window_exceeds_tolerable_downtime)
+    |> add_unless(flag(record, :contingent_work_recovery_planned), :contingent_work_unplanned)
+    |> add_if(interval > rpo and rpo > 0, :backup_interval_exceeds_recovery_point)
+    |> add_unless(flag(record, :backup_interval_within_rpo), :recovery_point_unproven)
+    |> add_unless(flag(record, :recovery_cost_balanced), :recovery_cost_unbalanced)
+    |> add_unless(flag(record, :resource_requirements_defined), :recovery_resources_undefined)
+  end
+
+  defp recovery_objective_reasons(reasons, _record), do: reasons
+
+  defp recovery_strategy_reasons(reasons, %{kind: :recovery_strategy} = record) do
+    strategy = Map.get(record, :site_strategy, :none)
+    mtd = Map.get(record, :mtd_minutes, 0)
+    response = Map.get(record, :site_response_minutes, 0)
+
+    reasons
+    |> add_if(strategy == :none, :site_strategy_undefined)
+    |> add_if(
+      strategy == :no_recovery and not flag(record, :site_cost_justified),
+      :no_recovery_without_decision
+    )
+    |> add_if(
+      strategy == :reciprocal and not flag(record, :partner_same_event_risk_assessed),
+      :reciprocal_shared_event_unassessed
+    )
+    |> add_if(strategy == :cold and mtd > 0 and mtd <= 480, :cold_site_for_fast_function)
+    |> add_if(response > mtd and mtd > 0, :site_response_exceeds_tolerable_downtime)
+    |> add_unless(flag(record, :space_needs_defined), :recovery_space_undefined)
+    |> add_unless(flag(record, :equipment_needs_defined), :recovery_equipment_undefined)
+    |> add_unless(flag(record, :contingent_operations_planned), :contingent_operations_unplanned)
+    |> add_unless(flag(record, :backup_arranged), :recovery_without_backup)
+    |> add_unless(flag(record, :vital_records_covered), :vital_records_uncovered)
+    |> add_unless(flag(record, :vendor_agreements_ready), :vendor_agreements_unready)
+    |> add_unless(flag(record, :declaration_procedure_defined), :declaration_undefined)
+    |> add_unless(flag(record, :notification_procedure_defined), :notification_undefined)
+    |> add_unless(flag(record, :emergency_center_defined), :emergency_center_undefined)
+    |> add_unless(flag(record, :senior_management_approval), :plan_without_senior_approval)
+    |> add_unless(flag(record, :executive_team_named), :executive_team_unnamed)
+    |> add_unless(flag(record, :management_team_named), :management_team_unnamed)
+    |> add_unless(flag(record, :response_teams_named), :response_teams_unnamed)
+    |> add_unless(flag(record, :business_units_represented), :business_units_unrepresented)
+  end
+
+  defp recovery_strategy_reasons(reasons, _record), do: reasons
+
+  defp continuity_exercise_reasons(reasons, %{kind: :continuity_exercise} = record) do
+    type = Map.get(record, :exercise_type, :none)
+
+    reasons
+    |> add_if(type == :none, :exercise_type_undefined)
+    |> add_if(
+      type in [:checklist, :walkthrough] and flag(record, :plan_validated),
+      :paper_exercise_claimed_as_proof
+    )
+    |> add_unless(flag(record, :periodic_review_scheduled), :periodic_review_unscheduled)
+    |> add_unless(flag(record, :change_triggered_review), :change_review_untriggered)
+    |> add_unless(flag(record, :exercise_findings_fixed), :exercise_findings_open)
+    |> add_unless(flag(record, :impact_analysis_refreshed_on_change), :impact_analysis_stale)
+    |> add_unless(flag(record, :alternate_site_training), :alternate_site_untrained)
+    |> add_unless(flag(record, :emergency_power_training), :emergency_power_untrained)
+    |> add_unless(flag(record, :restorative_backup_training), :restorative_backup_untrained)
+    |> add_unless(flag(record, :trained_substitutes_available), :no_trained_substitutes)
+  end
+
+  defp continuity_exercise_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :attack_missed,
     :decoy_has_business_purpose,
@@ -1408,7 +1767,9 @@ defmodule AEliteEstrangeira.Illuminati.MonitoringOperations do
     :reimage_before_collection,
     :seizure_without_basis,
     :legal_hold_data_destroyed,
-    :no_backup_no_recovery
+    :no_backup_no_recovery,
+    :recovery_window_exceeds_tolerable_downtime,
+    :recovery_without_backup
   ]
 
   defp decide(reasons) do
