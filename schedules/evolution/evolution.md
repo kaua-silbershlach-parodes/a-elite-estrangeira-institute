@@ -2,8 +2,8 @@
 
 New checkpoint types enter as recognized, never invented.
 Subdivision comes later, by form.
-Regression: every checkpoint counted, none collapsed.
-Census sums days, checkpoints, blocks and total time.
+Regression: every event counted, none collapsed.
+Census sums days, events, blocks and total time.
 Four readers count the book first, 20 pages per checkpoint.
 The whole repository is read before applying, nothing left behind.
 Read blacklist: named folders and files are skipped, never read.
@@ -31,7 +31,7 @@ Posting order, every checkpoint: the code commit posts first and is
 verified on main. The schedule row posts after, in its own commit,
 and never links the commit containing it; every Note ends with
 its code commit hyperlink in parentheses.
-Census increments exactly +1 per checkpoint.
+Census increments exactly +1 per event.
 The row columns are Time, Event, Location, Project Officer, Press,
 Budget and Note. Rows are inserted immediately after the last table row,
 with no blank lines inside the table and exactly one blank line before

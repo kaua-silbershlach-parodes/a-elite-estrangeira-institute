@@ -49,6 +49,6 @@ range, never as a false exact number.
 | [2026-12-17](../runs/2026/12/17.md) | 21 | $9,392.53 |
 | **Total** | **129** | **$43,295.21** |
 
-Each checkpoint updates its day row, the census and this registry
+Each event updates its day row, the census and this registry
 together: the day total and the general total move by exactly the
 value of the event.

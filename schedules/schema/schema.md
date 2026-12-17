@@ -1,6 +1,6 @@
 # Schema
 
-Every block is a checkpoint, every 20 pages. Times are Brasilia time.
+Every block is an event, every 20 pages. Times are Brasilia time.
 
 | Field | Order | Vocabulary |
 |---|---|---|
@@ -8,7 +8,7 @@ Every block is a checkpoint, every 20 pages. Times are Brasilia time.
 | Event | 2 | uppercase name of what the cycle did |
 | Location | 3 | A Elite Estrangeira Institute |
 | Project Officer | 4 | Kauã Silbershlach Parodes |
-| Press | 5 | Closed, Open only on the final checkpoint |
+| Press | 5 | Closed, Open only on the final event |
 | Budget | 6 | value of the event, calculated in [budget/budget.md](../budget/budget.md) |
 | Note | 7 | code commit subject, commit hyperlink in parentheses at the end |
 

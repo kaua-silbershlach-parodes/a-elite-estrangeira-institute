@@ -341,7 +341,7 @@
       'Aplique o conteúdo direto no código onde couber no código existente, modo direto sem dryrun, sem inventar recurso, sem copiar texto do livro, sem citar fonte, título, autor, editora, curso, serviço ou marca, e sem comentários no código. Se nada couber sem invenção, não force commit: reporte o mapa avaliado e pare para decisão.',
       ...safe,
       'Poste primeiro o commit do código: mensagem curta em inglês, verbo primeiro, diferente a cada Step, sem nome de fonte ou marca. Verifique o commit no main (SHA ancestral do HEAD, conteúdo presente).',
-      `Depois, em commit proprio, atualize juntos ${runPath()}, schedules/census/census.md e schedules/budget/budget.md. Census incrementa exatamente +1 neste checkpoint, budget soma o valor calculado do event no total do dia e no total geral, metricas com todos os checkpoints sem colapsar. A linha nunca linka o commit que a contem.`,
+      `Depois, em commit proprio, atualize juntos ${runPath()}, schedules/census/census.md e schedules/budget/budget.md. Census incrementa exatamente +1 neste event, budget soma o valor calculado do event no total do dia e no total geral, metricas com todos os events sem colapsar. A linha nunca linka o commit que a contem.`,
       'Data dinamica: o run acima foi calculado agora em Brasilia time; se a conclusao cruzar a meia-noite de Brasilia, use o arquivo do novo dia e indexe no README. Run novo abre com o titulo exato \'# SCHEDULE OF THE PRESIDENT\', linha em branco, a data por extenso em ingles (ex.: Thursday, December 17, 2026), linha em branco, antes da tabela. Indexe run novo em schedules/README.md se ainda nao estiver la. Nenhum arquivo de book e escrito: schedules guarda apenas dias.',
       'Linha exata Time | Event | Location | Project Officer | Press | Budget | Note: Time em Brasilia time no momento da conclusão; Event em caixa alta nomeando o que o ciclo fez, sem termo da fonte; Location A Elite Estrangeira Institute; Project Officer Kauã Silbershlach Parodes; Press ' + (step === t ? 'Open (último checkpoint)' : 'Closed') + '; Budget with the calculated value of the event, by the formula and factors in schedules/budget/budget.md, never a fixed price; Note curta, igual ao subject do commit do código, terminando com o hyperlink completo do commit entre parênteses ([commit abc1234](URL)).',
       'Tabela sem blank lines: insira a linha imediatamente apos a ultima linha da tabela, antes do fecho, com zero linhas vazias entre cabecalho, separador e linhas, no run. Antes do commit de schedule, valide: linha presente uma vez no run, Press correto, link existente, horarios monotonicos; blank lines antigas dentro da tabela: remova so as linhas vazias, sem alterar conteudo, e reporte. Mantenha o fecho exato RON: A Elite Estrangeira Institute, com exatamente uma linha em branco antes dele.',
@@ -1065,7 +1065,7 @@
   }
   $('#downloadSchedule').addEventListener('click', () => {
     const log = [...state.checkpoints].sort((a, b) => a.step - b.step);
-    const lines = [['Date', 'Time', 'Duration', 'Checkpoint', 'Location', 'Project Officer', 'Press', 'Budget', 'Note'].map(csvCell).join(',')];
+    const lines = [['Date', 'Time', 'Duration', 'Event', 'Location', 'Project Officer', 'Press', 'Budget', 'Note'].map(csvCell).join(',')];
     let lastCheckpointAt = state.runStartedAt ? new Date(state.runStartedAt).getTime() : (log[0] ? new Date(log[0].savedAt).getTime() : Date.now());
     log.forEach(entry => {
       const end = new Date(entry.savedAt).getTime();
