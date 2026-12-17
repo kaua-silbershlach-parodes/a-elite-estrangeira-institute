@@ -35,7 +35,10 @@ Census increments exactly +1 per event.
 The row columns are Time, Event, Location, Project Officer, Press,
 Budget and Note. Rows are inserted immediately after the last table row,
 with no blank lines inside the table and exactly one blank line before
-the closing.
+the closing. This holds for every schedule table, runbook and matrix
+alike: before any schedule commit, validate table continuity (header,
+separator and rows with zero blank lines between them); a blank line
+inside a table splits it, so remove only the blank line, never content.
 The runbook file follows the Brasilia date at completion and is indexed
 in the schedules index.
 Days are the only book schedule files; no book file is written. Runbooks record book events only; external actions outside a book are recorded in matrix/matrix.md without budget or value, never in a runbook, census or budget registry.
