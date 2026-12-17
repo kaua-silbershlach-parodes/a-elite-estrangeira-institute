@@ -103,7 +103,7 @@
     endSent: false,
     lastHash: '',
     lastReplyCount: 0,
-    lastPreparedHash: '', revision: 0, sessionEvents: 0, sessionStartedAt: '', sendAttempt: null,
+    lastPreparedHash: '', revision: 0, sessionEvents: 0, sessionStartedAt: '', sendAttempt: null, sendAuthorization: null, lastSendAt: '', sendTimes: [],
     completedEvents: [],
     events: [],
     updatedAt: nowIso()
@@ -170,6 +170,7 @@
       if (!Number.isFinite(s.lastReplyCount) && Number.isFinite(s[storedCountKey])) s.lastReplyCount = s[storedCountKey];
       delete s[storedCountKey];
       s.chatPath = /^\/chat\/[^\/?#]+$/.test(String(s.chatPath||'')) ? String(s.chatPath) : ''; s.safeOption=s.safeOption===true; s.detonation=s.detonation===true && s.detonationLatchedOff!==true; s.detonationLatchedOff=s.detonationLatchedOff===true; s.endSent=s.endSent===true; s.revision=clampInt(s.revision,0,1000000000,0); s.sessionEvents=clampInt(s.sessionEvents,0,100000,0); delete s.lastPrepared; if(typeof s.lastPreparedHash!=='string')s.lastPreparedHash='';
+      s.sendAuthorization = null; s.lastSendAt = typeof s.lastSendAt === 'string' ? s.lastSendAt : ''; s.sendTimes = Array.isArray(s.sendTimes) ? s.sendTimes.filter(x => Number.isFinite(x)).slice(-20) : [];
       s.autoDiscover = s.autoDiscover === true;
       s.autoDetonation = s.autoDetonation === true;
     s.cashSound = s.cashSound !== false;
@@ -654,9 +655,56 @@
     const cands=[...root.querySelectorAll('button,[role="button"]')].filter(el=>!panel.contains(el)&&el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true');
     return cands.find(el=>/send/i.test((el.getAttribute('data-testid')||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')))||null;
   }
-  function attachmentPresent(){
-    if([...document.querySelectorAll('input[type="file"]')].some(el=>el.files&&el.files.length))return true;
-    return [...document.querySelectorAll('div,span,li,a')].some(el=>!panel.contains(el)&&el.offsetParent!==null&&/\.(md|pdf)\b/i.test(el.textContent||'')&&(el.textContent||'').length<300);
+  function attachmentPresent(){ return attachmentGate().ok; }
+  function panelIntegrity() {
+    const panels = document.querySelectorAll('#eventPanel-k7Qp2Xa');
+    return panels.length === 1 && panels[0] === panel && panel.isConnected;
+  }
+  function attachmentGate() {
+    const composer = findComposer();
+    if (!composer) return { ok: false, reason: 'composer missing' };
+    let root = composer;
+    for (let i = 0; i < 4 && root.parentElement; i++) root = root.parentElement;
+    const labels = [...root.querySelectorAll('div,span,li,a')].filter(el => !panel.contains(el) && el.offsetParent !== null && (el.textContent || '').length < 300).map(el => (el.textContent || '').trim());
+    const files = [...root.querySelectorAll('input[type="file"]')].flatMap(el => [...(el.files || [])].map(f => f.name || ''));
+    const names = [...files, ...labels.filter(t => /\.[a-z0-9]{2,5}\b/i.test(t))];
+    if (names.some(t => /\.(exe|dll|bat|cmd|ps1|sh|js|jar|msi|scr|com)\b/i.test(t))) return { ok: false, reason: 'executable attachment blocked; attach MD/PDF only' };
+    const ok = files.some(t => /\.(md|pdf)$/i.test(t)) || labels.some(t => /\.(md|pdf)\b/i.test(t));
+    return { ok, reason: ok ? '' : 'attach the MD/PDF before detonating intake' };
+  }
+  function laserPoint(element) {
+    if (!element || !element.isConnected) return false;
+    const rect = element.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const dot = document.createElement('div');
+    dot.id = 'eventLaserPointer';
+    dot.style.cssText = 'position:fixed;z-index:2147483647;width:10px;height:10px;border-radius:50%;background:#ff2a2a;box-shadow:0 0 0 3px rgba(255,42,42,.35),0 0 18px rgba(255,42,42,.95);pointer-events:none;transform:translate(-50%,-50%);left:' + x + 'px;top:' + y + 'px';
+    document.querySelectorAll('#eventLaserPointer').forEach(el => el.remove());
+    document.body.appendChild(dot);
+    const hit = document.elementFromPoint(x, y);
+    const precise = !!hit && (hit === element || element.contains(hit));
+    setTimeout(() => dot.remove(), 650);
+    return precise;
+  }
+  function authorizeSend(kind, step) {
+    const composer = findComposer();
+    const reasons = [];
+    if (!panelIntegrity()) reasons.push('panel integrity hold');
+    if (!composer) reasons.push('composer missing');
+    if (state.chatPath && state.chatPath !== routeKey()) reasons.push('wrong chat route');
+    if (composer && hashText(composer.value || '') !== state.lastPreparedHash) reasons.push('composer changed after preparation');
+    if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
+    if (reasons.length) return { ok: false, reasons };
+    const authorization = { kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), nonce: Math.random().toString(36).slice(2), expiresAt: Date.now() + 15000 };
+    state.sendAuthorization = authorization;
+    return { ok: true, authorization };
+  }
+  function consumeSendAuthorization(authorization) {
+    const current = state.sendAuthorization;
+    state.sendAuthorization = null;
+    return !!authorization && !!current && current.nonce === authorization.nonce && current.hash === state.lastPreparedHash && current.route === routeKey() && current.expiresAt >= Date.now();
   }
   function classifyBlock(text){
     const t=String(text||'').toLowerCase();
@@ -670,14 +718,20 @@
       if(!cur||cur.tab===tabId||cur.expires<now){localStorage.setItem('eventLeader',JSON.stringify({tab:tabId,expires:now+7000})); return true;}
       return false;}catch{return true;}
   }
-  function clickSend(done) {
+  function clickSend(done, authorization) {
     let attempt = 0;
+    let clicked = false;
     const before = (findComposer()?.value || '').length;
     const tryOnce = () => {
       attempt++;
       const btn = findSendButton();
       const composer = findComposer();
+      if (clicked) { const after=(findComposer()?.value||'').trim(); if (after.length===0 || after.length<before) { done(true); return; } if (attempt<10) { setTimeout(tryOnce,500); return; } done(false); return; }
       if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
+        if (!laserPoint(btn)) { if (attempt < 10) { setTimeout(tryOnce, 500); return; } done(false); return; }
+        if (attempt === 1 && !consumeSendAuthorization(authorization)) { done(false); return; }
+        clicked = true;
+        state.lastSendAt = nowIso(); state.sendTimes = [...(state.sendTimes || []), Date.now()].slice(-20); save();
         btn.click();
         setTimeout(() => {
           const after = (findComposer()?.value || '').trim();
@@ -718,12 +772,13 @@
     logEvent('intake-send-intent', 'book-' + state.book);
     save();
     setStatus('sending intake with attachment; waiting INTAKE_READY to fill totals');
+    const authorization = authorizeSend('intake', 0); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
       sending = false;
       if (ok) { logEvent('intake-sent', 'book-' + state.book); save(); setStatus('intake sent; waiting discovery reply'); }
       else { state.phase = 'blocked'; state.detonation = false; bump('sendFailures'); logEvent('intake-send-failed', 'book-' + state.book); save(); setStatus('intake send failed; attachment/text kept, click Detonate to retry'); }
-    });
+    }, authorization.authorization);
   }
   function sendStep() {
     if (state.detonationLatchedOff && !state.detonation) { setStatus('kill switch latched off; detonate manually to resume'); return; }
@@ -751,6 +806,7 @@
     if (!state.runStartedAt) state.runStartedAt = nowIso();
     logEvent('send-intent', 'step ' + step);
     save();
+    const authorization = authorizeSend('step', step); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; state.pendingStep=0; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
       sending = false;
@@ -765,7 +821,7 @@
         save();
         setStatus('send failed; resume re-sends step ' + step);
       }
-    });
+    }, authorization.authorization);
   }
   function sendEnd() {
     if (state.endSent) return;
@@ -775,8 +831,9 @@
     save();
     const text = `Book-${state.book} events concluídos: ${total()} de ${total()}, census atualizado, Press Open no último.`;
     if (!setComposer(text)) { setStatus('book complete (end message not sent: composer busy)'); return; }
+    const authorization = authorizeSend('end', total()); if (!authorization.ok) { setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
-    clickSend(() => { sending = false; setStatus('book complete'); });
+    clickSend(() => { sending = false; setStatus('book complete'); }, authorization.authorization);
   }
 
   function findLastReply() {
@@ -848,6 +905,7 @@
     state.phase = 'awaiting';
     logEvent('block-reply', 'step ' + step + ' attempt ' + attempt + '/' + limit + ': ' + text);
     save();
+    const authorization = authorizeSend('block-reply', step); if (!authorization.ok) { state.phase='blocked'; state.detonation=false; state.pendingStep=0; save(); setStatus('hold: ' + authorization.reasons.join('; ')); return; }
     sending = true;
     clickSend((ok) => {
       sending = false;
@@ -864,7 +922,7 @@
         save();
         setStatus('BLOCK at step ' + step + '; auto-reply send failed; resume keeps step ' + step);
       }
-    });
+    }, authorization.authorization);
   }
 
   function applyDiscovery(d, v, auto) {
