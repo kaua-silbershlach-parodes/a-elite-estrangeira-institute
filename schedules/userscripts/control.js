@@ -318,7 +318,7 @@
       logEvent('incident-opened', key, 'high');
     }
   }
-  function grantPrivilege() { state.privilegeExpiresAt = Date.now() + 12 * 60 * 60 * 1000; }
+  function grantPrivilege() { if (!state.privilegeExpiresAt || state.privilegeExpiresAt < Date.now()) state.privilegeExpiresAt = Date.now() + 12 * 60 * 60 * 1000; }
   function privilegesExpired() { return !!(state.privilegeExpiresAt && state.privilegeExpiresAt < Date.now()); }
   function expirePrivileges() {
     if (privilegesExpired()) { state.safeOption=false; state.blockReplyEnabled=false; state.postScript=false; state.postUseCase=false; state.autoDetonation=false; state.privilegeExpiresAt=0; logEvent('privilege-expired', 'safe/post/auto privileges expired after 12h', 'high'); }
@@ -763,12 +763,10 @@
     save();
     return true;
   }
-  function findSendButton() {
-    const composer=findComposer(); if(!composer)return null;
-    let root=composer; for(let i=0;i<6&&root.parentElement;i++)root=root.parentElement;
-    const cands=[...root.querySelectorAll('button,[role="button"]')].filter(el=>!panel.contains(el)&&el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true');
-    return cands.find(el=>/send/i.test((el.getAttribute('data-testid')||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')))||null;
-  }
+  function composerCandidates(){return [...document.querySelectorAll('textarea[data-hatch-composer-prehydration-input="true"],textarea[aria-label="Message"],[data-hatch-composer-input-row="true"] textarea')].filter((el,i,a)=>a.indexOf(el)===i&&el.isConnected);}
+  function sendButtonCandidates(){const composer=findComposer(); if(!composer)return[]; let root=composer; for(let i=0;i<6&&root.parentElement;i++)root=root.parentElement; return [...root.querySelectorAll('button,[role="button"]')].filter(el=>!panel.contains(el)&&el.offsetParent!==null&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&/send/i.test((el.getAttribute('data-testid')||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.title||'')));}
+  function targetFingerprint(el){if(!el)return''; const r=el.getBoundingClientRect(); return hashText([el.tagName,el.getAttribute('data-testid')||'',el.getAttribute('aria-label')||'',Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join('|'));}
+  function findSendButton(){const c=sendButtonCandidates(); return c.length===1?c[0]:null;}
   function attachmentPresent(){ return attachmentGate().ok; }
   function panelIntegrity() {
     const panels = document.querySelectorAll('#eventPanel-k7Qp2Xa');
@@ -780,11 +778,11 @@
     let root = composer;
     for (let i = 0; i < 4 && root.parentElement; i++) root = root.parentElement;
     const labels = [...root.querySelectorAll('div,span,li,a')].filter(el => !panel.contains(el) && el.offsetParent !== null && (el.textContent || '').length < 300).map(el => (el.textContent || '').trim());
-    const files = [...root.querySelectorAll('input[type="file"]')].flatMap(el => [...(el.files || [])].map(f => f.name || ''));
+    const fileObjs = [...root.querySelectorAll('input[type="file"]')].flatMap(el => [...(el.files || [])]); const files = fileObjs.map(f => f.name || '');
     const names = [...files, ...labels.filter(t => /\.[a-z0-9]{2,5}\b/i.test(t))];
     if (names.some(t => /\.(exe|dll|bat|cmd|ps1|sh|js|jar|msi|scr|com)\b/i.test(t))) return { ok: false, reason: 'executable attachment blocked; attach MD/PDF only' };
     const ok = files.some(t => /\.(md|pdf)$/i.test(t)) || labels.some(t => /\.(md|pdf)\b/i.test(t));
-    return { ok, reason: ok ? '' : 'attach the MD/PDF before detonating intake' };
+    const fingerprint = hashText([...fileObjs.map(f=>[f.name,f.size,f.type].join(':')),...labels.filter(t=>/\.(md|pdf)\b/i.test(t))].sort().join('|')); return { ok, fingerprint, reason: ok ? '' : 'attach the MD/PDF before detonating intake' };
   }
   function laserPoint(element) {
     if (!element || !element.isConnected) return false;
@@ -827,7 +825,7 @@
     const composer = findComposer();
     const reasons = [];
     if (!panelIntegrity()) reasons.push('panel integrity hold');
-    if (!composer) reasons.push('composer missing');
+    if (!composer) reasons.push('composer missing'); if (composerCandidates().length!==1) reasons.push('composer ambiguity hold'); if (sendButtonCandidates().length!==1) reasons.push('send target ambiguity hold'); if (!['idle','intake','detonating','awaiting','blocked','done'].includes(state.phase)) reasons.push('invalid phase hold');
     if (state.chatPath && state.chatPath !== routeKey()) reasons.push('wrong chat route');
     if (composer && hashText(composer.value || '') !== state.lastPreparedHash) reasons.push('composer changed after preparation');
     if (location.protocol !== 'https:' || (location.hostname !== HOST && !location.hostname.endsWith('.' + HOST))) reasons.push('host gate hold');
@@ -836,7 +834,7 @@
     const recentSends = (state.sendTimes || []).filter(t => Date.now() - t < 60000);
     if (recentSends.length >= 6) reasons.push('send anomaly hold: rate limit');
     if (recentSends.length && Date.now() - recentSends[recentSends.length - 1] < modeProfile().interval) reasons.push('send anomaly hold: interval too short for ' + state.mode);
-    if (kind === 'intake') { const gate = attachmentGate(); if (!gate.ok) reasons.push(gate.reason); }
+    let attachmentFingerprint=''; if (kind === 'intake') { const gate = attachmentGate(); attachmentFingerprint=gate.fingerprint||''; if (!gate.ok) reasons.push(gate.reason); }
     reasons.push(...baselineCheck());
     expirePrivileges();
     if (state.threatState === 'lockdown') reasons.push('lockdown: sends denied');
@@ -844,14 +842,15 @@
     const sessionCap = Math.min(modeProfile().cap, state.threatState === 'elevated' ? BASELINE.elevatedCap : modeProfile().cap);
     if (state.sessionEvents >= sessionCap) reasons.push(state.mode + ' session cap ' + sessionCap + '; manual reconfirmation required');
     if (reasons.length) { recordHold(reasons[0]); return { ok: false, reasons }; }
-    const authorization = { kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), nonce: Math.random().toString(36).slice(2), expiresAt: Date.now() + 15000 };
+    const nonceBytes=new Uint8Array(16); (window.crypto||{}).getRandomValues?crypto.getRandomValues(nonceBytes):nonceBytes.forEach((_,i)=>nonceBytes[i]=Math.floor(Math.random()*256)); const authorization = { kind, step: step || 0, hash: state.lastPreparedHash, route: routeKey(), target: targetFingerprint(findSendButton()), attachmentFingerprint, nonce: [...nonceBytes].map(b=>b.toString(16).padStart(2,'0')).join(''), expiresAt: Date.now() + 15000, monotonicExpiresAt: performance.now() + 15000 }; logEvent('send-authorized', kind+' step '+(step||0)+' hash '+state.lastPreparedHash+' route '+routeKey());
     state.sendAuthorization = authorization;
     return { ok: true, authorization };
   }
-  function consumeSendAuthorization(authorization) {
+  function consumeSendAuthorization(authorization, btn) {
     const current = state.sendAuthorization;
     state.sendAuthorization = null;
-    return !!authorization && !!current && current.nonce === authorization.nonce && current.hash === state.lastPreparedHash && current.route === routeKey() && current.expiresAt >= Date.now();
+    const attachmentOk = !current || current.kind!=='intake' || attachmentGate().fingerprint===current.attachmentFingerprint;
+    return !!authorization && !!current && current.nonce === authorization.nonce && current.kind===authorization.kind && current.step===authorization.step && current.hash === state.lastPreparedHash && current.route === routeKey() && current.expiresAt >= Date.now() && current.monotonicExpiresAt >= performance.now() && current.target===targetFingerprint(btn) && attachmentOk && composerCandidates().length===1 && sendButtonCandidates().length===1;
   }
   function classifyBlock(text){
     const t=String(text||'').toLowerCase();
@@ -876,7 +875,7 @@
       if (clicked) { const after=(findComposer()?.value||'').trim(); if (after.length===0 || after.length<before) { done(true); return; } if (attempt<10) { setTimeout(tryOnce,500); return; } done(false); return; }
       if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
         if (!laserPoint(btn)) { if (attempt < 10) { setTimeout(tryOnce, 500); return; } done(false); return; }
-        if (attempt === 1 && !consumeSendAuthorization(authorization)) { done(false); return; }
+        if (!consumeSendAuthorization(authorization, btn)) { logEvent('send-authorization-rejected','target/context changed before click','high'); done(false); return; }
         clicked = true;
         state.lastSendAt = nowIso(); state.sendTimes = [...(state.sendTimes || []), Date.now()].slice(-20); save();
         btn.click();
@@ -886,11 +885,7 @@
         }, 700);
         return;
       }
-      if (composer && attempt >= 3) {
-        composer.focus();
-        setTimeout(() => done((findComposer()?.value || '').trim().length === 0), 700);
-        return;
-      }
+if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send target; focus fallback denied','high'); done(false); return; }
       if (attempt < 10) { setTimeout(tryOnce, 500); return; }
       done(false);
     };
@@ -1448,7 +1443,7 @@
     const keep = {
       book: nextBook, safeOption: state.safeOption, stableSeconds: state.stableSeconds,
       blockReplyEnabled: state.blockReplyEnabled, blockReplyText: state.blockReplyText,
-      blockReplyLimit: state.blockReplyLimit, autoDiscover: state.autoDiscover, autoDetonation: state.autoDetonation
+      blockReplyLimit: state.blockReplyLimit, autoDiscover: state.autoDiscover, autoDetonation: state.autoDetonation, privilegeExpiresAt: state.privilegeExpiresAt||0, detonationExpiresAt: state.detonationExpiresAt||0, holdReasons: state.holdReasons||{}
     };
     const archivedKpi = { at: nowIso(), book: state.book, kpi: kpi(), telemetry: { ...state.telemetry }, holdReasons: { ...state.holdReasons } };
     state = { ...defaults(), ...keep, kpiHistory: [...(state.kpiHistory || []), archivedKpi].slice(-50), incidents: state.incidents || [], lessons: state.lessons || [], riskRegister: state.riskRegister || [] };
