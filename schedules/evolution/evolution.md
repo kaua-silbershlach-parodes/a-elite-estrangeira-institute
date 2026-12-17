@@ -6,8 +6,26 @@ Regression: every checkpoint counted, none collapsed.
 Census sums books, checkpoints, blocks and total time.
 Four readers count the book first, 20 pages per checkpoint.
 The whole repository is read before applying, nothing left behind.
-Current operation: userscript, until the Institute extension and
-Illuminati Mission Control are finished.
+Current operation: Illuminati Mission Control on the web, as
+userscripts/control.js, until the executable is finished.
+The script version is always 6.6.6; updates change only the code.
+Any book: fill the intake, attach the converted MD or PDF, and arm.
+Arm sends the intake; the reply returns the four-reader count as
+structured JSON, the panel validates pages, checkpoints, last block
+and census, fills itself, and advances from Step 1.
+Markers count only as the exact last line of a reply: intake ready,
+continue, block, or approval required.
+State persists across reloads and closed tabs. Arming resumes at the
+correct step, never Step 1. Reset only by a new run, with archive.
+A block reply, when pre-authorized, sends one short safe-option
+authorization for the same step, bounded per step: concept only, no
+watermark, no source named or revealed. Approval required stops.
+Each checkpoint is idempotent by book, step and page range: an
+existing row is never duplicated, and divergence stops the run.
+The run file follows the Brasilia date at completion, indexed with
+the book in the schedules index.
 From book-3, every checkpoint Note ends with its commit hyperlink in parentheses.
 Read blacklist: named folders and files are skipped, never read.
-Modes: direct is the default so the userscript can advance; dryrun when ordered.
+Modes: direct is the default so the script can advance; dryrun when ordered.
+The userscript and use cases post only on explicit order.
+Windows syncs after the schedule commit: 0 commits missing, home 200.
