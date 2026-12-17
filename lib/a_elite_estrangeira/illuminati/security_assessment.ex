@@ -1234,6 +1234,62 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
           not flag(request, :auto_elevating_binaries_inventoried, false),
           :auto_elevating_binaries_uninventoried
         )
+        |> add_if(
+          not flag(request, :persistence_locations_inventoried, false),
+          :persistence_locations_uninventoried
+        )
+        |> add_if(
+          not flag(request, :autostart_baseline_defined, false),
+          :autostart_baseline_undefined
+        )
+        |> add_if(
+          not flag(request, :service_creation_monitored, false),
+          :service_creation_unmonitored
+        )
+        |> add_if(
+          not flag(request, :scheduled_task_creation_monitored, false),
+          :scheduled_task_creation_unmonitored
+        )
+        |> add_if(
+          not flag(request, :run_key_changes_monitored, false),
+          :run_key_changes_unmonitored
+        )
+        |> add_if(
+          not flag(request, :startup_folder_changes_monitored, false),
+          :startup_folder_changes_unmonitored
+        )
+        |> add_if(
+          not flag(request, :wmi_subscription_changes_monitored, false),
+          :wmi_subscription_changes_unmonitored
+        )
+        |> add_if(
+          not flag(request, :persistence_changes_alerted, false),
+          :persistence_changes_silent
+        )
+        |> add_if(
+          not flag(request, :persistence_removal_verified, false),
+          :persistence_removal_unverified
+        )
+        |> add_if(
+          not flag(request, :trusted_binaries_inventoried, false),
+          :trusted_binaries_uninventoried
+        )
+        |> add_if(
+          not flag(request, :trusted_binary_execution_monitored, false),
+          :trusted_binary_execution_unmonitored
+        )
+        |> add_if(
+          not flag(request, :script_host_execution_monitored, false),
+          :script_host_execution_unmonitored
+        )
+        |> add_if(
+          not flag(request, :application_allowlist_enforced, false),
+          :application_allowlist_unenforced
+        )
+        |> add_if(
+          not flag(request, :endpoint_telemetry_collected, false),
+          :endpoint_telemetry_missing
+        )
         |> add_if(planned < techniques, :technique_coverage_incomplete)
         |> add_if(
           mode == :purple_team and not flag(request, :defenders_aware, false),
@@ -1415,6 +1471,26 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
                :privileged_task_permissions_unaudited,
                :elevation_consent_integrity_unmonitored,
                :auto_elevating_binaries_uninventoried
+             ],
+             &(&1 in gaps)
+           ),
+         persistence_trusted_binary_ready:
+           not Enum.any?(
+             [
+               :persistence_locations_uninventoried,
+               :autostart_baseline_undefined,
+               :service_creation_unmonitored,
+               :scheduled_task_creation_unmonitored,
+               :run_key_changes_unmonitored,
+               :startup_folder_changes_unmonitored,
+               :wmi_subscription_changes_unmonitored,
+               :persistence_changes_silent,
+               :persistence_removal_unverified,
+               :trusted_binaries_uninventoried,
+               :trusted_binary_execution_unmonitored,
+               :script_host_execution_unmonitored,
+               :application_allowlist_unenforced,
+               :endpoint_telemetry_missing
              ],
              &(&1 in gaps)
            ),

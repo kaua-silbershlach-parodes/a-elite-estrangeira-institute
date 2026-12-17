@@ -1157,7 +1157,21 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
       privileged_service_permissions_audited: true,
       privileged_task_permissions_audited: true,
       elevation_consent_integrity_monitored: true,
-      auto_elevating_binaries_inventoried: true
+      auto_elevating_binaries_inventoried: true,
+      persistence_locations_inventoried: true,
+      autostart_baseline_defined: true,
+      service_creation_monitored: true,
+      scheduled_task_creation_monitored: true,
+      run_key_changes_monitored: true,
+      startup_folder_changes_monitored: true,
+      wmi_subscription_changes_monitored: true,
+      persistence_changes_alerted: true,
+      persistence_removal_verified: true,
+      trusted_binaries_inventoried: true,
+      trusted_binary_execution_monitored: true,
+      script_host_execution_monitored: true,
+      application_allowlist_enforced: true,
+      endpoint_telemetry_collected: true
     }
 
     assert {:ok, result} = SecurityAssessment.adversary_emulation_plan(request)
@@ -1173,6 +1187,7 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert result.initial_access_ready
     assert result.propagation_discovery_ready
     assert result.privilege_escalation_ready
+    assert result.persistence_trusted_binary_ready
     assert :regulatory_requirement in result.triggers
     assert result.technique_coverage_percent == 100
     assert result.defender_awareness == :blinded
@@ -1346,10 +1361,25 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert :privileged_task_permissions_unaudited in result.gaps
     assert :elevation_consent_integrity_unmonitored in result.gaps
     assert :auto_elevating_binaries_uninventoried in result.gaps
+    assert :persistence_locations_uninventoried in result.gaps
+    assert :autostart_baseline_undefined in result.gaps
+    assert :service_creation_unmonitored in result.gaps
+    assert :scheduled_task_creation_unmonitored in result.gaps
+    assert :run_key_changes_unmonitored in result.gaps
+    assert :startup_folder_changes_unmonitored in result.gaps
+    assert :wmi_subscription_changes_unmonitored in result.gaps
+    assert :persistence_changes_silent in result.gaps
+    assert :persistence_removal_unverified in result.gaps
+    assert :trusted_binaries_uninventoried in result.gaps
+    assert :trusted_binary_execution_unmonitored in result.gaps
+    assert :script_host_execution_unmonitored in result.gaps
+    assert :application_allowlist_unenforced in result.gaps
+    assert :endpoint_telemetry_missing in result.gaps
     refute result.delivery_chain_ready
     refute result.delivery_vector_ready
     refute result.initial_access_ready
     refute result.propagation_discovery_ready
     refute result.privilege_escalation_ready
+    refute result.persistence_trusted_binary_ready
   end
 end
