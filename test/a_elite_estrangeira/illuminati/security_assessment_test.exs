@@ -495,4 +495,326 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessmentTest do
     assert {:error, :invalid_request} = SecurityAssessment.audit_plan(%{})
     assert {:error, :invalid_request} = SecurityAssessment.fingerprint(%{active_signal_count: -1})
   end
+
+  test "penetration engagement is business first" do
+    request = %{
+      scopes: [:client_side, :server_side, :web_application, :social_engineering],
+      perspective: :external,
+      permission_hash: "permission",
+      contract_hash: "contract",
+      tester_skill: 5,
+      timebox_hours: 40,
+      in_scope_asset_count: 10,
+      tested_asset_count: 10,
+      legal_review_tester_side: true,
+      legal_review_client_side: true,
+      rules_of_engagement_defined: true,
+      window_defined: true,
+      stop_conditions_defined: true,
+      data_handling_defined: true,
+      escalation_contact_defined: true,
+      perimeter_in_scope: true,
+      human_subject_safeguards_defined: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.penetration_engagement(request)
+    assert result.ready_to_run
+    assert :post_exploitation in result.phases
+    assert result.business_process_first
+  end
+
+  test "penetration engagement needs legal review and perimeter" do
+    request = %{
+      scopes: [:server_side],
+      perspective: :external,
+      permission_hash: "permission",
+      contract_hash: "contract",
+      tester_skill: 2,
+      timebox_hours: 4,
+      in_scope_asset_count: 10,
+      tested_asset_count: 3
+    }
+
+    assert {:ok, result} = SecurityAssessment.penetration_engagement(request)
+    refute result.ready_to_run
+    assert :tester_legal_review_missing in result.gaps
+    assert :perimeter_out_of_scope in result.gaps
+    assert :coverage_incomplete in result.gaps
+  end
+
+  test "compromise proves susceptibility but failure proves nothing" do
+    base = %{
+      completed_phases: [:reconnaissance, :scanning, :exploitation],
+      validated_finding_count: 3,
+      refuted_finding_count: 1,
+      tester_skill: 5,
+      coverage_percent: 100,
+      timebox_sufficient: true
+    }
+
+    assert {:ok, hit} = SecurityAssessment.penetration_result(Map.put(base, :compromised, true))
+    assert hit.conclusion == :susceptibility_proven
+    assert hit.adversary_equivalent_possible
+    assert hit.false_positive_elimination_percent == 25
+
+    assert {:ok, miss} =
+             SecurityAssessment.penetration_result(%{
+               base
+               | tester_skill: 1,
+                 coverage_percent: 40
+             })
+
+    assert miss.conclusion == :inconclusive
+    refute miss.failure_proves_secure
+    assert :tester_skill_unproven in miss.confounders
+    assert :coverage_incomplete in miss.confounders
+  end
+
+  test "operations techniques each need authorization" do
+    request = %{
+      techniques: [:voice_channel_sweep, :discarded_media_search, :social_engineering],
+      authorized_techniques: [:voice_channel_sweep],
+      sensitive_data_handling_defined: true,
+      control_owners_assigned: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.operations_evaluation(request)
+    refute result.ready
+    assert :discarded_media_search in result.unauthorized_techniques
+    assert :media_disposal_unreviewed in result.gaps
+    assert :human_subject_safeguards_missing in result.gaps
+  end
+
+  test "bundled framework amplifies low skill operator" do
+    request = %{
+      bundled_stages: [:reconnaissance, :scanning, :vulnerability_assessment, :exploitation],
+      operator_skill: 1,
+      authorized: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.framework_capability(request)
+    assert result.bundled
+    assert result.supervision_required
+    assert :supervision_missing in result.gaps
+    refute result.capability_alone_proves_competence
+  end
+
+  test "knowledge levels map to box testing" do
+    assert {:ok, zero} = SecurityAssessment.knowledge_level(%{knowledge_level: :zero})
+    assert zero.test_kind == :black_box
+    assert zero.consistent
+
+    assert {:ok, full} =
+             SecurityAssessment.knowledge_level(%{
+               knowledge_level: :full,
+               inside_information_provided: true,
+               source_access: true
+             })
+
+    assert full.test_kind == :white_box
+
+    assert {:ok, contaminated} =
+             SecurityAssessment.knowledge_level(%{
+               knowledge_level: :zero,
+               inside_information_provided: true
+             })
+
+    assert :zero_knowledge_contaminated in contaminated.gaps
+  end
+
+  test "testing methods combine but keep safeguards" do
+    request = %{
+      methods: [:black_box, :code_review, :fuzzing, :phishing_campaign],
+      authorized: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.testing_method_plan(request)
+    assert result.usable_independently_or_combined
+    assert :phishing_not_defanged in result.gaps
+  end
+
+  test "formal code review covers every line" do
+    request = %{
+      total_line_count: 100,
+      reviewed_line_count: 100,
+      reviewer_count: 2,
+      formal_review: true,
+      tool_assisted: true,
+      findings_manually_triaged: true,
+      unsafe_function_patterns_checked: true,
+      compiler_checks_enabled: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.code_review(request)
+    assert result.coverage_percent == 100
+    assert result.gaps == []
+    refute result.tool_alone_sufficient
+  end
+
+  test "fuzzing crashes need triage" do
+    request = %{
+      max_input_length: 4096,
+      round_count: 100,
+      crash_count: 2,
+      triaged_crash_count: 1,
+      authorized: true,
+      lengths_grow_incrementally: true,
+      unexpected_inputs_used: true,
+      crash_monitoring: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.fuzzing_plan(request)
+    assert result.black_box
+    assert result.crash_indicates_bounds_failure
+    assert :crashes_untriaged in result.gaps
+  end
+
+  test "web testing joins proxy scanner code and fuzzing" do
+    request = %{
+      authorized: true,
+      interception_proxy_used: true,
+      dynamic_scanner_used: true,
+      code_analysis_done: true,
+      fuzzing_done: true,
+      certificate_warning_seen: true,
+      proxy_certificate_expected: true,
+      hidden_fields_reviewed: true,
+      authentication_data_reviewed: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.web_application_testing(request)
+    assert result.ready
+    assert result.certificate_warning_expected_with_proxy
+  end
+
+  test "password assessment separates offline and online" do
+    request = %{
+      attack_types: [:dictionary, :incremental, :rainbow_table, :online_guessing],
+      hash_strength: 5,
+      authorized: true,
+      hashes_obtained_lawfully: true,
+      salted_hashes: true,
+      dictionary_tuned_to_audience: true,
+      rate_limited: true,
+      precomputation_still_assessed: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.password_assessment_plan(request)
+    assert result.ready
+    assert result.offline_cracking
+    assert result.online_guessing
+    refute result.hash_reversible
+    assert result.salt_defeats_shared_precomputation
+  end
+
+  test "unsalted weak hashes fail password assessment" do
+    request = %{
+      attack_types: [:brute_force],
+      hash_strength: 1,
+      authorized: true,
+      hashes_obtained_lawfully: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.password_assessment_plan(request)
+    assert :unsalted_hashes in result.gaps
+    assert :hash_strength_low in result.gaps
+  end
+
+  test "phishing campaign teaches and never replaces patching" do
+    request = %{
+      sent_count: 100,
+      clicked_count: 12,
+      reported_count: 40,
+      authorized: true,
+      defanged: true,
+      mirrors_current_tactics: true,
+      teaching_moment_provided: true,
+      patching_continues: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.phishing_campaign(request)
+    assert result.ready
+    assert result.click_percent == 12
+    assert result.report_percent == 40
+    refute result.replaces_patching
+  end
+
+  test "security report must drive remediation within capacity" do
+    request = %{
+      finding_count: 50,
+      prioritized_count: 50,
+      remediation_capacity_count: 20,
+      remediation_defined: true,
+      root_cause_included: true,
+      owners_assigned: true,
+      management_audience_defined: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.security_report(request)
+    refute result.actionable
+    assert :report_volume_exceeds_capacity in result.gaps
+    refute result.enumeration_alone_raises_posture
+    assert result.goal == :effect_change
+  end
+
+  test "root cause analysis prevents repeats" do
+    request = %{
+      finding_hash: "finding",
+      process_hash: "process",
+      repeat_count: 3,
+      flaw_fixed: true,
+      enabling_cause_identified: true,
+      process_assessed: true,
+      preventive_change_defined: true,
+      repeat_pattern_tracked: true,
+      audit_process_review_included: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.root_cause_analysis(request)
+    assert result.complete
+    refute result.find_and_fix_alone_sufficient
+  end
+
+  test "third party audit measures compliance not security itself" do
+    request = %{
+      standard_count: 3,
+      auditor_hash: "auditor",
+      operator_hash: "operator",
+      third_party_auditor: true,
+      regulatory_audit: true,
+      compliance_measured: true,
+      data_collection_supported: true,
+      noncompliance_questions_answered: true,
+      findings_addressed: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.security_audit_assessment(request)
+    assert result.ready
+    assert result.multiple_standards_possible
+    refute result.compliance_equals_security
+  end
+
+  test "key security processes cover accounts backup logs training continuity" do
+    request = %{
+      assessed_processes: SecurityAssessment.key_security_processes(),
+      restore_tested: true,
+      logs_actually_reviewed: true,
+      continuity_exercised: true
+    }
+
+    assert {:ok, result} = SecurityAssessment.key_security_processes(request)
+    assert result.complete
+    assert result.coverage_percent == 100
+    assert result.missing_processes == []
+  end
+
+  test "new catalogs are closed" do
+    assert :post_exploitation in SecurityAssessment.penetration_phases()
+    assert :social_engineering in SecurityAssessment.penetration_scopes()
+    assert :rainbow_table in SecurityAssessment.password_attack_types()
+    assert :log_review in SecurityAssessment.key_security_processes()
+
+    assert {:error, :invalid_request} =
+             SecurityAssessment.penetration_engagement(%{scopes: [:unknown]})
+  end
 end

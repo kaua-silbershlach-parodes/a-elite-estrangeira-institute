@@ -12,6 +12,12 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   preserve uncertainty, especially for filtered hosts, silent
   UDP services, spoofed banners and backported fixes.
 
+  Penetration engagements are business-first and narrower
+  than a full assessment: compromise proves susceptibility,
+  failure proves nothing. Reports exist to effect change,
+  root cause prevents repeats, and compliance is measured
+  against a standard without being security itself.
+
   Only metadata enters this module: kinds, counts, flags,
   scores and hashes. No raw identifier, credential, payload or
   content is accepted, stored or returned.
@@ -27,6 +33,9 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
     :source_code_analysis,
     :phishing_exercise,
     :password_assessment,
+    :social_engineering,
+    :client_side_penetration,
+    :operations_evaluation,
     :process_assessment,
     :security_audit
   ]
@@ -70,6 +79,58 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
     :runtime,
     :download_tool
   ]
+  @penetration_scopes [
+    :client_side,
+    :server_side,
+    :web_application,
+    :wireless,
+    :voice_channel,
+    :physical_access,
+    :social_engineering,
+    :operations
+  ]
+  @penetration_phases [
+    :business_authorization,
+    :reconnaissance,
+    :scanning,
+    :vulnerability_assessment,
+    :exploitation,
+    :post_exploitation
+  ]
+  @operations_techniques [
+    :voice_channel_sweep,
+    :passive_traffic_observation,
+    :voice_interception_risk,
+    :emanation_monitoring,
+    :discarded_media_search,
+    :social_engineering
+  ]
+  @knowledge_levels [:zero, :partial, :full]
+  @testing_methods [
+    :black_box,
+    :white_box,
+    :gray_box,
+    :code_review,
+    :fuzzing,
+    :web_application_testing,
+    :interception_proxy,
+    :phishing_campaign,
+    :password_assessment
+  ]
+  @password_attack_types [
+    :online_guessing,
+    :dictionary,
+    :incremental,
+    :brute_force,
+    :rainbow_table
+  ]
+  @key_security_processes [
+    :account_management,
+    :backup_recovery_verification,
+    :log_review,
+    :security_training_awareness,
+    :disaster_recovery_business_continuity
+  ]
   @max_findings 10_000
   @max_items 10_000
   @stale_assessment_days 365
@@ -86,6 +147,13 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   def discovery_methods, do: @discovery_methods
   def recon_sources, do: @recon_sources
   def client_applications, do: @client_applications
+  def penetration_scopes, do: @penetration_scopes
+  def penetration_phases, do: @penetration_phases
+  def operations_techniques, do: @operations_techniques
+  def knowledge_levels, do: @knowledge_levels
+  def testing_methods, do: @testing_methods
+  def password_attack_types, do: @password_attack_types
+  def key_security_processes, do: @key_security_processes
 
   def holistic_assessment(%{} = request) do
     with {:ok, completed} <- atom_subset(request, :completed_pillars, @pillars),
@@ -599,7 +667,8 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
              :port_scanning,
              :fingerprinting,
              :vulnerability_identification,
-             :exploitation
+             :exploitation,
+             :post_exploitation
            ]) do
       {:ok,
        %{
@@ -613,6 +682,570 @@ defmodule AEliteEstrangeira.Illuminati.SecurityAssessment do
   end
 
   def exploitation_sequence(_request), do: {:error, :invalid_request}
+
+  def penetration_engagement(%{} = request) do
+    with {:ok, scopes} <- atom_subset(request, :scopes, @penetration_scopes),
+         {:ok, perspective} <- kind(request, :perspective, [:external, :internal]),
+         {:ok, permission} <- hash(request, :permission_hash),
+         {:ok, contract} <- hash(request, :contract_hash),
+         {:ok, tester_skill} <- score(request, :tester_skill),
+         {:ok, timebox_hours} <- positive_count(request, :timebox_hours),
+         {:ok, in_scope} <- count(request, :in_scope_asset_count),
+         {:ok, tested} <- count(request, :tested_asset_count) do
+      gaps =
+        []
+        |> add_if(scopes == [], :scope_categories_missing)
+        |> add_if(
+          not flag(request, :legal_review_tester_side, false),
+          :tester_legal_review_missing
+        )
+        |> add_if(
+          not flag(request, :legal_review_client_side, false),
+          :client_legal_review_missing
+        )
+        |> add_if(not flag(request, :rules_of_engagement_defined, false), :rules_undefined)
+        |> add_if(not flag(request, :window_defined, false), :window_undefined)
+        |> add_if(not flag(request, :stop_conditions_defined, false), :stop_conditions_missing)
+        |> add_if(not flag(request, :data_handling_defined, false), :data_handling_undefined)
+        |> add_if(not flag(request, :escalation_contact_defined, false), :escalation_missing)
+        |> add_if(tester_skill < 3, :tester_skill_unproven)
+        |> add_if(tested < in_scope, :coverage_incomplete)
+        |> add_if(
+          perspective == :external and not flag(request, :perimeter_in_scope, false),
+          :perimeter_out_of_scope
+        )
+        |> add_if(
+          :social_engineering in scopes and
+            not flag(request, :human_subject_safeguards_defined, false),
+          :human_subject_safeguards_missing
+        )
+        |> add_if(
+          :physical_access in scopes and not flag(request, :physical_safety_defined, false),
+          :physical_safety_undefined
+        )
+
+      {:ok,
+       %{
+         ready_to_run: gaps == [],
+         scopes: scopes,
+         perspective: perspective,
+         permission_hash: permission,
+         contract_hash: contract,
+         phases: @penetration_phases,
+         coverage_percent: percent(tested, in_scope),
+         timebox_hours: timebox_hours,
+         business_process_first: true,
+         narrower_than_full_assessment: true,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def penetration_engagement(_request), do: {:error, :invalid_request}
+
+  def penetration_result(%{} = request) do
+    with {:ok, phases} <- atom_subset(request, :completed_phases, @penetration_phases),
+         {:ok, validated} <- count(request, :validated_finding_count),
+         {:ok, refuted} <- count(request, :refuted_finding_count),
+         {:ok, tester_skill} <- score(request, :tester_skill),
+         {:ok, coverage} <- count(request, :coverage_percent) do
+      compromised = flag(request, :compromised, false)
+
+      confounders =
+        []
+        |> add_if(not compromised and tester_skill < 3, :tester_skill_unproven)
+        |> add_if(
+          not compromised and not flag(request, :timebox_sufficient, false),
+          :timebox_short
+        )
+        |> add_if(not compromised and flag(request, :scope_narrow, false), :scope_narrow)
+        |> add_if(not compromised and coverage < 100, :coverage_incomplete)
+        |> add_if(
+          not compromised and :exploitation not in phases,
+          :exploitation_not_attempted
+        )
+
+      {:ok,
+       %{
+         compromised: compromised,
+         completed_phases: phases,
+         conclusion: if(compromised, do: :susceptibility_proven, else: :inconclusive),
+         adversary_equivalent_possible: compromised,
+         failure_proves_secure: false,
+         complete_view_of_security: false,
+         validated_finding_count: validated,
+         refuted_finding_count: refuted,
+         false_positive_elimination_percent: percent(refuted, validated + refuted),
+         confounders: Enum.reverse(confounders)
+       }}
+    end
+  end
+
+  def penetration_result(_request), do: {:error, :invalid_request}
+
+  def operations_evaluation(%{} = request) do
+    with {:ok, techniques} <- atom_subset(request, :techniques, @operations_techniques),
+         {:ok, authorized} <- atom_subset(request, :authorized_techniques, @operations_techniques) do
+      unauthorized = techniques -- authorized
+
+      gaps =
+        []
+        |> add_if(techniques == [], :techniques_missing)
+        |> add_if(unauthorized != [], :technique_authorization_missing)
+        |> add_if(
+          not flag(request, :sensitive_data_handling_defined, false),
+          :data_handling_undefined
+        )
+        |> add_if(not flag(request, :control_owners_assigned, false), :control_owners_unassigned)
+        |> add_if(
+          :discarded_media_search in techniques and
+            not flag(request, :media_disposal_reviewed, false),
+          :media_disposal_unreviewed
+        )
+        |> add_if(
+          :social_engineering in techniques and
+            not flag(request, :human_subject_safeguards_defined, false),
+          :human_subject_safeguards_missing
+        )
+
+      {:ok,
+       %{
+         ready: gaps == [],
+         techniques: techniques,
+         unauthorized_techniques: unauthorized,
+         each_technique_needs_own_authorization: true,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def operations_evaluation(_request), do: {:error, :invalid_request}
+
+  def framework_capability(%{} = request) do
+    with {:ok, stages} <- atom_subset(request, :bundled_stages, @penetration_phases),
+         {:ok, operator_skill} <- score(request, :operator_skill) do
+      bundled = length(stages) >= 3
+      amplification = min(100, length(stages) * 15 + (5 - operator_skill) * 8)
+
+      gaps =
+        []
+        |> add_if(stages == [], :stages_missing)
+        |> add_if(not flag(request, :authorized, false), :authorization_missing)
+        |> add_if(
+          bundled and operator_skill < 3 and not flag(request, :supervised, false),
+          :supervision_missing
+        )
+        |> add_if(
+          :exploitation in stages and not flag(request, :stop_conditions_defined, false),
+          :stop_conditions_missing
+        )
+
+      {:ok,
+       %{
+         bundled_stages: stages,
+         bundled: bundled,
+         operator_skill: operator_skill,
+         amplification_score: amplification,
+         supervision_required: bundled and operator_skill < 3,
+         capability_alone_proves_competence: false,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def framework_capability(_request), do: {:error, :invalid_request}
+
+  def knowledge_level(%{} = request) do
+    with {:ok, level} <- kind(request, :knowledge_level, @knowledge_levels) do
+      inside = flag(request, :inside_information_provided, false)
+      source = flag(request, :source_access, false)
+
+      gaps =
+        []
+        |> add_if(level == :zero and inside, :zero_knowledge_contaminated)
+        |> add_if(level == :full and not inside, :full_knowledge_information_missing)
+        |> add_if(level == :full and not source, :source_access_missing)
+        |> add_if(level == :partial and not inside, :partial_knowledge_information_missing)
+
+      {:ok,
+       %{
+         knowledge_level: level,
+         test_kind: %{zero: :black_box, partial: :gray_box, full: :white_box}[level],
+         inside_information_provided: inside,
+         source_access: source,
+         consistent: gaps == [],
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def knowledge_level(_request), do: {:error, :invalid_request}
+
+  def testing_method_plan(%{} = request) do
+    with {:ok, methods} <- atom_subset(request, :methods, @testing_methods) do
+      gaps =
+        []
+        |> add_if(methods == [], :methods_missing)
+        |> add_if(not flag(request, :authorized, false), :authorization_missing)
+        |> add_if(
+          :phishing_campaign in methods and not flag(request, :defanged, false),
+          :phishing_not_defanged
+        )
+        |> add_if(
+          :password_assessment in methods and flag(request, :raw_passwords_collected, false),
+          :raw_password_collection_forbidden
+        )
+        |> add_if(
+          :interception_proxy in methods and not flag(request, :proxy_scope_defined, false),
+          :proxy_scope_undefined
+        )
+
+      {:ok,
+       %{
+         ready: gaps == [],
+         methods: methods,
+         usable_independently_or_combined: true,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def testing_method_plan(_request), do: {:error, :invalid_request}
+
+  def code_review(%{} = request) do
+    with {:ok, total_lines} <- count(request, :total_line_count),
+         {:ok, reviewed_lines} <- count(request, :reviewed_line_count),
+         {:ok, reviewers} <- count(request, :reviewer_count) do
+      formal = flag(request, :formal_review, false)
+      tool_assisted = flag(request, :tool_assisted, false)
+      paired = flag(request, :paired_review, false)
+
+      gaps =
+        []
+        |> add_if(formal and reviewed_lines < total_lines, :formal_review_incomplete)
+        |> add_if(reviewers == 0, :reviewer_missing)
+        |> add_if(not formal and not tool_assisted and not paired, :review_method_missing)
+        |> add_if(
+          tool_assisted and not flag(request, :findings_manually_triaged, false),
+          :tool_findings_untriaged
+        )
+        |> add_if(
+          flag(request, :unsafe_function_patterns_checked, false) == false,
+          :unsafe_patterns_unchecked
+        )
+        |> add_if(
+          not flag(request, :compiler_checks_enabled, false),
+          :compiler_checks_disabled
+        )
+
+      {:ok,
+       %{
+         coverage_percent: percent(reviewed_lines, total_lines),
+         formal_review: formal,
+         lightweight: paired or tool_assisted,
+         static_analysis: true,
+         tool_alone_sufficient: false,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def code_review(_request), do: {:error, :invalid_request}
+
+  def fuzzing_plan(%{} = request) do
+    with {:ok, max_length} <- positive_count(request, :max_input_length),
+         {:ok, rounds} <- positive_count(request, :round_count),
+         {:ok, crashes} <- count(request, :crash_count),
+         {:ok, triaged} <- count(request, :triaged_crash_count) do
+      gaps =
+        []
+        |> add_if(not flag(request, :authorized, false), :authorization_missing)
+        |> add_if(not flag(request, :lengths_grow_incrementally, false), :growth_pattern_missing)
+        |> add_if(not flag(request, :unexpected_inputs_used, false), :unexpected_inputs_missing)
+        |> add_if(not flag(request, :crash_monitoring, false), :crash_monitoring_missing)
+        |> add_if(crashes > triaged, :crashes_untriaged)
+        |> add_if(
+          flag(request, :production_target, false) and
+            not flag(request, :maintenance_window, false),
+          :maintenance_window_missing
+        )
+
+      {:ok,
+       %{
+         ready: gaps == [],
+         max_input_length: max_length,
+         round_count: rounds,
+         crash_count: crashes,
+         black_box: true,
+         crash_indicates_bounds_failure: crashes > 0,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def fuzzing_plan(_request), do: {:error, :invalid_request}
+
+  def web_application_testing(%{} = request) do
+    gaps =
+      []
+      |> add_if(not flag(request, :authorized, false), :authorization_missing)
+      |> add_if(not flag(request, :interception_proxy_used, false), :proxy_missing)
+      |> add_if(not flag(request, :dynamic_scanner_used, false), :scanner_missing)
+      |> add_if(not flag(request, :code_analysis_done, false), :code_analysis_missing)
+      |> add_if(not flag(request, :fuzzing_done, false), :fuzzing_missing)
+      |> add_if(
+        flag(request, :certificate_warning_seen, false) and
+          not flag(request, :proxy_certificate_expected, false),
+        :certificate_warning_unexplained
+      )
+      |> add_if(
+        flag(request, :raw_session_values_recorded, false),
+        :raw_session_recording_forbidden
+      )
+      |> add_if(not flag(request, :hidden_fields_reviewed, false), :hidden_fields_unreviewed)
+      |> add_if(
+        not flag(request, :authentication_data_reviewed, false),
+        :authentication_data_unreviewed
+      )
+
+    {:ok,
+     %{
+       ready: gaps == [],
+       proxy_is_primary_dynamic_tool: true,
+       scanner_automates_but_does_not_replace_review: true,
+       certificate_warning_expected_with_proxy: flag(request, :proxy_certificate_expected, false),
+       gaps: Enum.reverse(gaps)
+     }}
+  end
+
+  def web_application_testing(_request), do: {:error, :invalid_request}
+
+  def password_assessment_plan(%{} = request) do
+    with {:ok, attacks} <- atom_subset(request, :attack_types, @password_attack_types),
+         {:ok, hash_strength} <- score(request, :hash_strength) do
+      offline =
+        Enum.any?(attacks, &(&1 in [:dictionary, :incremental, :brute_force, :rainbow_table]))
+
+      gaps =
+        []
+        |> add_if(attacks == [], :attack_types_missing)
+        |> add_if(not flag(request, :authorized, false), :authorization_missing)
+        |> add_if(
+          flag(request, :raw_passwords_collected, false),
+          :raw_password_collection_forbidden
+        )
+        |> add_if(
+          offline and not flag(request, :hashes_obtained_lawfully, false),
+          :hash_provenance_missing
+        )
+        |> add_if(not flag(request, :salted_hashes, false), :unsalted_hashes)
+        |> add_if(hash_strength < 3, :hash_strength_low)
+        |> add_if(
+          :dictionary in attacks and not flag(request, :dictionary_tuned_to_audience, false),
+          :dictionary_not_tuned
+        )
+        |> add_if(
+          :online_guessing in attacks and not flag(request, :rate_limited, false),
+          :rate_limit_missing
+        )
+        |> add_if(
+          :rainbow_table in attacks and flag(request, :salted_hashes, false) and
+            not flag(request, :precomputation_still_assessed, false),
+          :precomputation_assessment_missing
+        )
+
+      {:ok,
+       %{
+         ready: gaps == [],
+         attack_types: attacks,
+         offline_cracking: offline,
+         online_guessing: :online_guessing in attacks,
+         hash_reversible: false,
+         salt_defeats_shared_precomputation: flag(request, :salted_hashes, false),
+         brute_force_bounded_by_time_and_hash_strength: true,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def password_assessment_plan(_request), do: {:error, :invalid_request}
+
+  def phishing_campaign(%{} = request) do
+    with {:ok, sent} <- count(request, :sent_count),
+         {:ok, clicked} <- count(request, :clicked_count),
+         {:ok, reported} <- count(request, :reported_count) do
+      gaps =
+        []
+        |> add_if(not flag(request, :authorized, false), :authorization_missing)
+        |> add_if(not flag(request, :defanged, false), :campaign_not_defanged)
+        |> add_if(not flag(request, :mirrors_current_tactics, false), :tactics_unrealistic)
+        |> add_if(not flag(request, :teaching_moment_provided, false), :teaching_moment_missing)
+        |> add_if(flag(request, :shame_or_punishment_goal, false), :punitive_goal_forbidden)
+        |> add_if(not flag(request, :patching_continues, false), :patching_neglected)
+        |> add_if(clicked > sent or reported > sent, :counts_inconsistent)
+
+      {:ok,
+       %{
+         ready: gaps == [],
+         sent_count: sent,
+         click_percent: percent(clicked, sent),
+         report_percent: percent(reported, sent),
+         goal: :raise_posture_and_awareness,
+         replaces_patching: false,
+         client_side_weak_link_measured: sent > 0,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def phishing_campaign(_request), do: {:error, :invalid_request}
+
+  def security_report(%{} = request) do
+    with {:ok, findings} <- count(request, :finding_count),
+         {:ok, prioritized} <- count(request, :prioritized_count),
+         {:ok, remediation_capacity} <- count(request, :remediation_capacity_count) do
+      gaps =
+        []
+        |> add_if(prioritized < findings, :findings_unprioritized)
+        |> add_if(not flag(request, :remediation_defined, false), :remediation_missing)
+        |> add_if(not flag(request, :root_cause_included, false), :root_cause_missing)
+        |> add_if(not flag(request, :owners_assigned, false), :owners_unassigned)
+        |> add_if(not flag(request, :management_audience_defined, false), :audience_undefined)
+        |> add_if(findings > remediation_capacity, :report_volume_exceeds_capacity)
+        |> add_if(
+          flag(request, :testing_caused_harm, false) and
+            not flag(request, :harm_disclosed, false),
+          :testing_harm_undisclosed
+        )
+
+      {:ok,
+       %{
+         actionable: gaps == [],
+         finding_count: findings,
+         prioritized_count: prioritized,
+         enumeration_alone_raises_posture: false,
+         goal: :effect_change,
+         testing_without_remediation_can_harm: true,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def security_report(_request), do: {:error, :invalid_request}
+
+  def root_cause_analysis(%{} = request) do
+    with {:ok, finding} <- hash(request, :finding_hash),
+         {:ok, process} <- hash(request, :process_hash),
+         {:ok, repeats} <- count(request, :repeat_count) do
+      gaps =
+        []
+        |> add_if(not flag(request, :flaw_fixed, false), :flaw_unfixed)
+        |> add_if(not flag(request, :enabling_cause_identified, false), :enabling_cause_missing)
+        |> add_if(not flag(request, :process_assessed, false), :process_unassessed)
+        |> add_if(
+          not flag(request, :preventive_change_defined, false),
+          :preventive_change_missing
+        )
+        |> add_if(
+          repeats > 0 and not flag(request, :repeat_pattern_tracked, false),
+          :repeats_untracked
+        )
+        |> add_if(not flag(request, :audit_process_review_included, false), :audit_review_missing)
+
+      {:ok,
+       %{
+         complete: gaps == [],
+         finding_hash: finding,
+         process_hash: process,
+         repeat_count: repeats,
+         find_and_fix_alone_sufficient: false,
+         recurrence_expected_without_cause: not flag(request, :enabling_cause_identified, false),
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def root_cause_analysis(_request), do: {:error, :invalid_request}
+
+  def security_audit_assessment(%{} = request) do
+    with {:ok, standards} <- count(request, :standard_count),
+         {:ok, auditor} <- hash(request, :auditor_hash),
+         {:ok, operator} <- hash(request, :operator_hash) do
+      third_party = flag(request, :third_party_auditor, false)
+
+      gaps =
+        []
+        |> add_if(standards == 0, :standard_missing)
+        |> add_if(auditor == operator, :auditor_conflict_of_interest)
+        |> add_if(not flag(request, :compliance_measured, false), :compliance_unmeasured)
+        |> add_if(
+          flag(request, :regulatory_audit, false) and not third_party and
+            not flag(request, :third_party_exception_approved, false),
+          :third_party_auditor_missing
+        )
+        |> add_if(
+          third_party and not flag(request, :data_collection_supported, false),
+          :data_collection_unsupported
+        )
+        |> add_if(
+          third_party and not flag(request, :noncompliance_questions_answered, false),
+          :noncompliance_questions_open
+        )
+        |> add_if(
+          third_party and not flag(request, :findings_addressed, false),
+          :findings_unaddressed
+        )
+
+      {:ok,
+       %{
+         ready: gaps == [],
+         standard_count: standards,
+         multiple_standards_possible: standards > 1,
+         compliance_equals_security: false,
+         third_party_auditor: third_party,
+         independent: auditor != operator,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def security_audit_assessment(_request), do: {:error, :invalid_request}
+
+  def key_security_processes(%{} = request) do
+    with {:ok, assessed} <- atom_subset(request, :assessed_processes, @key_security_processes) do
+      missing = @key_security_processes -- assessed
+
+      gaps =
+        []
+        |> add_if(missing != [], :key_processes_unassessed)
+        |> add_if(
+          :backup_recovery_verification in assessed and
+            not flag(request, :restore_tested, false),
+          :restore_untested
+        )
+        |> add_if(
+          :log_review in assessed and not flag(request, :logs_actually_reviewed, false),
+          :logs_not_reviewed
+        )
+        |> add_if(
+          :disaster_recovery_business_continuity in assessed and
+            not flag(request, :continuity_exercised, false),
+          :continuity_unexercised
+        )
+
+      {:ok,
+       %{
+         complete: gaps == [],
+         assessed_processes: assessed,
+         missing_processes: missing,
+         coverage_percent: percent(length(assessed), length(@key_security_processes)),
+         audit_relevant: true,
+         gaps: Enum.reverse(gaps)
+       }}
+    end
+  end
+
+  def key_security_processes(_request), do: {:error, :invalid_request}
 
   defp prioritize(finding) do
     severity = finding.criticality * finding.likelihood * finding.impact
