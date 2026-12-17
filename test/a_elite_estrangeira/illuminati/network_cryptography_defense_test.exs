@@ -912,4 +912,208 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefenseTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :voice_architecture, voice_component: :unknown}])
   end
+
+  test "collaboration wireless zone and transmission catalogues are complete" do
+    assert NetworkCryptographyDefense.signaling_protocols() == [:sip, :h323]
+    assert NetworkCryptographyDefense.media_protocols() == [:srtp, :rtp]
+    assert :screen_share in NetworkCryptographyDefense.conference_channels()
+
+    assert NetworkCryptographyDefense.sharing_modes() == [
+             :view_only,
+             :shared_control,
+             :full_control
+           ]
+
+    assert :away in NetworkCryptographyDefense.presence_states()
+    assert NetworkCryptographyDefense.wireless_modes() == [:managed, :ad_hoc]
+    assert NetworkCryptographyDefense.wireless_security_status(:wpa2_aes_ccmp) == :preferred
+    assert NetworkCryptographyDefense.wireless_security_status(:wpa_tkip) == :interim
+    assert NetworkCryptographyDefense.wireless_security_status(:wep) == :legacy
+    assert NetworkCryptographyDefense.wireless_security_status(:unknown) == nil
+    assert NetworkCryptographyDefense.network_zones() == [:internet, :intranet, :extranet]
+    assert NetworkCryptographyDefense.network_scopes() == [:pan, :lan, :can, :man, :wan, :gan]
+    assert NetworkCryptographyDefense.transmission_audience(:unicast) == :single_destination
+    assert NetworkCryptographyDefense.transmission_audience(:multicast) == :selected_group
+    assert NetworkCryptographyDefense.transmission_audience(:broadcast) == :whole_segment
+    assert NetworkCryptographyDefense.transmission_audience(:unknown) == nil
+  end
+
+  test "complete collaboration wireless zone and transmission records allow" do
+    assert {:ok, %{summary: %{allowed: 14, preferred: 3}}} =
+             evaluate([
+               %{
+                 kind: :voice_signaling,
+                 signaling_protocol: :sip,
+                 signaling_authenticated: true,
+                 signaling_encrypted: true,
+                 call_setup_defined: true,
+                 call_teardown_defined: true,
+                 user_location_defined: true
+               },
+               %{
+                 kind: :voice_media,
+                 media_protocol: :srtp,
+                 media_encrypted: true,
+                 media_integrity_protected: true,
+                 jitter_buffer_defined: true,
+                 packet_loss_monitored: true
+               },
+               %{
+                 kind: :unified_communication,
+                 participant_identity_verified: true,
+                 conference_access_controlled: true,
+                 chat_retention_defined: true,
+                 screen_share_scoped: true,
+                 presence_visibility_scoped: true
+               },
+               %{
+                 kind: :web_conference,
+                 conference_channel: :screen_share,
+                 conference_access_controlled: true,
+                 participant_identity_verified: true,
+                 recording_notice_defined: true,
+                 chat_retention_defined: true,
+                 screen_share_scoped: true
+               },
+               %{
+                 kind: :video_conference,
+                 conference_channel: :video,
+                 conference_access_controlled: true,
+                 participant_identity_verified: true,
+                 media_encrypted: true,
+                 recording_notice_defined: true,
+                 packet_loss_monitored: true
+               },
+               %{
+                 kind: :instant_messaging,
+                 messaging_encrypted: true,
+                 participant_identity_verified: true,
+                 messaging_retention_defined: true,
+                 file_transfer_scanned: true,
+                 presence_visibility_scoped: true
+               },
+               %{
+                 kind: :desktop_sharing,
+                 sharing_mode: :view_only,
+                 desktop_share_approved: true,
+                 operator_identity_verified: true,
+                 screen_share_scoped: true,
+                 session_timeout_defined: true
+               },
+               %{
+                 kind: :remote_assistance,
+                 remote_assistance_approved: true,
+                 operator_identity_verified: true,
+                 session_timeout_defined: true,
+                 recording_notice_defined: true,
+                 screen_share_scoped: true
+               },
+               %{
+                 kind: :presence_service,
+                 presence_state: :busy,
+                 presence_visibility_scoped: true,
+                 presence_location_minimized: true,
+                 participant_identity_verified: true
+               },
+               %{
+                 kind: :wireless_network,
+                 wireless_mode: :managed,
+                 wireless_inventory_defined: true,
+                 rogue_access_point_monitored: true,
+                 wireless_segmented: true,
+                 procurement_standard_defined: true
+               },
+               %{
+                 kind: :wireless_security,
+                 wireless_security: :wpa3,
+                 peer_authenticated: true,
+                 fresh_keys: true,
+                 procurement_standard_defined: true
+               },
+               %{
+                 kind: :network_zone,
+                 network_zone: :extranet,
+                 partner_access_scoped: true,
+                 partner_access_expires: true
+               },
+               %{
+                 kind: :network_scope,
+                 network_scope: :wan,
+                 scope_owner_defined: true,
+                 encryption_enabled: true,
+                 quality_monitored: true
+               },
+               %{
+                 kind: :transmission_method,
+                 transmission_method: :multicast,
+                 transmission_audience_scoped: true,
+                 multicast_group_scoped: true
+               }
+             ])
+  end
+
+  test "legacy wireless cleartext media and unapproved sharing deny" do
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: wireless_reasons}]}} =
+             evaluate([%{kind: :wireless_security, wireless_security: :wep}])
+
+    assert :wireless_encryption_weak in wireless_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, status: :legacy, reasons: media_reasons}]}} =
+             evaluate([%{kind: :voice_media, media_protocol: :rtp}])
+
+    assert :media_unencrypted in media_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: share_reasons}]}} =
+             evaluate([%{kind: :desktop_sharing, sharing_mode: :full_control}])
+
+    assert :desktop_share_unapproved in share_reasons
+    assert :desktop_full_control_granted in share_reasons
+
+    assert {:ok, %{records: [%{decision: :deny, reasons: zone_reasons}]}} =
+             evaluate([%{kind: :network_zone, network_zone: :extranet}])
+
+    assert :extranet_partner_unscoped in zone_reasons
+  end
+
+  test "interim wireless and unscoped presence hold" do
+    assert {:ok, %{records: [%{decision: :hold, reasons: reasons}]}} =
+             evaluate([
+               %{
+                 kind: :presence_service,
+                 presence_state: :available,
+                 participant_identity_verified: true
+               }
+             ])
+
+    assert :presence_visibility_unscoped in reasons
+    assert :presence_location_exposed in reasons
+  end
+
+  test "invalid collaboration wireless zone and transmission values are rejected" do
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :voice_signaling, signaling_protocol: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :voice_media, media_protocol: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :desktop_sharing, sharing_mode: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :presence_service, presence_state: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :wireless_network, wireless_mode: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :wireless_security, wireless_security: :unknown}])
+
+    assert {:error, :invalid_request} = evaluate([%{kind: :network_zone, network_zone: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :network_scope, network_scope: :unknown}])
+
+    assert {:error, :invalid_request} =
+             evaluate([%{kind: :transmission_method, transmission_method: :unknown}])
+  end
 end

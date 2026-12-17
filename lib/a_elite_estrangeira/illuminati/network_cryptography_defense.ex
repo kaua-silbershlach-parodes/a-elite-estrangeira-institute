@@ -256,6 +256,50 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   directly between endpoints, so monitoring and quality
   policy watch both paths, because either alone misses
   half the call.
+
+  Voice signalling sets up, locates and tears down
+  calls while media carries the packetized voice
+  itself, so both planes need authentication,
+  encryption and integrity, and neither inherits
+  protection from the other. Unified communication
+  folds voice, video, messaging, presence, desktop
+  sharing and conferencing into one surface, which
+  means one compromised identity can reach every
+  channel unless access, retention, recording notice
+  and sharing scope are defined per channel.
+  Presence reveals availability and location, so its
+  visibility is scoped and minimized. Remote
+  assistance and desktop sharing hand another party
+  the screen or the controls, so approval, operator
+  identity, view only defaults and session timeout
+  decide whether help stays help.
+
+  Wireless networks run managed through access
+  points or ad hoc between peers, and the radio
+  boundary is the room, the street and beyond.
+  Legacy wireless encryption with a shared key
+  falls to patient capture and recovery, interim
+  protection only stretched old hardware, and
+  current practice requires strong authenticated
+  encryption, inventoried access points, rogue
+  detection, segmentation from wired trust and a
+  procurement standard that refuses weaker gear.
+  An open or legacy wireless network denies.
+
+  Trust zones name who may reach what: the public
+  internet reaches everyone, an intranet serves
+  internal users on private infrastructure, and an
+  extranet exposes selected services to named
+  partners under scoped, expiring access, never to
+  the public. Network scope runs from personal and
+  local through campus and metropolitan to wide
+  area and global, and ownership, latency and
+  administrative control change with scope, so each
+  segment names its owner. Transmission reaches
+  one destination by unicast, a chosen group by
+  multicast or every host on the segment by
+  broadcast, and the wider the audience the tighter
+  the scope, rate limit and justification required.
   """
 
   @kinds [
@@ -305,7 +349,21 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :voice_over_ip,
     :telephony_exchange,
     :multifunction_device,
-    :voice_architecture
+    :voice_architecture,
+    :voice_signaling,
+    :voice_media,
+    :unified_communication,
+    :web_conference,
+    :video_conference,
+    :instant_messaging,
+    :desktop_sharing,
+    :remote_assistance,
+    :presence_service,
+    :wireless_network,
+    :wireless_security,
+    :network_zone,
+    :network_scope,
+    :transmission_method
   ]
   @numbering_base [:binary, :octal, :decimal, :hexadecimal]
   @layer_model [:osi, :tcp_ip]
@@ -347,6 +405,16 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :message_server,
     :endpoint_device
   ]
+  @signaling_protocol [:sip, :h323]
+  @media_protocol [:srtp, :rtp]
+  @conference_channel [:presentation, :audio, :chat, :screen_share, :video]
+  @sharing_mode [:view_only, :shared_control, :full_control]
+  @presence_state [:available, :busy, :away, :offline]
+  @wireless_mode [:managed, :ad_hoc]
+  @wireless_security [:wpa3, :wpa2_aes_ccmp, :wpa_tkip, :wep, :open]
+  @network_zone [:internet, :intranet, :extranet]
+  @network_scope [:pan, :lan, :can, :man, :wan, :gan]
+  @transmission_method [:unicast, :multicast, :broadcast]
   @protocol [:ikev2, :ikev1, :l2tp_ipsec, :pptp, :cleartext]
   @mode [:tunnel, :transport]
   @hash [:sha512, :sha384, :sha256, :sha1, :md5]
@@ -573,7 +641,41 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :signaling_path_monitored,
     :media_path_monitored,
     :provider_interconnect_reviewed,
-    :endpoint_identity_verified
+    :endpoint_identity_verified,
+    :signaling_authenticated,
+    :signaling_encrypted,
+    :call_setup_defined,
+    :call_teardown_defined,
+    :user_location_defined,
+    :media_encrypted,
+    :media_integrity_protected,
+    :jitter_buffer_defined,
+    :packet_loss_monitored,
+    :conference_access_controlled,
+    :recording_notice_defined,
+    :chat_retention_defined,
+    :screen_share_scoped,
+    :participant_identity_verified,
+    :messaging_encrypted,
+    :messaging_retention_defined,
+    :file_transfer_scanned,
+    :desktop_share_approved,
+    :session_timeout_defined,
+    :remote_assistance_approved,
+    :operator_identity_verified,
+    :presence_visibility_scoped,
+    :presence_location_minimized,
+    :wireless_inventory_defined,
+    :rogue_access_point_monitored,
+    :wireless_segmented,
+    :procurement_standard_defined,
+    :partner_access_scoped,
+    :partner_access_expires,
+    :public_exposure_monitored,
+    :scope_owner_defined,
+    :transmission_audience_scoped,
+    :broadcast_rate_limited,
+    :multicast_group_scoped
   ]
   @max_records 64
 
@@ -691,6 +793,48 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   @spec voice_components() :: [atom()]
   def voice_components, do: @voice_component
 
+  @spec signaling_protocols() :: [atom()]
+  def signaling_protocols, do: @signaling_protocol
+
+  @spec media_protocols() :: [atom()]
+  def media_protocols, do: @media_protocol
+
+  @spec conference_channels() :: [atom()]
+  def conference_channels, do: @conference_channel
+
+  @spec sharing_modes() :: [atom()]
+  def sharing_modes, do: @sharing_mode
+
+  @spec presence_states() :: [atom()]
+  def presence_states, do: @presence_state
+
+  @spec wireless_modes() :: [atom()]
+  def wireless_modes, do: @wireless_mode
+
+  @spec wireless_security_levels() :: [atom()]
+  def wireless_security_levels, do: @wireless_security
+
+  @spec network_zones() :: [atom()]
+  def network_zones, do: @network_zone
+
+  @spec network_scopes() :: [atom()]
+  def network_scopes, do: @network_scope
+
+  @spec transmission_methods() :: [atom()]
+  def transmission_methods, do: @transmission_method
+
+  @spec wireless_security_status(atom()) :: atom()
+  def wireless_security_status(level) when level in [:wpa3, :wpa2_aes_ccmp], do: :preferred
+  def wireless_security_status(:wpa_tkip), do: :interim
+  def wireless_security_status(level) when level in [:wep, :open], do: :legacy
+  def wireless_security_status(_level), do: nil
+
+  @spec transmission_audience(atom()) :: atom()
+  def transmission_audience(:unicast), do: :single_destination
+  def transmission_audience(:multicast), do: :selected_group
+  def transmission_audience(:broadcast), do: :whole_segment
+  def transmission_audience(_method), do: nil
+
   @spec storage_service_ports() :: %{atom() => pos_integer()}
   def storage_service_ports, do: %{block_storage: 3260}
 
@@ -796,6 +940,16 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       Map.get(record, :voice_endpoint, :ip_phone) in @voice_endpoint and
       Map.get(record, :voice_architecture_type, :closed_peer) in @voice_architecture_type and
       Map.get(record, :voice_component, :endpoint_device) in @voice_component and
+      Map.get(record, :signaling_protocol, :sip) in @signaling_protocol and
+      Map.get(record, :media_protocol, :srtp) in @media_protocol and
+      Map.get(record, :conference_channel, :audio) in @conference_channel and
+      Map.get(record, :sharing_mode, :view_only) in @sharing_mode and
+      Map.get(record, :presence_state, :available) in @presence_state and
+      Map.get(record, :wireless_mode, :managed) in @wireless_mode and
+      Map.get(record, :wireless_security, :wpa3) in @wireless_security and
+      Map.get(record, :network_zone, :intranet) in @network_zone and
+      Map.get(record, :network_scope, :lan) in @network_scope and
+      Map.get(record, :transmission_method, :unicast) in @transmission_method and
       Enum.all?(@boolean_fields, fn field -> is_boolean(Map.get(record, field, false)) end)
   end
 
@@ -852,6 +1006,20 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
       |> telephony_exchange_reasons(record)
       |> multifunction_device_reasons(record)
       |> voice_architecture_reasons(record)
+      |> voice_signaling_reasons(record)
+      |> voice_media_reasons(record)
+      |> unified_communication_reasons(record)
+      |> web_conference_reasons(record)
+      |> video_conference_reasons(record)
+      |> instant_messaging_reasons(record)
+      |> desktop_sharing_reasons(record)
+      |> remote_assistance_reasons(record)
+      |> presence_service_reasons(record)
+      |> wireless_network_reasons(record)
+      |> wireless_security_reasons(record)
+      |> network_zone_reasons(record)
+      |> network_scope_reasons(record)
+      |> transmission_method_reasons(record)
 
     %{
       kind: record.kind,
@@ -912,6 +1080,18 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
   defp status(%{kind: :industrial_protocol, industrial_auth: :pki}), do: :preferred
   defp status(%{kind: :industrial_protocol, industrial_auth: :preshared_key}), do: :legacy
   defp status(%{kind: :cleartext_protocol}), do: :legacy
+  defp status(%{kind: :voice_signaling, signaling_protocol: :sip}), do: :preferred
+  defp status(%{kind: :voice_media, media_protocol: :srtp}), do: :preferred
+  defp status(%{kind: :voice_media, media_protocol: :rtp}), do: :legacy
+
+  defp status(%{kind: :wireless_security, wireless_security: level})
+       when level in [:wpa3, :wpa2_aes_ccmp],
+       do: :preferred
+
+  defp status(%{kind: :wireless_security, wireless_security: level})
+       when level in [:wep, :open],
+       do: :legacy
+
   defp status(_record), do: :standard
 
   defp vpn_reasons(reasons, %{kind: :ipsec_vpn} = record) do
@@ -1504,6 +1684,199 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
 
   defp voice_architecture_reasons(reasons, _record), do: reasons
 
+  defp voice_signaling_reasons(reasons, %{kind: :voice_signaling} = record) do
+    reasons
+    |> add_unless(flag(record, :signaling_authenticated), :signaling_unauthenticated)
+    |> add_unless(flag(record, :signaling_encrypted), :signaling_unencrypted)
+    |> add_unless(flag(record, :call_setup_defined), :call_setup_undefined)
+    |> add_unless(flag(record, :call_teardown_defined), :call_teardown_undefined)
+    |> add_unless(flag(record, :user_location_defined), :user_location_undefined)
+  end
+
+  defp voice_signaling_reasons(reasons, _record), do: reasons
+
+  defp voice_media_reasons(reasons, %{kind: :voice_media} = record) do
+    protocol = Map.get(record, :media_protocol, :srtp)
+
+    reasons
+    |> add_if(protocol == :rtp, :media_protocol_cleartext)
+    |> add_unless(flag(record, :media_encrypted), :media_unencrypted)
+    |> add_unless(flag(record, :media_integrity_protected), :media_integrity_unprotected)
+    |> add_unless(flag(record, :jitter_buffer_defined), :jitter_buffer_undefined)
+    |> add_unless(flag(record, :packet_loss_monitored), :packet_loss_unmonitored)
+  end
+
+  defp voice_media_reasons(reasons, _record), do: reasons
+
+  defp unified_communication_reasons(reasons, %{kind: :unified_communication} = record) do
+    reasons
+    |> add_unless(flag(record, :participant_identity_verified), :participant_identity_unverified)
+    |> add_unless(flag(record, :conference_access_controlled), :unified_access_uncontrolled)
+    |> add_unless(flag(record, :chat_retention_defined), :unified_retention_undefined)
+    |> add_unless(flag(record, :screen_share_scoped), :unified_sharing_unscoped)
+    |> add_unless(flag(record, :presence_visibility_scoped), :unified_presence_unscoped)
+  end
+
+  defp unified_communication_reasons(reasons, _record), do: reasons
+
+  defp web_conference_reasons(reasons, %{kind: :web_conference} = record) do
+    reasons
+    |> add_unless(flag(record, :conference_access_controlled), :conference_uncontrolled)
+    |> add_unless(
+      flag(record, :participant_identity_verified),
+      :conference_participant_unverified
+    )
+    |> add_unless(flag(record, :recording_notice_defined), :recording_notice_absent)
+    |> add_unless(flag(record, :chat_retention_defined), :conference_chat_unretained)
+    |> add_unless(flag(record, :screen_share_scoped), :conference_share_unscoped)
+  end
+
+  defp web_conference_reasons(reasons, _record), do: reasons
+
+  defp video_conference_reasons(reasons, %{kind: :video_conference} = record) do
+    reasons
+    |> add_unless(flag(record, :conference_access_controlled), :video_conference_uncontrolled)
+    |> add_unless(flag(record, :participant_identity_verified), :video_participant_unverified)
+    |> add_unless(flag(record, :media_encrypted), :video_media_unencrypted)
+    |> add_unless(flag(record, :recording_notice_defined), :video_recording_notice_absent)
+    |> add_unless(flag(record, :packet_loss_monitored), :video_quality_unmonitored)
+  end
+
+  defp video_conference_reasons(reasons, _record), do: reasons
+
+  defp instant_messaging_reasons(reasons, %{kind: :instant_messaging} = record) do
+    reasons
+    |> add_unless(flag(record, :messaging_encrypted), :messaging_unencrypted)
+    |> add_unless(flag(record, :participant_identity_verified), :messaging_identity_unverified)
+    |> add_unless(flag(record, :messaging_retention_defined), :messaging_retention_undefined)
+    |> add_unless(flag(record, :file_transfer_scanned), :messaging_file_unscanned)
+    |> add_unless(flag(record, :presence_visibility_scoped), :messaging_presence_unscoped)
+  end
+
+  defp instant_messaging_reasons(reasons, _record), do: reasons
+
+  defp desktop_sharing_reasons(reasons, %{kind: :desktop_sharing} = record) do
+    mode = Map.get(record, :sharing_mode, :view_only)
+
+    reasons
+    |> add_unless(flag(record, :desktop_share_approved), :desktop_share_unapproved)
+    |> add_unless(flag(record, :operator_identity_verified), :desktop_operator_unverified)
+    |> add_if(mode == :full_control, :desktop_full_control_granted)
+    |> add_unless(flag(record, :screen_share_scoped), :desktop_share_unscoped)
+    |> add_unless(flag(record, :session_timeout_defined), :desktop_session_unbounded)
+  end
+
+  defp desktop_sharing_reasons(reasons, _record), do: reasons
+
+  defp remote_assistance_reasons(reasons, %{kind: :remote_assistance} = record) do
+    reasons
+    |> add_unless(flag(record, :remote_assistance_approved), :remote_assistance_unapproved)
+    |> add_unless(flag(record, :operator_identity_verified), :assistance_operator_unverified)
+    |> add_unless(flag(record, :session_timeout_defined), :assistance_session_unbounded)
+    |> add_unless(flag(record, :recording_notice_defined), :assistance_notice_absent)
+    |> add_unless(flag(record, :screen_share_scoped), :assistance_scope_undefined)
+  end
+
+  defp remote_assistance_reasons(reasons, _record), do: reasons
+
+  defp presence_service_reasons(reasons, %{kind: :presence_service} = record) do
+    reasons
+    |> add_unless(flag(record, :presence_visibility_scoped), :presence_visibility_unscoped)
+    |> add_unless(flag(record, :presence_location_minimized), :presence_location_exposed)
+    |> add_unless(flag(record, :participant_identity_verified), :presence_identity_unverified)
+  end
+
+  defp presence_service_reasons(reasons, _record), do: reasons
+
+  defp wireless_network_reasons(reasons, %{kind: :wireless_network} = record) do
+    mode = Map.get(record, :wireless_mode, :managed)
+
+    reasons
+    |> add_if(mode == :ad_hoc, :wireless_ad_hoc_unmanaged)
+    |> add_unless(flag(record, :wireless_inventory_defined), :wireless_inventory_absent)
+    |> add_unless(flag(record, :rogue_access_point_monitored), :rogue_access_point_unmonitored)
+    |> add_unless(flag(record, :wireless_segmented), :wireless_network_unsegmented)
+    |> add_unless(flag(record, :procurement_standard_defined), :wireless_procurement_undefined)
+  end
+
+  defp wireless_network_reasons(reasons, _record), do: reasons
+
+  defp wireless_security_reasons(reasons, %{kind: :wireless_security} = record) do
+    level = Map.get(record, :wireless_security, :wpa3)
+
+    reasons
+    |> add_if(level in [:wep, :wpa_tkip], :wireless_encryption_weak)
+    |> add_if(level == :open, :wireless_open)
+    |> add_unless(flag(record, :peer_authenticated), :wireless_peer_unauthenticated)
+    |> add_unless(flag(record, :fresh_keys), :wireless_keys_stale)
+    |> add_unless(flag(record, :procurement_standard_defined), :wireless_standard_unenforced)
+  end
+
+  defp wireless_security_reasons(reasons, _record), do: reasons
+
+  defp network_zone_reasons(reasons, %{kind: :network_zone} = record) do
+    zone = Map.get(record, :network_zone, :intranet)
+
+    reasons
+    |> add_if(
+      zone == :extranet and not flag(record, :partner_access_scoped),
+      :extranet_partner_unscoped
+    )
+    |> add_if(
+      zone == :extranet and not flag(record, :partner_access_expires),
+      :extranet_access_unexpiring
+    )
+    |> add_if(
+      zone == :intranet and not flag(record, :public_exposure_monitored),
+      :intranet_exposure_unmonitored
+    )
+    |> add_if(
+      zone == :internet and not flag(record, :network_segmented),
+      :internet_boundary_unsegmented
+    )
+  end
+
+  defp network_zone_reasons(reasons, _record), do: reasons
+
+  defp network_scope_reasons(reasons, %{kind: :network_scope} = record) do
+    scope = Map.get(record, :network_scope, :lan)
+
+    reasons
+    |> add_unless(flag(record, :scope_owner_defined), :network_scope_unowned)
+    |> add_if(
+      scope in [:wan, :gan] and not flag(record, :encryption_enabled),
+      :wide_scope_unencrypted
+    )
+    |> add_if(
+      scope in [:can, :man] and not flag(record, :network_segmented),
+      :campus_scope_unsegmented
+    )
+    |> add_unless(flag(record, :quality_monitored), :network_scope_unmonitored)
+  end
+
+  defp network_scope_reasons(reasons, _record), do: reasons
+
+  defp transmission_method_reasons(reasons, %{kind: :transmission_method} = record) do
+    method = Map.get(record, :transmission_method, :unicast)
+
+    reasons
+    |> add_unless(flag(record, :transmission_audience_scoped), :transmission_audience_unscoped)
+    |> add_if(
+      method == :broadcast and not flag(record, :broadcast_rate_limited),
+      :broadcast_rate_unlimited
+    )
+    |> add_if(
+      method == :multicast and not flag(record, :multicast_group_scoped),
+      :multicast_group_unscoped
+    )
+    |> add_if(
+      method == :unicast and not flag(record, :destination_address_present),
+      :unicast_destination_absent
+    )
+  end
+
+  defp transmission_method_reasons(reasons, _record), do: reasons
+
   @deny_reasons [
     :legacy_tunnel_protocol,
     :peer_unauthenticated,
@@ -1573,7 +1946,20 @@ defmodule AEliteEstrangeira.Illuminati.NetworkCryptographyDefense do
     :exchange_remote_maintenance_unprotected,
     :exchange_internal_pivot_open,
     :abandoned_document_exposed,
-    :multifunction_bridge_open
+    :multifunction_bridge_open,
+    :signaling_unauthenticated,
+    :signaling_unencrypted,
+    :media_protocol_cleartext,
+    :media_unencrypted,
+    :conference_uncontrolled,
+    :messaging_unencrypted,
+    :desktop_share_unapproved,
+    :remote_assistance_unapproved,
+    :wireless_encryption_weak,
+    :wireless_open,
+    :wireless_network_unsegmented,
+    :extranet_partner_unscoped,
+    :transmission_audience_unscoped
   ]
 
   defp decide(reasons) do
