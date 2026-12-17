@@ -6,6 +6,7 @@ Intelligence Cycle. Times are Brasilia time.
 ## Registry
 
 - [census/census.md](census/census.md) - days, checkpoints, blocks, total time.
+- [budget/budget.md](budget/budget.md) - value formula, factors, day and general totals.
 - [schema/schema.md](schema/schema.md) - fields, canonical order, closed vocabularies.
 - [evolution/evolution.md](evolution/evolution.md) - new types, subdivisions, regression.
 - [userscripts/control.js](userscripts/control.js) - checkpoint userscript.
