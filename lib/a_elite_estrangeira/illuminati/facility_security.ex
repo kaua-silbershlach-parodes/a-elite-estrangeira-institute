@@ -1057,4 +1057,216 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurity do
   defp add_unless(reasons, false, reason), do: reasons ++ [reason]
   defp add_if(reasons, true, reason), do: reasons ++ [reason]
   defp add_if(reasons, false, _reason), do: reasons
+
+  def safety_priority_order do
+    [
+      :personnel_safety,
+      :authorized_access,
+      :equipment_protection,
+      :information_protection,
+      :availability
+    ]
+  end
+
+  def evacuation_role_profile(:safety_warden),
+    do: %{
+      duty: :sweep_area_and_assist,
+      exit_order: :last_out,
+      reports_unaccounted: true,
+      cross_trained: true
+    }
+
+  def evacuation_role_profile(:meeting_point_leader),
+    do: %{
+      duty: :account_for_personnel,
+      exit_order: :first_out,
+      reports_unaccounted: true,
+      cross_trained: true
+    }
+
+  def evacuation_role_profile(:employee),
+    do: %{
+      duty: :evacuate_and_report,
+      exit_order: :immediate,
+      follows_warden: true,
+      cross_trained: true
+    }
+
+  def evacuation_role_profile(_role), do: nil
+
+  def evacuation_readiness(%{} = plan) do
+    if valid_safety_booleans?(plan) do
+      reasons =
+        []
+        |> add_unless(flag(plan, :personnel_safety_first), :personnel_safety_not_first)
+        |> add_unless(flag(plan, :primary_route), :primary_route_absent)
+        |> add_unless(flag(plan, :secondary_route), :secondary_route_absent)
+        |> add_unless(flag(plan, :meeting_point), :meeting_point_absent)
+        |> add_unless(flag(plan, :meeting_point_signed), :meeting_point_unsigned)
+        |> add_unless(flag(plan, :procedure_posted), :procedure_not_posted)
+        |> add_unless(
+          flag(plan, :posted_in_auxiliary_areas),
+          :auxiliary_areas_unposted
+        )
+        |> add_unless(flag(plan, :signage_high_contrast), :signage_low_contrast)
+        |> add_unless(
+          flag(plan, :signage_colorblind_safe),
+          :signage_color_dependent
+        )
+        |> add_unless(flag(plan, :removable_copies), :procedure_not_carriable)
+        |> add_unless(
+          flag(plan, :safety_techniques_included),
+          :safety_techniques_absent
+        )
+        |> add_unless(flag(plan, :drills_practiced), :evacuation_unpracticed)
+        |> add_unless(
+          flag(plan, :executive_participation),
+          :drill_without_leadership
+        )
+        |> add_unless(flag(plan, :accounting_process), :personnel_unaccounted)
+        |> add_unless(flag(plan, :cross_trained_roles), :roles_not_cross_trained)
+
+      deny = [:personnel_safety_not_first, :primary_route_absent, :meeting_point_absent]
+
+      decision =
+        cond do
+          Enum.any?(reasons, &(&1 in deny)) -> :deny
+          reasons == [] -> :allow
+          true -> :hold
+        end
+
+      {:ok, %{decision: decision, reasons: reasons}}
+    else
+      {:error, :invalid_request}
+    end
+  end
+
+  def evacuation_readiness(_plan), do: {:error, :invalid_request}
+
+  def duress_channel_profile(:overhead_speakers),
+    do: %{reach: :facility, immediate: true, depends_on_personal_device: false}
+
+  def duress_channel_profile(channel)
+      when channel in [:email, :text_message, :phone_call],
+      do: %{reach: :personnel, immediate: true, depends_on_personal_device: true}
+
+  def duress_channel_profile(:national_alert_system),
+    do: %{reach: :regional, immediate: true, depends_on_personal_device: true}
+
+  def duress_channel_profile(_channel), do: nil
+
+  def duress_readiness(%{} = system) do
+    channels = Map.get(system, :channels, [])
+    threats = Map.get(system, :threats_covered, [])
+
+    cond do
+      not valid_safety_booleans?(system) ->
+        {:error, :invalid_request}
+
+      not is_list(channels) or
+          not Enum.all?(channels, &(not is_nil(duress_channel_profile(&1)))) ->
+        {:error, :invalid_request}
+
+      not is_list(threats) or
+          not Enum.all?(
+            threats,
+            &(&1 in [:severe_weather, :violence_threat, :chemical_contamination])
+          ) ->
+        {:error, :invalid_request}
+
+      true ->
+        reasons =
+          []
+          |> add_if(channels == [], :duress_channel_absent)
+          |> add_unless(
+            :severe_weather in threats,
+            :severe_weather_uncovered
+          )
+          |> add_unless(
+            :violence_threat in threats,
+            :violence_threat_uncovered
+          )
+          |> add_unless(
+            :chemical_contamination in threats,
+            :chemical_contamination_uncovered
+          )
+          |> add_unless(flag(system, :immediate_alert), :duress_alert_delayed)
+          |> add_unless(flag(system, :tested), :duress_system_untested)
+
+        decision =
+          cond do
+            :duress_channel_absent in reasons -> :deny
+            reasons == [] -> :allow
+            true -> :hold
+          end
+
+        {:ok, %{decision: decision, reasons: reasons}}
+    end
+  end
+
+  def duress_readiness(_system), do: {:error, :invalid_request}
+
+  def travel_safety_decision(%{} = trip) do
+    risk = Map.get(trip, :destination_risk, :low)
+
+    cond do
+      risk not in [:low, :elevated, :high] ->
+        {:error, :invalid_request}
+
+      not valid_safety_booleans?(trip) ->
+        {:error, :invalid_request}
+
+      true ->
+        reasons =
+          []
+          |> add_unless(flag(trip, :warning_consulted), :travel_warning_unconsulted)
+          |> add_if(
+            risk in [:elevated, :high] and not flag(trip, :warning_heeded),
+            :travel_warning_ignored
+          )
+          |> add_if(
+            flag(trip, :telecommuting) and not flag(trip, :ergonomic_workstation),
+            :workstation_not_ergonomic
+          )
+
+        decision =
+          cond do
+            risk == :high and :travel_warning_ignored in reasons -> :deny
+            reasons == [] -> :allow
+            true -> :hold
+          end
+
+        {:ok, %{decision: decision, reasons: reasons}}
+    end
+  end
+
+  def travel_safety_decision(_trip), do: {:error, :invalid_request}
+
+  defp valid_safety_booleans?(record) do
+    fields = [
+      :personnel_safety_first,
+      :primary_route,
+      :secondary_route,
+      :meeting_point,
+      :meeting_point_signed,
+      :procedure_posted,
+      :posted_in_auxiliary_areas,
+      :signage_high_contrast,
+      :signage_colorblind_safe,
+      :removable_copies,
+      :safety_techniques_included,
+      :drills_practiced,
+      :executive_participation,
+      :accounting_process,
+      :cross_trained_roles,
+      :immediate_alert,
+      :tested,
+      :warning_consulted,
+      :warning_heeded,
+      :telecommuting,
+      :ergonomic_workstation
+    ]
+
+    Enum.all?(fields, fn field -> is_boolean(Map.get(record, field, false)) end)
+  end
 end

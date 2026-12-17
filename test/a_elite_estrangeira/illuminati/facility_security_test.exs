@@ -723,4 +723,94 @@ defmodule AEliteEstrangeira.Illuminati.FacilitySecurityTest do
     assert {:error, :invalid_request} =
              evaluate([%{kind: :fire_detection, fire_detector: :unknown}])
   end
+
+  test "personnel safety outranks every other objective" do
+    assert FacilitySecurity.safety_priority_order() == [
+             :personnel_safety,
+             :authorized_access,
+             :equipment_protection,
+             :information_protection,
+             :availability
+           ]
+  end
+
+  test "evacuation roles sweep, account and report" do
+    assert FacilitySecurity.evacuation_role_profile(:safety_warden).exit_order == :last_out
+
+    assert FacilitySecurity.evacuation_role_profile(:meeting_point_leader).duty ==
+             :account_for_personnel
+
+    assert FacilitySecurity.evacuation_role_profile(:employee).follows_warden
+    assert FacilitySecurity.evacuation_role_profile(:guess) == nil
+  end
+
+  test "complete evacuation plan allows" do
+    assert {:ok, %{decision: :allow, reasons: []}} =
+             FacilitySecurity.evacuation_readiness(%{
+               personnel_safety_first: true,
+               primary_route: true,
+               secondary_route: true,
+               meeting_point: true,
+               meeting_point_signed: true,
+               procedure_posted: true,
+               posted_in_auxiliary_areas: true,
+               signage_high_contrast: true,
+               signage_colorblind_safe: true,
+               removable_copies: true,
+               safety_techniques_included: true,
+               drills_practiced: true,
+               executive_participation: true,
+               accounting_process: true,
+               cross_trained_roles: true
+             })
+  end
+
+  test "evacuation without safety first or meeting point denies" do
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             FacilitySecurity.evacuation_readiness(%{primary_route: true})
+
+    assert :personnel_safety_not_first in reasons
+    assert :meeting_point_absent in reasons
+    assert :evacuation_unpracticed in reasons
+  end
+
+  test "duress system covers weather violence and chemical threats" do
+    assert {:ok, %{decision: :allow, reasons: []}} =
+             FacilitySecurity.duress_readiness(%{
+               channels: [:overhead_speakers, :text_message],
+               threats_covered: [:severe_weather, :violence_threat, :chemical_contamination],
+               immediate_alert: true,
+               tested: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             FacilitySecurity.duress_readiness(%{})
+
+    assert :duress_channel_absent in reasons
+    assert FacilitySecurity.duress_channel_profile(:national_alert_system).reach == :regional
+    assert FacilitySecurity.duress_channel_profile(:guess) == nil
+  end
+
+  test "travel warnings are consulted and heeded" do
+    assert {:ok, %{decision: :allow}} =
+             FacilitySecurity.travel_safety_decision(%{
+               destination_risk: :high,
+               warning_consulted: true,
+               warning_heeded: true
+             })
+
+    assert {:ok, %{decision: :deny, reasons: reasons}} =
+             FacilitySecurity.travel_safety_decision(%{destination_risk: :high})
+
+    assert :travel_warning_ignored in reasons
+
+    assert {:ok, %{decision: :hold, reasons: [:workstation_not_ergonomic]}} =
+             FacilitySecurity.travel_safety_decision(%{
+               warning_consulted: true,
+               telecommuting: true
+             })
+
+    assert FacilitySecurity.travel_safety_decision(%{destination_risk: :guess}) ==
+             {:error, :invalid_request}
+  end
 end
