@@ -42,3 +42,4 @@ Days are the only schedule files; no book file is written.
 Windows syncs after the schedule commit: 0 commits missing, home 200.
 Budget is the value of each event, calculated and totaled in
 budget/budget.md; the census sums the budget of every day.
+Cash sound: the panel toggle plays a cash-register sound only when an event completes with verdict allow; if the sound URL, autoplay or page policy blocks it, a synthesized fallback tone plays instead, and sound never gates the advance.

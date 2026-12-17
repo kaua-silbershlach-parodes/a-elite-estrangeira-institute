@@ -87,6 +87,7 @@
     postUseCase: false,
     autoDiscover: true,
     autoDetonation: false,
+    cashSound: true,
     intakePending: false,
     intakeSentAt: '',
     awaitingSince: '',
@@ -171,6 +172,7 @@
       s.chatPath = /^\/chat\/[^\/?#]+$/.test(String(s.chatPath||'')) ? String(s.chatPath) : ''; s.safeOption=s.safeOption===true; s.detonation=s.detonation===true && s.detonationLatchedOff!==true; s.detonationLatchedOff=s.detonationLatchedOff===true; s.endSent=s.endSent===true; s.revision=clampInt(s.revision,0,1000000000,0); s.sessionEvents=clampInt(s.sessionEvents,0,100000,0); delete s.lastPrepared; if(typeof s.lastPreparedHash!=='string')s.lastPreparedHash='';
       s.autoDiscover = s.autoDiscover === true;
       s.autoDetonation = s.autoDetonation === true;
+    s.cashSound = s.cashSound !== false;
       s.intakePending = !!s.intakePending;
       s.censusBefore = clampInt(s.censusBefore, 0, 1000000, 0);
       s.censusProjected = clampInt(s.censusProjected, 0, 1000000, 0);
@@ -436,6 +438,7 @@
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="postUseCase" type="checkbox"> Post use case to GitHub this run</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="autoDiscover" type="checkbox"> Auto-discover intake reply (parse + validate + apply)</label>
     <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="autoDetonation" type="checkbox"> Auto-detonation after valid intake</label>
+    <label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input id="cashSound" type="checkbox"> Cash sound on completed event (verdict allow)</label>
     <div id="discoveryStatus" style="opacity:.9;margin-bottom:8px">Discovery: none yet</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <button id="applyDiscovery" style="padding:6px 10px;border-radius:8px;border:1px solid #555;background:#1d3a1d;color:#fff;cursor:pointer">Apply discovery</button>
@@ -472,7 +475,7 @@
     blockReply: $('#blockReplyEnabled'), blockReplyText: $('#blockReplyText'),
     blockReplyLimit: $('#blockReplyLimit'), postScript: $('#postUserscript'),
     postCase: $('#postUseCase'), detonation: $('#detonationAutoSend'), event: $('#lastEvent'),
-    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), discovery: $('#discoveryStatus')
+    autoDiscover: $('#autoDiscover'), autoDetonation: $('#autoDetonation'), cashSound: $('#cashSound'), discovery: $('#discoveryStatus')
   };
   let drag = null;
   $('#panelHeader').addEventListener('mousedown', (e) => {
@@ -509,6 +512,7 @@
     if (document.activeElement !== els.blockReplyLimit) els.blockReplyLimit.value = state.blockReplyLimit;
     els.autoDiscover.checked = !!state.autoDiscover;
     els.autoDetonation.checked = !!state.autoDetonation;
+    els.cashSound.checked = state.cashSound !== false;
     const disc = state.discovery;
     els.discovery.textContent = disc
       ? `Discovery (${disc.source}, confidence ${disc.confidence}%${disc.applied ? ', applied' : ', pending'}): book-${disc.book || '?'} · ${disc.totalPages || '?'} pages · ${disc.totalEvents || '?'} events · last block ${disc.lastBlockPages || '?'}${disc.errors && disc.errors.length ? ' · ERRORS: ' + disc.errors.join('; ') : ''}${disc.warnings && disc.warnings.length ? ' · ' + disc.warnings.join('; ') : ''} · telemetry: ${state.telemetry.completions} done, ${state.telemetry.blocks} blocks, ${state.telemetry.autoApplied} auto-applied`
@@ -558,13 +562,56 @@
     state.blockReplyLimit = clampInt(els.blockReplyLimit.value, 0, 10, 3);
     state.autoDiscover = els.autoDiscover.checked;
     state.autoDetonation = els.autoDetonation.checked;
+    state.cashSound = els.cashSound.checked;
     state.postScript = els.postScript.checked;
     state.postUseCase = els.postCase.checked;
     save();
   }
   [els.book, els.pages, els.ppc, els.next, els.stable, els.safe, els.blockReply,
-   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation]
+   els.blockReplyText, els.blockReplyLimit, els.postScript, els.postCase, els.autoDiscover, els.autoDetonation, els.cashSound]
     .forEach(el => { el.addEventListener('input', readPanel); el.addEventListener('change', readPanel); });
+
+  const CASH_SOUND_URL = 'https://dropmotion.io/sound-effects/cash-register/cash-register-sound-effect.mp3';
+  let cashAudio = null;
+  let cashAudioContext = null;
+  let lastCashSoundAt = 0;
+  function playCashFallback() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      cashAudioContext = cashAudioContext || new AudioContextClass();
+      const ctx = cashAudioContext;
+      if (ctx.state === 'suspended') ctx.resume();
+      [1318.5, 1760, 2637].forEach((frequency, index) => {
+        const start = ctx.currentTime + index * 0.09;
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.18, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+        oscillator.connect(gain).connect(ctx.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 0.3);
+      });
+    } catch {}
+  }
+  function playCashSound() {
+    if (state.cashSound === false) return;
+    const now = Date.now();
+    if (now - lastCashSoundAt < 800) return;
+    lastCashSoundAt = now;
+    try {
+      cashAudio = cashAudio || new Audio(CASH_SOUND_URL);
+      cashAudio.preload = 'auto';
+      cashAudio.volume = 0.7;
+      cashAudio.currentTime = 0;
+      const playing = cashAudio.play();
+      if (playing && playing.catch) playing.catch(() => playCashFallback());
+    } catch { playCashFallback(); }
+  }
+  els.cashSound.addEventListener('change', () => { if (els.cashSound.checked) playCashSound(); });
 
   const normalize = (t) => (t || '').replace(/\s+/g, ' ').trim();
   function hashText(text) {
@@ -972,6 +1019,7 @@
       setStatus('hold at step ' + step + ': ' + verdict.reasons.join('; ') + '; nothing advanced, Recover after fixing');
       return;
     }
+    playCashSound();
     bump('completions'); state.sessionEvents=(state.sessionEvents||0)+1;
     const entry = {
       step,
