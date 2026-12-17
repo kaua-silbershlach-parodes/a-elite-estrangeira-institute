@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         The Foreign Elite
+// @name         Illuminati Mission Control
 // @namespace    a-elite-estrangeira
 // @version      6.6.6
 // @description  The Foreign Elite. We know what we are, where we can go, and what we can achieve. Bringing the true light of knowledge to those capable of questioning enough to seek it.
