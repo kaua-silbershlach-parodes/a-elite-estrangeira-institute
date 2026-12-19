@@ -126,10 +126,11 @@ window.ELITE_SPA_STATE = {
     },
     {
       "id": "products-06",
-      "title": "Products 06 | A Elite Estrangeira",
+      "title": "Illuminati Mission Control | A Elite Estrangeira",
       "path": "/navigation/products-06.html",
+      "fullPage": "/illuminati-mission-control",
       "group": "produtos",
-      "status": "casca-vazia",
+      "status": "ativa",
       "content": null
     },
     {

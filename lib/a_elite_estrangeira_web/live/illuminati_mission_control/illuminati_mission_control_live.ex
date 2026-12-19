@@ -74,9 +74,20 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
         monitor_timeout_ref: nil,
         monitor_timeout_id: 0,
         monitor_last_browser_action: nil,
-        monitor_ui_snapshot: nil
+        monitor_ui_snapshot: nil,
+        mission_text: "",
+        mission_fresh_read: false,
+        mission_cycles: 1,
+        mission_objective: "",
+        mission_confirm: false,
+        mission_skipped: "",
+        mission_scope: "chat",
+        mission_github: false,
+        mission_concept_only: true,
+        mission_status: "Idle",
+        mission_console: "",
+        muse_internal_visible: false
       )
-      |> push_event("open_browser", %{url: url})
 
     {:ok, socket}
   end
@@ -134,6 +145,96 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
   def handle_event("reopen_tab", _params, socket) do
     {:noreply, push_event(socket, "open_browser", %{url: socket.assigns.url})}
   end
+
+
+  def handle_event("open_muse_internal", _params, socket) do
+    visible = not socket.assigns.muse_internal_visible
+
+    socket =
+      socket
+      |> assign(muse_internal_visible: visible)
+      |> push_event("open_muse_internal", %{url: socket.assigns.url, visible: visible})
+
+    {:noreply, socket}
+  end
+
+  def handle_event("mission_update", params, socket) do
+    socket =
+      assign(socket,
+        mission_text: Map.get(params, "missionText", socket.assigns.mission_text),
+        mission_fresh_read: Map.has_key?(params, "missionFreshRead"),
+        mission_cycles: parse_cycles(Map.get(params, "missionCycles")),
+        mission_objective: Map.get(params, "missionObjective", socket.assigns.mission_objective),
+        mission_confirm: Map.has_key?(params, "missionConfirm"),
+        mission_skipped: Map.get(params, "missionSkipped", socket.assigns.mission_skipped),
+        mission_scope: Map.get(params, "missionScope", socket.assigns.mission_scope),
+        mission_github: Map.has_key?(params, "publishGithub"),
+        mission_concept_only: Map.has_key?(params, "conceptOnly")
+      )
+
+    if String.trim(socket.assigns.mission_text) != "" do
+      AEliteEstrangeira.InstituteState.put(%{
+      "missionText" => socket.assigns.mission_text,
+      "missionCycles" => Integer.to_string(socket.assigns.mission_cycles),
+      "missionObjective" => socket.assigns.mission_objective,
+      "missionConfirm" => socket.assigns.mission_confirm,
+      "missionSkipped" => socket.assigns.mission_skipped,
+      "missionFreshRead" => socket.assigns.mission_fresh_read,
+      "publishGithub" => socket.assigns.mission_github,
+        "conceptOnly" => socket.assigns.mission_concept_only
+      })
+    end
+
+    {:noreply, socket}
+  end
+
+  def handle_event("mission_get_structure", _params, socket) do
+    {:noreply,
+     assign(socket,
+       mission_status: "Structure requested",
+       mission_console: socket.assigns.mission_console <> "get-structure requested\n"
+     )}
+  end
+
+  def handle_event("mission_new_run", _params, socket) do
+    {:noreply,
+     assign(socket,
+       mission_text: "",
+       mission_objective: "",
+       mission_confirm: false,
+       mission_skipped: "",
+       mission_status: "Idle",
+       mission_console: ""
+     )}
+  end
+
+  def handle_event("mission_detonation", _params, socket) do
+    mission = String.trim(socket.assigns.mission_text)
+
+    cond do
+      mission == "" ->
+        {:noreply, assign(socket, mission_status: "Write the mission first")}
+
+      not socket.assigns.mission_confirm ->
+        {:noreply, assign(socket, mission_status: "Confirmo is required before Detonation")}
+
+      true ->
+        text =
+          mission <>
+            "\n\n[Cycles: #{socket.assigns.mission_cycles} | Objective: #{socket.assigns.mission_objective}]"
+
+        socket =
+          socket
+          |> assign(
+            mission_status: "Detonation sent",
+            mission_console: socket.assigns.mission_console <> "detonation sent\n"
+          )
+          |> push_event("monitor_send", %{text: text})
+
+        {:noreply, socket}
+    end
+  end
+
 
   def handle_event("monitor_update", params, socket) do
     socket =
@@ -588,6 +689,13 @@ defmodule AEliteEstrangeiraWeb.IlluminatiMissionControlLive do
       ref ->
         Process.cancel_timer(ref)
         assign(socket, monitor_timeout_ref: nil)
+    end
+  end
+
+defp parse_cycles(value) do
+    case Integer.parse(to_string(value || "1")) do
+      {n, _} -> n |> min(999) |> max(1)
+      :error -> 1
     end
   end
 

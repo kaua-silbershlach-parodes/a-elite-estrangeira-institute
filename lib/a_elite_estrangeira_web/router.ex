@@ -39,6 +39,8 @@ defmodule AEliteEstrangeiraWeb.Router do
     pipe_through :api
     get "/navigation", SiteController, :navigation
     get "/session", SiteController, :session
+    get "/v1/institute/state", Api.V1.InstituteStateController, :show
     post "/v1/session-alerts", Api.V1.SessionAlertController, :create
   end
 end
+
