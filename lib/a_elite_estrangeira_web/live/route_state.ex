@@ -24,7 +24,7 @@ defmodule AEliteEstrangeiraWeb.RouteState do
     %{id: "products-03", title: "Products 03 | A Elite Estrangeira", path: "/navigation/products-03.html", group: "produtos", status: "casca-vazia", content: nil},
     %{id: "products-04", title: "Products 04 | A Elite Estrangeira", path: "/navigation/products-04.html", group: "produtos", status: "casca-vazia", content: nil},
     %{id: "products-05", title: "Products 05 | A Elite Estrangeira", path: "/navigation/products-05.html", group: "produtos", status: "casca-vazia", content: nil},
-    %{id: "products-06", title: "Products 06 | A Elite Estrangeira", path: "/navigation/products-06.html", group: "produtos", status: "casca-vazia", content: nil},
+    %{id: "products-06", title: "Illuminati Mission Control | A Elite Estrangeira", path: "/navigation/products-06.html", group: "produtos", status: "ativa", content: nil, full_page: "/illuminati-mission-control"},
     %{id: "products-07", title: "Products 07 | A Elite Estrangeira", path: "/navigation/products-07.html", group: "produtos", status: "casca-vazia", content: nil},
     %{id: "products-08", title: "Products 08 | A Elite Estrangeira", path: "/navigation/products-08.html", group: "produtos", status: "casca-vazia", content: nil},
     %{id: "products-09", title: "Products 09 | A Elite Estrangeira", path: "/navigation/products-09.html", group: "produtos", status: "casca-vazia", content: nil},

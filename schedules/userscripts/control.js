@@ -787,12 +787,15 @@
     <label style="display:block;margin-bottom:8px"><textarea id="missionText" rows="4" placeholder="Cole a missão aqui. Detonation envia exatamente este texto." style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box;resize:vertical"></textarea></label>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span>Skipped</span><label style="display:flex;gap:6px;align-items:center;white-space:nowrap"><input id="getStructure" type="checkbox"> Get structure</label></div>
     <label style="display:block;margin-bottom:8px"><textarea id="missionSkipped" rows="3" placeholder="schedules/policy/&#10;schedules/userscripts/control.js" style="width:100%;margin-top:3px;padding:6px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box;resize:vertical"></textarea></label>
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:nowrap;font-size:12px">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;font-size:12px">
       <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="missionWindows" type="checkbox"> Windows</label>
       <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="missionChatOnly" type="checkbox" checked> Chat only</label>
       <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="missionDual" type="checkbox"> Dual</label>
-      <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="publishGithub" type="checkbox"> GitHub</label>
+      <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="publishGithub" type="checkbox"> GitHub</label> <label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input id="camouflage" type="checkbox" checked> Camouflage</label>
     </div>
+    <div id="camouflageOptions" style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:8px"><label><input id="camoFloat" type="checkbox" checked> Float</label><label><input id="camoCash" type="checkbox" checked> Cash flashes</label><label><input id="camoShake" type="checkbox" checked> Shake outer</label><label><input id="camoDoc" type="checkbox" checked> Document</label><label><input id="camoAll" type="checkbox" checked> All elements</label><label><input id="camo3d" type="checkbox" checked> 3D content</label><label><input id="camoDrag" type="checkbox" checked> Drag 360</label></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:8px"><select id="camoMusic"><option>cash</option><option>rock</option><option>metal</option><option>electronic</option><option>classical</option><option>lofi</option></select><input id="camoMusicLink" placeholder="music link" style="flex:1;min-width:90px"><label>Speed <input id="camoSpeed" type="range" min="25" max="300" value="100"></label><button id="camoFusion" type="button">Fusion</button></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-bottom:8px"><button id="camoInventory" type="button">Identify site</button><label><input id="camoShowAll" type="checkbox"> Show all</label><label>Limit <input id="camoLimit" type="number" value="200" min="10" max="2000" style="width:60px"></label></div><div id="camoInventoryOut" style="font-size:11px;opacity:.9;margin-bottom:8px"></div>
     <div id="missionEventStatus" style="opacity:.85;margin-bottom:8px">Mission event: none yet</div>
     </div>
     <div id="bookSection" style="display:none">
@@ -825,7 +828,7 @@
     status: $('#panelStatus'), last: $('#lastReply'),
     book: $('#bookNumber'), pages: $('#totalPages'), next: $('#nextStep'), conceptOnly: $('#conceptOnly'),
     detonation: $('#detonationAutoSend'), event: $('#lastEvent'), discovery: $('#discoveryStatus'),
-    threatState: $('#threatState'), kpi: $('#kpiStatus'), console: $('#backendConsole'), mission: $('#missionText'), windows: $('#missionWindows'), chatOnly: $('#missionChatOnly'), dual: $('#missionDual'), freshRead: $('#missionFreshRead'), github: $('#publishGithub'), skipped: $('#missionSkipped'), structure: $('#getStructure'), missionEvent: $('#missionEventStatus'), tabMission: $('#tabMission'), tabBook: $('#tabBook'), missionSection: $('#missionSection'), bookSection: $('#bookSection'), tabHelp: $('#tabHelp')
+    threatState: $('#threatState'), kpi: $('#kpiStatus'), console: $('#backendConsole'), mission: $('#missionText'), windows: $('#missionWindows'), chatOnly: $('#missionChatOnly'), dual: $('#missionDual'), freshRead: $('#missionFreshRead'), github: $('#publishGithub'), camouflage: $('#camouflage'), skipped: $('#missionSkipped'), structure: $('#getStructure'), missionEvent: $('#missionEventStatus'), tabMission: $('#tabMission'), tabBook: $('#tabBook'), missionSection: $('#missionSection'), bookSection: $('#bookSection'), tabHelp: $('#tabHelp')
   };
   // Mission text lives outside the sealed run state: free-form flow
   // description from the operator, persisted locally across reloads.
@@ -945,6 +948,73 @@
     publishGithub = !!els.github.checked;
     try { localStorage.setItem(GITHUB_KEY, publishGithub ? '1' : '0'); } catch {}
     logEvent('publish-github', publishGithub ? 'on; checked publishes to GitHub + matrix + Windows sync' : 'off; local only, workspace + Windows by hash');
+  });
+  const CAMOUFLAGE_KEY='eventCamouflageShell2'; let camouflage=true; try{camouflage=localStorage.getItem(CAMOUFLAGE_KEY)!=='0'}catch{} els.camouflage.checked=camouflage; els.camouflage.addEventListener('change',()=>{camouflage=!!els.camouflage.checked;try{localStorage.setItem(CAMOUFLAGE_KEY,camouflage?'1':'0')}catch{} logEvent('camouflage',camouflage?'on; neutral names/markers':'off; real names local only, never GitHub')}); const camouflageLine=()=>camouflage?'Camouflage ON: neutral names only; never name real source/title/author/folder.':'Camouflage OFF: real names chat/Windows only; never GitHub.';
+  // Camouflage clone: realtime overlay clone of the chat composer.
+  // Typing in the chat input mirrors into Mission without showing there;
+  // heartbeat sync keeps the clone over the real composer (flicker).
+  const camouflageClone=document.createElement('div'); camouflageClone.id='camouflageClone';
+  camouflageClone.style.cssText='position:fixed;z-index:2147483646;pointer-events:none;white-space:pre-wrap;word-break:break-word;overflow:hidden;background:transparent;color:inherit;font:inherit;opacity:.96;display:none';
+  document.documentElement.appendChild(camouflageClone);
+  const camouflageStyle=document.createElement('style'); camouflageStyle.textContent='@keyframes camouflageFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes camouflageFlicker{0%,100%{opacity:.96}50%{opacity:1}} @keyframes cashFlash{0%,100%{background:transparent;box-shadow:none}20%{background:rgba(255,215,0,.35);box-shadow:0 0 24px rgba(255,215,0,.9)}40%{background:rgba(0,255,140,.30);box-shadow:0 0 24px rgba(0,255,140,.9)}60%{background:rgba(255,215,0,.25)}} @keyframes cashShake{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-4px) rotate(-.6deg)}75%{transform:translateY(-2px) rotate(.6deg)}} #camouflageClone{animation:cashShake 1.2s ease-in-out infinite,camouflageFlicker .5s steps(2) infinite,cashFlash 1.2s steps(3) infinite;border-radius:12px}'; document.documentElement.appendChild(camouflageStyle);
+  let camouflageBeat=0;
+  setInterval(()=>{
+    camouflageBeat++;
+    const composer=document.querySelector('textarea[data-hatch-composer-prehydration-input="true"],textarea[aria-label="Message"],[data-hatch-composer-input-row="true"] textarea');
+    if(!camouflage||!composer){camouflageClone.style.display='none';return;}
+    if(composer.value && els.mission.value!==composer.value){els.mission.value=composer.value;try{localStorage.setItem(MISSION_KEY,composer.value)}catch{}}
+    const r=composer.getBoundingClientRect(); const cs=getComputedStyle(composer);
+    Object.assign(camouflageClone.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',padding:cs.padding,font:cs.font,lineHeight:cs.lineHeight,opacity:(camouflageBeat%2?'.96':'1')});
+    camouflageClone.textContent=composer.value;
+  },250);
+  // Camouflage options box: exposed toggles, no select. Float/cash/shake
+  // outer composer layer (emoji, mic, send) + document coming out effect.
+  const camoOpt={}; ['camoFloat','camoCash','camoShake','camoDoc','camoAll','camo3d','camoDrag'].forEach(id=>{const el=panel.querySelector('#'+id);camoOpt[id]=el;try{el.checked=localStorage.getItem('event'+id+'Shell2')!=='0'}catch{} el.addEventListener('change',()=>{try{localStorage.setItem('event'+id+'Shell2',el.checked?'1':'0')}catch{} logEvent('camouflage-option',id+'='+(el.checked?'on':'off'))});});
+  const camoDocEl=document.createElement('div');camoDocEl.id='camouflageDocument';
+  camoDocEl.style.cssText='position:fixed;z-index:2147483645;pointer-events:none;width:150px;padding:8px;border-radius:8px;background:#111;color:#ffd700;border:1px solid #ffd700;font:10px ui-monospace,monospace;white-space:pre-wrap;display:none;box-shadow:0 0 24px rgba(255,215,0,.7)';
+  camoDocEl.textContent='control.js\n// document\nconst camouflage=true;';
+  document.documentElement.appendChild(camoDocEl);
+  const camoStyle2=document.createElement('style');camoStyle2.textContent='@keyframes camoOuterShake{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-3px) rotate(-.4deg)}75%{transform:translateY(-1px) rotate(.4deg)}} @keyframes camoDocOut{0%{transform:translateY(20px) scale(.8);opacity:0}50%{opacity:1}100%{transform:translateY(-30px) scale(1.05) rotate(-2deg);opacity:.95}} .camo-outer-shake{animation:camoOuterShake 1.2s ease-in-out infinite} #camouflageDocument{animation:camoDocOut 2.4s ease-in-out infinite alternate}';
+  document.documentElement.appendChild(camoStyle2);
+  setInterval(()=>{
+    const composer=document.querySelector('textarea[data-hatch-composer-prehydration-input="true"],textarea[aria-label="Message"],[data-hatch-composer-input-row="true"] textarea');
+    const chrome=composer?composer.closest('[data-hatch-composer-chrome="true"]')||composer.closest('[data-hatch-composer-root="true"]'):null;
+    if(chrome)chrome.classList.toggle('camo-outer-shake',!!(camouflage&&camoOpt.camoShake.checked));
+    camouflageClone.style.animation=camouflage&&camoOpt.camoFloat.checked?(camoOpt.camoCash.checked?'cashShake 1.2s ease-in-out infinite,camouflageFlicker .5s steps(2) infinite,cashFlash 1.2s steps(3) infinite':'camouflageFloat 2.4s ease-in-out infinite'):'none';
+    if(camouflage&&camoOpt.camoDoc.checked&&composer){const r=composer.getBoundingClientRect();Object.assign(camoDocEl.style,{display:'block',left:(r.right-170)+'px',top:(r.top-110)+'px'});}else camoDocEl.style.display='none';
+  },300);
+  const camoStyle3=document.createElement('style');camoStyle3.textContent='@keyframes camoAllFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}} .camo-all-float{animation:camoAllFloat 2.8s ease-in-out infinite}';document.documentElement.appendChild(camoStyle3);
+  setInterval(()=>{const on=!!(camouflage&&camoOpt.camoAll&&camoOpt.camoAll.checked);document.querySelectorAll('button,a,[role="button"],h1,h2,h3').forEach((el,i)=>{if(panel.contains(el))return;el.classList.toggle('camo-all-float',on);if(on)el.style.animationDelay=((i%10)*0.18)+'s';});},800);
+  const camoStyle4=document.createElement('style');camoStyle4.textContent='@keyframes camo3dPass{0%{transform:perspective(900px) rotateY(-4deg) rotateX(1deg) translateX(-6px)}50%{transform:perspective(900px) rotateY(4deg) rotateX(-1deg) translateX(6px)}100%{transform:perspective(900px) rotateY(-4deg) rotateX(1deg) translateX(-6px)}} .camo-3d{animation:camo3dPass 7s ease-in-out infinite;transform-style:preserve-3d;will-change:transform}';document.documentElement.appendChild(camoStyle4);
+  setInterval(()=>{const on=!!(camouflage&&camoOpt.camo3d&&camoOpt.camo3d.checked);document.querySelectorAll('p,li,pre,blockquote').forEach((el,i)=>{if(panel.contains(el))return;el.classList.toggle('camo-3d',on);if(on)el.style.animationDelay=((i%12)*0.35)+'s';});},1000);
+  // Drag 360: hold and drag any content element to rotate/flip/stretch
+  // in 3D, globe-style; release keeps the angle, double-click resets.
+  let camoDragEl=null,camoDragX=0,camoDragY=0,camoRotY=0,camoRotX=0;
+  document.addEventListener('pointerdown',e=>{if(!camouflage||!camoOpt.camoDrag||!camoOpt.camoDrag.checked)return;const el=e.target.closest('p,li,pre,blockquote,button,a,h1,h2,h3');if(!el||panel.contains(el))return;camoDragEl=el;camoDragX=e.clientX;camoDragY=e.clientY;el.style.cursor='grabbing';el.style.transition='none';},{capture:true});
+  document.addEventListener('pointermove',e=>{if(!camoDragEl)return;camoRotY+=(e.clientX-camoDragX)*1.2;camoRotX-=(e.clientY-camoDragY)*0.8;camoDragX=e.clientX;camoDragY=e.clientY;const stretch=1+Math.min(.35,Math.abs(camoRotY%360)/720);camoDragEl.style.transform='perspective(900px) rotateY('+camoRotY+'deg) rotateX('+camoRotX+'deg) scaleX('+stretch+')';camoDragEl.style.transformStyle='preserve-3d';camoDragEl.style.backfaceVisibility='visible';});
+  document.addEventListener('pointerup',()=>{if(camoDragEl){camoDragEl.style.cursor='grab';logEvent('camouflage-drag','rotateY='+Math.round(camoRotY)+' rotateX='+Math.round(camoRotX));}camoDragEl=null;});
+  document.addEventListener('dblclick',e=>{const el=e.target.closest('p,li,pre,blockquote,button,a,h1,h2,h3');if(el&&!panel.contains(el)){el.style.transform='';camoRotY=0;camoRotX=0;}});
+  // Backpressure: animation work is queued, capped per frame, paused
+  // when the tab is hidden, and dropped instead of piling up.
+  const camoQueue=[]; let camoRaf=0;
+  function camoBackpressure(fn){if(document.hidden)return;if(camoQueue.length>4)camoQueue.shift();camoQueue.push(fn);if(!camoRaf)camoRaf=requestAnimationFrame(()=>{camoRaf=0;const batch=camoQueue.splice(0,2);batch.forEach(f=>{try{f()}catch{}});if(camoQueue.length)camoBackpressure(()=>{});});}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){camoQueue.length=0;logEvent('camouflage-backpressure','paused; tab hidden, queue dropped');}});
+  const camoMusicEl=panel.querySelector('#camoMusic'),camoLinkEl=panel.querySelector('#camoMusicLink'),camoSpeedEl=panel.querySelector('#camoSpeed');
+  try{camoMusicEl.value=localStorage.getItem('eventCamoMusicShell2')||'cash';camoLinkEl.value=localStorage.getItem('eventCamoMusicLinkShell2')||'';camoSpeedEl.value=localStorage.getItem('eventCamoSpeedShell2')||'100'}catch{}
+  function camoApplySpeed(){const v=Number(camoSpeedEl.value||100)/100;document.documentElement.style.setProperty('--camo-speed',String(v));try{localStorage.setItem('eventCamoSpeedShell2',camoSpeedEl.value)}catch{} logEvent('camouflage-speed',camoSpeedEl.value+'%');}
+  camoSpeedEl.addEventListener('input',camoApplySpeed);camoApplySpeed();
+  camoMusicEl.addEventListener('change',()=>{try{localStorage.setItem('eventCamoMusicShell2',camoMusicEl.value)}catch{} logEvent('camouflage-music',camoMusicEl.value);});
+  camoLinkEl.addEventListener('change',()=>{try{localStorage.setItem('eventCamoMusicLinkShell2',camoLinkEl.value)}catch{} logEvent('camouflage-music-link',camoLinkEl.value?'set':'empty');});
+  panel.querySelector('#camoFusion').addEventListener('click',()=>{const styles=['cash','rock','metal','electronic','classical','lofi'];const a=styles[Math.floor(Math.random()*styles.length)];let b=styles[Math.floor(Math.random()*styles.length)];if(b===a)b=styles[(styles.indexOf(a)+1)%styles.length];camoMusicEl.value=a;camoSpeedEl.value=String(75+Math.floor(Math.random()*150));camoApplySpeed();logEvent('camouflage-fusion',a+' + '+b+' speed='+camoSpeedEl.value+'%');setStatus('Fusion: '+a+' + '+b);});
+  panel.querySelector('#camoInventory').addEventListener('click',()=>{
+    const limit=Number(panel.querySelector('#camoLimit').value||200);
+    const q=(sel)=>[...document.querySelectorAll(sel)].filter(el=>!panel.contains(el));
+    const buttons=q('button,[role="button"]'),links=q('a[href]'),inputs=q('input,textarea,select'),tips=q('[title],[aria-label],[data-tooltip]'),side=q('nav,aside,[class*="sidebar"],[class*="Sidebar"]');
+    const active=q('button:not([disabled]),a[href],input:not([disabled])').filter(el=>el.offsetParent!==null);
+    const out='buttons='+buttons.length+' links='+links.length+' inputs='+inputs.length+' tooltips='+tips.length+' sidebar='+side.length+' activeVisible='+active.length+' limit='+limit;
+    panel.querySelector('#camoInventoryOut').textContent=out;logEvent('camouflage-inventory',out);
+    const show=panel.querySelector('#camoShowAll').checked;
+    [...buttons,...links,...side].slice(0,limit).forEach(el=>{el.style.outline=show?'2px solid #ffd700':'';el.style.opacity=show?'1':'';});
   });
   // Skipped box: paths the mission must never read, one per line.
   // Persisted across reloads; New run clears it with the mission.
@@ -1566,6 +1636,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
           needsEvidence
             ? 'Evidence gate (enforced by the extension): before the marker, this reply MUST contain one evidence line collected in this event, exactly in this form: Evidence: file=<actual file name with extension>; size=<number> bytes; lines=<number>. A marker without file + size + lines is rejected as empty, the event does NOT advance, and the same event is resent. Never send the marker alone.'
             : 'Show the real aggregate output collected in this event before the marker; never send the marker alone.',
+          camouflageLine(),
           ...scopeLines,
           'End the reply with the exact last line, alone: [EVENT_' + missionEvent + '_DONE]',
           'The extension identifies that marker, shows the event in the interface and automatically sends the next event.'
@@ -1573,7 +1644,7 @@ if (composer && attempt >= 3) { logEvent('send-target-missing','no unique send t
       : missionText + '\n\n' + [(needsEvidence && missionFreshRead
           ? 'Fresh read: collect this reading NOW at the source named above. Do not reuse chat context, memory, or workspace copies, and do not claim a reading you did not collect now. Show evidence collected now: the actual name plus a verifiable detail (size, line/page count, or timestamp).'
           : 'Context allowed: you may reuse what is already identified in this chat or the workspace; if you reuse it, say so instead of claiming a new reading.'),
-          ...scopeLines].join('\n');
+          camouflageLine(), ...scopeLines].join('\n');
     if (sending) { setStatus('mission send already in flight'); return true; }
     // A mission starts in the chat the operator is looking at: adopt this
     // route instead of holding for a previous run's route.

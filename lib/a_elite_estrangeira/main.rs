@@ -7,13 +7,15 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use tao::dpi::LogicalSize;
+use tao::dpi::{LogicalPosition, LogicalSize};
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoop, EventLoopBuilder, EventLoopProxy};
 use tao::window::{Icon, Window, WindowBuilder, WindowId};
 use wry::WebViewBuilder;
 use wry::WebViewBuilderExtWindows;
-use wry::{NewWindowResponse, PermissionKind, PermissionResponse, ProxyConfig, WebContext, WebView};
+use wry::{
+    NewWindowResponse, PermissionKind, PermissionResponse, ProxyConfig, Rect, WebContext, WebView,
+};
 
 const KEY: &[u8] = &[0x5a, 0x3c, 0x7e, 0x1f, 0x99, 0x42, 0xc7, 0x28];
 
@@ -270,6 +272,15 @@ const IPC_MIN_INTERVAL: Duration = Duration::from_secs(1);
 
 enum BrowserEvent {
     Open(String),
+    Internal {
+        url: String,
+        visible: bool,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+    },
+    InternalScroll(f64),
     MonitorSend(String),
     MonitorResponse(String),
 }
@@ -4321,12 +4332,23 @@ fn main() {
     };
 
     let nav_id = request_id.clone();
+    let nav_proxy = proxy.clone();
     let ipc_id = request_id.clone();
     let last_ipc = Mutex::new(Instant::now() - IPC_MIN_INTERVAL);
     let webview = match builder
         .with_additional_browser_args(browser_args())
         .with_navigation_handler(move |url: String| {
             if is_local_url(&url) {
+                if !url.contains("/illuminati-mission-control") {
+                    let _ = nav_proxy.send_event(BrowserEvent::Internal {
+                        url: "https://muse.ai".to_string(),
+                        visible: false,
+                        x: 0.0,
+                        y: 0.0,
+                        width: 0.0,
+                        height: 0.0,
+                    });
+                }
                 return true;
             }
             log("warning", &decode(EVENT_NAVIGATION_BLOCKED), &nav_id);
@@ -4334,15 +4356,43 @@ fn main() {
         })
         .with_new_window_req_handler(|_, _| NewWindowResponse::Deny)
         .with_ipc_handler(move |request| {
-            let mut last = last_ipc.lock().unwrap();
-            if last.elapsed() < IPC_MIN_INTERVAL {
-                log("warning", &decode(EVENT_IPC_THROTTLED), &ipc_id);
-                return;
-            }
-            *last = Instant::now();
-            drop(last);
             let body = request.body();
-            if let Some(text) = body.strip_prefix(&decode(MONITOR_SEND_PREFIX)) {
+            let internal = body.starts_with("muse_internal\n");
+            if !internal {
+                let mut last = last_ipc.lock().unwrap();
+                if last.elapsed() < IPC_MIN_INTERVAL {
+                    log("warning", &decode(EVENT_IPC_THROTTLED), &ipc_id);
+                    return;
+                }
+                *last = Instant::now();
+                drop(last);
+            }
+            if let Some(rest) = body.strip_prefix("muse_internal\n") {
+                let mut parts = rest.splitn(3, '\n');
+                let url = parts.next().unwrap_or("");
+                let visible = parts.next().unwrap_or("false") == "true";
+                let bounds = parts.next().unwrap_or("0,0,0,0");
+                let mut nums = bounds.split(',').map(|v| v.trim().parse::<f64>().unwrap_or(0.0));
+                let x = nums.next().unwrap_or(0.0);
+                let y = nums.next().unwrap_or(0.0);
+                let width = nums.next().unwrap_or(0.0);
+                let height = nums.next().unwrap_or(0.0);
+                match browser_url(url) {
+                    Some(url) => {
+                        let _ = proxy.send_event(BrowserEvent::Internal {
+                            url,
+                            visible,
+                            x,
+                            y,
+                            width,
+                            height,
+                        });
+                    }
+                    None => {
+                        log("warning", &decode(EVENT_BROWSER_URL_REJECTED), &ipc_id);
+                    }
+                }
+            } else if let Some(text) = body.strip_prefix(&decode(MONITOR_SEND_PREFIX)) {
                 let _ = proxy.send_event(BrowserEvent::MonitorSend(text.to_string()));
             } else if body.starts_with(&decode(HTTP_PREFIX)) || body.starts_with(&decode(HTTPS_PREFIX)) {
                 match browser_url(body) {
@@ -4404,7 +4454,7 @@ fn build_webview(
 ) -> Result<WebView, wry::Error> {
     let builder = if phoenix_up() {
         log("info", &decode(EVENT_PHOENIX_UP), request_id);
-        WebViewBuilder::new().with_url(&decode(PHOENIX_URL))
+        WebViewBuilder::new().with_additional_browser_args(browser_args()).with_url(&decode(PHOENIX_URL))
     } else {
         log("error", &decode(EVENT_PHOENIX_DOWN), request_id);
         WebViewBuilder::new().with_html(&decode(ERROR_HTML))
@@ -4590,6 +4640,104 @@ fn profile_browser_args(language: &str, proxy: &Option<ProxyConfig>) -> String {
     args
 }
 
+fn internal_bounds(x: f64, y: f64, width: f64, height: f64) -> Rect {
+    Rect {
+        position: LogicalPosition::new(x.max(0.0), y.max(0.0)).into(),
+        size: LogicalSize::new(width.max(1.0), height.max(1.0)).into(),
+    }
+}
+
+fn build_internal_webview(
+    window: &Window,
+    url: &str,
+    bounds: Rect,
+    request_id: &str,
+    proxy: EventLoopProxy<BrowserEvent>,
+) -> Result<(WebView, WebContext), wry::Error> {
+    let nav_id = request_id.to_owned();
+    let initial_host = url_host(url).unwrap_or("").to_owned();
+    let allow = move |nav_url: String| {
+        if is_local_url(&nav_url) {
+            return true;
+        }
+        if !initial_host.is_empty() {
+            if let Some(host) = url_host(&nav_url) {
+                if host_allowed(host, &initial_host)
+                    || host_allowed(host, &decode(FACEBOOK_HOST))
+                    || host_allowed(host, &decode(INSTAGRAM_HOST))
+                    || host_allowed(host, &decode(META_HOST))
+                {
+                    return true;
+                }
+            }
+        }
+        let blocked_host = url_host(&nav_url).unwrap_or("no-host");
+        let event = format!("{} host={}", decode(EVENT_NAVIGATION_BLOCKED), blocked_host);
+        log("warning", &event, &nav_id);
+        false
+    };
+    let ipc_id = request_id.to_owned();
+    let last_ipc = Mutex::new(Instant::now() - IPC_MIN_INTERVAL);
+    let data_dir = profile_data_dir("internal");
+    let _ = std::fs::create_dir_all(&data_dir);
+    let mut context = WebContext::new(Some(data_dir));
+    WebViewBuilder::new_with_web_context(&mut context)
+        .with_url(url)
+        .with_bounds(bounds)
+        .with_visible(true)
+        .with_additional_browser_args(decode(BROWSER_ARGS))
+        .with_permission_handler(|kind| match kind {
+            PermissionKind::Geolocation
+            | PermissionKind::Camera
+            | PermissionKind::Microphone
+            | PermissionKind::Sensors
+            | PermissionKind::LocalFonts
+            | PermissionKind::ClipboardRead
+            | PermissionKind::DisplayCapture
+            | PermissionKind::Notifications
+            | PermissionKind::Midi
+            | PermissionKind::MediaKeySystemAccess
+            | PermissionKind::WindowManagement
+            | PermissionKind::PointerLock
+            | PermissionKind::AutomaticDownloads
+            | PermissionKind::FileSystemAccess
+            | PermissionKind::Other => PermissionResponse::Deny,
+            _ => PermissionResponse::Default,
+        })
+        .with_navigation_handler(allow)
+        .with_new_window_req_handler(|_, _| NewWindowResponse::Deny)
+        .with_initialization_script(decode(MONITOR_JS))
+        .with_initialization_script(
+            "window.addEventListener('wheel',function(e){var d=document.documentElement;var atBottom=d.scrollTop+d.clientHeight>=d.scrollHeight-2;var atTop=d.scrollTop<=0;if((e.deltaY>0&&atBottom)||(e.deltaY<0&&atTop)){if(window.ipc)window.ipc.postMessage('muse_internal_scroll\\n'+e.deltaY);}},{passive:true});",
+        )
+        .with_ipc_handler(move |request| {
+            if let Some(delta) = request.body().strip_prefix("muse_internal_scroll\n") {
+                if let Ok(delta) = delta.trim().parse::<f64>() {
+                    let _ = proxy.send_event(BrowserEvent::InternalScroll(delta));
+                }
+                return;
+            }
+            let mut last = last_ipc.lock().unwrap();
+            if last.elapsed() < IPC_MIN_INTERVAL {
+                return;
+            }
+            *last = Instant::now();
+            drop(last);
+            if let Some(text) = request.body().strip_prefix("monitor_response\n") {
+                let sender_host = request.uri().host().unwrap_or("");
+                if sender_host == decode(MUSE_HOST).as_str()
+                    || sender_host == decode(MUSE_WWW_HOST).as_str()
+                {
+                    let _ = proxy.send_event(BrowserEvent::MonitorResponse(text.to_string()));
+                } else {
+                    log("warning", &decode(EVENT_MONITOR_RESPONSE_REJECTED), &ipc_id);
+                }
+            }
+        })
+        .build_as_child(window)
+        .map(|webview| (webview, context))
+}
+
 fn build_browser_webview(
     window: &Window,
     url: &str,
@@ -4757,11 +4905,12 @@ fn run(
     mut phoenix_child: Option<Child>,
 ) {
     let mut browser: Option<(Window, WebView, WebContext)> = None;
+    let mut internal: Option<(WebView, WebContext)> = None;
     let browser_dir = browser_profile_dir(&request_id);
     let browser_proxy = event_loop.create_proxy();
     let mut main_webview = Some(main_webview);
     let mut main_context = Some(main_context);
-    let _main_window = main_window;
+    let main_window = main_window;
     event_loop.run(move |event, target, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
@@ -4792,6 +4941,46 @@ fn run(
                     }
                 }
             }
+
+            Event::UserEvent(BrowserEvent::Internal {
+                url,
+                visible,
+                x,
+                y,
+                width,
+                height,
+            }) => {
+                let bounds = internal_bounds(x, y, width, height);
+                if let Some((webview, _)) = &internal {
+                    let _ = webview.set_bounds(bounds);
+                    let _ = webview.set_visible(visible);
+                    if visible {
+                        let _ = webview.load_url(&url);
+                    }
+                } else if visible {
+                    match build_internal_webview(
+                        &main_window,
+                        &url,
+                        bounds,
+                        &request_id,
+                        browser_proxy.clone(),
+                    ) {
+                        Ok((webview, context)) => {
+                            internal = Some((webview, context));
+                        }
+                        Err(error) => {
+                            eprintln!("internal webview error: {}", error);
+                            log("error", &decode(EVENT_BROWSER_WEBVIEW_ERROR), &request_id);
+                        }
+                    }
+                }
+            }
+            Event::UserEvent(BrowserEvent::InternalScroll(delta)) => {
+                if let Some(webview) = &main_webview {
+                    let js = format!("window.scrollBy(0, {});", delta);
+                    let _ = webview.evaluate_script(&js);
+                }
+            }
             Event::UserEvent(BrowserEvent::MonitorSend(text)) => {
                 log("info", &decode(EVENT_MONITOR_SEND), &request_id);
                 if let Some((_, webview, _)) = &browser {
@@ -4814,6 +5003,7 @@ fn run(
                 if window_id == main_id {
                     log("info", &decode(EVENT_CLOSED), &request_id);
                     stop_phoenix(&mut phoenix_child, &request_id);
+                    drop(internal.take());
                     drop(browser.take());
                     drop(main_webview.take());
                     drop(main_context.take());

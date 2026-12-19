@@ -20,6 +20,7 @@ defmodule AEliteEstrangeira.Application do
       AEliteEstrangeira.EtsRegistry,
       AEliteEstrangeira.Backpressure,
       AEliteEstrangeira.Alerts,
+      AEliteEstrangeira.InstituteState,
       AEliteEstrangeiraWeb.Endpoint
     ]
 
